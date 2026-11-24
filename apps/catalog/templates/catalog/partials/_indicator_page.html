@@ -26,6 +26,9 @@
       {% endif %}
     </p>
   {% endif %}
+  {% if source_series_note %}
+    <p class="page-section__footnote">{{ source_series_note }}</p>
+  {% endif %}
 
   {% if lead %}
     {# Главное словами — из того же кадра, что рисует карта. #}
@@ -371,7 +374,11 @@
         <div>
           <dt>{% translate "Сравнение регионов" %}</dt>
           <dd>
-            {% if series.is_analysis_ready and collected %}
+            {% if series.is_analysis_ready and source_minimum_years %}
+              {% blocktranslate trimmed with years=source_minimum_years %}
+                пригоден: данные по 80 % регионов и больше, не меньше {{ years }} годовых срезов
+              {% endblocktranslate %}
+            {% elif series.is_analysis_ready and collected %}
               {% translate "пригоден: данные по 80 % регионов и больше, не меньше пяти лет — ряд начинается с первого года источника" %}
             {% elif series.is_analysis_ready %}
               {% translate "пригоден: данные по 80 % регионов и больше, не меньше десяти лет" %}

@@ -29,7 +29,17 @@ from django.utils import timezone
 from apps.core import alerts
 from apps.core.models import ServiceBeat
 
-from . import archive, cbr, fns_sme, network, parsed, rosstat_bulletin, rosstat_grp
+from . import (
+    archive,
+    cbr,
+    fns_ndfl,
+    fns_sme,
+    minfin_debt,
+    network,
+    parsed,
+    rosstat_bulletin,
+    rosstat_grp,
+)
 from .base import Candidate
 from .models import Release, Source
 from .sheets import SheetFormatError
@@ -38,7 +48,8 @@ from .unpack import UnpackError, unpack
 logger = logging.getLogger(__name__)
 
 SOURCES: dict[str, ModuleType] = {
-    module.code: module for module in (rosstat_bulletin, rosstat_grp, cbr, fns_sme)
+    module.code: module
+    for module in (rosstat_bulletin, rosstat_grp, cbr, fns_sme, fns_ndfl, minfin_debt)
 }
 
 # Номер рекомендательной блокировки PostgreSQL для сбора.

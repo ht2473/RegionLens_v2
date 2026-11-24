@@ -137,6 +137,13 @@ def region_codes() -> frozenset[str]:
 
 
 @lru_cache(maxsize=1)
+def region_codes_by_okato() -> dict[str, str]:
+    """Восьмизначные коды территорий справочника."""
+    payload = json.loads((settings.REFERENCE_DIR / "territories.json").read_text(encoding="utf-8"))
+    return {record["okato"]: record["code"] for record in payload["regions"]}
+
+
+@lru_cache(maxsize=1)
 def district_members() -> dict[str, frozenset[str]]:
     """Субъекты каждого федерального округа в нынешнем составе справочника."""
     path = settings.REFERENCE_DIR / "territories.json"

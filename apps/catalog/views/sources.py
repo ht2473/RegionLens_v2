@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 
@@ -90,7 +91,14 @@ def _collected_groups() -> list[dict[str, Any]]:
         if series is None:
             continue
         try:
-            period = latest_period(item.key)
+            if item.has_months:
+                period = latest_period(item.key)
+            else:
+                period = (
+                    gettext("за %(year)s год") % {"year": series.last_year}
+                    if series.last_year
+                    else ""
+                )
         except WarehouseNotBuiltError:
             period = ""
         group = groups.setdefault(item.source, {"title": source_title(item.source), "rows": []})

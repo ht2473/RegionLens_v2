@@ -69,8 +69,13 @@ def load_source_series(connection: duckdb.DuckDBPyConnection) -> dict[str, int]:
     months: list[pd.DataFrame] = []
     vintages: list[pd.DataFrame] = []
     for source, items in releases.items():
-        own = [item for item in active if item.source == source]
+        own = [item for item in active if item.source == source and item.has_months]
+        yearly = [item for item in active if item.source == source and not item.has_months]
         layers = [entry for entry in book.dataset_monthly if entry.source == source]
+        denominators = {
+            key: _yearly_population(connection, key)
+            for key in {item.ratio.denominator for item in yearly if item.ratio is not None}
+        }
         for info, path in items:
             frame = parsed.read(path)
             if own:
@@ -78,6 +83,8 @@ def load_source_series(connection: duckdb.DuckDBPyConnection) -> dict[str, int]:
                 months.append(_month_rows(monthly, info.edition_code))
                 annual = build_annual(monthly, own, population)
                 vintages.append(_vintage_rows(annual, info))
+            if yearly:
+                vintages.append(_vintage_rows(build_yearly(frame, yearly, denominators), info))
             for entry in layers:
                 months.append(_dataset_layer(frame, entry, info.edition_code))
 
@@ -173,7 +180,8 @@ def register_dimensions(
     )
     _insert(connection, "dim_indicator", indicators, tuple(indicators.columns))
 
-    featured = featured_set().by_key()
+    book_featured = featured_set()
+    featured = {item.key: item for item in book_featured.series + book_featured.passport_series}
     rows = pd.DataFrame(
         [
             {
@@ -246,6 +254,36 @@ def build_annual(
         if item.annual == "ratio":
             result[item.key] = _annual_ratio(item, result, population)
     return result
+
+
+def build_yearly(
+    frame: pd.DataFrame, series: list[SourceSeries], denominators: dict[str, pd.DataFrame]
+) -> dict[str, pd.DataFrame]:
+    """Годовые наблюдения из выпуска и расчёты по численности за тот же год."""
+    result = {}
+    for item in series:
+        if item.ratio is None:
+            rows = frame[(frame["measure"] == item.measure) & (frame["period_kind"] == "annual")]
+            result[item.key] = rows.assign(computed=False, frozen=False)
+    for item in series:
+        if item.ratio is not None:
+            result[item.key] = _annual_ratio(item, result | denominators, pd.DataFrame())
+    return result
+
+
+def _yearly_population(connection: duckdb.DuckDBPyConnection, key: str) -> pd.DataFrame:
+    """Последняя опубликованная среднегодовая численность по каждому году."""
+    return connection.execute(
+        """
+        SELECT territory_code, year, value, false AS hidden, false AS frozen
+        FROM fact_vintage JOIN dim_edition USING (edition_code)
+        WHERE series_key = ? AND value > 0
+        QUALIFY row_number() OVER (
+            PARTITION BY territory_code, year ORDER BY edition_rank DESC
+        ) = 1
+        """,
+        [key],
+    ).fetchdf()
 
 
 def _measure_months(frame: pd.DataFrame, item: SourceSeries) -> pd.DataFrame:
@@ -398,7 +436,7 @@ def _annual_direct(item: SourceSeries, months: dict[str, pd.DataFrame]) -> pd.Da
         rows = rows.assign(computed=True)
     elif item.annual == "december":
         rows = frame[frame["month"] == 12].assign(value=lambda data: data["level"])  # noqa: PLR2004
-    elif item.annual == "january_next":
+    elif item.annual in {"january_next", "month_start"}:
         rows = frame[frame["month"] == 1].assign(
             value=lambda data: data["level"], year=lambda data: data["year"] - 1
         )

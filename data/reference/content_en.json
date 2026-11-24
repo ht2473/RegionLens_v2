@@ -43,8 +43,8 @@
       "summary": "Series are marked with whether the source continues to publish them.",
       "formula": "",
       "limitations": "The status is marked only for series checked by hand.\nA discontinued series stays on the site with its last published year.",
-      "body": "The site works on the latest version of the dataset, and new versions are loaded as they appear. Rosstat publishes some indicators after the last year of the dataset too. These series are continued from the monthly bulletin and the GRP table.\n\nRosstat has stopped publishing regional demography: births, deaths, population, life expectancy, migration. These series are marked as getting no new values. Bank of Russia and Federal Tax Service series are updated with every release.",
-      "source": "f580d2831e5b45f269105e4b7ad3e0417f266cd4"
+      "body": "The site works on the latest version of the dataset, with new versions loaded as they appear. Rosstat continues to publish some indicators after the last year of the dataset. These series are continued from the monthly bulletin and the GRP table.\n\nRosstat has stopped publishing regional demographic figures on births, deaths, population, life expectancy and migration. These series are marked as getting no new values. Series from the Bank of Russia, the Federal Tax Service and the Ministry of Finance are updated as releases are collected.",
+      "source": "a5e903ff93c90d81acf9f04ed872f7b937d58668"
     },
     "sources": {
       "title": "Continuing series from Rosstat publications",
@@ -61,6 +61,14 @@
       "limitations": "Russia and the federal districts in the SME register are sums of the directory’s regions in the current composition, while the Federal Tax Service total is wider.\nBank of Russia series start in 2019, so five years are enough for comparisons.",
       "body": "The Bank of Russia publishes lending and debt on loans to households and businesses by region. The Federal Tax Service SME register gives the number of SMEs and their employees on the 10th of each month. From Rosstat’s bulletin, wages, the price index, industrial production and unemployment are shown by month.\n\nThe annual value is built from the months of one release. Lending over a year is the sum of twelve months. Debt is taken as of 1 January of the following year. Term and rate are averaged over the months weighted by lending. An incomplete year gets no annual value. Month t is compared with the same month of the previous year.",
       "source": "c6d740d891dc4e55828a42026a020bf3b103bae8"
+    },
+    "tax-and-regional-debt": {
+      "title": "Personal income tax withheld and regional government debt",
+      "summary": "Annual Federal Tax Service summaries from Form 7-NDFL and monthly Ministry of Finance figures on regional debt.",
+      "formula": "",
+      "limitations": "Tax withheld reflects amounts reported by tax agents, with budget receipts recorded separately.\nTax withheld per resident is shown only if the annual average population is available for the same year.\nRegional government debt excludes municipal debt.",
+      "body": "Personal income tax withheld is line 1130 of the annual Form 7-NDFL summary across all tax rates. The source is Federal Tax Service reporting processed by To Be Precise. The 2025 figure for Saint Petersburg comes from the Federal Tax Service’s citywide report. The annual sum in roubles is divided by Rosstat’s average population for the same year. Conflicting totals for the same year are left blank.\n\nRegional government debt records a region’s obligations as of the first day of the month. Annual comparisons use the snapshot on 1 January of the following year. The totals for Russia and the federal districts sum the same 85 regions in the directory throughout the series. The Ministry of Finance’s published total has wider coverage from January 2024.",
+      "source": "c46ab7718739400e717a126880f5859d93fd2b52"
     },
     "own-data": {
       "title": "Your own data",
@@ -114,9 +122,9 @@
       "title": "Suitability of a series for comparative analysis",
       "summary": "A series takes part in comparisons if it covers 80 % of the regions and at least 10 years.",
       "formula": "region coverage: <math display=\"block\"><mfrac><mtext>regions with a value</mtext><mn>85</mn></mfrac><mo>≥</mo><mn>0.8</mn></math>\nyears with such coverage: <math display=\"block\"><mi>T</mi><mo>≥</mo><mn>10</mn></math>",
-      "limitations": "Coverage is counted by the number of regions, not by their population.\nBank of Russia and Federal Tax Service series need five years: they do not exist before 2019.",
+      "limitations": "Coverage counts regions with data.\nExternal series need five years of observations.\nRegional government debt uses a three-year minimum with the same regional coverage requirement.",
       "body": "Other series are shown in the catalogue and on the indicator page. They are not offered in rankings and analysis tools: a ranking of a dozen regions does not describe the country.\n\nThe map, rankings and tools open on the last complete year of a series. A complete year is one with values for at least 80 % of the largest number of regions in the series. An incomplete last year stays in the year selection.",
-      "source": "5e13f70827d5cc33699d210da61e2f0083d5c054"
+      "source": "9948c1d747c6153af32d6a7b311d569914c2c423"
     },
     "normalization": {
       "title": "Bringing indicators to a comparable form",

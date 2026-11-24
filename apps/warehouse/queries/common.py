@@ -154,6 +154,7 @@ class FeaturedSet:
     series: tuple[FeaturedSeries, ...]
     # Отпечаток файла набора — в адресе перечня рядов, который браузер хранит год.
     digest: str
+    passport_series: tuple[FeaturedSeries, ...] = ()
 
     def theme(self, slug: str) -> FeaturedTheme | None:
         """Найти тему по адресному имени."""
@@ -213,6 +214,7 @@ def featured_set() -> FeaturedSet:
         themes=themes,
         series=tuple(items),
         digest=hashlib.sha256(raw).hexdigest()[:10],
+        passport_series=tuple(_featured_item(item) for item in payload.get("passport_series", [])),
     )
 
 

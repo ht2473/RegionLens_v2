@@ -153,9 +153,9 @@
   {% if collected %}
     <section class="page-section" aria-labelledby="sources-collected">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="sources-collected">{% translate "Ряды Банка России и ФНС" %}</h2>
+        <h2 class="page-section__title" id="sources-collected">{% translate "Ряды из внешних источников" %}</h2>
         <p class="page-section__note">
-          {% translate "Годовое значение строится из месяцев; последний месяц — в «Что сейчас» паспорта и на странице показателя" %}
+          {% translate "Периоды наблюдений и способы расчёта годовых значений" %}
         </p>
       </div>
       {% for group in collected %}
@@ -187,12 +187,17 @@
       {% endfor %}
       <p class="page-section__footnote">
         {% blocktranslate trimmed %}
-          Ряды на жителя делятся на среднегодовую численность населения, по которой Росстат
+          Кредиты и показатели реестра МСП на жителя делятся на численность, по которой Росстат
           считает ВРП на душу; после последнего опубликованного года численность не меняется.
           Значение по России у реестра МСП — сумма 85 субъектов: в итог ФНС входят и субъекты,
           которых нет в справочнике проекта.
         {% endblocktranslate %}
         <a href="{% url 'content:methodology' %}#m-monthly">{% translate "Подробнее в методике" %}</a>
+      </p>
+      <p class="page-section__footnote">
+        <a href="{% url 'content:methodology' %}#m-tax-and-regional-debt">
+          {% translate "Методика расчёта НДФЛ и госдолга" %}
+        </a>
       </p>
     </section>
   {% endif %}

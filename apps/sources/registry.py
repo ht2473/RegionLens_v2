@@ -10,7 +10,15 @@ from typing import Any
 from django.conf import settings
 from django.utils.translation import get_language
 
-ANNUAL_METHODS = frozenset({"sum", "december", "january_next", "weighted_mean", "ratio"})
+ANNUAL_ONLY = frozenset({"direct", "same_year_population"})
+ANNUAL_METHODS = ANNUAL_ONLY | {
+    "sum",
+    "december",
+    "january_next",
+    "month_start",
+    "weighted_mean",
+    "ratio",
+}
 MONTH_KINDS = frozenset({"level", "ytd", "yoy"})
 COMPARE_WAYS = frozenset({"percent", "points"})
 # Знаменатель «численность населения» в отношениях рядов.
@@ -68,6 +76,12 @@ class SourceSeries:
     weights: str = ""
     flow: bool = False
     country_sum: bool = False
+    minimum_years: int | None = None
+
+    @property
+    def has_months(self) -> bool:
+        """В источнике есть значения по месяцам."""
+        return self.annual not in ANNUAL_ONLY
 
     @property
     def short_title(self) -> str:
@@ -121,7 +135,9 @@ class Registry:
 
     def monthly_keys(self) -> set[str]:
         """Ряды, у которых есть помесячный слой."""
-        return {item.key for item in self.series} | {item.series for item in self.dataset_monthly}
+        return {item.key for item in self.series if item.has_months} | {
+            item.series for item in self.dataset_monthly
+        }
 
     def compare_of(self, series_key: str) -> str:
         """Как сравнивать значение ряда с тем же периодом прошлого года."""
@@ -174,8 +190,9 @@ def registry() -> Registry:
 
 
 def _series(item: dict[str, Any], units: dict[str, Unit]) -> SourceSeries:
-    monthly = item["monthly"]
-    ratio = monthly.get("ratio")
+    annual_only = item["annual"] in ANNUAL_ONLY
+    values = item if annual_only else item["monthly"]
+    ratio = values.get("ratio")
     result = SourceSeries(
         key=item["key"],
         indicator=item["indicator"],
@@ -189,13 +206,14 @@ def _series(item: dict[str, Any], units: dict[str, Unit]) -> SourceSeries:
         annual=item["annual"],
         compare=item["compare"],
         precision=int(item.get("precision", 1)),
-        measure=monthly.get("measure", ""),
+        measure=values.get("measure", ""),
         ratio=Ratio(ratio["numerator"], ratio["denominator"], float(ratio["factor"]))
         if ratio
         else None,
-        weights=monthly.get("weights", ""),
-        flow=bool(monthly.get("flow")),
-        country_sum=monthly.get("country") == "sum_regions",
+        weights=values.get("weights", ""),
+        flow=bool(values.get("flow")),
+        country_sum=values.get("country") == "sum_regions",
+        minimum_years=item.get("minimum_years"),
     )
     if result.annual not in ANNUAL_METHODS or result.compare not in COMPARE_WAYS:
         raise ValueError(
@@ -203,4 +221,6 @@ def _series(item: dict[str, Any], units: dict[str, Unit]) -> SourceSeries:
         )
     if bool(result.measure) == bool(result.ratio):
         raise ValueError(f"{result.key}: нужен ровно один из способов — measure или ratio")
+    if annual_only and bool(result.ratio) != (result.annual == "same_year_population"):
+        raise ValueError(f"{result.key}: неверная настройка годового расчёта")
     return result

@@ -602,12 +602,14 @@ class Passport:
             )
         )
 
-        if self.positions and len(self.positions) < self.total:
+        additional = {item.key for item in featured_set().passport_series}
+        count = sum(position.series.key not in additional for position in self.positions)
+        if count < self.total:
             lines.append(
                 LeadLine(
                     gettext("Полнота данных"),
                     gettext("по %(count)s из %(total)s основных показателей")
-                    % {"count": len(self.positions), "total": self.total},
+                    % {"count": count, "total": self.total},
                 )
             )
         return lines
@@ -762,10 +764,11 @@ def _breaks(keys: list[str], territory_code: str) -> dict[str, _Breaks]:
 def build_passport(territory_code: str) -> Passport:
     """Собрать положение территории по основному набору и выводы из него."""
     featured = featured_set()
-    catalogue = featured.by_key()
-    keys = [item.key for item in featured.series]
+    series = featured.series + featured.passport_series
+    catalogue = {item.key: item for item in series}
+    keys = list(catalogue)
     breaks = _breaks(keys, territory_code)
-    values = deflators(featured.series, [territory_code, COUNTRY_CODE])
+    values = deflators(series, [territory_code, COUNTRY_CODE])
 
     positions: list[Position] = []
     for row in territory_positions(territory_code, keys):

@@ -31,6 +31,13 @@
       "lead_en": "Wages, incomes, poverty and household spending."
     },
     {
+      "slug": "income_taxes",
+      "title_ru": "Доходы и налоги",
+      "title_en": "Income and taxes",
+      "lead_ru": "Налог на доходы физических лиц, удержанный налоговыми агентами.",
+      "lead_en": "Personal income tax withheld by tax agents."
+    },
+    {
       "slug": "labour",
       "title_ru": "Работа",
       "title_en": "Jobs",
@@ -955,6 +962,47 @@
       "theme": "business",
       "precision": 1,
       "order": 69
+    },
+    {
+      "key": "RL_NDFL_WITHHELD_PC:00",
+      "short_title_ru": "Удержанный НДФЛ на жителя",
+      "short_title_en": "Personal income tax withheld per resident",
+      "unit_label_ru": "руб. на жителя",
+      "unit_label_en": "RUB per resident",
+      "polarity": "neutral",
+      "theme": "income_taxes",
+      "precision": 0,
+      "order": 70,
+      "real": {
+        "method": "prices",
+        "index": "Y477110111:00"
+      }
+    }
+  ],
+  "passport_series": [
+    {
+      "key": "RL_NDFL_WITHHELD:00",
+      "short_title_ru": "Удержанный НДФЛ",
+      "short_title_en": "Personal income tax withheld",
+      "unit_label_ru": "млн руб.",
+      "unit_label_en": "RUB mn",
+      "polarity": "neutral",
+      "theme": "income_taxes",
+      "precision": 1,
+      "absolute": true,
+      "order": 71
+    },
+    {
+      "key": "RL_REGION_DEBT:00",
+      "short_title_ru": "Государственный долг субъекта",
+      "short_title_en": "Regional government debt",
+      "unit_label_ru": "млрд руб.",
+      "unit_label_en": "RUB bn",
+      "polarity": "neutral",
+      "theme": "economy",
+      "precision": 1,
+      "absolute": true,
+      "order": 72
     }
   ]
 }

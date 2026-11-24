@@ -13,6 +13,7 @@ from contextlib import contextmanager
 import duckdb
 from django.conf import settings
 
+from apps.sources.registry import registry
 from apps.warehouse.duckdb_client import require_row
 
 logger = logging.getLogger(__name__)
@@ -51,6 +52,9 @@ def build_coverage(connection: duckdb.DuckDBPyConnection) -> int:
         "total_regions",
     )[0]
 
+    minimum_years = {
+        item.key: item.minimum_years for item in registry().series if item.minimum_years is not None
+    }
     connection.execute(
         f"""
         INSERT INTO mart_series_coverage
@@ -124,9 +128,11 @@ def build_coverage(connection: duckdb.DuckDBPyConnection) -> int:
             (
                 b.region_count::DOUBLE / {total_regions} >= {settings.SERIES_MIN_REGION_COVERAGE}
                 -- Ряды источников начинаются с первого года источника: им хватает меньшего.
-                AND b.year_count >= CASE WHEN s.source_code IS NULL
-                                         THEN {settings.SERIES_MIN_YEARS}
-                                         ELSE {settings.SERIES_MIN_YEARS_SOURCE} END
+                AND b.year_count >= coalesce(
+                    map_extract_value(map(?::VARCHAR[], ?::INTEGER[]), b.series_key),
+                    CASE WHEN s.source_code IS NULL THEN {settings.SERIES_MIN_YEARS}
+                         ELSE {settings.SERIES_MIN_YEARS_SOURCE} END
+                )
             )                                                            AS is_analysis_ready
         FROM base    AS b
         JOIN dim_series AS s USING (series_key)
@@ -134,7 +140,8 @@ def build_coverage(connection: duckdb.DuckDBPyConnection) -> int:
         -- Упорядочивание задаёт физическое размещение строк: DuckDB пишет группы строк
         -- в порядке вставки, и зонные карты групп начинают отсекать заведомо ненужные.
         ORDER BY b.series_key
-        """
+        """,
+        [list(minimum_years), list(minimum_years.values())],
     )
 
     count = require_row(

@@ -61,17 +61,22 @@ class TestRegistry:
         for item in book.series:
             if item.ratio is None:
                 continue
-            for key in (item.ratio.numerator, item.ratio.denominator):
-                assert key == POPULATION or key in book.by_key, (item.key, key)
+            assert item.ratio.numerator in book.by_key, item.key
+            denominator = item.ratio.denominator
+            if item.annual == "same_year_population":
+                assert denominator == "Y477150037:00"
+            else:
+                assert denominator == POPULATION or denominator in book.by_key, item.key
             if item.weights:
                 assert item.weights in book.by_key, item.key
 
     def test_featured_project_series_are_known(self) -> None:
         book = registry()
         featured = [item for item in featured_set().series if item.key.startswith("RL_")]
-        assert len(featured) == 10
+        assert len(featured) == 11
         assert all(item.key in book.by_key for item in featured)
-        assert {item.theme for item in featured} == {"credit", "business"}
+        assert {item.theme for item in featured} == {"credit", "business", "income_taxes"}
+        assert all(item.key in book.by_key for item in featured_set().passport_series)
 
     def test_now_rows_are_known(self) -> None:
         book = registry()
@@ -209,6 +214,36 @@ class TestAnnual:
         # (3 × 10 + 11 × 6) / 14
         assert annual["RL_MORTGAGE_RATE:00"]["value"].iloc[0] == pytest.approx(96 / 14)
 
+    def test_regional_debt_uses_next_january(self) -> None:
+        key = "RL_REGION_DEBT:00"
+        values = {(REGION, 2025, 12): 3.0, (REGION, 2026, 1): 4.0, (REGION, 2026, 11): 5.0}
+        annual = self._annual((key,), _frame(_rows("debt", values)))[key]
+        region = annual[annual["territory_code"] == REGION]
+        assert list(zip(region["year"], region["value"], strict=True)) == [(2025, 4.0)]
+
+    def test_tax_per_capita_requires_population_of_the_same_year(self) -> None:
+        total, per_capita = "RL_NDFL_WITHHELD:00", "RL_NDFL_WITHHELD_PC:00"
+        rows = _frame(
+            _rows("withheld", {(REGION, 2024, 12): 90.0, (REGION, 2025, 12): 100.0})
+        ).assign(period_kind="annual")
+        population = pd.DataFrame(
+            {
+                "territory_code": [REGION],
+                "year": [2024],
+                "value": [2.0],
+                "hidden": [False],
+                "frozen": [False],
+            }
+        )
+        result = monthly.build_yearly(
+            rows, _series(total, per_capita), {"Y477150037:00": population}
+        )
+        assert result[total]["year"].tolist() == [2024, 2025]
+        assert result[per_capita]["year"].tolist() == [2024]
+        assert result[per_capita]["value"].tolist() == [45_000.0]
+        assert result[per_capita]["computed"].tolist() == [True]
+        assert result[per_capita]["frozen"].tolist() == [False]
+
     def test_ratio_of_annual_values(self) -> None:
         count = {(REGION, 2025, month): 2.0 for month in range(1, 13)}
         volume = {(REGION, 2025, month): 10.0 for month in range(1, 13)}
@@ -283,6 +318,7 @@ class TestWords:
             ("yoy", 2026, 7, "январь — июль 2026 к тому же периоду 2025 года"),
             ("stock", 2026, 7, "на 1 августа 2026"),
             ("stock", 2025, 12, "на 1 января 2026"),
+            ("month_start", 2026, 11, "на 1 ноября 2026"),
             ("register", 2026, 9, "на 10 сентября 2026"),
             ("moving3", 2026, 7, "май — июль 2026, в среднем"),
             ("moving3", 2026, 1, "ноябрь 2025 — январь 2026, в среднем"),
@@ -329,3 +365,6 @@ class TestWords:
         assert monthly_spec("Y477110111:00").style == "ytd_index"
         assert monthly_spec("Y477110126:00").style == "yoy"
         assert monthly_spec("Y477110461:00") is None
+        assert monthly_spec("RL_NDFL_WITHHELD:00") is None
+        assert monthly_spec("RL_NDFL_WITHHELD_PC:00") is None
+        assert monthly_spec("RL_REGION_DEBT:00").style == "month_start"

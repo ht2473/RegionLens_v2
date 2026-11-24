@@ -74,6 +74,35 @@
     {% endif %}
   </div>
 
+  {% if month.history %}
+    <p class="page-section__footnote">
+      <a href="{% url 'exports:data-csv' %}?kind=monthly&amp;series={{ month.spec.key|urlencode }}">
+        {% translate "Скачать значения по регионам и месяцам (CSV)" %}
+      </a>
+      ·
+      <a href="{% url 'exports:document' %}?kind=monthly&amp;format=xlsx&amp;series={{ month.spec.key|urlencode }}">
+        {% translate "Скачать в Excel" %}
+      </a>
+    </p>
+    <details class="source-block">
+      <summary class="source-block__summary">{% translate "Значения по России за все месяцы" %}</summary>
+      <div class="source-block__body">
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th scope="col">{% translate "Дата" %}</th><th scope="col" class="is-numeric">{{ month.spec.unit }}</th></tr>
+            </thead>
+            <tbody>
+              {% for date, value in month.history %}
+                <tr><th scope="row">{{ date }}</th><td class="is-numeric">{{ value }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  {% endif %}
+
   {% if month.country.source %}
     <p class="page-section__footnote">
       {% translate "Источник" %}: {{ month.country.source }}.

@@ -2,9 +2,8 @@
 Ряды, на которые ссылаются справочники проекта и сохранённое пользователями.
 
 После сборки сверяется, что все они есть в складе: иначе смена ключей рядов в новой
-версии набора прошла бы молча — показатель паспорта остался бы без данных. Ряды Банка
-России и ФНС появляются в складе с первым собранным выпуском источника: пока выпусков
-нет (первый запуск стенда), они ждут сбора, а не пропали.
+версии набора прошла бы молча. Ряды внешних источников появляются в складе
+с первым собранным выпуском.
 """
 
 from __future__ import annotations
@@ -49,10 +48,12 @@ class MissingSeries:
 def project_references() -> dict[str, dict[str, str]]:
     """Ключи рядов в справочниках проекта: откуда ссылка → ключ → подпись."""
     from apps.catalog.passport import BASKET_COST, BASKET_INCOME, BASKET_WAGE
+    from apps.sources.registry import registry
     from apps.warehouse.queries.common import featured_set
 
     found: dict[str, dict[str, str]] = {origin: {} for origin in PROJECT_ORIGINS}
-    for item in featured_set().series:
+    featured = featured_set()
+    for item in featured.series + featured.passport_series:
         found["featured"][item.key] = item.short_title_ru
         if item.real is not None:
             for key in (item.real.index, item.real.total):
@@ -71,6 +72,9 @@ def project_references() -> dict[str, dict[str, str]]:
     for name in ("total", "per_capita", "end_of_year"):
         if population.get(name):
             found["population"][population[name]] = name
+    for series in registry().series:
+        if series.annual == "same_year_population" and series.ratio is not None:
+            found["population"][series.ratio.denominator] = series.short_ru
 
     for key in (BASKET_INCOME, BASKET_WAGE, BASKET_COST):
         found["passport"][key] = key
