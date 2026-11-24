@@ -8,18 +8,14 @@ from django.db.models import Count, QuerySet
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 
-from apps.catalog.models import Indicator, Section
+from apps.catalog.models import DatasetVersion
 from apps.core import structured_data
 from apps.core.navigation import Crumb
 from apps.core.templatetags.formatting import ru_number
 from apps.core.views import BreadcrumbMixin
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
-from apps.warehouse.models import DataQualityCheck
-from apps.warehouse.queries import (
-    coverage_distribution,
-    observations_by_year,
-    warehouse_summary,
-)
+from apps.warehouse.models import DataQualityCheck, EtlRun
+from apps.warehouse.queries import coverage_distribution, warehouse_summary
 
 
 class DatasetView(BreadcrumbMixin, TemplateView):
@@ -39,32 +35,37 @@ class DatasetView(BreadcrumbMixin, TemplateView):
         """Собрать характеристики набора и его покрытия."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("О наборе данных")
+        version = DatasetVersion.objects.filter(is_current=True).first()
+        context["dataset_version"] = version
 
         try:
             context["summary"] = warehouse_summary()
-            context["fill_by_year"] = observations_by_year()
             context["coverage"] = _coverage_bars(coverage_distribution())
             context["warehouse_ready"] = True
         except WarehouseNotBuiltError:
             context["warehouse_ready"] = False
 
-        # Описание набора для поиска по данным; период — только из собранного склада.
-        summary = context.get("summary") or {}
         context["structured_data"] = structured_data.collection(
             self.request,
-            first_year=summary.get("first_year"),
-            last_year=summary.get("last_year"),
-            observations=summary.get("observations"),
+            first_year=version.first_year if version else None,
+            last_year=version.last_year if version else None,
+            observations=version.observation_count if version else None,
         )
 
-        checks = DataQualityCheck.objects.all()
-        latest_run_id = checks.order_by("-created_at").values_list("run_id", flat=True).first()
-        if latest_run_id:
-            checks = checks.filter(run_id=latest_run_id)
-        context["quality_summary"] = _summary_by_type(checks)
-
-        context["sections"] = Section.objects.order_by("-series_count")[:12]
-        context["editions_count"] = Indicator.objects.count()
+        if version is not None and context["warehouse_ready"]:
+            run = (
+                EtlRun.objects.filter(
+                    dataset_version=version,
+                    mode=EtlRun.Mode.FULL,
+                    status=EtlRun.Status.SUCCESS,
+                    finished_at__isnull=False,
+                )
+                .order_by("-finished_at", "-pk")
+                .first()
+            )
+            if run is not None:
+                context["quality_checked_at"] = run.finished_at
+                context["quality_summary"] = _summary_by_type(run.quality_checks.all())
         return context
 
 

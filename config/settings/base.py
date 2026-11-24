@@ -55,7 +55,8 @@ DATA_SOURCE_TITLE_EN = "Socio-economic indicators of Russian regions"
 DATA_SOURCE_ORIGIN = "Росстат"
 DATA_SOURCE_PROCESSOR = "Если быть точным"
 DATA_SOURCE_URL = "https://tochno.st/datasets/regions_collection"
-DATA_SOURCE_LICENSE = "Creative Commons BY"
+DATA_SOURCE_DOI = "https://doi.org/10.48612/tochno/regions_collection"
+DATA_SOURCE_LICENSE = "Creative Commons BY 4.0"
 # Версия набора, пока ни одна не загружена; дальше действует текущая из журнала версий.
 DATA_SOURCE_VERSION = "v20260313"
 

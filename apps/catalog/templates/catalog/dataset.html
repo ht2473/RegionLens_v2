@@ -14,8 +14,8 @@
     <h1 class="page-head__title">{% translate "О наборе данных" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed with title=data_source.title_local processor=data_source.processor %}
-        Сборник Росстата «{{ title }}» в обработке «{{ processor }}»: что в нём есть,
-        насколько полны ряды, какие проверки прошли данные и как на них ссылаться.
+        «{{ title }}» в обработке проекта «{{ processor }}» — основной набор RegionLens.
+        Ниже приведены сведения о нём и обо всех данных, доступных в приложении.
       {% endblocktranslate %}
     </p>
   </header>
@@ -23,7 +23,11 @@
   {% if summary %}
     <section class="page-section" aria-labelledby="dataset-scope">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="dataset-scope">{% translate "Охват" %}</h2>
+        <h2 class="page-section__title" id="dataset-scope">{% translate "Охват данных в RegionLens" %}</h2>
+        <p class="page-section__note">
+          {% translate "Наблюдения и период приведены по годовым данным. В число выпусков входят и помесячные публикации." %}
+          <a href="{% url 'catalog:sources' %}">{% translate "Источники данных" %}</a>
+        </p>
       </div>
       <dl class="figure-list figure-list--row">
         <div>
@@ -47,7 +51,7 @@
           <dd class="numeric">{{ summary.sections }}</dd>
         </div>
         <div>
-          <dt>{% translate "выпусков изданий" %}</dt>
+          <dt>{% translate "выпусков в складе" %}</dt>
           <dd class="numeric">{{ summary.editions }}</dd>
         </div>
         <div>
@@ -60,14 +64,14 @@
 
   <section class="page-section" aria-labelledby="dataset-source">
     <div class="page-section__head">
-      <h2 class="page-section__title" id="dataset-source">{% translate "Источник" %}</h2>
+        <h2 class="page-section__title" id="dataset-source">{% translate "Основной набор" %}</h2>
     </div>
     <div class="dataset-source">
       <dl class="about-credits">
         <dt>{% translate "Наименование" %}</dt>
         <dd>{{ data_source.title_local }}{% if data_source.title_is_translated %} (<span lang="ru">{{ data_source.title }}</span>){% endif %}</dd>
 
-        <dt>{% translate "Правообладатель" %}</dt>
+        <dt>{% translate "Издатель исходных данных" %}</dt>
         <dd>{{ data_source.origin }}</dd>
 
         <dt>{% translate "Обработка" %}</dt>
@@ -77,7 +81,16 @@
         <dd>{{ data_source.license }}</dd>
 
         <dt>{% translate "Версия" %}</dt>
-        <dd class="numeric">{{ data_source.version }}</dd>
+        <dd class="numeric">{{ dataset_version.code|default:"—" }}</dd>
+
+        {% if dataset_version %}
+          <dt>{% translate "Годы в исходном файле" %}</dt>
+          <dd class="numeric">{{ dataset_version.first_year|year }}–{{ dataset_version.last_year|year }}</dd>
+          {% if dataset_version.observation_count %}
+            <dt>{% translate "Строк в исходном файле" %}</dt>
+            <dd class="numeric">{{ dataset_version.observation_count|ru_number:0 }}</dd>
+          {% endif %}
+        {% endif %}
 
         <dt>{% translate "Адрес" %}</dt>
         <dd><a href="{{ data_source.url }}" target="_blank" rel="noopener noreferrer">{{ data_source.url }}</a></dd>
@@ -87,8 +100,9 @@
         <figcaption>{% translate "Ссылка для цитирования" %}</figcaption>
         <p>
           «<span lang="ru">{{ data_source.title }}</span>» // {{ data_source.origin }};
-          {% translate "обработка" %}: «<span lang="ru">{{ data_source.processor }}</span>», {{ project.current_year }}.
-          URL: {{ data_source.url }}
+          {% translate "обработка" %}: «<span lang="ru">{{ data_source.processor }}</span>».
+          {% if dataset_version %}{% translate "Версия" %} {{ dataset_version.code }}.{% endif %}
+          DOI: <a href="{{ data_source.doi }}">{{ data_source.doi }}</a>
         </p>
       </figure>
     </div>
@@ -98,7 +112,7 @@
     <section class="page-section" aria-labelledby="dataset-coverage">
       <div class="page-section__head">
         <h2 class="page-section__title" id="dataset-coverage">{% translate "Полнота рядов" %}</h2>
-        <p class="page-section__note">{% translate "Доля субъектов, по которым в ряду есть значения" %}</p>
+        <p class="page-section__note">{% translate "Все ряды каталога сгруппированы по доле субъектов, для которых есть хотя бы одно годовое значение." %}</p>
       </div>
       <ul class="coverage-bars">
         {% for bucket in coverage %}
@@ -117,31 +131,40 @@
       </ul>
       <p class="page-section__footnote">
         {% blocktranslate trimmed %}
-          Для рейтингов и инструментов анализа годятся ряды с покрытием не менее 80 %
-          субъектов и не менее десяти лет наблюдений; остальные открываются на своих страницах
-          с пометкой «ограниченно».
+          Для сравнения регионов нужно покрытие не менее 80 % субъектов. Для рядов основного
+          набора требуется не менее десяти лет наблюдений, для рядов внешних источников —
+          пять лет, для госдолга субъектов — три годовых среза.
         {% endblocktranslate %}
+        <a href="{% url 'content:methodology' %}#m-coverage">{% translate "Подробнее в методике" %}</a>
       </p>
     </section>
   {% endif %}
 
-  {% if quality_summary %}
+  {% if quality_checked_at %}
     <section class="page-section" id="quality" aria-labelledby="dataset-checks">
       <div class="page-section__head">
         <h2 class="page-section__title" id="dataset-checks">{% translate "Проверки при загрузке" %}</h2>
-        <p class="page-section__note">{% translate "Замечания последней загрузки данных по видам проверок" %}</p>
+        <p class="page-section__note">
+          {% blocktranslate trimmed with date=quality_checked_at|date:"d.m.Y" %}
+            Итог последней успешной полной сборки этого набора от {{ date }}.
+          {% endblocktranslate %}
+        </p>
       </div>
-      <ul class="check-list">
-        {% for item in quality_summary %}
-          <li class="check-list__row">
-            <span class="check-list__title">{{ item.title }}</span>
-            <span class="badge {% if item.severity == 'error' %}badge--negative{% elif item.severity == 'warning' %}badge--attention{% else %}badge--neutral{% endif %}">
-              {{ item.severity_title }}
-            </span>
-            <span class="check-list__count numeric">{{ item.count|ru_number:0 }}</span>
-          </li>
-        {% endfor %}
-      </ul>
+      {% if quality_summary %}
+        <ul class="check-list">
+          {% for item in quality_summary %}
+            <li class="check-list__row">
+              <span class="check-list__title">{{ item.title }}</span>
+              <span class="badge {% if item.severity == 'error' %}badge--negative{% elif item.severity == 'warning' %}badge--attention{% else %}badge--neutral{% endif %}">
+                {{ item.severity_title }}
+              </span>
+              <span class="check-list__count numeric">{{ item.count|ru_number:0 }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{% translate "По результатам проверок замечаний нет." %}</p>
+      {% endif %}
     </section>
   {% endif %}
 
@@ -155,11 +178,9 @@
         <dt>{% translate "Значения отстают от текущего года" %}</dt>
         <dd>
           {% blocktranslate trimmed %}
-            Набор обновляется по мере выхода новых версий, и сайт работает на последней из них.
-            Ряды, которые Росстат публикует в ежемесячном бюллетене и таблице ВРП, продолжаются
-            по ним после последнего года набора и сверяются с ним; с новой версией набора
-            граница сдвигается сама. Часть рядов, прежде всего демографических, Росстат
-            публиковать перестал.
+            Версия, указанная выше, используется в RegionLens. Ряды Росстата могут
+            продолжаться по ежемесячному бюллетеню или уточняться по таблице ВРП.
+            По части рядов, прежде всего демографических, регулярная публикация прекращена.
           {% endblocktranslate %}
           <a href="{% url 'catalog:sources' %}">{% translate "Какие ряды продолжаются и откуда" %}</a>
         </dd>
@@ -189,8 +210,8 @@
         <dd>
           {% blocktranslate trimmed %}
             Набор охватывает 85 субъектов Российской Федерации. Субъектов, принятых
-            в состав Российской Федерации в 2022 году, в источнике нет. Ряды по Республике Крым
-            и Севастополю начинаются с 2014 года.
+            в состав Российской Федерации в 2022 году, в источнике нет. Периоды рядов
+            по Республике Крым и Севастополю зависят от показателя.
           {% endblocktranslate %}
         </dd>
       </div>
@@ -198,9 +219,8 @@
         <dt>{% translate "Достоверность значений" %}</dt>
         <dd>
           {% blocktranslate trimmed %}
-            Источник не проверяет значения на правдоподобность. RegionLens проверяет их
-            согласованность при каждой загрузке данных; итог — в разделе «Проверки при
-            загрузке» выше.
+            При полной сборке склада RegionLens проверяет единицы измерения, расхождения
+            с итогами и пропуски внутри рядов. Эти проверки выявляют замечания к данным.
           {% endblocktranslate %}
         </dd>
       </div>

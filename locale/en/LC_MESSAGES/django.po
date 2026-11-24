@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 17:03+0000\n"
+"POT-Creation-Date: 2026-11-24 17:28+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1915,7 +1915,7 @@ msgstr "Relations between indicators"
 
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:29
 #: apps/analytics/templates/analytics/partials/_index_results.html:49
-#: apps/catalog/templates/catalog/dataset.html:38
+#: apps/catalog/templates/catalog/dataset.html:42
 #: apps/catalog/templates/catalog/territory_detail.html:263
 msgid "показателей"
 msgstr "indicators"
@@ -1945,7 +1945,7 @@ msgstr "significant after correction only"
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:68
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:69
 #: apps/analytics/templates/analytics/partials/_index_results.html:246
-#: apps/catalog/templates/catalog/sources.html:168
+#: apps/catalog/templates/catalog/sources.html:173
 msgid "Показатель"
 msgstr "Indicator"
 
@@ -2557,7 +2557,7 @@ msgid "Расхождения значений между выпусками и�
 msgstr "Differences in values between editions"
 
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:21
-#: apps/catalog/templates/catalog/dataset.html:42
+#: apps/catalog/templates/catalog/dataset.html:46
 msgid "рядов"
 msgstr "series"
 
@@ -2676,8 +2676,8 @@ msgstr "Territories"
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:160
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:324
 #: apps/catalog/templates/catalog/partials/_series_results.html:37
-#: apps/catalog/templates/catalog/sources.html:169
 #: apps/dashboard/templates/dashboard/release.html:56
+#: apps/userdata/templates/userdata/_dataset_exclusions.html:14
 msgid "Годы"
 msgstr "Years"
 
@@ -3143,7 +3143,7 @@ msgstr "The change in the measures over the period compares values computed unde
 
 #: apps/analytics/views/revisions.py:111
 #: apps/analytics/views/revisions.py:132
-#: apps/catalog/templates/catalog/dataset.html:30
+#: apps/catalog/templates/catalog/dataset.html:34
 #: apps/core/templates/core/about.html:167
 msgid "наблюдений"
 msgstr "observations"
@@ -3867,7 +3867,7 @@ msgstr "real decline of %(amount)s"
 msgid "нет ни одного основного показателя"
 msgstr "none of the key indicators"
 
-#: apps/catalog/passport.py:727
+#: apps/catalog/passport.py:729
 msgid "%(head)s и %(last)s"
 msgstr "%(head)s and %(last)s"
 
@@ -3915,11 +3915,11 @@ msgstr "%(change)s over %(years)s years"
 msgid "%(real)s за %(years)s лет (в рублях — %(nominal)s)"
 msgstr "%(real)s over %(years)s years (in roubles, %(nominal)s)"
 
-#: apps/catalog/passport.py:698
+#: apps/catalog/passport.py:700
 msgid "%(text)s; %(year)s год, расчёт RegionLens."
 msgstr "%(text)s; %(year)s, RegionLens calculation."
 
-#: apps/catalog/passport.py:718
+#: apps/catalog/passport.py:720
 msgid "%(title)s (%(place)s)"
 msgstr "%(title)s (%(place)s)"
 
@@ -3953,7 +3953,7 @@ msgstr "no %(years)s-year comparison: comparability break in %(year)s"
 
 #: apps/catalog/passport.py:443
 #: apps/catalog/passport.py:466
-#: apps/catalog/passport.py:694
+#: apps/catalog/passport.py:696
 msgid "%(own)s (по России — %(country)s)"
 msgstr "%(own)s (Russia: %(country)s)"
 
@@ -3979,15 +3979,15 @@ msgstr "Among the best"
 msgid "В числе худших"
 msgstr "Among the worst"
 
-#: apps/catalog/passport.py:671
+#: apps/catalog/passport.py:673
 msgid "На средний доход можно купить %(income)s фиксированного набора товаров и услуг, на среднюю зарплату — %(wage)s"
 msgstr "The average income buys %(income)s fixed baskets of goods and services, the average wage %(wage)s"
 
-#: apps/catalog/passport.py:684
+#: apps/catalog/passport.py:686
 msgid "На средний доход можно купить %(value)s фиксированного набора товаров и услуг"
 msgstr "The average income buys %(value)s fixed baskets of goods and services"
 
-#: apps/catalog/passport.py:688
+#: apps/catalog/passport.py:690
 msgid "На среднюю зарплату можно купить %(value)s фиксированного набора товаров и услуг"
 msgstr "The average wage buys %(value)s fixed baskets of goods and services"
 
@@ -3995,16 +3995,16 @@ msgstr "The average wage buys %(value)s fixed baskets of goods and services"
 msgid "Население"
 msgstr "Population"
 
-#: apps/catalog/passport.py:608
+#: apps/catalog/passport.py:610
 #: apps/catalog/templates/catalog/territory_detail.html:359
 msgid "Полнота данных"
 msgstr "Completeness of the data"
 
-#: apps/catalog/passport.py:676
+#: apps/catalog/passport.py:678
 msgid "%(own)s (по России — %(income)s и %(wage)s)"
 msgstr "%(own)s (Russia: %(income)s and %(wage)s)"
 
-#: apps/catalog/passport.py:609
+#: apps/catalog/passport.py:611
 msgid "по %(count)s из %(total)s основных показателей"
 msgstr "for %(count)s of %(total)s key indicators"
 
@@ -4139,157 +4139,184 @@ msgid "Значения собираются из выпусков источн�
 msgstr "Values are collected from the source’s releases: %(source)s."
 
 #: apps/catalog/templates/catalog/dataset.html:14
-#: apps/catalog/views/dataset.py:36
-#: apps/catalog/views/dataset.py:41
+#: apps/catalog/views/dataset.py:32
+#: apps/catalog/views/dataset.py:37
 #: apps/catalog/views/sources.py:33
 #: apps/core/navigation.py:212
 msgid "О наборе данных"
 msgstr "About the dataset"
 
 #: apps/catalog/templates/catalog/dataset.html:26
-msgid "Охват"
-msgstr "Coverage"
+msgid "Охват данных в RegionLens"
+msgstr "Data coverage in RegionLens"
 
-#: apps/catalog/templates/catalog/dataset.html:34
+#: apps/catalog/templates/catalog/dataset.html:28
+msgid "Наблюдения и период приведены по годовым данным. В число выпусков входят и помесячные публикации."
+msgstr "The observation counts and date range refer to annual data. The release count includes monthly publications."
+
+#: apps/catalog/templates/catalog/dataset.html:29
+#: apps/catalog/templates/catalog/sources.html:14
+#: apps/catalog/views/sources.py:34
+#: apps/catalog/views/sources.py:40
+#: apps/core/navigation.py:213
+msgid "Источники данных"
+msgstr "Data sources"
+
+#: apps/catalog/templates/catalog/dataset.html:38
 msgid "из них со значением"
 msgstr "of them with a value"
 
-#: apps/catalog/templates/catalog/dataset.html:46
+#: apps/catalog/templates/catalog/dataset.html:50
 msgid "разделов"
 msgstr "sections"
 
-#: apps/catalog/templates/catalog/dataset.html:50
-msgid "выпусков изданий"
-msgstr "editions of publications"
-
 #: apps/catalog/templates/catalog/dataset.html:54
+msgid "выпусков в складе"
+msgstr "releases in the warehouse"
+
+#: apps/catalog/templates/catalog/dataset.html:58
 #: apps/userdata/views.py:627
 msgid "период"
 msgstr "period"
 
-#: apps/catalog/templates/catalog/dataset.html:63
-#: apps/catalog/templates/catalog/partials/_indicator_month.html:108
-#: apps/core/citation.py:54
-#: apps/core/citation.py:59
-#: apps/core/templates/core/terms.html:83
-msgid "Источник"
-msgstr "Source"
-
 #: apps/catalog/templates/catalog/dataset.html:67
+#: apps/warehouse/etl/integrity.py:24
+msgid "Основной набор"
+msgstr "Core set"
+
+#: apps/catalog/templates/catalog/dataset.html:71
 msgid "Наименование"
 msgstr "Name"
 
-#: apps/catalog/templates/catalog/dataset.html:70
-msgid "Правообладатель"
-msgstr "Rights holder"
+#: apps/catalog/templates/catalog/dataset.html:74
+msgid "Издатель исходных данных"
+msgstr "Original data publisher"
 
-#: apps/catalog/templates/catalog/dataset.html:73
+#: apps/catalog/templates/catalog/dataset.html:77
 msgid "Обработка"
 msgstr "Processing"
 
-#: apps/catalog/templates/catalog/dataset.html:76
+#: apps/catalog/templates/catalog/dataset.html:80
 msgid "Лицензия"
 msgstr "Licence"
 
-#: apps/catalog/templates/catalog/dataset.html:79
-#: apps/catalog/templates/catalog/sources.html:38
+#: apps/catalog/templates/catalog/dataset.html:104
+#: apps/catalog/templates/catalog/dataset.html:83
 #: apps/dashboard/templates/dashboard/_candidate_report.html:18
 #: apps/dashboard/templates/dashboard/data.html:185
 #: apps/dashboard/templates/dashboard/data.html:86
 msgid "Версия"
 msgstr "Version"
 
-#: apps/catalog/templates/catalog/dataset.html:82
+#: apps/catalog/templates/catalog/dataset.html:87
+msgid "Годы в исходном файле"
+msgstr "Years covered by the source file"
+
+#: apps/catalog/templates/catalog/dataset.html:90
+msgid "Строк в исходном файле"
+msgstr "Rows in the source file"
+
+#: apps/catalog/templates/catalog/dataset.html:95
 #: apps/dashboard/templates/dashboard/content_confirm_delete.html:25
 #: apps/dashboard/templates/dashboard/release.html:28
 #: apps/dashboard/templates/dashboard/visits.html:162
 msgid "Адрес"
 msgstr "Address"
 
-#: apps/catalog/templates/catalog/dataset.html:87
+#: apps/catalog/templates/catalog/dataset.html:100
 #: apps/dashboard/templates/dashboard/dataset_version_form.html:29
 msgid "Ссылка для цитирования"
 msgstr "Citation reference"
 
-#: apps/catalog/templates/catalog/dataset.html:90
-#: apps/catalog/templates/catalog/sources.html:35
+#: apps/catalog/templates/catalog/dataset.html:103
+#: apps/catalog/templates/catalog/sources.html:34
 #: apps/core/citation.py:16
 #: apps/core/citation.py:25
 #: apps/core/templates/core/terms.html:107
 msgid "обработка"
 msgstr "processing"
 
-#: apps/catalog/templates/catalog/dataset.html:100
+#: apps/catalog/templates/catalog/dataset.html:114
 msgid "Полнота рядов"
 msgstr "Completeness of the series"
 
-#: apps/catalog/templates/catalog/dataset.html:101
-msgid "Доля субъектов, по которым в ряду есть значения"
-msgstr "Share of regions for which the series has values"
+#: apps/catalog/templates/catalog/dataset.html:115
+msgid "Все ряды каталога сгруппированы по доле субъектов, для которых есть хотя бы одно годовое значение."
+msgstr "All catalogue series are grouped by the share of regions with at least one annual value."
 
-#: apps/catalog/templates/catalog/dataset.html:131
+#: apps/catalog/templates/catalog/dataset.html:138
+#: apps/catalog/templates/catalog/sources.html:153
+#: apps/catalog/templates/catalog/sources.html:200
+msgid "Подробнее в методике"
+msgstr "More in the methodology"
+
+#: apps/catalog/templates/catalog/dataset.html:146
 msgid "Проверки при загрузке"
 msgstr "Load checks"
 
-#: apps/catalog/templates/catalog/dataset.html:132
-msgid "Замечания последней загрузки данных по видам проверок"
-msgstr "Findings of the latest data load, by check type"
+#: apps/catalog/templates/catalog/dataset.html:166
+msgid "По результатам проверок замечаний нет."
+msgstr "The checks found no issues."
 
-#: apps/catalog/templates/catalog/dataset.html:150
+#: apps/catalog/templates/catalog/dataset.html:173
 msgid "Известные ограничения"
 msgstr "Known limitations"
 
-#: apps/catalog/templates/catalog/dataset.html:155
+#: apps/catalog/templates/catalog/dataset.html:178
 msgid "Значения отстают от текущего года"
 msgstr "Values lag behind the current year"
 
-#: apps/catalog/templates/catalog/dataset.html:164
+#: apps/catalog/templates/catalog/dataset.html:185
 msgid "Какие ряды продолжаются и откуда"
 msgstr "Which series continue and from where"
 
-#: apps/catalog/templates/catalog/dataset.html:168
+#: apps/catalog/templates/catalog/dataset.html:189
 msgid "Пропуски закодированы числами"
 msgstr "Gaps are encoded by numbers"
 
-#: apps/catalog/templates/catalog/dataset.html:178
+#: apps/catalog/templates/catalog/dataset.html:199
 msgid "Единицы измерения различаются между выпусками"
 msgstr "Units of measurement differ between editions"
 
-#: apps/catalog/templates/catalog/dataset.html:188
+#: apps/catalog/templates/catalog/dataset.html:209
 msgid "Состав территорий"
 msgstr "Composition of the territories"
 
-#: apps/catalog/templates/catalog/dataset.html:198
+#: apps/catalog/templates/catalog/dataset.html:219
 msgid "Достоверность значений"
 msgstr "Reliability of the values"
 
 #: apps/catalog/templates/catalog/dataset.html:16
-msgid "Сборник Росстата «%(title)s» в обработке «%(processor)s»: что в нём есть, насколько полны ряды, какие проверки прошли данные и как на них ссылаться."
-msgstr "The Rosstat compendium “<span lang=\"ru\">%(title)s</span>” as processed by “<span lang=\"ru\">%(processor)s</span>”: what it contains, how complete the series are, which checks the data passed and how to cite them."
+msgid "«%(title)s» в обработке проекта «%(processor)s» — основной набор RegionLens. Ниже приведены сведения о нём и обо всех данных, доступных в приложении."
+msgstr "“%(title)s”, processed by “%(processor)s”, is the main dataset in RegionLens. This page describes the source dataset and the full collection available in the application."
 
-#: apps/catalog/templates/catalog/dataset.html:119
-msgid "Для рейтингов и инструментов анализа годятся ряды с покрытием не менее 80 %% субъектов и не менее десяти лет наблюдений; остальные открываются на своих страницах с пометкой «ограниченно»."
-msgstr "Rankings and analysis tools use series covering at least 80 %% of regions and at least ten years of observations; the rest open on their own pages marked “limited”."
+#: apps/catalog/templates/catalog/dataset.html:133
+msgid "Для сравнения регионов нужно покрытие не менее 80 %% субъектов. Для рядов основного набора требуется не менее десяти лет наблюдений, для рядов внешних источников — пять лет, для госдолга субъектов — три годовых среза."
+msgstr "Regional comparisons require data for at least 80%% of regions. Main dataset series need at least ten years of observations, external series need five, and regional government debt needs three annual snapshots."
 
-#: apps/catalog/templates/catalog/dataset.html:157
-msgid "Набор обновляется по мере выхода новых версий, и сайт работает на последней из них. Ряды, которые Росстат публикует в ежемесячном бюллетене и таблице ВРП, продолжаются по ним после последнего года набора и сверяются с ним; с новой версией набора граница сдвигается сама. Часть рядов, прежде всего демографических, Росстат публиковать перестал."
-msgstr "The dataset is updated as new versions appear, and the site runs on the latest one. Series that Rosstat publishes in its monthly bulletin and GRP table continue from them after the last year of the dataset and are checked against it; with a new version of the dataset the boundary moves by itself. Rosstat has stopped publishing some series, mostly demographic."
+#: apps/catalog/templates/catalog/dataset.html:148
+msgid "Итог последней успешной полной сборки этого набора от %(date)s."
+msgstr "Results of the latest successful full build for this dataset, completed on %(date)s."
 
-#: apps/catalog/templates/catalog/dataset.html:170
+#: apps/catalog/templates/catalog/dataset.html:180
+msgid "Версия, указанная выше, используется в RegionLens. Ряды Росстата могут продолжаться по ежемесячному бюллетеню или уточняться по таблице ВРП. По части рядов, прежде всего демографических, регулярная публикация прекращена."
+msgstr "RegionLens uses the version listed above. Rosstat’s monthly bulletin can extend some series, and its GRP table can revise values. Regular publication has stopped for some series, mainly demographic ones."
+
+#: apps/catalog/templates/catalog/dataset.html:191
 msgid "В исходных файлах отсутствие данных записано значениями −99999999 и −77777777. При загрузке они переведены в пропуски с сохранением причины: «нет данных» и «значение скрыто источником» — разные ситуации, и ни одна из них не равна нулю."
 msgstr "In the source files the absence of data is written as the values −99999999 and −77777777. On loading they were converted into gaps with the reason preserved: “no data” and “value withheld by the source” are different situations, and neither equals zero."
 
-#: apps/catalog/templates/catalog/dataset.html:180
+#: apps/catalog/templates/catalog/dataset.html:201
 msgid "Для страны в целом источник иногда объявляет укрупнённую единицу измерения. При загрузке такие значения приведены к единице измерения территорий, иначе итог по России оказался бы в тысячу раз меньше суммы регионов."
 msgstr "For the country as a whole the source sometimes declares an enlarged unit of measurement. On loading, such values were brought to the unit of the territories, otherwise the national total would come out a thousand times smaller than the sum of the regions."
 
-#: apps/catalog/templates/catalog/dataset.html:190
-msgid "Набор охватывает 85 субъектов Российской Федерации. Субъектов, принятых в состав Российской Федерации в 2022 году, в источнике нет. Ряды по Республике Крым и Севастополю начинаются с 2014 года."
-msgstr "The set covers 85 regions of the Russian Federation. The regions admitted to the Russian Federation in 2022 are not in the source. The series for the Republic of Crimea and Sevastopol begin in 2014."
+#: apps/catalog/templates/catalog/dataset.html:211
+msgid "Набор охватывает 85 субъектов Российской Федерации. Субъектов, принятых в состав Российской Федерации в 2022 году, в источнике нет. Периоды рядов по Республике Крым и Севастополю зависят от показателя."
+msgstr "The dataset covers 85 regions of Russia. The source excludes territories incorporated under Russian law in 2022. The years available for Crimea and Sevastopol vary by indicator."
 
-#: apps/catalog/templates/catalog/dataset.html:200
-msgid "Источник не проверяет значения на правдоподобность. RegionLens проверяет их согласованность при каждой загрузке данных; итог — в разделе «Проверки при загрузке» выше."
-msgstr "The source does not check values for plausibility. RegionLens checks their consistency at every data load; the summary is in the “Load checks” section above."
+#: apps/catalog/templates/catalog/dataset.html:221
+msgid "При полной сборке склада RegionLens проверяет единицы измерения, расхождения с итогами и пропуски внутри рядов. Эти проверки выявляют замечания к данным."
+msgstr "During a full warehouse build, RegionLens checks measurement units, differences from totals, and gaps within series. The results identify issues in the data."
 
 #: apps/catalog/templates/catalog/indicator_list.html:17
 #: apps/catalog/views/catalog.py:132
@@ -4464,6 +4491,14 @@ msgstr "Monthly figures for Russia"
 #: apps/catalog/templates/catalog/partials/_indicator_month.html:93
 msgid "Дата"
 msgstr "Date"
+
+#: apps/catalog/templates/catalog/partials/_indicator_month.html:108
+#: apps/core/citation.py:54
+#: apps/core/citation.py:59
+#: apps/core/templates/core/terms.html:83
+#: apps/dashboard/templates/dashboard/etl_run.html:120
+msgid "Источник"
+msgstr "Source"
 
 #: apps/catalog/templates/catalog/partials/_indicator_month.html:22
 msgid "Россия по месяцам, %(first)s–%(last)s"
@@ -5062,145 +5097,130 @@ msgstr "Region card"
 msgid "%(name)s: значение по России, регионы с наибольшими и наименьшими значениями, карта по годам, динамика, разрывы сопоставимости и пересмотры."
 msgstr "%(name)s: the value for Russia, the regions with the highest and lowest values, the map by year, dynamics, comparability breaks and revisions."
 
-#: apps/catalog/templates/catalog/sources.html:14
-#: apps/catalog/views/sources.py:34
-#: apps/catalog/views/sources.py:40
-#: apps/core/navigation.py:213
-#: apps/core/templates/core/about.html:122
-msgid "Источники данных"
-msgstr "Data sources"
-
-#: apps/catalog/templates/catalog/sources.html:28
+#: apps/catalog/templates/catalog/sources.html:27
 msgid "Издания"
 msgstr "Publications"
 
-#: apps/catalog/templates/catalog/sources.html:34
-#: apps/catalog/templates/catalog/sources.html:50
+#: apps/catalog/templates/catalog/sources.html:33
+#: apps/catalog/templates/catalog/sources.html:47
 #: apps/core/templates/core/terms.html:84
 msgid "Издатель"
 msgstr "Publisher"
 
-#: apps/catalog/templates/catalog/sources.html:36
-#: apps/catalog/templates/catalog/sources.html:52
+#: apps/catalog/templates/catalog/sources.html:35
+#: apps/catalog/templates/catalog/sources.html:49
 #: apps/core/templates/core/terms.html:85
 msgid "Условия"
 msgstr "Terms"
 
-#: apps/catalog/templates/catalog/sources.html:40
-#: apps/dashboard/templates/dashboard/data.html:190
-#: apps/dashboard/templates/dashboard/data.html:245
-#: apps/dashboard/templates/dashboard/etl_run.html:58
-#: apps/dashboard/templates/dashboard/sources.html:192
-msgid "Состояние"
-msgstr "Status"
+#: apps/catalog/templates/catalog/sources.html:37
+msgid "Версия в RegionLens"
+msgstr "Version used in RegionLens"
 
-#: apps/catalog/templates/catalog/sources.html:41
-msgid "выпуск завершён в 2025 году"
-msgstr "publication ended in 2025"
+#: apps/catalog/templates/catalog/sources.html:51
+msgid "Последний разобранный выпуск"
+msgstr "Latest processed release"
 
-#: apps/catalog/templates/catalog/sources.html:54
-#: apps/dashboard/templates/dashboard/sources.html:29
-msgid "Последний выпуск"
-msgstr "Latest release"
-
-#: apps/catalog/templates/catalog/sources.html:59
+#: apps/catalog/templates/catalog/sources.html:56
 msgid "ещё не получен"
 msgstr "not received yet"
 
-#: apps/catalog/templates/catalog/sources.html:62
-#: apps/userdata/views.py:48
-msgid "Проверка"
-msgstr "Check"
+#: apps/catalog/templates/catalog/sources.html:59
+msgid "Последняя проверка сборщиком"
+msgstr "Last collection check"
 
-#: apps/catalog/templates/catalog/sources.html:79
-msgid "Какие ряды продолжаются"
-msgstr "Which series continue"
+#: apps/catalog/templates/catalog/sources.html:64
+msgid "ошибка проверки"
+msgstr "check failed"
 
-#: apps/catalog/templates/catalog/sources.html:81
-msgid "Годы после набора, способ получения годового значения и совпадение с набором за общие годы"
-msgstr "Years after the dataset, how the annual value is obtained and how it matches the dataset over shared years"
+#: apps/catalog/templates/catalog/sources.html:72
+msgid "Свод ФНС по Санкт-Петербургу за 2025 год (ZIP)"
+msgstr "Federal Tax Service summary for Saint Petersburg, 2025 (ZIP)"
 
-#: apps/catalog/templates/catalog/sources.html:92
+#: apps/catalog/templates/catalog/sources.html:84
+msgid "Продолжение и уточнение рядов Росстата"
+msgstr "Extensions and revisions to Rosstat series"
+
+#: apps/catalog/templates/catalog/sources.html:86
+msgid "Годы из издания, способ получения годового значения и результат сверки с основным набором"
+msgstr "Years taken from each publication, how annual figures are obtained, and how they compare with the main dataset"
+
+#: apps/catalog/templates/catalog/sources.html:97
 msgid "Годы из издания"
 msgstr "Years from the publication"
 
-#: apps/catalog/templates/catalog/sources.html:93
+#: apps/catalog/templates/catalog/sources.html:98
 msgid "Сшивка с набором"
 msgstr "Splice with the dataset"
 
-#: apps/catalog/templates/catalog/sources.html:112
+#: apps/catalog/templates/catalog/sources.html:117
 msgid "все годы"
 msgstr "all years"
 
-#: apps/catalog/templates/catalog/sources.html:119
+#: apps/catalog/templates/catalog/sources.html:124
 msgid "новая редакция"
 msgstr "new edition"
 
-#: apps/catalog/templates/catalog/sources.html:121
+#: apps/catalog/templates/catalog/sources.html:126
 #: apps/dashboard/templates/dashboard/sources.html:143
 msgid "условная"
 msgstr "conditional"
 
-#: apps/catalog/templates/catalog/sources.html:123
+#: apps/catalog/templates/catalog/sources.html:128
 #: apps/dashboard/templates/dashboard/sources.html:147
 msgid "полная"
 msgstr "full"
 
-#: apps/catalog/templates/catalog/sources.html:148
-#: apps/catalog/templates/catalog/sources.html:195
-msgid "Подробнее в методике"
-msgstr "More in the methodology"
-
-#: apps/catalog/templates/catalog/sources.html:156
+#: apps/catalog/templates/catalog/sources.html:161
 msgid "Ряды из внешних источников"
 msgstr "Series from external sources"
 
-#: apps/catalog/templates/catalog/sources.html:158
+#: apps/catalog/templates/catalog/sources.html:163
 msgid "Периоды наблюдений и способы расчёта годовых значений"
 msgstr "Coverage periods and how annual figures are calculated"
 
-#: apps/catalog/templates/catalog/sources.html:170
-msgid "Последние данные"
-msgstr "Latest data"
+#: apps/catalog/templates/catalog/sources.html:174
+msgid "Период годовых данных"
+msgstr "Years with annual data"
 
-#: apps/catalog/templates/catalog/sources.html:199
+#: apps/catalog/templates/catalog/sources.html:175
+msgid "Последний период наблюдений"
+msgstr "Latest observation period"
+
+#: apps/catalog/templates/catalog/sources.html:204
 msgid "Методика расчёта НДФЛ и госдолга"
 msgstr "Methodology for personal income tax and government debt"
 
-#: apps/catalog/templates/catalog/sources.html:208
 #: apps/catalog/templates/catalog/sources.html:213
+#: apps/catalog/templates/catalog/sources.html:218
 msgid "Какие ряды прекращены"
 msgstr "Which series are discontinued"
 
-#: apps/catalog/templates/catalog/sources.html:209
+#: apps/catalog/templates/catalog/sources.html:214
 msgid "Росстат перестал публиковать их по субъектам; новых значений не будет"
 msgstr "Rosstat stopped publishing them by region; there will be no new values"
 
-#: apps/catalog/templates/catalog/sources.html:217
+#: apps/catalog/templates/catalog/sources.html:222
 msgid "Прекращён"
 msgstr "Discontinued"
 
-#: apps/catalog/templates/catalog/sources.html:218
+#: apps/catalog/templates/catalog/sources.html:223
 msgid "Что известно"
 msgstr "What is known"
 
 #: apps/catalog/templates/catalog/sources.html:16
-msgid "Основа — набор «%(title)s», собранный из сборников Росстата; сайт работает на его последней версии. Ряды, которые Росстат публикует и после последнего года набора, продолжаются по другим его изданиям: они собираются автоматически, сверяются с набором за общие годы и хранятся в архиве в том виде, в каком получены. Ипотека, кредиты и малый бизнес — ряды по данным Банка России и ФНС, помесячно."
-msgstr "The basis is the dataset “<span lang=\"ru\">%(title)s</span>” compiled from Rosstat compendiums; the site runs on its latest version. Series that Rosstat keeps publishing after the last year of the dataset continue from its other publications: they are collected automatically, checked against the dataset for the years they share and archived exactly as received. Mortgages, loans and small business are series built from Bank of Russia and Federal Tax Service data, by month."
+msgid "Основной набор «%(title)s» собран из изданий Росстата. Бюллетень Росстата продолжает часть рядов, а таблица ВРП уточняет их значения. Банк России, ФНС и Минфин дают отдельные ряды. В карточках указан результат сбора. Даты наблюдений, доступных в RegionLens, приведены в таблицах ниже."
+msgstr "The main dataset, “%(title)s”, is compiled from Rosstat publications. Rosstat’s bulletin extends some series, and its GRP table revises values. The Bank of Russia, the Federal Tax Service and the Ministry of Finance provide additional series. The cards show the collection status, and the tables below show the observation periods available in RegionLens."
 
-#: apps/catalog/templates/catalog/sources.html:65
-msgid "последняя — %(date)s"
-msgstr "latest — %(date)s"
-
-#: apps/catalog/templates/catalog/sources.html:127
+#: apps/catalog/templates/catalog/sources.html:132
 msgid "совпадает с набором у %(share)s %% пар «регион × год» за %(first)s–%(last)s"
 msgstr "matches the dataset for %(share)s%% of region-year pairs in %(first)s–%(last)s"
 
-#: apps/catalog/templates/catalog/sources.html:141
+#: apps/catalog/templates/catalog/sources.html:146
 msgid "Полная сшивка — значения издания за общие годы совпадают с набором в пределах допуска не меньше чем у 90 %% пар «регион × год». Условная — ряд продолжается, но уровни до и после стыка несопоставимы: на стыке стоит разрыв, и изменение через него не считается. Новая редакция — издание заменяет значения набора как более поздняя публикация того же ряда. Значения последнего года — предварительные."
 msgstr "A full splice means the publication’s values for the shared years match the dataset within the tolerance for at least 90%% of region-year pairs. A conditional one means the series continues but levels before and after the junction are not comparable: a break stands at the junction, and change across it is not computed. A new edition means the publication replaces the dataset’s values as a later publication of the same series. Values of the latest year are preliminary."
 
-#: apps/catalog/templates/catalog/sources.html:189
+#: apps/catalog/templates/catalog/sources.html:194
 msgid "Кредиты и показатели реестра МСП на жителя делятся на численность, по которой Росстат считает ВРП на душу; после последнего опубликованного года численность не меняется. Значение по России у реестра МСП — сумма 85 субъектов: в итог ФНС входят и субъекты, которых нет в справочнике проекта."
 msgstr "Per-resident lending and SME register figures use the population Rosstat uses for GRP per capita. The latest available population is carried forward. The figure for Russia in the SME register sums the 85 regions in the directory. The Federal Tax Service publishes a total with wider coverage."
 
@@ -5591,7 +5611,7 @@ msgstr "How Rosstat refined the values from edition to edition"
 msgid "Середина регионов"
 msgstr "Middle of the regions"
 
-#: apps/catalog/views/sources.py:98
+#: apps/catalog/views/sources.py:124
 msgid "за %(year)s год"
 msgstr "for %(year)s"
 
@@ -6145,7 +6165,7 @@ msgid "Веб-приложение для анализа и визуализац
 msgstr "A web application for the analysis and visualisation of socio-economic indicators of the regions of the Russian Federation"
 
 #: apps/core/context_processors.py:18
-#: apps/core/structured_data.py:118
+#: apps/core/structured_data.py:117
 msgid "Росстат"
 msgstr "Rosstat"
 
@@ -6302,18 +6322,18 @@ msgid "%(year)s: %(what)s"
 msgstr "%(year)s: %(what)s"
 
 #: apps/core/structured_data.py:98
-msgid "Социально-экономические показатели субъектов Российской Федерации по данным Росстата, Банка России и ФНС России: значения по годам, пропуски, разрывы сопоставимости и пересмотры официальных оценок между выпусками."
-msgstr "Socio-economic indicators of the regions of the Russian Federation from Rosstat, Bank of Russia and Federal Tax Service data: values by year, gaps, breaks in comparability and revisions of official estimates between releases."
+msgid "Годовые социально-экономические показатели субъектов Российской Федерации из сборников Росстата в обработке проекта «Если быть точным»."
+msgstr "Annual socio-economic indicators for Russian regions from Rosstat statistical collections, processed by To Be Precise."
 
-#: apps/core/structured_data.py:116
+#: apps/core/structured_data.py:115
 msgid "регионы России"
 msgstr "regions of Russia"
 
-#: apps/core/structured_data.py:117
+#: apps/core/structured_data.py:116
 msgid "социально-экономические показатели"
 msgstr "socio-economic indicators"
 
-#: apps/core/structured_data.py:119
+#: apps/core/structured_data.py:118
 msgid "официальная статистика"
 msgstr "official statistics"
 
@@ -6322,7 +6342,7 @@ msgstr "official statistics"
 msgid "Описание программного интерфейса"
 msgstr "API description"
 
-#: apps/core/structured_data.py:131
+#: apps/core/structured_data.py:130
 msgid "Значения показателя по субъектам Российской Федерации по годам: динамика, распределение, полнота наблюдений и пересмотры значений между выпусками."
 msgstr "Values of the indicator across the regions of the Russian Federation by year: trends, distribution, completeness of observations and revisions between releases."
 
@@ -6330,7 +6350,7 @@ msgstr "Values of the indicator across the regions of the Russian Federation by 
 msgid "Наблюдения через программный интерфейс"
 msgstr "Observations via the API"
 
-#: apps/core/structured_data.py:104
+#: apps/core/structured_data.py:103
 msgid "Наблюдений в наборе"
 msgstr "Observations in the dataset"
 
@@ -7934,6 +7954,14 @@ msgstr "Period"
 msgid "Загрузок"
 msgstr "Downloads"
 
+#: apps/dashboard/templates/dashboard/data.html:190
+#: apps/dashboard/templates/dashboard/data.html:245
+#: apps/dashboard/templates/dashboard/etl_run.html:58
+#: apps/dashboard/templates/dashboard/sources.html:192
+#: apps/dashboard/templates/dashboard/ticket_list.html:41
+msgid "Состояние"
+msgstr "Status"
+
 #: apps/dashboard/templates/dashboard/data.html:209
 #: apps/dashboard/templates/dashboard/user_list.html:89
 msgid "действует"
@@ -8357,6 +8385,10 @@ msgstr "Records in total: %(total)s."
 #: apps/dashboard/templates/dashboard/sources.html:28
 msgid "Последняя проверка"
 msgstr "Last check"
+
+#: apps/dashboard/templates/dashboard/sources.html:29
+msgid "Последний выпуск"
+msgstr "Latest release"
 
 #: apps/dashboard/templates/dashboard/sources.html:42
 msgid "страница"
@@ -15189,6 +15221,10 @@ msgstr "Regions in columns, years in rows."
 msgid "Регионы в таблице не найдены."
 msgstr "No regions were found in the table."
 
+#: apps/userdata/views.py:48
+msgid "Проверка"
+msgstr "Check"
+
 #: apps/userdata/views.py:625
 msgid "код региона"
 msgstr "region code"
@@ -15244,10 +15280,6 @@ msgstr "The pasted text has no new rows."
 #: apps/userdata/views.py:249
 msgid "Строк добавлено: %(count)s."
 msgstr "Rows added: %(count)s."
-
-#: apps/warehouse/etl/integrity.py:24
-msgid "Основной набор"
-msgstr "Core set"
 
 #: apps/warehouse/etl/integrity.py:25
 msgid "Пересчёт в реальное выражение"
@@ -15988,17 +16020,11 @@ msgstr "The map will appear once the administrator loads the territory reference
 
 # --- Устаревшие переводы: строк с такими идентификаторами в коде нет ---
 
-#~ msgid "%(total)s рядов: сборник Росстата, ряды Банка России и ФНС. %(ready)s из них пригодны для сравнения регионов: покрывают не менее 80 %% субъектов и не менее десяти лет."
-#~ msgstr "%(total)s series: the Rosstat compendium and series from the Bank of Russia and the Federal Tax Service. %(ready)s of them are fit for comparing regions: they cover at least 80 %% of regions and at least ten years."
+#~ msgid "Набор охватывает 85 субъектов Российской Федерации. Субъектов, принятых в состав Российской Федерации в 2022 году, в источнике нет. Ряды по Республике Крым и Севастополю начинаются с 2014 года."
+#~ msgstr "The set covers 85 regions of the Russian Federation. The regions admitted to the Russian Federation in 2022 are not in the source. The series for the Republic of Crimea and Sevastopol begin in 2014."
 
-#~ msgid "Ряды Банка России и ФНС"
-#~ msgstr "Bank of Russia and Federal Tax Service series"
+#~ msgid "Какие ряды продолжаются"
+#~ msgstr "Which series continue"
 
-#~ msgid "Годовое значение строится из месяцев; последний месяц — в «Что сейчас» паспорта и на странице показателя"
-#~ msgstr "Annual values are built from months; the latest month is in the region profile’s “What now” and on the indicator page"
-
-#~ msgid "Ряды на жителя делятся на среднегодовую численность населения, по которой Росстат считает ВРП на душу; после последнего опубликованного года численность не меняется. Значение по России у реестра МСП — сумма 85 субъектов: в итог ФНС входят и субъекты, которых нет в справочнике проекта."
-#~ msgstr "Per-resident series are divided by the average annual population Rosstat uses for GRP per capita; after the last published year the population is held constant. The SME register value for Russia is the sum of 85 regions: the Service’s total also includes regions that are not in the project’s reference list."
-
-#~ msgid "Динамика на фоне округа и страны"
-#~ msgstr "Dynamics against the district and the country"
+#~ msgid "Годы после набора, способ получения годового значения и совпадение с набором за общие годы"
+#~ msgstr "Years after the dataset, how the annual value is obtained and how it matches the dataset over shared years"

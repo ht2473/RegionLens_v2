@@ -11,11 +11,13 @@ from typing import Any
 import pytest
 from django.test import Client
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
 from apps.api.docs import rate_in_words
+from apps.catalog.models import DatasetVersion
 from apps.catalog.views.catalog import headcount
 from apps.catalog.views.dataset import _coverage_bars
+from apps.warehouse.models import DataQualityCheck, EtlRun
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 
@@ -54,6 +56,46 @@ class TestCoverageBars:
         assert bars[-1]["share_text"].replace(NBSP, " ") == "< 0,1"
         # Исходные строки не меняются: выборка склада лежит в кэше.
         assert "share" not in rows[0]
+
+
+class TestDatasetPage:
+    """Характеристики исходного файла, охват склада и итог сборки."""
+
+    def test_source_file_and_catalog_have_separate_counts(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        source_rows = 123_456
+        DatasetVersion.objects.filter(is_current=True).update(observation_count=source_rows)
+        response = client.get(reverse("catalog:dataset"))
+        context = response.context
+        version = context["dataset_version"]
+
+        assert (
+            sum(bucket["series_count"] for bucket in context["coverage"])
+            == context["summary"]["series"]
+        )
+        assert version.observation_count == source_rows
+        assert context["summary"]["observations"] != source_rows
+        assert str(source_rows) in context["structured_data"]["description"]
+        assert b"10.48612/tochno/regions_collection" in response.content
+
+    def test_quality_uses_successful_full_build_even_without_findings(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        version = DatasetVersion.objects.get(is_current=True)
+        finished_at = timezone.now()
+        EtlRun.objects.create(
+            dataset_version=version, status=EtlRun.Status.SUCCESS, finished_at=finished_at
+        )
+        failed = EtlRun.objects.create(
+            dataset_version=version, status=EtlRun.Status.FAILED, finished_at=timezone.now()
+        )
+        DataQualityCheck.objects.create(run=failed, check_type=DataQualityCheck.CheckType.GAP)
+
+        response = client.get(reverse("catalog:dataset"))
+        assert response.context["quality_checked_at"] == finished_at
+        assert response.context["quality_summary"] == []
+        assert "По результатам проверок замечаний нет." in response.text
 
 
 class TestRegionList:

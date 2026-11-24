@@ -84,21 +84,22 @@ def observations_by_year() -> list[dict[str, Any]]:
     )
 
 
-@by_generation("coverage_distribution")
+@by_generation("catalog_coverage_distribution")
 def coverage_distribution() -> list[dict[str, Any]]:
     """Получить распределение рядов по доле охваченных субъектов — кодами полос, без подписей."""
     rows = fetch_dicts(
         """
         SELECT
             CASE
-                WHEN region_coverage >= 0.99 THEN 'full'
+                WHEN region_coverage >= 1.0  THEN 'full'
                 WHEN region_coverage >= 0.8  THEN 'high'
                 WHEN region_coverage >= 0.5  THEN 'medium'
                 WHEN region_coverage > 0     THEN 'low'
                 ELSE 'none'
             END AS bucket_code,
             count(*) AS series_count
-        FROM mart_series_coverage
+        FROM dim_series
+        LEFT JOIN mart_series_coverage USING (series_key)
         GROUP BY 1
         ORDER BY series_count DESC
         """

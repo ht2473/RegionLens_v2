@@ -45,6 +45,7 @@ def project_metadata(request: HttpRequest) -> dict[str, Any]:  # noqa: ARG001
             "origin": gettext(settings.DATA_SOURCE_ORIGIN),
             "processor": settings.DATA_SOURCE_PROCESSOR,
             "url": settings.DATA_SOURCE_URL,
+            "doi": settings.DATA_SOURCE_DOI,
             "license": settings.DATA_SOURCE_LICENSE,
             "version": SimpleLazyObject(_dataset_version),
         },
