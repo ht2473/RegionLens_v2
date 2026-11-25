@@ -68,6 +68,14 @@ class Ticket(PublicIdentifierModel, TimeStampedModel):
         verbose_name="автор",
         help_text="Пусто, если обращение оставлено без входа в систему",
     )
+    previous_ticket = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        related_name="follow_ups",
+        null=True,
+        blank=True,
+        verbose_name="предыдущее обращение",
+    )
     contact_name = models.CharField("имя отправителя", max_length=180)
     contact_email = models.EmailField("адрес для ответа", max_length=254, db_index=True)
 

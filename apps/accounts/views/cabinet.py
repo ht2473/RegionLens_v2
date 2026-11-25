@@ -8,13 +8,16 @@ from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from django.contrib import messages
-from django.db.models import F, QuerySet
+from django.db.models import QuerySet
+from django.db.models.functions import Coalesce
 from django.forms import ModelForm
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView, UpdateView
+
+from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 
 from ..cabinet import CabinetViewMixin, settings_url
 from ..forms import ProfileForm
@@ -54,47 +57,62 @@ class CabinetOverviewView(CabinetViewMixin, TemplateView):
             context["region_choices"] = region_choices()
 
         since = self._updates_since(user)
-        context["news"] = news_rows(saved_updates(user, since))
+        try:
+            context["news"] = news_rows(saved_updates(user, since))
+        except WarehouseNotBuiltError:
+            context["news_unavailable"] = True
+        else:
+            self._mark_updates_seen(user, since)
         context["has_marks"] = favorites(user).exists()
         context["updates_since"] = since
 
         # Последние виды, исследования и таблицы — по времени последнего обращения.
-        views = list(
-            saved_queries(user).order_by(F("last_opened_at").desc(nulls_last=True), "-updated_at")[
-                :CONTINUE_TILES
-            ]
-        )
+        recent = Coalesce("last_opened_at", "updated_at").desc()
+        views = list(saved_queries(user).order_by(recent, "-pk")[:CONTINUE_TILES])
         tables = list(
-            user.datasets.select_related("current_version").order_by("-updated_at")[:CONTINUE_TILES]
+            user.datasets.select_related("current_version").order_by(recent, "-pk")[:CONTINUE_TILES]
         )
-        studies = list(user.studies.order_by("-updated_at")[:CONTINUE_TILES])
+        studies = list(user.studies.order_by(recent, "-pk")[:CONTINUE_TILES])
         candidates: list[tuple[datetime, Callable[[], Tile]]] = [
             *(
                 (query.last_opened_at or query.updated_at, partial(query_tile, query))
                 for query in views
             ),
-            *((study.updated_at, partial(study_tile, study)) for study in studies),
-            *((table.updated_at, partial(dataset_tile, table)) for table in tables),
+            *(
+                (study.last_opened_at or study.updated_at, partial(study_tile, study))
+                for study in studies
+            ),
+            *(
+                (table.last_opened_at or table.updated_at, partial(dataset_tile, table))
+                for table in tables
+            ),
         ]
         candidates.sort(key=lambda item: item[0], reverse=True)
         context["continue_tiles"] = [build() for _moment, build in candidates[:CONTINUE_TILES]]
+        context["has_studies"] = bool(studies)
+        context["has_tables"] = bool(tables)
         context["panel_needs_code"] = user.has_panel_access and not user.two_factor_enabled
+        if user.has_panel_access:
+            from apps.dashboard.navigation import visible_sections
+
+            context["panel_shortcuts"] = [
+                section
+                for section in visible_sections(user)
+                if section.code in {"users", "data", "sources", "tickets", "content"}
+            ]
         return context
 
     def _updates_since(self, user: User) -> datetime:
-        """
-        Граница нового: прошлый визит; впервые в сеансе — запомнить её и сдвинуть отметку.
+        """Взять границу нового на время сеанса."""
+        stored = self.request.session.get(UPDATES_SINCE_SESSION_KEY)
+        return datetime.fromisoformat(stored) if stored else user.updates_seen_at or user.created_at
 
-        До первого визита границей служит регистрация: выпуски до неё новыми не считаются.
-        """
+    def _mark_updates_seen(self, user: User, since: datetime) -> None:
+        """Сдвинуть отметку при первом успешном чтении в сеансе."""
         session = self.request.session
-        stored = session.get(UPDATES_SINCE_SESSION_KEY)
-        if stored:
-            return datetime.fromisoformat(stored)
-        since = user.updates_seen_at or user.created_at
-        session[UPDATES_SINCE_SESSION_KEY] = since.isoformat()
-        User.objects.filter(pk=user.pk).update(updates_seen_at=timezone.now())
-        return since
+        if UPDATES_SINCE_SESSION_KEY not in session:
+            session[UPDATES_SINCE_SESSION_KEY] = since.isoformat()
+            User.objects.filter(pk=user.pk).update(updates_seen_at=timezone.now())
 
 
 class ProfileView(SettingsContextMixin, UpdateView):

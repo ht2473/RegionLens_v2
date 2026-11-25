@@ -24,6 +24,12 @@
   <div class="feedback-layout">
 
     <section class="form-sheet" aria-label="{% translate 'Обращение' %}">
+      {% if previous_ticket %}
+        <p class="cabinet-block__lead">
+          {% translate "В продолжение обращения" %}
+          <a href="{{ previous_ticket.cabinet_url }}">№ {{ previous_ticket.pk }} · {{ previous_ticket.subject }}</a>
+        </p>
+      {% endif %}
       <form method="post" class="stack" novalidate>
         {% csrf_token %}
         <input type="hidden" name="page_url" value="{{ source_page }}">

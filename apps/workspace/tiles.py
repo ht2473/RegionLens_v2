@@ -172,19 +172,27 @@ def study_tile(study: Any) -> Tile:
         title=study.title,
         url=reverse("userdata:study", args=[study.public_id]),
         thumb=thumb,
-        moment=study.updated_at,
+        moment=study.last_opened_at or study.updated_at,
         subtitle=gettext("карточек и заметок: %(count)s") % {"count": len(blocks)},
-        meta=gettext("изменено %(date)s") % {"date": _date(study.updated_at)},
+        meta=(
+            gettext("открыто %(date)s") % {"date": _date(study.last_opened_at)}
+            if study.last_opened_at
+            else gettext("изменено %(date)s") % {"date": _date(study.updated_at)}
+        ),
     )
 
 
 def dataset_tile(dataset: Any) -> Tile:
     """Плитка своей таблицы: миниатюра — картограмма первого ряда."""
+    from apps.userdata.pages import continue_url
     from apps.warehouse.routing import USER_PREFIX
 
     version = dataset.current_version
-    first = version.series.order_by("order").first() if version is not None else None
     built = version is not None and version.state == "built"
+    first = version.series.order_by("order").first() if built else None
+    url = reverse("userdata:dataset", args=[dataset.public_id])
+    if version is not None and not built:
+        url = continue_url(dataset, version)
     thumb = (
         series_thumb(f"{USER_PREFIX}{dataset.code}:{first.code}", "table")
         if built and first is not None
@@ -200,9 +208,13 @@ def dataset_tile(dataset: Any) -> Tile:
         kind_label=gettext("Своя таблица"),
         icon="table",
         title=dataset.title,
-        url=reverse("userdata:dataset", args=[dataset.public_id]),
+        url=url,
         thumb=thumb,
-        moment=dataset.updated_at,
+        moment=dataset.last_opened_at or dataset.updated_at,
         subtitle=subtitle,
-        meta=gettext("изменена %(date)s") % {"date": _date(dataset.updated_at)},
+        meta=(
+            gettext("открыта %(date)s") % {"date": _date(dataset.last_opened_at)}
+            if dataset.last_opened_at
+            else gettext("изменена %(date)s") % {"date": _date(dataset.updated_at)}
+        ),
     )

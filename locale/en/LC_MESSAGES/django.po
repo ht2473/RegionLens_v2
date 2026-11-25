@@ -16073,3 +16073,60 @@ msgstr "No data is available for %(year)s. Change over this period cannot be cal
 
 msgid "Число выбывших не найдено. Миграционный прирост показывает разницу между прибывшими и выбывшими."
 msgstr "The number of people who moved away was not found. Net migration measures the difference between arrivals and departures."
+
+msgid "Панель управления: глоссарий и методика, ответы на обращения, журнал поиска и статистика посещений."
+msgstr "Control panel access includes the glossary, methodology, support replies, search logs and visit statistics."
+
+msgid "Сохранённые виды и отметки"
+msgstr "Saved views and bookmarks"
+
+msgid "Исследования"
+msgstr "Studies"
+
+msgid "Работа в панели"
+msgstr "Control panel shortcuts"
+
+msgid "Обновления временно недоступны. Попробуйте открыть кабинет позже."
+msgstr "Updates are temporarily unavailable. Check your account again later."
+
+msgid "Предыдущее обращение"
+msgstr "Previous ticket"
+
+msgid "На обращение можно ответить один раз. Ответ уйдёт письмом. Если автор отправил обращение из учётной записи, он увидит ответ в кабинете и сможет отправить уточнение."
+msgstr "Each ticket gets one reply by email. Signed-in users can also read it in their account and send a follow-up linked to the original ticket."
+
+msgid "В продолжение обращения"
+msgstr "Following up on"
+
+msgid "Уточнить по этому обращению"
+msgstr "Send a follow-up"
+
+msgid "Уточнение к обращению № %(number)s"
+msgstr "Follow-up to ticket #%(number)s"
+
+msgid "Сначала недавние"
+msgstr "Newest first"
+
+msgid "По названию"
+msgstr "By title"
+
+msgid "Поиск в сохранённом"
+msgstr "Search saved items"
+
+msgid "Название или пометка"
+msgstr "Title or note"
+
+msgid "Страницы сохранённого"
+msgstr "Saved item pages"
+
+msgid "По выбранным условиям ничего не найдено."
+msgstr "No saved items match your filters."
+
+msgid "Показать всё сохранённое"
+msgstr "Show all saved items"
+
+msgid "открыто %(date)s"
+msgstr "opened %(date)s"
+
+msgid "открыта %(date)s"
+msgstr "opened %(date)s"

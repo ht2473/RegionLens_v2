@@ -13,6 +13,7 @@ from django.views.generic import FormView, TemplateView, View
 
 from apps.core.navigation import Crumb
 from apps.core.throttle import allow_key, used
+from apps.core.utils.redirects import is_local_path
 from apps.core.views import BreadcrumbMixin
 
 from .. import security, totp
@@ -166,8 +167,11 @@ class TwoFactorSetupView(CabinetViewMixin, FormView):
             )
             return self.form_invalid(form)
         codes = security.enable_two_factor(self.request, self.current_user, secret, step)
+        target = self.request.session.pop(security.PANEL_AFTER_SETUP_KEY, "")
+        if not self.current_user.has_panel_access or not is_local_path(self.request, target):
+            target = ""
         messages.success(self.request, _("Вход с кодом включён"))
-        return _show_codes(self.request, self, codes)
+        return _show_codes(self.request, self, codes, next_url=target)
 
 
 class TwoFactorDisableView(SettingsContextMixin, FormView):
@@ -238,8 +242,12 @@ class RecoveryCodesView(SettingsContextMixin, FormView):
         return _show_codes(self.request, self, codes)
 
 
-def _show_codes(request: HttpRequest, view: CabinetViewMixin, codes: list[str]) -> HttpResponse:
+def _show_codes(
+    request: HttpRequest, view: CabinetViewMixin, codes: list[str], *, next_url: str = ""
+) -> HttpResponse:
     """Страница с резервными кодами; адреса у неё нет — обновление кодов не покажет."""
     context = view.cabinet_context()
-    context.update(page_title=_("Резервные коды"), codes=codes)
+    context.update(
+        page_title=_("Резервные коды"), codes=codes, next_url=next_url or settings_url("security")
+    )
     return render(request, "accounts/recovery_codes.html", context)

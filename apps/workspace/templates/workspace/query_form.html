@@ -11,9 +11,10 @@
       <h2 class="cabinet-block__title" id="query-form-title">{% translate "Название и пояснение" %}</h2>
       <form method="post" class="stack cabinet-form" novalidate>
         {% csrf_token %}
+        {% include "workspace/partials/_state_fields.html" %}
         {% for field in form %}{% include "partials/_field.html" with field=field %}{% endfor %}
         <div class="cabinet-form__actions">
-          <a class="button button--ghost" href="{% url 'workspace:saved' %}">
+          <a class="button button--ghost" href="{{ return_url }}">
             {% translate "Отмена" %}
           </a>
           <button type="submit" class="button button--primary">{% translate "Сохранить" %}</button>

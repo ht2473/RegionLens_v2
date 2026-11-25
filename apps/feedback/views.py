@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Any
+from functools import cached_property
+from typing import Any, cast
 
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.http import HttpResponse
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, FormView, ListView, TemplateView
 
 from apps.accounts.cabinet import CabinetViewMixin
+from apps.accounts.models import User
 from apps.core.documents import TICKET_TRACE_DAYS
 from apps.core.navigation import Crumb
 from apps.core.views import BreadcrumbMixin
@@ -27,6 +30,11 @@ class FeedbackCreateView(BreadcrumbMixin, FormView):
 
     template_name = "feedback/feedback_form.html"
     form_class = FeedbackForm
+
+    @cached_property
+    def previous_ticket(self) -> Ticket | None:
+        """Предыдущее обращение при уточнении."""
+        return None
 
     def get_crumbs(self) -> tuple[Crumb, ...]:
         """Путь к странице."""
@@ -44,6 +52,11 @@ class FeedbackCreateView(BreadcrumbMixin, FormView):
         topic = self.request.GET.get("topic", "")
         if topic in TicketTopic.values:
             initial["topic"] = topic
+        if self.previous_ticket is not None:
+            initial["topic"] = self.previous_ticket.topic
+            initial["subject"] = _("Уточнение к обращению № %(number)s") % {
+                "number": self.previous_ticket.pk
+            }
         return initial
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
@@ -53,6 +66,7 @@ class FeedbackCreateView(BreadcrumbMixin, FormView):
         context["topics"] = TicketTopic.choices
         context["source_page"] = self.request.META.get("HTTP_REFERER", "")[:500]
         context["ticket_trace_days"] = TICKET_TRACE_DAYS
+        context["previous_ticket"] = self.previous_ticket
         return context
 
     def form_valid(self, form: FeedbackForm) -> HttpResponse:
@@ -71,10 +85,22 @@ class FeedbackCreateView(BreadcrumbMixin, FormView):
             subject=form.cleaned_data["subject"],
             body=form.cleaned_data["body"],
             page_url=self.request.POST.get("page_url", ""),
+            previous_ticket=self.previous_ticket,
         )
 
         self.request.session["feedback_ticket"] = str(ticket.public_id)
         return redirect("feedback:sent")
+
+
+class FeedbackFollowUpView(LoginRequiredMixin, FeedbackCreateView):
+    """Уточняющий вопрос к завершённому обращению владельца."""
+
+    @cached_property
+    def previous_ticket(self) -> Ticket:
+        return get_object_or_404(
+            Ticket.objects.for_user(cast(User, self.request.user)).closed(),
+            public_id=self.kwargs["public_id"],
+        )
 
 
 class FeedbackSentView(BreadcrumbMixin, TemplateView):
@@ -136,7 +162,7 @@ class MyTicketDetailView(CabinetViewMixin, DetailView):
 
     def get_queryset(self) -> QuerySet[Ticket]:
         """Только свои обращения."""
-        return Ticket.objects.for_user(self.current_user)
+        return Ticket.objects.for_user(self.current_user).select_related("previous_ticket")
 
     def get_crumbs(self) -> tuple[Crumb, ...]:
         """Путь к странице: кабинет, обращения, номер."""
@@ -150,4 +176,7 @@ class MyTicketDetailView(CabinetViewMixin, DetailView):
         """Заголовок страницы — тема обращения."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = self.object.subject
+        previous = self.object.previous_ticket
+        if previous is not None and previous.author_id == self.current_user.pk:
+            context["previous_ticket"] = previous
         return context

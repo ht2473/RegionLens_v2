@@ -7,24 +7,45 @@
 {% endcomment %}
 
 {% block cabinet_content %}
+<div id="saved-library">
 
   {% if removed %}
     <form method="post" action="{% url 'workspace:restore' %}" class="saved-undo" role="status">
       {% csrf_token %}
-      <input type="hidden" name="kind" value="{{ kind }}">
+      {% include "workspace/partials/_state_fields.html" %}
       <span>{% blocktranslate trimmed with title=removed %}«{{ title }}» убран из Сохранённого.{% endblocktranslate %}</span>
       <button type="submit" class="button button--sm button--secondary">{% translate "Вернуть" %}</button>
     </form>
   {% endif %}
 
-  {% if total %}
+  {% if total or saved_state.q or kind %}
     {# Раздел для оглавления программы чтения: заголовки плиток — третьего уровня. #}
     <h2 class="visually-hidden">{% translate "Сохранённое" %}</h2>
+    <form class="saved-tools" method="get" action="{% url 'workspace:saved' %}" role="search"
+          aria-labelledby="saved-query-label"
+          hx-get="{% url 'workspace:saved' %}" hx-target="#saved-library"
+          hx-select="#saved-library" hx-swap="outerHTML" hx-push-url="true">
+      {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+      <label class="field" for="saved-query">
+        <span class="field__label" id="saved-query-label">{% translate "Поиск в сохранённом" %}</span>
+        <input class="input" type="search" id="saved-query" name="q" value="{{ saved_state.q|default:'' }}"
+               maxlength="{{ search_limit }}" placeholder="{% translate 'Название или пометка' %}">
+      </label>
+      <label class="field" for="saved-sort">
+        <span class="field__label">{% translate "Порядок" %}</span>
+        <select class="select" id="saved-sort" name="sort">
+          {% for code, title in sorts.items %}
+            <option value="{{ code }}"{% if code == saved_state.sort %} selected{% endif %}>{{ title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="button button--secondary" type="submit" id="saved-submit">{% translate "Показать" %}</button>
+    </form>
     <nav class="saved-filter" aria-label="{% translate 'Отбор по виду' %}">
       <ul class="choice-list">
-        <li><a class="choice-chip" href="{% url 'workspace:saved' %}"{% if not kind %} aria-current="true"{% endif %}>{% translate "Всё" %} <span class="choice-chip__count numeric">{{ total }}</span></a></li>
+        <li><a class="choice-chip" href="{{ all_url }}"{% if not kind %} aria-current="true"{% endif %}>{% translate "Всё" %} <span class="choice-chip__count numeric">{{ total }}</span></a></li>
         {% for item in filters %}
-          <li><a class="choice-chip" href="?kind={{ item.code }}"{% if item.active %} aria-current="true"{% endif %}>{{ item.title }} <span class="choice-chip__count numeric">{{ item.count }}</span></a></li>
+          <li><a class="choice-chip" href="{{ item.url }}"{% if item.active %} aria-current="true"{% endif %}>{{ item.title }} <span class="choice-chip__count numeric">{{ item.count }}</span></a></li>
         {% endfor %}
       </ul>
     </nav>
@@ -45,9 +66,25 @@
       </p>
     {% endif %}
 
-    <ul class="tiles">
-      {% for tile in tiles %}{% include "workspace/partials/_tile.html" with editable=True %}{% endfor %}
-    </ul>
+    {% if tiles %}
+      <ul class="tiles">
+        {% for tile in tiles %}{% include "workspace/partials/_tile.html" with editable=True %}{% endfor %}
+      </ul>
+      {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="{% translate 'Страницы сохранённого' %}">
+          <span class="pagination__pages">
+            {% if previous_url %}<a class="pagination__page" href="{{ previous_url }}" aria-label="{% translate 'Предыдущая страница' %}">←</a>{% endif %}
+            <span class="pagination__page is-current" aria-current="page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            {% if next_url %}<a class="pagination__page" href="{{ next_url }}" aria-label="{% translate 'Следующая страница' %}">→</a>{% endif %}
+          </span>
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="cabinet-empty__text">
+        {% translate "По выбранным условиям ничего не найдено." %}
+        <a href="{% url 'workspace:saved' %}">{% translate "Показать всё сохранённое" %}</a>
+      </p>
+    {% endif %}
   {% else %}
     <section class="cabinet-empty">
       <h2 class="cabinet-empty__title">{% translate "Сохранённого пока нет" %}</h2>
@@ -66,4 +103,5 @@
     </section>
   {% endif %}
 
+</div>
 {% endblock %}

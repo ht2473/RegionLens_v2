@@ -5,6 +5,7 @@
   Окно <dialog> на весь экран и прозрачно: нажатие мимо рамки закрывает его (data-dialog-light).
 {% endcomment %}
 <dialog class="palette-dialog" id="palette" data-dialog-light
+        {% if remember_public_page %}data-remember-public-page{% endif %}
         data-recent-title="{% translate 'Недавно открытое' %}"
         aria-label="{% translate 'Быстрый переход' %}">
   <div class="palette">

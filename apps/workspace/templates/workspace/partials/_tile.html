@@ -13,7 +13,8 @@
   <h3 class="tile__title">
     <a href="{{ tile.url }}" id="{{ tile.dom_id }}-title"
        {% if editable and tile.rename_url %}data-inplace-url="{{ tile.rename_url }}" data-inplace-name="title" data-inplace-max="160"
-       data-inplace-label="{% translate 'Название' %}" data-inplace-failed="{% translate 'Не сохранено' %}"{% endif %}>{{ tile.title }}</a>
+       data-inplace-label="{% translate 'Название' %}" data-inplace-failed="{% translate 'Не сохранено' %}"
+       {% if saved_state.q or saved_state.sort == "title" %}data-inplace-reload{% endif %}{% endif %}>{{ tile.title }}</a>
   </h3>
   {% if tile.subtitle %}<p class="tile__subtitle">{{ tile.subtitle }}</p>{% endif %}
   {% if tile.vanished %}
@@ -36,6 +37,7 @@
             data-inplace-value="{{ tile.note }}" data-inplace-max="{% if tile.note_name == 'note' %}200{% else %}500{% endif %}"
             data-inplace-placeholder="{% translate 'Добавить пометку' %}"
             data-inplace-label="{% translate 'Пометка' %}" data-inplace-failed="{% translate 'Не сохранено' %}"
+            {% if saved_state.q %}data-inplace-reload{% endif %}
             aria-label="{% translate 'Пометка' %}" hidden>{% if tile.note %}{{ tile.note }}{% else %}{% translate "Добавить пометку" %}{% endif %}</button>
     {% if tile.note %}<p class="tile__note-text" data-inplace-static>{{ tile.note }}</p>{% endif %}
   {% endif %}
@@ -44,11 +46,11 @@
     {% if editable %}
       <div class="tile__actions">
         {% if tile.edit_url %}
-          <a href="{{ tile.edit_url }}" data-inplace-edit="{{ tile.dom_id }}-title">{% translate "Переименовать" %}</a>
+          <a href="{{ tile.edit_url }}{% if return_query %}?{{ return_query }}{% endif %}" data-inplace-edit="{{ tile.dom_id }}-title">{% translate "Переименовать" %}</a>
         {% endif %}
         <form method="post" action="{{ tile.delete_url }}">
           {% csrf_token %}
-          <input type="hidden" name="kind" value="{{ kind }}">
+          {% include "workspace/partials/_state_fields.html" %}
           <button type="submit" class="tile__remove"
                   aria-label="{% blocktranslate trimmed with title=tile.title %}Убрать «{{ title }}» из сохранённого{% endblocktranslate %}">{% translate "Убрать" %}</button>
         </form>

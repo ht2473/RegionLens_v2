@@ -43,8 +43,17 @@
     </section>
   </article>
 
+  {% if previous_ticket %}
+    <p class="cabinet-block__lead">
+      {% translate "Предыдущее обращение" %}
+      <a href="{{ previous_ticket.cabinet_url }}">№ {{ previous_ticket.pk }} · {{ previous_ticket.subject }}</a>
+    </p>
+  {% endif %}
   <div class="cabinet-form__actions cabinet-form__actions--start">
     <a class="button button--ghost" href="{% url 'feedback:mine' %}">← {% translate "Все обращения" %}</a>
     <a class="button button--secondary" href="{% url 'feedback:create' %}">{% translate "Написать новое" %}</a>
+    {% if not ticket.is_open %}
+      <a class="button button--secondary" href="{% url 'feedback:follow-up' public_id=ticket.public_id %}">{% translate "Уточнить по этому обращению" %}</a>
+    {% endif %}
   </div>
 {% endblock %}

@@ -21,7 +21,7 @@ from django.utils.translation import gettext_lazy as _
 
 from .cabinet import settings_url
 from .constants import CABINET_LIMITS
-from .security import passed_second_factor
+from .security import PANEL_AFTER_SETUP_KEY, passed_second_factor
 
 
 class QuotaExceededError(PermissionDenied):
@@ -71,5 +71,7 @@ class PanelPermissionMixin(PermissionRequiredMixin):
                 request,
                 _("Для панели управления нужен вход с одноразовым кодом. Включите его ниже."),
             )
+            if request.method == "GET" and not request.headers.get("HX-Request"):
+                request.session[PANEL_AFTER_SETUP_KEY] = request.get_full_path()
             return redirect(settings_url("security"))
         return super().dispatch(request, *args, **kwargs)

@@ -14,6 +14,11 @@ urlpatterns = [
     # --- Обращения в личном кабинете ---------------------------------------------------
     path("cabinet/tickets/", views.MyTicketsView.as_view(), name="mine"),
     path(
+        "cabinet/tickets/<uuid:public_id>/follow-up/",
+        views.FeedbackFollowUpView.as_view(),
+        name="follow-up",
+    ),
+    path(
         "cabinet/tickets/<uuid:public_id>/",
         views.MyTicketDetailView.as_view(),
         name="mine-detail",

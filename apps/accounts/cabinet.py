@@ -134,7 +134,7 @@ class CabinetViewMixin(LoginRequiredMixin):
         # Шапка кабинета: кто вошёл и в какой роли; с правами панели — переход в неё.
         user = self.current_user
         context["cabinet_user"] = {
-            "name": user.get_short_name() or user.email,
+            "name": user.get_short_name(),
             "email": user.email,
             "role": role_label(user),
             "manages": user.has_panel_access,

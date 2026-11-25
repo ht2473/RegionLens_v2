@@ -90,6 +90,7 @@ ADMIN_SECTIONS: tuple[AdminSection, ...] = (
         title=_("Посещения"),
         url_name="dashboard:visits",
         hint=_("Посетители по дням, страницы и переходы по журналу сервера"),
+        permission=MANAGE_CONTENT,
     ),
 )
 

@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login as django_redirect_to_login
+from django.core.paginator import Paginator
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -25,21 +26,17 @@ from apps.catalog.selectors import MAX_COMPARE
 from apps.core.throttle import allow_key
 from apps.core.utils.redirects import safe_back
 
-from . import services
+from . import library, services
 from .constants import SAVED_EDITS, SAVED_EDITS_WINDOW
 from .forms import FavoriteForm, FavoriteNoteForm, SavedQueryForm, SaveViewForm
 from .menu import save_menu_context
-from .models import SavedQuery
+from .models import Favorite, SavedQuery
 from .selectors import favorites, saved_queries, vanished_series
 from .tiles import KIND_LABELS, KIND_TERRITORY, favorite_tile, query_tile
 
-# Параметр отбора «Сохранённого» по виду и отметка «только что убрано».
-KIND_PARAM = "kind"
-REMOVED_PARAM = "removed"
-
 
 class SavedView(CabinetViewMixin, TemplateView):
-    """Всё сохранённое плитками без разбиения на страницы; отбор по виду."""
+    """Перечень сохранённого с поиском и отбором по виду."""
 
     template_name = "workspace/saved.html"
     section_code = "saved"
@@ -48,33 +45,63 @@ class SavedView(CabinetViewMixin, TemplateView):
         """Плитки отметок и видов, отбор по виду и «Вернуть» после удаления."""
         context = super().get_context_data(**kwargs)
         user = self.current_user
-        marked = list(favorites(user))
-        queries = list(saved_queries(user))
+        state = library.state_from(self.request.GET)
+        chosen = state.get("kind", "")
+        records = library.select(
+            library.entries(list(favorites(user)), list(saved_queries(user))), state
+        )
+        counts = Counter(entry.kind for entry in records)
+        matches = [entry for entry in records if not chosen or entry.kind == chosen]
+        page = Paginator(matches, library.PAGE_SIZE).get_page(state.get("page"))
+        queries = [
+            entry.record for entry in page.object_list if isinstance(entry.record, SavedQuery)
+        ]
         vanished = vanished_series(queries)
         for query in queries:
             query.vanished = tuple(vanished.get(query.pk, ()))
 
-        tiles = [favorite_tile(item) for item in marked] + [query_tile(item) for item in queries]
-        tiles.sort(key=lambda tile: tile.moment, reverse=True)
-        counts = Counter(tile.kind for tile in tiles)
-        chosen = self.request.GET.get(KIND_PARAM, "")
-        if chosen not in counts:
-            chosen = ""
-        context["tiles"] = [tile for tile in tiles if not chosen or tile.kind == chosen]
-        context["total"] = len(tiles)
-        context["kind"] = chosen
-        context["filters"] = [
-            {"code": code, "title": title, "count": counts[code], "active": code == chosen}
-            for code, title in KIND_LABELS.items()
-            if counts[code]
+        context["tiles"] = [
+            favorite_tile(entry.record)
+            if isinstance(entry.record, Favorite)
+            else query_tile(entry.record)
+            for entry in page.object_list
         ]
-        territories = [item for item in marked if item.territory_id]
+        context["total"] = len(records)
+        context["kind"] = chosen
+        context["page_obj"] = page
+        context["saved_state"] = state
+        context["return_query"] = urlencode(state)
+        context["sorts"] = library.SORTS
+        context["search_limit"] = library.QUERY_LIMIT
+        context["all_url"] = library.saved_url({**state, "kind": "", "page": ""})
+        if page.has_previous():
+            context["previous_url"] = library.saved_url(
+                {**state, "page": str(page.previous_page_number())}
+            )
+        if page.has_next():
+            context["next_url"] = library.saved_url({**state, "page": str(page.next_page_number())})
+        context["filters"] = [
+            {
+                "code": code,
+                "title": title,
+                "count": counts[code],
+                "active": code == chosen,
+                "url": library.saved_url({**state, "kind": code, "page": ""}),
+            }
+            for code, title in KIND_LABELS.items()
+            if counts[code] or code == chosen
+        ]
+        territories = [
+            entry.record
+            for entry in matches
+            if isinstance(entry.record, Favorite) and entry.record.territory_id
+        ]
         if chosen in ("", KIND_TERRITORY):
             context["territory_actions"] = territory_actions(territories)
             context["over_limit"] = len(territories) > MAX_COMPARE
         context["compare_limit"] = MAX_COMPARE
         removed = self.request.session.get(services.REMOVED_SESSION_KEY)
-        if self.request.GET.get(REMOVED_PARAM) and removed:
+        if self.request.GET.get(library.REMOVED_PARAM) and removed:
             context["removed"] = removed.get("title", "")
         return context
 
@@ -94,17 +121,6 @@ def territory_actions(territories: list[Any]) -> list[tuple[Any, str, str]]:
     return actions
 
 
-def saved_url(kind: str = "", *, removed: bool = False) -> str:
-    """Адрес «Сохранённого» с отбором по виду и отметкой «только что убрано»."""
-    params = {
-        KIND_PARAM: kind if kind in KIND_LABELS else "",
-        REMOVED_PARAM: "1" if removed else "",
-    }
-    query = urlencode({name: value for name, value in params.items() if value})
-    base = reverse("workspace:saved")
-    return f"{base}?{query}" if query else base
-
-
 def _edits_allowed(request: HttpRequest) -> bool:
     """Правка «Сохранённого» в пределах частоты учётной записи."""
     return allow_key(
@@ -118,7 +134,7 @@ def _too_often(request: HttpRequest, *, json: bool = False) -> HttpResponse:
     if json:
         return JsonResponse({"error": str(text)}, status=429)
     messages.error(request, text)
-    return redirect(saved_url(request.POST.get(KIND_PARAM, "")))
+    return redirect(library.saved_url(request.POST))
 
 
 def _wants_json(request: HttpRequest) -> bool:
@@ -188,7 +204,14 @@ class SavedQueryUpdateView(CabinetViewMixin, UpdateView):
     def get_success_url(self) -> str:
         """После сохранения вернуться к перечню выборок."""
         messages.success(self.request, _("Вид обновлён"))
-        return reverse("workspace:saved")
+        return library.saved_url(self.request.POST or self.request.GET)
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Сохранить отбор при отмене и повторной отправке формы."""
+        context = super().get_context_data(**kwargs)
+        params = self.request.POST or self.request.GET
+        context.update(saved_state=library.state_from(params), return_url=library.saved_url(params))
+        return context
 
 
 class SavedQueryChangeView(CabinetViewMixin, View):
@@ -231,7 +254,7 @@ class SavedQueryDeleteView(CabinetViewMixin, View):
         if not _edits_allowed(request):
             return _too_often(request)
         request.session[services.REMOVED_SESSION_KEY] = services.forget_query(query)
-        return redirect(saved_url(request.POST.get(KIND_PARAM, ""), removed=True))
+        return redirect(library.saved_url(request.POST, removed=True))
 
 
 class SavedQueryOpenView(CabinetViewMixin, View):
@@ -265,21 +288,20 @@ class RestoreView(CabinetViewMixin, View):
 
     def post(self, request: HttpRequest) -> HttpResponse:
         """Вернуть вид или отметку из сеанса."""
-        kind = request.POST.get(KIND_PARAM, "")
         if not _edits_allowed(request):
             return _too_often(request)
         payload = request.session.pop(services.REMOVED_SESSION_KEY, None)
         if not payload:
             messages.info(request, _("Возвращать нечего"))
-            return redirect(saved_url(kind))
+            return redirect(library.saved_url(request.POST))
         try:
             title = services.restore(self.current_user, payload)
         except QuotaExceededError as error:
             messages.error(request, str(error))
-            return redirect(saved_url(kind))
+            return redirect(library.saved_url(request.POST))
         if title:
             messages.success(request, _("«%s» снова в «Сохранённом»") % title)
-        return redirect(saved_url(kind))
+        return redirect(library.saved_url(request.POST))
 
 
 # ---------------------------------------------------------------------------------------
@@ -346,13 +368,13 @@ class FavoriteNoteView(CabinetViewMixin, View):
             if json:
                 return JsonResponse({"error": str(text)}, status=400)
             messages.error(request, text)
-            return redirect("workspace:saved")
+            return redirect(library.saved_url(request.POST))
         favorite.note = form.cleaned_data["note"].strip()
         favorite.save(update_fields=["note", "updated_at"])
         if json:
             return JsonResponse({"value": favorite.note})
         messages.success(request, _("Пометка сохранена") if favorite.note else _("Пометка убрана"))
-        return redirect("workspace:saved")
+        return redirect(library.saved_url(request.POST))
 
 
 class FavoriteDeleteView(CabinetViewMixin, View):
@@ -366,7 +388,7 @@ class FavoriteDeleteView(CabinetViewMixin, View):
         if not _edits_allowed(request):
             return _too_often(request)
         request.session[services.REMOVED_SESSION_KEY] = services.forget_favorite(favorite)
-        return redirect(saved_url(request.POST.get(KIND_PARAM, ""), removed=True))
+        return redirect(library.saved_url(request.POST, removed=True))
 
 
 def redirect_to_login(request: HttpRequest) -> HttpResponse:

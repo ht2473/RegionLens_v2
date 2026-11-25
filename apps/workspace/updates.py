@@ -24,7 +24,6 @@ from apps.accounts.models import User
 from apps.catalog.models import DatasetVersion, Series, Territory
 from apps.catalog.provenance import source_short
 from apps.sources.models import Release
-from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import featured_set
 from apps.warehouse.queries.sources import (
     dataset_last_years,
@@ -157,10 +156,7 @@ def saved_updates(user: User, since: datetime) -> list[SourceNews]:
     regions = saved_regions(user)
     if not series and not regions:
         return []
-    try:
-        in_warehouse = {row["edition_code"] for row in release_editions()}
-    except WarehouseNotBuiltError:
-        return []
+    in_warehouse = {row["edition_code"] for row in release_editions()}
 
     releases = [
         release

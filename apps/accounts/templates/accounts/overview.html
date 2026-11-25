@@ -46,8 +46,28 @@
   <section class="page-section" aria-labelledby="overview-continue">
     <div class="page-section__head">
       <h2 class="page-section__title" id="overview-continue">{% translate "Продолжить" %}</h2>
-      <a href="{% url 'workspace:saved' %}">{% translate "Всё сохранённое" %}</a>
     </div>
+    {% url 'userdata:index' as own_data_url %}
+    <ul class="choice-list cabinet-shortcuts">
+      <li><a class="choice-chip" href="{% url 'workspace:saved' %}">{% translate "Сохранённые виды и отметки" %}</a></li>
+      <li>
+        {% if has_studies %}
+          <a class="choice-chip" href="{{ own_data_url }}#desk-studies">{% translate "Исследования" %}</a>
+        {% else %}
+          <form method="post" action="{% url 'userdata:study-new' %}">
+            {% csrf_token %}
+            <button class="choice-chip" type="submit">{% translate "Новое исследование" %}</button>
+          </form>
+        {% endif %}
+      </li>
+      <li>
+        {% if has_tables %}
+          <a class="choice-chip" href="{{ own_data_url }}#desk-tables">{% translate "Мои таблицы" %}</a>
+        {% else %}
+          <a class="choice-chip" href="{% url 'userdata:upload' %}">{% translate "Загрузить таблицу" %}</a>
+        {% endif %}
+      </li>
+    </ul>
     {% if continue_tiles %}
       <ul class="tiles">
         {% for tile in continue_tiles %}{% include "workspace/partials/_tile.html" %}{% endfor %}
@@ -58,10 +78,23 @@
           Кнопка «Сохранить» есть на карте, в рейтинге, динамике и инструментах анализа:
           сохраняются настройки, а расчёт при открытии выполняется на текущих данных.
         {% endblocktranslate %}
-        <a href="{% url 'userdata:upload' %}">{% translate "Загрузить таблицу" %}</a>
       </p>
     {% endif %}
   </section>
+
+  {% if panel_shortcuts and not panel_needs_code %}
+    <section class="page-section" aria-labelledby="overview-panel">
+      <div class="page-section__head">
+        <h2 class="page-section__title" id="overview-panel">{% translate "Работа в панели" %}</h2>
+      </div>
+      <ul class="choice-list cabinet-shortcuts">
+        <li><a class="choice-chip" href="{% url 'dashboard:index' %}#panel-attention">{% translate "Требует внимания" %}</a></li>
+        {% for item in panel_shortcuts %}
+          <li><a class="choice-chip" href="{{ item.url }}">{{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
 
   {# --- Новое по сохранённому: строка на регион или показатель и источник ------------------- #}
   <section class="page-section" aria-labelledby="overview-news">
@@ -75,7 +108,12 @@
       </h2>
     </div>
 
-    {% if news %}
+    {% if news_unavailable %}
+      <p class="cabinet-empty__text">
+        {% translate "Обновления временно недоступны. Попробуйте открыть кабинет позже." %}
+        <a href="{% url 'catalog:sources' %}">{% translate "Источники данных" %}</a>
+      </p>
+    {% elif news %}
       <ul class="news-rows">
         {% for row in news %}
           <li class="news-row{% if row.is_new %} is-new{% endif %}">

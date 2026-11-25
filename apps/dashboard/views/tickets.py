@@ -64,7 +64,7 @@ class TicketDetailView(AdminViewMixin, DetailView):
 
     def get_queryset(self) -> QuerySet[Ticket]:
         """Все обращения со связанными записями."""
-        return Ticket.objects.with_related()
+        return Ticket.objects.with_related().select_related("previous_ticket")
 
     def get_crumbs(self) -> tuple[Crumb, ...]:
         """Путь к карточке обращения."""

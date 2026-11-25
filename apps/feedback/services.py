@@ -59,6 +59,7 @@ def create_ticket(
     subject: str,
     body: str,
     page_url: str = "",
+    previous_ticket: Ticket | None = None,
 ) -> Ticket:
     """Принять обращение; у вошедшего имя и адрес — из учётной записи, а не из формы."""
     author = request.user if request.user.is_authenticated else None
@@ -68,6 +69,11 @@ def create_ticket(
 
     ticket = Ticket.objects.create(
         author=author,
+        previous_ticket=(
+            previous_ticket
+            if previous_ticket and author and previous_ticket.author_id == author.pk
+            else None
+        ),
         contact_name=contact_name.strip(),
         contact_email=contact_email.strip().lower(),
         topic=topic,
