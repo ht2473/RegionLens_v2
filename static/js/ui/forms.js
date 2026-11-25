@@ -30,6 +30,9 @@ function enhanceFilters(root) {
       return;
     }
     input.dataset.filterReady = "true";
+    const remote = input.dataset.filterRemote
+      ? document.querySelector(input.dataset.filterRemote)
+      : null;
 
     // Перечень ищется при каждом вводе: его могут заменить фрагментом (панель исследования).
     function apply() {
@@ -48,6 +51,10 @@ function enhanceFilters(root) {
         items.map((item) => [item, normalize(item.dataset.filterText || item.textContent)])
       );
       const query = normalize(input.value);
+      const response = remote?.querySelector("[data-filter-codes]");
+      const codes = normalize(response?.dataset.filterQuery || "") === query
+        ? new Set((response?.dataset.filterCodes || "").split(" ").filter(Boolean))
+        : new Set();
       let shown = 0;
 
       if (query && holder && !holder.open) {
@@ -55,7 +62,8 @@ function enhanceFilters(root) {
       }
 
       items.forEach((item) => {
-        const match = !query || haystacks.get(item).includes(query);
+        const match = !query || haystacks.get(item).includes(query)
+          || codes.has(item.dataset.territory);
         item.hidden = !match;
         if (match) {
           shown += 1;
@@ -83,6 +91,7 @@ function enhanceFilters(root) {
     }
 
     input.addEventListener("input", apply);
+    remote?.addEventListener("htmx:afterSwap", apply);
     // Кнопка очистки поля типа search события input не порождает во всех браузерах.
     input.addEventListener("search", apply);
     // Отбор — только на странице: изменение поля не доходит до формы (окно расчёта

@@ -17,7 +17,7 @@ from typing import Any
 
 from django.conf import settings
 
-from apps.search.text import one_typo, same_stem, stems, swapped_stems
+from apps.search.text import STOP_WORDS, one_typo, same_stem, stem, swapped_stems, words
 
 # Параметры BM25: насыщение частоты и поправка на длину документа.
 K1 = 1.2
@@ -53,19 +53,25 @@ class Index:
     lengths: dict[str, float] = field(default_factory=dict)
     frequency: Counter[str] = field(default_factory=Counter)
     prior: dict[str, float] = field(default_factory=dict)
+    forms: set[str] = field(default_factory=set)
+    postings: dict[str, list[tuple[str, float]]] = field(default_factory=lambda: defaultdict(list))
 
     def add(self, key: str, fields: list[tuple[str, float]], prior: float = 1.0) -> None:
         """Добавить документ: тексты полей с весами."""
         counts: dict[str, float] = defaultdict(float)
         for text, weight in fields:
-            for token in stems(text):
-                counts[token] += weight
+            for word in words(text):
+                if word not in STOP_WORDS:
+                    counts[stem(word)] += weight
+                    self.forms.add(word)
         if not counts:
             return
         self.weights[key] = counts
         self.lengths[key] = sum(counts.values())
         self.prior[key] = prior
         self.frequency.update(counts.keys())
+        for token, weight in counts.items():
+            self.postings[token].append((key, weight))
 
     def expand(self, token: str) -> list[tuple[str, float]]:
         """Основы указателя для слова запроса с весом совпадения."""
@@ -93,10 +99,7 @@ class Index:
                 idf = math.log(
                     1 + (count - self.frequency[other] + 0.5) / (self.frequency[other] + 0.5)
                 )
-                for key, counts in self.weights.items():
-                    tf = counts.get(other)
-                    if not tf:
-                        continue
+                for key, tf in self.postings[other]:
                     norm = tf * (K1 + 1) / (tf + K1 * (1 - B + B * self.lengths[key] / average))
                     scores[key] += factor * idf * norm
                     matched.setdefault(key, set()).add(token)
@@ -188,6 +191,7 @@ def _catalog_index(version: str) -> Index:  # noqa: ARG001 - отпечаток 
     from apps.catalog.models import Series
 
     index = Index()
+    aliases = synonyms()["series"]
     rows = Series.objects.select_related("indicator", "indicator__section").only(
         "key",
         "name_ru",
@@ -199,11 +203,13 @@ def _catalog_index(version: str) -> Index:  # noqa: ARG001 - отпечаток 
     )
     for row in rows:
         section = row.indicator.section
+        names = aliases.get(row.key, {})
         index.add(
             row.key,
             [
                 (f"{row.indicator.name_ru} {row.indicator.name_en or ''}", 2.0),
                 (f"{row.name_ru or ''} {row.name_en or ''}", 1.0),
+                (" ".join(names.get("ru", []) + names.get("en", [])), 2.5),
                 (f"{section.name_ru} {section.name_en or ''}" if section else "", 0.3),
             ],
         )

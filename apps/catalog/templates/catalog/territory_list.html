@@ -32,9 +32,16 @@
           <span class="visually-hidden">{% translate "Отобрать регион" %}</span>
           <input type="search" name="q" value="{{ query }}" autocomplete="off"
                  data-filter-input="#territory-groups" data-filter-empty="#territory-empty"
+                 data-filter-remote="#territory-matches"
+                 hx-get="{% url 'search:suggest' %}?territories=1"
+                 hx-trigger="input changed delay:200ms, search"
+                 hx-target="#territory-matches" hx-sync="this:replace"
                  placeholder="{% translate 'Отобрать: регион или его центр' %}">
         </label>
       </form>
+      <div id="territory-matches" hidden>
+        {% include "search/_territory_matches.html" with codes=matched_territory_codes %}
+      </div>
       <p class="field__hint filter-form__hint">
         {% if query or selected_district %}
           <a href="{% url 'catalog:territory-list' %}">

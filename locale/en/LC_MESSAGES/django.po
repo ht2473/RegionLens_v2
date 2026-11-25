@@ -16028,3 +16028,48 @@ msgstr "The map will appear once the administrator loads the territory reference
 
 #~ msgid "Годы после набора, способ получения годового значения и совпадение с набором за общие годы"
 #~ msgstr "Years after the dataset, how the annual value is obtained and how it matches the dataset over shared years"
+
+msgid "Помесячный ряд"
+msgstr "Monthly series"
+
+msgid "Число лет — %(count)d"
+msgstr "Years — %(count)d"
+
+msgid "Поиск по запросу «%(corrected)s»"
+msgstr "Showing results for “%(corrected)s”"
+
+msgid "Искать исходный запрос"
+msgstr "Search for the original query"
+
+msgid "Уточните территорию."
+msgstr "Choose a territory."
+
+msgid "Уточните показатель."
+msgstr "Choose an indicator."
+
+msgid "Проверьте дату в запросе."
+msgstr "Check the date in your query."
+
+msgid "За указанный месяц данных нет."
+msgstr "No data is available for the requested month."
+
+msgid "За %(year)s год данных нет."
+msgstr "No data is available for %(year)s."
+
+msgid "Посмотреть данные за %(year)s год"
+msgstr "See data for %(year)s"
+
+msgid "Данные по запрошенному городу не найдены. Ниже можно открыть данные по региону."
+msgstr "No data was found for the requested city. Regional data is available below."
+
+msgid "Укажите название региона."
+msgstr "Enter the name of the region."
+
+msgid "Этот вопрос выходит за рамки региональной статистики RegionLens."
+msgstr "This question falls outside the regional statistics covered by RegionLens."
+
+msgid "За %(year)s год данных нет. Изменение за этот период недоступно."
+msgstr "No data is available for %(year)s. Change over this period cannot be calculated."
+
+msgid "Число выбывших не найдено. Миграционный прирост показывает разницу между прибывшими и выбывшими."
+msgstr "The number of people who moved away was not found. Net migration measures the difference between arrivals and departures."

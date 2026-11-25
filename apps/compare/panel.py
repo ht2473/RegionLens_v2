@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalog.constants import BreakKind
 from apps.catalog.indicator import describe_series
 from apps.catalog.models import Series, SeriesBreak, Territory
-from apps.catalog.selectors import default_territories
+from apps.catalog.selectors import MAX_COMPARE, default_territories
 from apps.core import chart_layout as layout
 from apps.core.charts import timeline_option
 from apps.surface.findings import timeline_finding
@@ -50,6 +50,8 @@ BREAKS_SHOWN = 6
 
 # Наименьшая длина сопоставимого отрезка в годах.
 MIN_COMPARABLE_YEARS = 2
+YEAR_DIGITS = 4
+CALENDAR_YEARS = range(1800, 2200)
 
 
 def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
@@ -61,15 +63,24 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
     span = request.GET.get("span", SPAN_ALL)
     if span != SPAN_COMPARABLE:
         span = SPAN_ALL
+    bounds = {
+        key: int(value)
+        for key in ("from", "to")
+        if (value := request.GET.get(key, "")).isascii()
+        and len(value) == YEAR_DIGITS
+        and value.isdigit()
+        and int(value) in CALENDAR_YEARS
+    }
 
     territories = _territories(request, state)
     context: dict[str, Any] = {
         "bases": BASES,
         "basis": basis,
         "span": span,
+        "bounds": bounds,
         "compared": territories,
         # Подставленный набор — не выбор пользователя; об этом сказано на холсте.
-        "compared_by_default": not state.territories and bool(territories),
+        "compared_by_default": not request.GET.getlist("territory") and bool(territories),
         "view_summary": [
             BASES[basis],
             *([_("сопоставимый отрезок")] if span == SPAN_COMPARABLE else []),
@@ -79,14 +90,26 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
         return context
 
     if state.series is not None:
-        context.update(_timeline_context(state, territories, basis, span))
-        context.update(_span_links(request, state, basis))
+        context.update(_timeline_context(state, territories, basis, span, bounds))
+        context.update(_span_links(request, state, basis, bounds, territories))
     context.update(_profile_context(territories))
     return context
 
 
 def _territories(request: HttpRequest, state: SurfaceState) -> list[Territory]:
     """Сравниваемые территории; при пустом выборе — набор по умолчанию, свой регион первым."""
+    wanted = list(dict.fromkeys(request.GET.getlist("territory")))[:MAX_COMPARE]
+    aggregates = [
+        code
+        for code in wanted
+        if code == COUNTRY_CODE or code.startswith("FD-") or code.endswith("-AGG")
+    ]
+    if aggregates:
+        found = {territory.code: territory for territory in state.territories}
+        found.update(Territory.objects.filter(code__in=aggregates).in_bulk(field_name="code"))
+        selected = [found[code] for code in wanted if code in found]
+        if selected:
+            return selected
     if state.territories:
         return state.territories
     from apps.accounts.region import my_region
@@ -158,7 +181,11 @@ def _position(cell: dict[str, Any] | None, polarity: str) -> float | None:
 
 
 def _timeline_context(
-    state: SurfaceState, territories: list[Territory], basis: str, span: str
+    state: SurfaceState,
+    territories: list[Territory],
+    basis: str,
+    span: str,
+    bounds: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """Построить график динамики выбранного ряда по сравниваемым территориям."""
     series = state.series
@@ -168,6 +195,8 @@ def _timeline_context(
     codes = [territory.code for territory in territories]
     timelines = series_timeline_multi(series.key, [*codes, COUNTRY_CODE])
     years = sorted({point["year"] for points in timelines.values() for point in points})
+    if years and bounds:
+        years = list(range(bounds.get("from", years[0]), bounds.get("to", years[-1]) + 1))
     if not years:
         return {"timeline_option": None}
 
@@ -195,7 +224,8 @@ def _timeline_context(
         "values": [country.get(year) for year in years],
         "country": True,
     }
-    lines.append(country_line)
+    if COUNTRY_CODE not in codes:
+        lines.append(country_line)
 
     # Единица — из описания ряда: ``series.unit`` врёт у 642 рядов.
     item = describe_series(series)
@@ -282,7 +312,13 @@ def _comparable_from(breaks: list[dict[str, Any]], years: list[int]) -> int | No
     return start
 
 
-def _span_links(request: HttpRequest, state: SurfaceState, basis: str) -> dict[str, Any]:
+def _span_links(
+    request: HttpRequest,
+    state: SurfaceState,
+    basis: str,
+    bounds: dict[str, int],
+    territories: list[Territory],
+) -> dict[str, Any]:
     """
     Собрать ссылки «показать только сопоставимый отрезок» и «показать весь ряд».
 
@@ -290,7 +326,13 @@ def _span_links(request: HttpRequest, state: SurfaceState, basis: str) -> dict[s
     """
 
     def link(span: str) -> str:
-        query = build_query([*state.query, ("basis", basis), ("span", span)])
+        pairs = [(key, value) for key, value in state.query if key != "territory"]
+        if request.GET.getlist("territory"):
+            pairs.extend(("territory", territory.code) for territory in territories)
+        pairs.extend([("basis", basis), ("span", span)])
+        if span:
+            pairs.extend((key, str(year)) for key, year in bounds.items())
+        query = build_query(pairs)
         return f"{request.path}?{query}" if query else request.path
 
     return {

@@ -9,16 +9,20 @@ import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
+from apps.search.correction import correct
 from apps.search.index import (
     SERIES_FIELDS,
     TYPO_WEIGHT,
     Hit,
+    catalog_index,
     glossary_index,
     methodology_index,
     series_index,
+    synonyms,
 )
-from apps.search.places import Place, find_places
-from apps.search.text import STOP_WORDS, normalize, one_typo, stem, words
+from apps.search.periods import calendar_period
+from apps.search.places import COUNTRY_CODE, Place, find_places
+from apps.search.text import STOP_WORDS, normalize, one_typo, stem, stems, words
 
 # Виды ответа.
 RANK = "rank"
@@ -58,14 +62,44 @@ _TREND = re.compile(
     r"|\bhow\s+(?:has|have|did)\b.*\b(?:chang|grow|grew|fall|fell|evolv)\w*|\btrends?\b"
     r"|\bover\s+time\b|\bchanged\b"
 )
-_YEAR = re.compile(r"\b(19[89]\d|20[0-4]\d)\b")
+_YEAR_PATTERN = r"(?:18|19|20|21)[0-9]{2}"
+_YEAR = re.compile(rf"\b({_YEAR_PATTERN})\b")
+_PLACE_RANK = re.compile(r"\b(?:на\s+каком\s+месте|какое\s+место|what\s+rank)\b")
+_TWO_YEARS = re.compile(rf"\b({_YEAR_PATTERN})\s+(?:и|and|vs)\s+({_YEAR_PATTERN})\b")
+_REGION_NUMBER = re.compile(r"\b(?:\d{2,3}\s+регион\b|регион\s+(?:№\s*)?\d{2,3}\b)")
+_COUNTRY = re.compile(r"\b(?:россия|россии|рф|russia|russian federation)\b")
+_REGIONAL = re.compile(r"\b(?:регион\w*|субъект\w*|regions?|oblasts?)\b")
+_FOREIGN = re.compile(
+    r"\b(?:билет\w*|рейс\w*|погод\w*|прогноз\s+погоды|flights?|tickets?|weather|"
+    r"избирательн\w*|выборы|выборов|election\w*)\b"
+)
+_CITY = re.compile(r"\b(?:город(?:а|е)?|city\s+of)\b")
+_TAX = re.compile(r"\b(?:ндфл|ндлф|налог\w*\s+на\s+доход\w*\s+физ\w*|personal income tax)\b")
+_PER_CAPITA = re.compile(
+    r"\b(?:на\s+(?:одного\s+)?(?:жителя|человека|душу)|per (?:capita|resident|person))\b"
+)
+_WITHHELD = re.compile(r"\b(?:удерж\w*|сумм\w*|withheld|withholding|total)\b")
+_TAX_OTHER = re.compile(r"\b(?:бюджет\w*|поступлен\w*|продаж\w*|калькулятор\w*|receipts?|budget)\b")
+_TAX_SERIES = "RL_NDFL_WITHHELD:00"
+_TAX_PC = "RL_NDFL_WITHHELD_PC:00"
+_HOME_PRICE = re.compile(r"\b(?:цен[аыу]|стоимост\w*|дешевл\w*|дороже|how much|prices?|cheaper)\b")
+_HOME = re.compile(r"\b(?:жиль\w*|квартир\w*|housing|apartments?)\b")
+_MARKET = re.compile(r"\b(?:первич\w*|вторич\w*|новостро\w*|resale|new builds?|secondary)\b")
+_RENT = re.compile(r"\b(?:аренд\w*|снять|съем\w*|rent\w*)\b")
+_BY_SEX = re.compile(r"\b(?:по полу|by sex|by gender)\b")
+_UNEMPLOYMENT = re.compile(r"\b(?:безработ\w*|unemployment)\b")
+_DEPARTURES = re.compile(r"\b(?:сколько\s+(?:людей|человек)\s+уезжа\w*|число\s+выбыв\w*)\b")
+_BALANCE = re.compile(r"\b(?:чем|прирост\w*|сальдо|убыль)\b")
 # Срок в годах — «за 10 лет»; «за 2023 год» — это год, а не срок.
-_SPAN = re.compile(r"\bза\s+\d{1,2}\s+(?:лет|год\w*)|\b\d{1,2}\s+(?:years?)\b")
+_SPAN = re.compile(
+    r"\bза\s+(?:последни\w*\s+)?(\d{1,2})\s+(?:лет|год\w*)"
+    r"|\b(\d{1,2})\s+(?:years?)\b"
+)
 # Отрезок лет — «с 2015 по 2023», «2015–2023», «from 2015 to 2023»: вопрос о динамике,
 # год ответа — конец отрезка.
 _RANGE = re.compile(
-    r"\b(?:с|from)\s+(19[89]\d|20[0-4]\d)\s+(?:по|до|to)\s+(19[89]\d|20[0-4]\d)\b"
-    r"|\b(19[89]\d|20[0-4]\d)\s*[–—-]\s*(19[89]\d|20[0-4]\d)\b"
+    rf"\b(?:с|from)\s+({_YEAR_PATTERN})\s+(?:по|до|to)\s+({_YEAR_PATTERN})\b"
+    rf"|\b({_YEAR_PATTERN})\s*[–—-]\s*({_YEAR_PATTERN})\b"
 )
 # Вопрос без одного показателя: «где лучше жить», «качество жизни», «уровень жизни» — ответа
 # одним рядом нет, есть интегральный индекс из нескольких.
@@ -161,6 +195,16 @@ class Reading:
     alternatives: tuple[str, ...] = ()
     places: tuple[Place, ...] = ()
     year: int | None = None
+    first_year: int | None = None
+    duration: int | None = None
+    month: int | None = None
+    day: int | None = None
+    corrected: str = ""
+    unrelated: bool = False
+    city: bool = False
+    unknown_region: bool = False
+    departures: bool = False
+    choices: tuple[str, ...] = ()
     target: str = ""
     # «Почему…» — ответа в данных нет; найденное показывается как «ближе всего».
     why: bool = False
@@ -176,18 +220,38 @@ class Reading:
         return [place.code for place in self.places]
 
 
-def parse(query: str) -> Reading:
+def parse(query: str, *, use_correction: bool = True, autocomplete: bool = False) -> Reading:
     """Разобрать запрос."""
-    text = normalize(query.strip())
+    source = normalize(query.strip())
+    text = correct(query.strip(), autocomplete=autocomplete) if use_correction else source
     tokens = words(text)
     stemmed = [stem(token) for token in tokens]
-    places = tuple(find_places(tokens))
-    positions = _content_positions(text, tokens, places)
+    all_places = tuple(find_places(tokens))
+    excluded = {
+        place for place in all_places if place.start > 0 and tokens[place.start - 1] == "без"
+    }
+    places = tuple(place for place in all_places if place not in excluded)
+    if not places and not _REGIONAL.search(text) and (country := _COUNTRY.search(text)):
+        start = len(words(text[: country.start()]))
+        places = (Place((COUNTRY_CODE,), start, start + len(words(country.group()))),)
+    calendar = calendar_period(text)
+    positions = _content_positions(
+        text, tokens, (*all_places, *places), calendar[3] if calendar else ""
+    )
+    if excluded:
+        positions = [
+            index for index in positions if index + 1 not in {place.start for place in excluded}
+        ]
     content = tuple(stemmed[index] for index in positions)
     hits = _series_hits(content)
     found = _confident(hits, content)
     catalog = False
-    if (not found or _only_official_title(found[0], content)) and not _COMPOSITE.search(text):
+    alias = _exact_aliases().get(frozenset(content), ())
+    if len(alias) == 1 and (
+        alias[0] in series_index().weights or alias[0] in catalog_index().weights
+    ):
+        found, catalog = alias, alias[0] not in series_index().weights
+    elif (not found or _only_official_title(found[0], content)) and not _COMPOSITE.search(text):
         # Основной набор молчит или совпал только длинным официальным названием, где слова
         # запроса второстепенны, — смотрим полный перечень, где название ряда главное.
         closer = _catalog_series(content, skip=found)
@@ -195,19 +259,101 @@ def parse(query: str) -> Reading:
             found, catalog = closer, True
     span = _RANGE.search(text)
     year = _YEAR.search(text)
+    duration = _SPAN.search(text)
+    bounds = [int(part) for part in span.groups() if part] if span else []
+    if not bounds and (years := _TWO_YEARS.search(text)):
+        bounds = sorted(map(int, years.groups()))
     reading = Reading(
         query=query,
         kind=NONE,
         series=found,
         alternatives=tuple(hit.key for hit in hits[:ALTERNATIVES]) if found and not catalog else (),
         places=places,
-        year=int([part for part in span.groups() if part][-1])
-        if span
+        year=calendar[0]
+        if calendar
+        else bounds[-1]
+        if bounds
         else (int(year.group(1)) if year else None),
+        first_year=bounds[0] if bounds else None,
+        duration=int(duration.group(1) or duration.group(2)) if duration else None,
+        month=calendar[1] if calendar else None,
+        day=calendar[2] if calendar else None,
+        corrected=text if text != source else "",
         content=content,
         catalog=catalog,
     )
-    return _special(reading, text, tokens, stemmed, positions) or _plain(reading, text)
+    if outside := _scope(reading, source, text):
+        return outside
+    if special := _special(reading, text, tokens, stemmed, positions):
+        return special
+    reading = _subject(reading, text)
+    return (
+        reading
+        if reading.choices or reading.unrelated or reading.departures
+        else _plain(reading, text)
+    )
+
+
+def _scope(reading: Reading, source: str, text: str) -> Reading | None:
+    """Опознать запросы вне охвата данных и нераспознанные коды регионов."""
+    if _FOREIGN.search(source) or _FOREIGN.search(text):
+        return replace(reading, unrelated=True, series=(), alternatives=())
+    if not reading.places and _REGION_NUMBER.search(text):
+        return replace(reading, unknown_region=True)
+    if _CITY.search(text) and any(
+        place.code not in {"RU-MOW", "RU-SPE", "RU-SEV"} for place in reading.places
+    ):
+        return replace(reading, city=True)
+    return None
+
+
+def _subject(reading: Reading, text: str) -> Reading:
+    """Уточнить названный разрез, единицу или статистический показатель."""
+    if _TAX.search(text):
+        return _tax(reading, text)
+    if (
+        _HOME.search(text)
+        and _HOME_PRICE.search(text)
+        and not (_MARKET.search(text) or _RENT.search(text))
+    ):
+        return replace(
+            reading, series=(), alternatives=(), choices=("Y477110380:00", "Y477110379:00")
+        )
+    if _BY_SEX.search(text) and _UNEMPLOYMENT.search(text):
+        return replace(
+            reading,
+            series=(),
+            alternatives=(),
+            choices=("Y477020014:9e6ed08f", "Y477020014:57f9437b"),
+        )
+    if _DEPARTURES.search(text) and not _BALANCE.search(text):
+        return replace(reading, departures=True, series=("Y477110197:00",), alternatives=())
+    return reading
+
+
+@lru_cache(maxsize=1)
+def _exact_aliases() -> dict[frozenset[str], tuple[str, ...]]:
+    """Соответствия целой фразы, если она описывает один показатель."""
+    index: dict[frozenset[str], list[str]] = {}
+    for key, aliases in synonyms()["series"].items():
+        for name in (*aliases.get("ru", ()), *aliases.get("en", ())):
+            tokens = frozenset(stems(name))
+            if tokens:
+                group = index.setdefault(tokens, [])
+                if key not in group:
+                    group.append(key)
+    return {tokens: tuple(keys) for tokens, keys in index.items()}
+
+
+def _tax(reading: Reading, text: str) -> Reading:
+    """Различить удержанную сумму, душевое значение и налоговые поступления."""
+    if _TAX_OTHER.search(text):
+        return replace(reading, unrelated=True, series=(), alternatives=())
+    if _PER_CAPITA.search(text):
+        return replace(reading, series=(_TAX_PC,), catalog=False, alternatives=())
+    if _WITHHELD.search(text):
+        return replace(reading, series=(_TAX_SERIES,), catalog=True, alternatives=())
+    return replace(reading, series=(), choices=(_TAX_SERIES, _TAX_PC), alternatives=())
 
 
 @lru_cache(maxsize=4096)
@@ -220,7 +366,9 @@ def _stop_word(token: str) -> bool:
     )
 
 
-def _content_positions(text: str, tokens: list[str], places: tuple[Place, ...]) -> list[int]:
+def _content_positions(
+    text: str, tokens: list[str], places: tuple[Place, ...], month_name: str
+) -> list[int]:
     """Номера содержательных слов: без мест, служебных слов, признаков и чисел."""
     taken = {index for place in places for index in range(place.start, place.end)}
     span = {word for match in _SPAN.finditer(text) for word in words(match.group(0))}
@@ -230,6 +378,7 @@ def _content_positions(text: str, tokens: list[str], places: tuple[Place, ...]) 
         if index not in taken
         and not _stop_word(token)
         and token not in span
+        and token != month_name
         and not token.isdigit()
         and not _MARKER_WORD.match(token)
     ]
@@ -268,10 +417,12 @@ def _special(
 
 def _plain(reading: Reading, text: str) -> Reading:
     """Вид ответа по найденному: два места — сравнение, показатель — рейтинг или значение."""
-    if len(reading.places) >= PAIR:
+    if len(reading.places) >= PAIR and (reading.series or not reading.content):
         return replace(reading, kind=COMPARE)
     if reading.series:
-        if _TREND.search(text) or _RANGE.search(text):
+        if _PLACE_RANK.search(text):
+            return replace(reading, kind=RANK)
+        if _TREND.search(text) or reading.first_year or reading.duration:
             return replace(reading, kind=TREND)
         return replace(reading, kind=VALUE if reading.places else RANK)
     if reading.places and not reading.content:
@@ -302,7 +453,7 @@ def reconsider(reading: Reading) -> str:
     """Вид ответа после уточнения показателя или мест: динамика остаётся динамикой."""
     if len(reading.series) >= PAIR:
         return RELATION
-    if len(reading.places) >= PAIR:
+    if len(reading.places) >= PAIR and (reading.series or not reading.content):
         return COMPARE
     if reading.series and reading.kind == TREND:
         return TREND
@@ -349,7 +500,6 @@ def _catalog_series(content: tuple[str, ...], skip: tuple[str, ...] = ()) -> tup
     регионов и совпавший не одними общими словами. ``skip`` — ряды, которые уже нашлись.
     """
     from apps.catalog.models import Series
-    from apps.search.index import catalog_index
 
     if not content:
         return ()

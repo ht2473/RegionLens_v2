@@ -12,7 +12,7 @@ from django.views.generic import DetailView
 from apps.analytics.similar import similar_territories
 from apps.catalog.indicator import series_descriptor
 from apps.catalog.models import Territory
-from apps.catalog.monthly import monthly_spec, now_rows, snapshot_timeline
+from apps.catalog.monthly import monthly_spec, now_rows, period_text, snapshot_timeline
 from apps.catalog.passport import build_passport, position_for
 from apps.catalog.selectors import resolve_series, series_options
 from apps.core.charts import sparkline_path, timeline_option
@@ -286,7 +286,16 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
     if spec is not None and spec.style == "month_start":
         points = month_timeline(series.key, territory.code, spec.chart_kind)
         if points:
-            option, (first, last) = snapshot_timeline(spec, points, territory.name)
+            month = request.GET.get("month", "")
+            mark = next(
+                (
+                    period_text(spec.style, row["year"], row["month"])
+                    for row in points
+                    if f"{row['year']:04d}-{row['month']:02d}" == month
+                ),
+                "",
+            )
+            option, (first, last) = snapshot_timeline(spec, points, territory.name, mark=mark)
             return {
                 "timeline_series": series,
                 "timeline_option": option,

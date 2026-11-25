@@ -1,11 +1,6 @@
 {% load i18n %}
 {# Значение показателя в регионе: число, место, сравнение с Россией и ход. #}
 <h2 class="answer__title" id="answer-title">{{ a.item.short_title }} — <a href="{{ a.passport }}">{{ a.territory.name }}</a></h2>
-{% if a.year_replaced %}
-  <p class="answer__note">
-    {% blocktranslate trimmed with wanted=reading.year shown=a.year %}За {{ wanted }} год данных нет — показан {{ shown }}.{% endblocktranslate %}
-  </p>
-{% endif %}
 <div class="answer__figure">
   <p class="answer__value"><span class="numeric">{{ a.value }}</span> <span class="answer__unit">{{ a.item.unit_label }}, {{ a.year }}</span></p>
   {% include "search/answers/_spark.html" with spark=a.spark %}

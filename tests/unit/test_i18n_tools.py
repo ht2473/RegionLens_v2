@@ -69,19 +69,17 @@ class TestRoundTrip:
 
     def test_block_tag_finds_the_translation(self) -> None:
         """То же для блока с подстановкой и знаком процента."""
-        # Строка шапки полного перечня рядов: две подстановки и знак процента.
+        # Требования к ряду: число годовых срезов и знак процента.
         template = Template(
             "{% load i18n %}"
-            "{% blocktranslate trimmed with total=2952 ready=575 %}"
-            "{{ total }} рядов: сборник Росстата, ряды Банка России и ФНС. "
-            "{{ ready }} из них пригодны для сравнения регионов: "
-            "покрывают не менее 80 % субъектов и не менее десяти лет."
+            "{% blocktranslate trimmed with years=3 %}"
+            "пригоден: данные по 80 % регионов и больше, не меньше {{ years }} годовых срезов"
             "{% endblocktranslate %}"
         )
         with translation.override("en"):
             rendered = template.render(Context({}))
-        assert "575 of them are fit for comparing regions" in rendered
-        assert "80 %" in rendered
+        expected = "suitable: data for at least 80% of regions and at least 3 annual snapshots"
+        assert rendered == expected
 
 
 class TestTagConstants:

@@ -12,7 +12,7 @@ from apps.search.index import (
     methodology_index,
     series_index,
 )
-from apps.search.parse import MIN_SCORE, Reading
+from apps.search.parse import MIN_SCORE, NOISE, Reading
 
 # Подборка «ближе всего» — не уверенный ответ: записи хватает половины слов запроса.
 MIN_COVERAGE = 0.5
@@ -27,7 +27,7 @@ def collect(reading: Reading) -> dict[str, list[dict[str, Any]]]:
     """Собрать группы результатов по разобранному запросу."""
     content = list(reading.content)
     return {
-        "series": _series(content),
+        "series": _series(reading) if not reading.unrelated else [],
         "regions": _regions(reading),
         "terms": _terms(content),
         "pages": _pages(reading.query, content),
@@ -70,24 +70,42 @@ def _links(keys: list[str]) -> dict[str, dict[str, Any]]:
     }
 
 
-def _series(content: list[str]) -> list[dict[str, Any]]:
-    """Показатели: сначала основной набор, затем остальные ряды каталога."""
+def catalog_matches(reading: Reading) -> list[str]:
+    """Ряды каталога, в которых нашлись существенные слова запроса."""
+    needed = set(reading.content) - NOISE
+    if reading.unrelated or not needed:
+        return []
+    return [
+        hit.key
+        for hit in catalog_index().search(list(reading.content), CATALOG_LIMIT * 5)
+        if hit.score >= MIN_SCORE and needed <= hit.matched
+    ]
+
+
+def _series(reading: Reading) -> list[dict[str, Any]]:
+    """Ответ и ближайшие совпадения из основного набора и полного перечня."""
     from apps.warehouse.queries import featured_set
 
-    if not content:
+    content = list(reading.content)
+    chosen = [*reading.series, *reading.choices]
+    if not content and not chosen:
         return []
     by_key = featured_set().by_key()
     featured = [
         hit.key for hit in series_index().search(content, FEATURED_LIMIT) if hit.score >= MIN_SCORE
     ]
+    strict = catalog_matches(reading)[:CATALOG_LIMIT]
     rest = [
         hit.key
         for hit in catalog_index().search(content, CATALOG_LIMIT + len(featured))
         if hit.key not in featured and hit.score >= MIN_SCORE
     ][:CATALOG_LIMIT]
-    links = _links(featured + rest)
+    keys = list(dict.fromkeys([*chosen, *featured, *strict, *rest]))[
+        : FEATURED_LIMIT + CATALOG_LIMIT
+    ]
+    links = _links(keys)
     rows = []
-    for key in featured + rest:
+    for key in keys:
         link = links.get(key)
         if link is None:
             continue

@@ -439,7 +439,7 @@ def _note(row: dict[str, Any]) -> str:
 
 
 def snapshot_timeline(
-    spec: MonthlySpec, points: list[dict[str, Any]], name: str
+    spec: MonthlySpec, points: list[dict[str, Any]], name: str, *, mark: str = ""
 ) -> tuple[dict[str, Any], tuple[int, int]]:
     """График срезов по месяцам с пропусками между выпусками."""
     months = {row["year"] * 12 + row["month"] - 1: row["value"] for row in points}
@@ -451,7 +451,9 @@ def snapshot_timeline(
         "values": [months.get(i) for i in range(first, last + 1)],
         "primary": True,
     }
-    return timeline_option(labels, [line], unit=spec.chart_unit), (dates[0][0], dates[-1][0])
+    return timeline_option(
+        labels, [line], unit=spec.chart_unit, year_mark=mark if mark in labels else None
+    ), (dates[0][0], dates[-1][0])
 
 
 def month_block(series_key: str) -> dict[str, Any] | None:

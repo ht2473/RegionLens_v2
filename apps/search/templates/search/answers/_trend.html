@@ -12,6 +12,9 @@
   {% if a.change %}
     <span>{% blocktranslate trimmed with since=a.since change=a.change %}С {{ since }} года — {{ change }}{% endblocktranslate %}</span>
   {% endif %}
+  {% if a.start_missing %}
+    <span>{% blocktranslate trimmed with year=a.start %}За {{ year }} год данных нет. Изменение за этот период недоступно.{% endblocktranslate %}</span>
+  {% endif %}
   {% if a.breaks %}
     <span class="text-attention">
       {% blocktranslate trimmed with years=a.breaks|join:", " %}

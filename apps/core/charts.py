@@ -61,7 +61,7 @@ def timeline_option(
     unit: str = "",
     breaks: list[dict[str, Any]] | None = None,
     corridor: dict[str, list[Any]] | None = None,
-    year_mark: int | None = None,
+    year_mark: int | str | None = None,
     end_labels: bool = True,
 ) -> dict[str, Any]:
     """
@@ -160,7 +160,7 @@ def timeline_option(
     }
 
 
-def time_marks(breaks: list[dict[str, Any]], year_mark: int | None = None) -> dict[str, Any]:
+def time_marks(breaks: list[dict[str, Any]], year_mark: int | str | None = None) -> dict[str, Any]:
     """
     Собрать вертикальные отметки на оси времени: разрывы и выбранный год.
 

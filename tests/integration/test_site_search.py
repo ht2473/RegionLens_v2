@@ -110,6 +110,20 @@ class TestParse:
         assert reading.codes == []
         assert reading.year == 2020
 
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "госдолг Белгородской области на 01.11.2026",
+            "государственный долг Белгородской области на 1 ноября 2026",
+            "региональный долг Белгородской области на 2026-11-01",
+        ],
+    )
+    def test_explicit_month_has_precedence_over_year(self, query: str) -> None:
+        """Календарная дата разбирается полностью."""
+        reading = parse(query)
+        assert (reading.year, reading.month, reading.day) == (2026, 11, 1)
+        assert reading.codes == ["RU-BEL"]
+
     def test_kinds(self) -> None:
         """Вид ответа по найденному: рейтинг, значение, сравнение, динамика, регион."""
         assert parse("где самые высокие зарплаты").kind == kinds.RANK
@@ -148,6 +162,93 @@ class TestResultsPage:
         assert response.context["answer"]["kind"] == kinds.RANK
         assert "chip--accent" in body
         assert "answer-list" in body
+
+    def test_comparison_uses_requested_year_and_all_places(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        """Год и все территории переходят из запроса в строки и ссылку сравнения."""
+        response = client.get(
+            reverse("search:results"), {"q": "зарплата Москва, Татарстан, Санкт-Петербург 2020"}
+        )
+        answer = response.context["answer"]
+        assert [line["territory"].code for line in answer["lines"]] == [
+            "RU-MOW",
+            "RU-TA",
+            "RU-SPE",
+        ]
+        assert {line["year"] for line in answer["lines"]} == {2020}
+        assert "year=2020" in answer["link"]
+
+    def test_trend_preserves_both_ends(self, client: Client, warehouse: Any) -> None:
+        """Карточка динамики и переход сохраняют начало и конец периода."""
+        response = client.get(
+            reverse("search:results"), {"q": "динамика зарплаты в Москве с 2015 по 2020"}
+        )
+        answer = response.context["answer"]
+        assert (answer["first_year"], answer["year"]) == (2015, 2020)
+        assert "from=2015" in answer["link"] and "to=2020" in answer["link"]
+
+    def test_trend_preserves_requested_duration(self, client: Client, warehouse: Any) -> None:
+        """Запрошенное число лет применяется и при разговорной формулировке."""
+        response = client.get(
+            reverse("search:results"), {"q": "зарплата в Москве за последние 10 лет"}
+        )
+        answer = response.context["answer"]
+        assert answer["kind"] == kinds.TREND
+        assert answer["year"] - answer["since"] == 10
+
+    def test_unavailable_year_offers_explicit_alternative(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        """Другой год предлагается отдельным переходом."""
+        response = client.get(
+            reverse("search:results"), {"q": "средняя зарплата в Татарстане за 2040"}
+        )
+        assert response.context["answer"] is None
+        assert "За 2040 год данных нет" in response.content.decode()
+        assert response.context["fallback"]["href"]
+
+    def test_ambiguous_region_offers_matching_territories(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        """Выбор региона сохраняет показатель и год."""
+        response = client.get(reverse("search:results"), {"q": "население Алтая 2023"})
+        assert response.context["answer"] is None
+        options = response.context["place_options"]
+        assert {option["label"] for option in options} == {"Республика Алтай", "Алтайский край"}
+        chosen = next(option for option in options if option["label"] == "Алтайский край")
+        answer = client.get(chosen["href"]).context["answer"]
+        assert answer["territory"].code == "RU-ALT"
+        assert answer["year"] == 2023
+
+    def test_out_of_domain_places_do_not_trigger_a_comparison(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        """Два места в запросе о билетах остаются без статистической карточки."""
+        response = client.get(reverse("search:results"), {"q": "билеты Москва Казань"})
+        assert response.context["answer"] is None
+        assert "выходит за рамки региональной статистики" in response.content.decode()
+
+    def test_departures_are_not_migration_balance(self, client: Client, warehouse: Any) -> None:
+        """Число выбывших и чистый прирост — разные показатели."""
+        response = client.get(
+            reverse("search:results"),
+            {"q": "сколько людей уезжает из Новосибирской области"},
+        )
+        assert response.context["answer"] is None
+        assert "Число выбывших не найдено" in response.content.decode()
+        assert response.context["reading"].series == ("Y477110197:00",)
+
+    @pytest.mark.parametrize("query", ["pfhgkfnf vjcrdf 2023", "зарплатавмоскве 2023"])
+    def test_spelling_repair_is_reversible(
+        self, client: Client, warehouse: Any, query: str
+    ) -> None:
+        """Восстановленное написание видимо, исходный запрос можно открыть снова."""
+        response = client.get(reverse("search:results"), {"q": query})
+        assert response.context["answer"]["item"].key == WAGE
+        assert response.context["answer"]["territory"].code == "RU-MOW"
+        original = client.get(response.context["original_url"])
+        assert not original.context["reading"].corrected
 
     def test_removing_place_turns_value_into_rank(self, client: Client, warehouse: Any) -> None:
         """Снятое место («region=») превращает значение в регионе в рейтинг."""
