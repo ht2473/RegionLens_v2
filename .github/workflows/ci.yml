@@ -181,7 +181,11 @@ jobs:
 
   # --- Сквозные сценарии ------------------------------------------------------------------------------
   e2e:
-    name: Сквозные сценарии
+    name: ${{ matrix.browser == 'chromium' && 'Сквозные сценарии' || 'Сквозные сценарии (WebKit)' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Браузер и прогон — минуты: только после более дешёвых проверок.
@@ -216,10 +220,19 @@ jobs:
         run: uv sync --frozen
 
       - name: Установка браузера
-        run: uv run playwright install --with-deps chromium
+        run: uv run playwright install --with-deps ${{ matrix.browser }}
 
       - name: Прогон сценариев
+        if: matrix.browser == 'chromium'
         run: uv run pytest -m e2e --browser chromium --junitxml=e2e.xml
+
+      - name: Мобильные сценарии
+        if: matrix.browser == 'webkit'
+        run: >-
+          uv run pytest -m e2e --browser webkit --junitxml=e2e.xml
+          tests/e2e/test_mobile_surface.py tests/e2e/test_userdata_journey.py
+          tests/e2e/test_userdata_sharing.py tests/e2e/test_journeys.py::TestRailOnAPhone
+          -k 'mobile_surface or phone'
 
       - name: Упавшие сценарии в сводке
         # Сводка запуска видна без входа в GitHub, журнал шага — нет.
@@ -230,7 +243,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: e2e
+          name: ${{ matrix.browser == 'chromium' && 'e2e' || 'e2e-webkit' }}
           path: |
             e2e.xml
             data/tmp/e2e/
