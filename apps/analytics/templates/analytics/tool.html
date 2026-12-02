@@ -47,9 +47,10 @@
     </div>
   {% else %}
 
-  <form class="workspace" id="analytics-form"
+  <form class="workspace" id="analytics-form" data-filter-source
         hx-get="{{ tool.url }}"
         hx-target="#analytics-results"
+        hx-sync="this:replace"
         hx-push-url="true"
         hx-trigger="change"
         hx-swap="innerHTML transition:true"
@@ -57,6 +58,7 @@
 
     <aside class="filter-rail" id="analytics-rail" aria-label="{% translate 'Параметры расчёта' %}">
       {% include "partials/_rail_sheet_head.html" with sheet_title=_("Параметры расчёта") %}
+      {% include "partials/_filter_error.html" %}
 
       {% block filters %}{% endblock %}
 
@@ -69,7 +71,8 @@
     </aside>
 
     <div class="workspace__content">
-      <div id="analytics-results" class="canvas tool-canvas" data-announce="{% translate 'Расчёт обновлён' %}">
+      {% include "partials/_filter_error.html" %}
+      <div id="analytics-results" class="canvas tool-canvas" data-filter-result data-announce="{% translate 'Расчёт обновлён' %}">
         {% if busy %}{% include "analytics/partials/_busy.html" %}{% else %}{% block results %}{% endblock %}{% endif %}
       </div>
     </div>

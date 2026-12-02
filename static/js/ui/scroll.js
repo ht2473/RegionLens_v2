@@ -1,4 +1,4 @@
-/* Прокручиваемые области: таблица или перечень, не помещающиеся в рамку, получают фокус
+/* Прокручиваемые области: содержимое, не помещающееся в рамку, получает фокус
    с клавиатуры и имя для программ чтения; когда помещаются — снова обычный блок.
 
    Шапка таблицы данных видна при прокрутке. Таблица помещается по ширине — обёртка
@@ -7,13 +7,18 @@
    закреплена в самой рамке. Высоту шапки сайта и строки пути замеряем: на телефоне
    строка пути бывает в две строки. */
 
-const SELECTOR = ".data-table-wrapper, .admin-table-wrapper, .edition-list, .admin-log, .code-block";
+const SELECTOR =
+  ".data-table-wrapper, .admin-table-wrapper, .edition-list, .admin-log, .code-block, .methodology__formula-content";
 
 /** Имя области: подпись таблицы или заголовок её блока. */
 function nameOf(area) {
   const caption = area.querySelector("caption");
   if (caption && caption.textContent.trim()) {
     return caption.textContent.trim();
+  }
+  const formula = area.closest(".methodology__formulas");
+  if (formula) {
+    return area.previousElementSibling?.textContent.trim() || formula.getAttribute("aria-label") || "";
   }
   const block = area.closest("section, .card, .filter-rail__group");
   const heading = block && block.querySelector("h2, h3, h4, .filter-rail__title");
@@ -29,8 +34,9 @@ function fit(area) {
     return;
   }
   const fits = table.offsetWidth <= area.clientWidth + 1;
+  const pageScroll = area.hasAttribute("data-page-scroll") && matchMedia("(max-width: 767px)").matches;
   area.toggleAttribute("data-fits", fits);
-  area.toggleAttribute("data-tall", !fits && table.offsetHeight > window.innerHeight * 0.8);
+  area.toggleAttribute("data-tall", !pageScroll && !fits && table.offsetHeight > window.innerHeight * 0.8);
 }
 
 /** Поставить или снять фокус области по тому, прокручивается ли она сейчас. */
@@ -57,16 +63,29 @@ function update(area) {
 
 // Следим и за обёрткой, и за самой таблицей: таблица меняет размер без обёртки (догрузился
 // шрифт, пришли строки), и прежний замер «помещается ли» устаревает.
+const pending = new Set();
+let frame = null;
 const observer =
   "ResizeObserver" in window
-    ? new ResizeObserver((entries) =>
+    ? new ResizeObserver((entries) => {
         entries.forEach((entry) => {
           const area = entry.target.closest(SELECTOR);
           if (area) {
-            update(area);
+            pending.add(area);
           }
-        }),
-      )
+        });
+        if (frame === null) {
+          frame = requestAnimationFrame(() => {
+            frame = null;
+            pending.forEach((area) => {
+              if (area.isConnected) {
+                update(area);
+              }
+            });
+            pending.clear();
+          });
+        }
+      })
     : null;
 
 /** Отступ закреплённой шапки таблицы: низ шапки сайта или строки пути. */

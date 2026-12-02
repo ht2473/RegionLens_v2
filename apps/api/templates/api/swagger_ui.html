@@ -12,6 +12,26 @@
       html { box-sizing: border-box; overflow-y: scroll; }
       *, *:after, *:before { box-sizing: inherit; }
       body { margin: 0; }
+      @media (max-width: 560px) {
+        .swagger-ui .opblock-tag {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+        }
+        .swagger-ui .opblock-tag small {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          padding: 0;
+          overflow-wrap: anywhere;
+        }
+        .swagger-ui .opblock-tag button {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .swagger-ui .parameters-col_description input {
+          max-width: 100%;
+        }
+      }
     </style>
   </head>
   <body>

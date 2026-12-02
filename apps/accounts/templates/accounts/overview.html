@@ -99,8 +99,8 @@
   {# --- Новое по сохранённому: строка на регион или показатель и источник ------------------- #}
   <section class="page-section" aria-labelledby="overview-news">
     <div class="page-section__head">
-      <h2 class="page-section__title" id="overview-news">
-        {% translate "Новое по сохранённому" %}
+      <h2 class="page-section__title field__head" id="overview-news">
+        <span>{% translate "Новое по сохранённому" %}</span>
         {% blocktranslate trimmed asvar news_hint with date=updates_since|date:"d.m.Y" %}
           Новое — полученное после прошлого визита ({{ date }}); ниже — выпуски за 90 дней
         {% endblocktranslate %}

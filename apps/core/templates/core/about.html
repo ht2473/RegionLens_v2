@@ -74,10 +74,15 @@
             {% translate "Проверяйте отметки разрывов: если методика наблюдения менялась, сравнение во времени требует оговорки." %}
           </li>
           <li>
-            {% blocktranslate trimmed %}
-              Сочетание клавиш <kbd>Ctrl</kbd>+<kbd>K</kbd> открывает быстрый переход
-              к показателю, региону или разделу.
-            {% endblocktranslate %}
+            <span class="keyboard-hint">
+              {% blocktranslate trimmed %}
+                Сочетание клавиш <kbd>Ctrl</kbd>+<kbd>K</kbd> открывает быстрый переход
+                к показателю, региону или разделу.
+              {% endblocktranslate %}
+            </span>
+            <span class="keyboard-hint-alternative">
+              {% translate "Через поиск можно перейти к показателю, региону или разделу." %}
+            </span>
           </li>
         </ol>
       </section>

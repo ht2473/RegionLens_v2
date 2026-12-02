@@ -7,9 +7,11 @@ import * as highlight from "./lib/highlight.js";
 import * as theme from "./lib/theme.js";
 import * as toasts from "./lib/toasts.js";
 import * as dialogs from "./ui/dialogs.js";
+import * as filterRequests from "./ui/filter-requests.js";
 import * as fold from "./ui/fold.js";
 import * as palette from "./ui/palette.js";
 import * as popovers from "./ui/popovers.js";
+import * as tapTargets from "./ui/tap-targets.js";
 
 /* --- Пользовательские элементы: адреса строками — так их переписывает хранилище статики -- */
 
@@ -49,7 +51,7 @@ const BEHAVIOURS = {
   print: ["[data-print]", () => import("./ui/print.js")],
   report: ["form[data-report]", () => import("./ui/report.js")],
   scroll: [
-    ".data-table-wrapper, .admin-table-wrapper, .edition-list, .admin-log, .code-block",
+    "#breadcrumbs, .data-table-wrapper, .admin-table-wrapper, .edition-list, .admin-log, .code-block, .methodology__formula-content",
     () => import("./ui/scroll.js"),
   ],
   sheet: ["[data-rail-open]", () => import("./ui/sheet.js")],
@@ -98,7 +100,9 @@ highlight.init();
 dialogs.init();
 palette.init();
 popovers.init();
+tapTargets.init();
 fold.init();
+filterRequests.init();
 loadBehaviours();
 defineElements();
 

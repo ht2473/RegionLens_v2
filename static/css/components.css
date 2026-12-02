@@ -905,7 +905,11 @@ a.leader-list__name:hover {
 .field__head {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+
+.field__head > .hint {
+  margin-inline-start: auto;
 }
 
 /* --- «?»: пояснение по нажатию (partials/_hint.html) ---------------------------------------- */
@@ -919,6 +923,7 @@ a.leader-list__name:hover {
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
+  margin-inline-start: var(--space-1);
   background: none;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
@@ -1084,6 +1089,10 @@ a.leader-list__name:hover {
   }
 
   .select::picker(select) {
+    max-inline-size: calc(100dvw - 2 * var(--space-3));
+    max-block-size: min(55dvh, 24rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin-block: var(--space-1);
     padding: var(--space-1);
     background-color: var(--surface-raised);
@@ -1096,6 +1105,8 @@ a.leader-list__name:hover {
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
     font-size: var(--text-sm);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .select:not([multiple]) option:hover,
@@ -1208,6 +1219,11 @@ a.leader-list__name:hover {
   font-variant-numeric: tabular-nums;
 }
 
+:is(.checkbox, .radio) > .text-truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Сегментированный переключатель: ссылки с is-active или радиокнопки. Радиокнопка скрыта,
    но остаётся в порядке фокуса; выбранное показывает подложка подписи. */
 .segmented {
@@ -1299,6 +1315,7 @@ a.leader-list__name:hover {
   /* Скрытые подписи ячеек (.visually-hidden) отсчитываются от обёртки и прокручиваются
      вместе с таблицей: иначе они стоят за её правым краем и раздвигают страницу. */
   position: relative;
+  isolation: isolate;
   overflow-x: auto;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -1314,14 +1331,14 @@ a.leader-list__name:hover {
   background-attachment: local, local, scroll, scroll;
 }
 
-/* Шапка таблицы при прокрутке (ui/scroll.js). Помещается по ширине — обёртка не прокручивается,
-   шапка закрепляется у страницы под шапкой сайта и строкой пути. */
+/* Шапка помещающейся по ширине таблицы закрепляется под полосами страницы.
+   При уходе таблицы за верхний край её заголовки остаются под оглавлением. */
 .data-table-wrapper[data-fits] {
   overflow: clip;
 }
 
 .data-table-wrapper[data-fits] thead th {
-  top: var(--table-head-top, 0px);
+  top: var(--page-sticky-top);
 }
 
 /* Широкая и длинная — в рамке высотой в экран: шапка закреплена в самой рамке. */
@@ -1806,13 +1823,33 @@ a.leader-list__name:hover {
   overflow: hidden;
 }
 
+.palette__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .palette__input {
   width: 100%;
+  min-width: 0;
   padding: var(--space-4);
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--border-subtle);
   font-size: var(--text-base);
+}
+
+.palette__close {
+  display: none;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .palette__close {
+    display: inline-flex;
+    min-block-size: var(--control-touch);
+    min-inline-size: var(--control-touch);
+    margin-inline-end: var(--space-1);
+  }
 }
 
 .palette__input:focus {
@@ -1821,6 +1858,7 @@ a.leader-list__name:hover {
 
 .palette__results {
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: var(--space-2);
 }
 
@@ -1888,6 +1926,31 @@ a.leader-list__name:hover {
   border-top: 1px solid var(--border-subtle);
   font-size: var(--text-xs);
   color: var(--text-muted);
+}
+
+.palette__footer > .htmx-indicator:not(.htmx-request) {
+  display: none;
+}
+
+.palette__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.keyboard-hint-alternative {
+  display: none;
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .keyboard-hint,
+  .palette__footer:not(:has(> .htmx-request)) {
+    display: none;
+  }
+
+  .keyboard-hint-alternative {
+    display: inline;
+  }
 }
 
 .palette__hint {
@@ -2066,14 +2129,36 @@ a.leader-list__name:hover {
 /* --- Оглавление пилюлями, закреплённое под строкой пути (data-toc) ---------------------------------
    Разделам нужен отступ прокрутки .toc-target, иначе заголовок уедет под оглавление. */
 
+.toc-pills__picker {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .toc-pills[data-toc-picker-ready] > ul,
+  .toc-pills[data-toc-picker-ready] > .toc-pills__arrow {
+    display: none;
+  }
+
+  .toc-pills[data-toc-picker-ready] > .toc-pills__picker {
+    display: inline-flex;
+    width: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--control-touch);
+  }
+}
+
 .toc-pills {
   position: sticky;
-  top: calc(var(--header-height) + var(--breadcrumbs-height));
+  top: var(--table-head-top, calc(var(--header-height) + var(--breadcrumbs-height)));
   z-index: var(--z-sticky);
   margin: 0 0 var(--space-10);
   padding-block: var(--space-3);
   background-color: var(--surface-base);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.toc-pills[data-toc-unpinned] {
+  position: static;
 }
 
 .toc-pills ul {
@@ -2168,16 +2253,14 @@ a.leader-list__name:hover {
   color: var(--text-muted);
 }
 
-/* Отступ заголовка раздела после перехода: --toc-offset ставит сценарий оглавления
-   по настоящей высоте полосы (static/js/ui/toc.js); без сценариев — расчётный. Шапку и
-   строку пути уже учитывает scroll-padding-top страницы (base.css), здесь — остаток. */
+/* scroll-padding-top учитывает закреплённые полосы, здесь остаётся зазор до заголовка. */
 .toc-target {
   scroll-margin-top: calc(
     var(
         --toc-offset,
         calc(var(--header-height) + var(--breadcrumbs-height) + var(--space-16) + var(--space-6))
       ) -
-      var(--table-head-top, calc(var(--header-height) + var(--breadcrumbs-height))) -
+      var(--page-sticky-top) -
       var(--space-4)
   );
 }
@@ -3388,6 +3471,11 @@ details[open] > .rail-more__summary {
   color: var(--text-primary);
 }
 
+.user-menu__trigger[aria-current] {
+  border-color: var(--border-accent);
+  background: var(--surface-accent-soft);
+}
+
 .user-menu__name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3561,6 +3649,19 @@ rl-combobox:defined > select {
   white-space: nowrap;
 }
 
+@media (max-width: 767px) {
+  .combobox__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .position-list .position-list__name,
+  .similar-list__name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .combobox__chevron {
   flex-shrink: 0;
   width: 14px;
@@ -3599,6 +3700,20 @@ rl-combobox:defined > select {
   max-height: none;
 }
 
+.filter-rail.is-open .combobox__panel:not(.is-floating) {
+  position: static;
+  margin-block-start: var(--space-2);
+}
+
+.filter-rail.is-open .combobox__list {
+  overscroll-behavior-y: auto;
+}
+
+.filter-rail.is-open .combobox__trigger,
+.filter-rail.is-open .combobox__option {
+  min-block-size: var(--control-touch);
+}
+
 .combobox__search {
   display: flex;
   align-items: center;
@@ -3616,6 +3731,19 @@ rl-combobox:defined > select {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.combobox__search:has(.combobox__retry:not([hidden])) {
+  display: grid;
+}
+
+.combobox__search:has(.combobox__retry:not([hidden])) .combobox__count {
+  white-space: normal;
+}
+
+.combobox__retry {
+  justify-self: start;
+  min-block-size: var(--control-touch);
 }
 
 .combobox__search input {
@@ -3939,10 +4067,12 @@ rl-combobox:defined > select {
    На телефоне — лист у нижнего края. */
 .menu-popover {
   width: min(20rem, calc(100vw - 2 * var(--space-4)));
+  max-width: calc(100vw - 2 * var(--space-4));
   max-height: calc(100dvh - 2 * var(--space-4));
   margin: auto;
   padding: var(--space-4);
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   background: var(--surface-overlay);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
@@ -3961,6 +4091,7 @@ rl-combobox:defined > select {
    (popovers.js): кнопка может стоять в закреплённом рейле или шапке. */
 .menu-popover[data-anchored] {
   position: fixed;
+  inset: auto;
   margin: 0;
 }
 
@@ -4198,8 +4329,7 @@ rl-combobox:defined > select {
 
 /* На телефоне панель — лист во всю ширину; правило — после ширин отдельных панелей. */
 @media (max-width: 560px) {
-  .menu-popover,
-  .menu-popover[data-anchored] {
+  .menu-popover:not([data-anchored]) {
     position: fixed;
     inset: auto 0 0 0;
     width: 100%;
@@ -4209,6 +4339,15 @@ rl-combobox:defined > select {
     padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .language-menu__trigger,
+  .language-menu__panel .menu-item {
+    min-block-size: var(--control-touch);
+  }
+
+  .language-menu__trigger {
+    min-inline-size: var(--control-touch);
   }
 }
 

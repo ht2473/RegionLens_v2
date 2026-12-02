@@ -174,10 +174,12 @@
       {% endif %}
 
       {% if user.two_factor_enabled %}
-        <p class="cabinet-block__lead">
-          {% blocktranslate trimmed with count=recovery_left %}
-            Резервных кодов осталось: {{ count }}.
-          {% endblocktranslate %}
+        <p class="cabinet-block__lead field__head">
+          <span>
+            {% blocktranslate trimmed with count=recovery_left %}
+              Резервных кодов осталось: {{ count }}.
+            {% endblocktranslate %}
+          </span>
           {% translate "Каждый код входит один раз вместо шести цифр — на случай, если телефона нет под рукой. Новый набор отменяет прежний." as codes_hint %}
           {% include "partials/_hint.html" with hint_id="hint-recovery-codes" hint_text=codes_hint hint_label=_("Резервные коды") %}
         </p>

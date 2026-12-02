@@ -20,16 +20,27 @@
     </p>
   </header>
 
+  <nav class="reading-toc" data-toc data-toc-sticky
+       data-toc-picker="{% translate 'На странице' %}" aria-label="{% translate 'На странице' %}">
+    <ul class="choice-list">
+      {% if summary %}<li><a class="choice-chip" href="#dataset-scope">{% translate "Охват данных в RegionLens" %}</a></li>{% endif %}
+      <li><a class="choice-chip" href="#dataset-source">{% translate "Основной набор" %}</a></li>
+      {% if coverage %}<li><a class="choice-chip" href="#dataset-coverage">{% translate "Полнота рядов" %}</a></li>{% endif %}
+      {% if quality_checked_at %}<li><a class="choice-chip" href="#dataset-checks">{% translate "Проверки при загрузке" %}</a></li>{% endif %}
+      <li><a class="choice-chip" href="#dataset-limits">{% translate "Известные ограничения" %}</a></li>
+    </ul>
+  </nav>
+
   {% if summary %}
     <section class="page-section" aria-labelledby="dataset-scope">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="dataset-scope">{% translate "Охват данных в RegionLens" %}</h2>
+        <h2 class="page-section__title toc-target" id="dataset-scope">{% translate "Охват данных в RegionLens" %}</h2>
         <p class="page-section__note">
           {% translate "Наблюдения и период приведены по годовым данным. В число выпусков входят и помесячные публикации." %}
           <a href="{% url 'catalog:sources' %}">{% translate "Источники данных" %}</a>
         </p>
       </div>
-      <dl class="figure-list figure-list--row">
+      <dl class="figure-list figure-list--row dataset-scope__figures">
         <div>
           <dt>{% translate "наблюдений" %}</dt>
           <dd class="numeric">{{ summary.observations|ru_number:0 }}</dd>
@@ -54,7 +65,7 @@
           <dt>{% translate "выпусков в складе" %}</dt>
           <dd class="numeric">{{ summary.editions }}</dd>
         </div>
-        <div>
+        <div class="dataset-scope__period">
           <dt>{% translate "период" %}</dt>
           <dd class="numeric">{{ summary.first_year|year }}–{{ summary.last_year|year }}</dd>
         </div>
@@ -64,7 +75,7 @@
 
   <section class="page-section" aria-labelledby="dataset-source">
     <div class="page-section__head">
-        <h2 class="page-section__title" id="dataset-source">{% translate "Основной набор" %}</h2>
+        <h2 class="page-section__title toc-target" id="dataset-source">{% translate "Основной набор" %}</h2>
     </div>
     <div class="dataset-source">
       <dl class="about-credits">
@@ -111,7 +122,7 @@
   {% if coverage %}
     <section class="page-section" aria-labelledby="dataset-coverage">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="dataset-coverage">{% translate "Полнота рядов" %}</h2>
+        <h2 class="page-section__title toc-target" id="dataset-coverage">{% translate "Полнота рядов" %}</h2>
         <p class="page-section__note">{% translate "Все ряды каталога сгруппированы по доле субъектов, для которых есть хотя бы одно годовое значение." %}</p>
       </div>
       <ul class="coverage-bars">
@@ -143,7 +154,7 @@
   {% if quality_checked_at %}
     <section class="page-section" id="quality" aria-labelledby="dataset-checks">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="dataset-checks">{% translate "Проверки при загрузке" %}</h2>
+        <h2 class="page-section__title toc-target" id="dataset-checks">{% translate "Проверки при загрузке" %}</h2>
         <p class="page-section__note">
           {% blocktranslate trimmed with date=quality_checked_at|date:"d.m.Y" %}
             Итог последней успешной полной сборки этого набора от {{ date }}.
@@ -170,7 +181,7 @@
 
   <section class="page-section" aria-labelledby="dataset-limits">
     <div class="page-section__head">
-      <h2 class="page-section__title" id="dataset-limits">{% translate "Известные ограничения" %}</h2>
+      <h2 class="page-section__title toc-target" id="dataset-limits">{% translate "Известные ограничения" %}</h2>
     </div>
 
     <dl class="dataset-limits">

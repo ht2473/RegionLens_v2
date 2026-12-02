@@ -26,10 +26,28 @@
     </p>
   </header>
 
-  <div class="about">
+  <div class="about reading-layout">
+    <nav class="about__figures terms__toc reading-toc" data-toc data-toc-sticky
+         data-toc-picker="{% translate 'На странице' %}" aria-labelledby="privacy-toc">
+      <div class="terms__toc-title" id="privacy-toc">{% translate "На странице" %}</div>
+      <ol class="terms__toc-list">
+        <li><a href="#general">{% translate "Общие положения" %}</a></li>
+        <li><a href="#operator">{% translate "Оператор" %}</a></li>
+        <li><a href="#subjects">{% translate "Чьи данные обрабатываются" %}</a></li>
+        <li><a href="#purposes">{% translate "Цели, данные, основания и сроки" %}</a></li>
+        <li><a href="#cookies">Cookie</a></li>
+        <li><a href="#actions">{% translate "Действия с данными" %}</a></li>
+        <li><a href="#transfer">{% translate "Передача и место хранения" %}</a></li>
+        <li><a href="#access">{% translate "Кто видит данные" %}</a></li>
+        <li><a href="#own-data">{% translate "Загружаемые таблицы" %}</a></li>
+        <li><a href="#rights">{% translate "Права пользователя" %}</a></li>
+        <li><a href="#security">{% translate "Меры защиты" %}</a></li>
+        <li><a href="#changes">{% translate "Изменение политики" %}</a></li>
+      </ol>
+    </nav>
     <div class="about__main">
 
-      <section class="about__section" id="general" aria-labelledby="privacy-general">
+      <section class="about__section toc-target" id="general" aria-labelledby="privacy-general">
         <h2 class="about__title" id="privacy-general"><span class="terms__number">1.</span> {% translate "Общие положения" %}</h2>
         <div class="prose">
           <p>
@@ -43,7 +61,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="operator" aria-labelledby="privacy-operator">
+      <section class="about__section toc-target" id="operator" aria-labelledby="privacy-operator">
         <h2 class="about__title" id="privacy-operator"><span class="terms__number">2.</span> {% translate "Оператор" %}</h2>
         <div class="prose">
           <p>
@@ -58,7 +76,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="subjects" aria-labelledby="privacy-subjects">
+      <section class="about__section toc-target" id="subjects" aria-labelledby="privacy-subjects">
         <h2 class="about__title" id="privacy-subjects"><span class="terms__number">3.</span> {% translate "Чьи данные обрабатываются" %}</h2>
         <ul class="terms-list">
           <li>{% translate "Пользователи, зарегистрировавшие учётную запись." %}</li>
@@ -76,7 +94,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="purposes" aria-labelledby="privacy-purposes">
+      <section class="about__section toc-target" id="purposes" aria-labelledby="privacy-purposes">
         <h2 class="about__title" id="privacy-purposes"><span class="terms__number">4.</span> {% translate "Цели, данные, основания и сроки" %}</h2>
         <div class="data-table-wrapper terms__sources">
           <table class="data-table privacy-table">
@@ -181,7 +199,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="cookies" aria-labelledby="privacy-cookies">
+      <section class="about__section toc-target" id="cookies" aria-labelledby="privacy-cookies">
         <h2 class="about__title" id="privacy-cookies"><span class="terms__number">5.</span> Cookie</h2>
         <div class="prose">
           <p>
@@ -197,7 +215,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="actions" aria-labelledby="privacy-actions">
+      <section class="about__section toc-target" id="actions" aria-labelledby="privacy-actions">
         <h2 class="about__title" id="privacy-actions"><span class="terms__number">6.</span> {% translate "Действия с данными" %}</h2>
         <div class="prose">
           <p>
@@ -211,7 +229,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="transfer" aria-labelledby="privacy-transfer">
+      <section class="about__section toc-target" id="transfer" aria-labelledby="privacy-transfer">
         <h2 class="about__title" id="privacy-transfer"><span class="terms__number">7.</span> {% translate "Передача и место хранения" %}</h2>
         <ul class="terms-list">
           <li>
@@ -239,7 +257,7 @@
         </ul>
       </section>
 
-      <section class="about__section" id="access" aria-labelledby="privacy-access">
+      <section class="about__section toc-target" id="access" aria-labelledby="privacy-access">
         <h2 class="about__title" id="privacy-access"><span class="terms__number">8.</span> {% translate "Кто видит данные" %}</h2>
         <div class="prose">
           <p>
@@ -257,7 +275,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="own-data" aria-labelledby="privacy-own-data">
+      <section class="about__section toc-target" id="own-data" aria-labelledby="privacy-own-data">
         <h2 class="about__title" id="privacy-own-data"><span class="terms__number">9.</span> {% translate "Загружаемые таблицы" %}</h2>
         <div class="prose">
           <p>
@@ -286,7 +304,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="rights" aria-labelledby="privacy-rights">
+      <section class="about__section toc-target" id="rights" aria-labelledby="privacy-rights">
         <h2 class="about__title" id="privacy-rights"><span class="terms__number">10.</span> {% translate "Права пользователя" %}</h2>
         <ul class="terms-list">
           <li>{% translate "Получить сведения об обработке своих персональных данных (ст. 14 152-ФЗ)." %}</li>
@@ -320,7 +338,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="security" aria-labelledby="privacy-security">
+      <section class="about__section toc-target" id="security" aria-labelledby="privacy-security">
         <h2 class="about__title" id="privacy-security"><span class="terms__number">11.</span> {% translate "Меры защиты" %}</h2>
         <ul class="terms-list">
           <li>{% translate "Передача данных — только по протоколу HTTPS (шифрование TLS)." %}</li>
@@ -332,7 +350,7 @@
         </ul>
       </section>
 
-      <section class="about__section" id="changes" aria-labelledby="privacy-changes">
+      <section class="about__section toc-target" id="changes" aria-labelledby="privacy-changes">
         <h2 class="about__title" id="privacy-changes"><span class="terms__number">12.</span> {% translate "Изменение политики" %}</h2>
         <div class="prose">
           <p>
@@ -343,29 +361,12 @@
           </p>
         </div>
       </section>
-    </div>
 
-    <aside class="about__figures terms__toc" data-toc aria-labelledby="privacy-toc">
-      <div class="terms__toc-title" id="privacy-toc">{% translate "На странице" %}</div>
-      <ol class="terms__toc-list">
-        <li><a href="#general">{% translate "Общие положения" %}</a></li>
-        <li><a href="#operator">{% translate "Оператор" %}</a></li>
-        <li><a href="#subjects">{% translate "Чьи данные обрабатываются" %}</a></li>
-        <li><a href="#purposes">{% translate "Цели, данные, основания и сроки" %}</a></li>
-        <li><a href="#cookies">Cookie</a></li>
-        <li><a href="#actions">{% translate "Действия с данными" %}</a></li>
-        <li><a href="#transfer">{% translate "Передача и место хранения" %}</a></li>
-        <li><a href="#access">{% translate "Кто видит данные" %}</a></li>
-        <li><a href="#own-data">{% translate "Загружаемые таблицы" %}</a></li>
-        <li><a href="#rights">{% translate "Права пользователя" %}</a></li>
-        <li><a href="#security">{% translate "Меры защиты" %}</a></li>
-        <li><a href="#changes">{% translate "Изменение политики" %}</a></li>
-      </ol>
       <p class="terms__toc-more">
         <a href="{% url 'core:consent' %}">{% translate "Согласие на обработку персональных данных" %}</a>
         <a href="{% url 'core:terms' %}">{% translate "Условия использования" %}</a>
       </p>
-    </aside>
+    </div>
   </div>
 
 </div>

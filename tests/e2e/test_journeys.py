@@ -555,12 +555,11 @@ class TestResponsiveLayout:
         page.locator(".app-header__burger").click()
         page.wait_for_timeout(300)
 
-        footer = page.locator(".mobile-nav__footer")
-        expect(footer).to_be_visible()
-        expect(footer).to_contain_text("Поиск")
-        expect(footer).to_contain_text("Войти")
+        quick = page.locator(".mobile-nav__quick")
+        expect(quick.get_by_role("button", name=re.compile("Поиск"))).to_be_in_viewport()
+        expect(quick.get_by_role("link", name="Войти")).to_be_in_viewport()
 
-        footer.locator("[data-dialog-open='palette']").click()
+        quick.locator("[data-dialog-open='palette']").click()
         page.wait_for_timeout(200)
         expect(page.locator("#palette")).to_be_visible()
         expect(page.locator("#mobile-nav")).to_be_hidden()
@@ -600,12 +599,12 @@ class TestRailOnAPhone:
         expect(rail).to_be_visible()
         expect(page.locator(".rail-backdrop")).to_be_visible()
         assert opener.get_attribute("aria-expanded") == "true"
-        assert page.evaluate("getComputedStyle(document.body).overflow") == "hidden"
+        expect(page.locator("html")).to_have_css("overflow", "hidden")
 
         page.locator("[data-rail-close]").click()
         page.wait_for_timeout(400)
         expect(rail).to_be_hidden()
-        assert page.evaluate("getComputedStyle(document.body).overflow") != "hidden"
+        expect(page.locator("html")).not_to_have_css("overflow", "hidden")
 
         opener.click()
         page.wait_for_timeout(400)

@@ -10,6 +10,7 @@
            hx-get="{{ panel.url }}"
            hx-include="#surface-rail"
            hx-target="#surface-main"
+           hx-sync="#surface:replace" data-filter-source
            hx-trigger="change"
            hx-push-url="true"
            hx-swap="innerHTML transition:true"

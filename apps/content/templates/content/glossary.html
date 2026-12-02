@@ -53,7 +53,9 @@
   </header>
 
   {% if groups %}
-    <nav class="glossary__alphabet" aria-label="{% translate 'Буквенный указатель' %}">
+    <nav class="glossary__alphabet reading-toc" data-toc data-toc-sticky
+         data-toc-picker="{% translate 'Буквенный указатель' %}"
+         aria-label="{% translate 'Буквенный указатель' %}">
       {% for entry in alphabet %}
         {% if entry.available %}
           <a class="glossary__letter" href="#letter-{{ entry.letter }}">{{ entry.letter }}</a>
@@ -68,7 +70,7 @@
 
     <div id="glossary-groups">
       {% for group in groups %}
-        <section class="glossary__group" id="letter-{{ group.letter }}" data-filter-group>
+        <section class="glossary__group toc-target" id="letter-{{ group.letter }}" data-filter-group>
           <h2 class="glossary__group-letter">{{ group.letter }}</h2>
 
           <dl class="glossary__terms">

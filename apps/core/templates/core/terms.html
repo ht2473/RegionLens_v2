@@ -25,10 +25,28 @@
     </p>
   </header>
 
-  <div class="about">
+  <div class="about reading-layout">
+    <nav class="about__figures terms__toc reading-toc" data-toc data-toc-sticky
+         data-toc-picker="{% translate 'На странице' %}" aria-labelledby="terms-toc">
+      <div class="terms__toc-title" id="terms-toc">{% translate "На странице" %}</div>
+      <ol class="terms__toc-list">
+        <li><a href="#general">{% translate "Общие положения" %}</a></li>
+        <li><a href="#data">{% translate "Данные и ссылка на источник" %}</a></li>
+        <li><a href="#calculations">{% translate "Расчёты RegionLens" %}</a></li>
+        <li><a href="#api">{% translate "Программный интерфейс" %}</a></li>
+        <li><a href="#account">{% translate "Учётная запись" %}</a></li>
+        <li><a href="#own-data">{% translate "Свои данные" %}</a></li>
+        <li><a href="#prohibited">{% translate "Недопустимые действия" %}</a></li>
+        <li><a href="#warranty">{% translate "Ограничение ответственности" %}</a></li>
+        <li><a href="#code">{% translate "Исходный код и тексты" %}</a></li>
+        <li><a href="#changes">{% translate "Изменение условий" %}</a></li>
+        <li><a href="#law">{% translate "Применимое право" %}</a></li>
+        <li><a href="#contacts">{% translate "Контакты" %}</a></li>
+      </ol>
+    </nav>
     <div class="about__main">
 
-      <section class="about__section" id="general" aria-labelledby="terms-general">
+      <section class="about__section toc-target" id="general" aria-labelledby="terms-general">
         <h2 class="about__title" id="terms-general"><span class="terms__number">1.</span> {% translate "Общие положения" %}</h2>
         <ol class="terms-list terms-list--numbered">
           <li>
@@ -64,7 +82,7 @@
         </ol>
       </section>
 
-      <section class="about__section" id="data" aria-labelledby="terms-data">
+      <section class="about__section toc-target" id="data" aria-labelledby="terms-data">
         <h2 class="about__title" id="terms-data"><span class="terms__number">2.</span> {% translate "Данные и ссылка на источник" %}</h2>
         <div class="prose">
           <p>
@@ -121,7 +139,7 @@
         </p>
       </section>
 
-      <section class="about__section" id="calculations" aria-labelledby="terms-calculations">
+      <section class="about__section toc-target" id="calculations" aria-labelledby="terms-calculations">
         <h2 class="about__title" id="terms-calculations"><span class="terms__number">3.</span> {% translate "Расчёты RegionLens" %}</h2>
         <div class="prose">
           <p>
@@ -142,7 +160,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="api" aria-labelledby="terms-api">
+      <section class="about__section toc-target" id="api" aria-labelledby="terms-api">
         <h2 class="about__title" id="terms-api"><span class="terms__number">4.</span> {% translate "Программный интерфейс" %}</h2>
         <ul class="terms-list">
           <li>{% translate "Интерфейс открыт без ключа и без входа и работает только на чтение." %}</li>
@@ -159,7 +177,7 @@
         </p>
       </section>
 
-      <section class="about__section" id="account" aria-labelledby="terms-account">
+      <section class="about__section toc-target" id="account" aria-labelledby="terms-account">
         <h2 class="about__title" id="terms-account"><span class="terms__number">5.</span> {% translate "Учётная запись" %}</h2>
         <ul class="terms-list">
           <li>
@@ -191,7 +209,7 @@
         </ul>
       </section>
 
-      <section class="about__section" id="own-data" aria-labelledby="terms-own-data">
+      <section class="about__section toc-target" id="own-data" aria-labelledby="terms-own-data">
         <h2 class="about__title" id="terms-own-data"><span class="terms__number">6.</span> {% translate "Свои данные" %}</h2>
         <ul class="terms-list">
           <li>
@@ -247,7 +265,7 @@
         </ul>
       </section>
 
-      <section class="about__section" id="prohibited" aria-labelledby="terms-prohibited">
+      <section class="about__section toc-target" id="prohibited" aria-labelledby="terms-prohibited">
         <h2 class="about__title" id="terms-prohibited"><span class="terms__number">7.</span> {% translate "Недопустимые действия" %}</h2>
         <ul class="terms-list">
           <li>{% translate "Обходить предел обращений к интерфейсу, в том числе сменой адресов." %}</li>
@@ -267,7 +285,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="warranty" aria-labelledby="terms-warranty">
+      <section class="about__section toc-target" id="warranty" aria-labelledby="terms-warranty">
         <h2 class="about__title" id="terms-warranty"><span class="terms__number">8.</span> {% translate "Ограничение ответственности" %}</h2>
         <ul class="terms-list">
           <li>
@@ -303,7 +321,7 @@
         </ul>
       </section>
 
-      <section class="about__section" id="code" aria-labelledby="terms-code">
+      <section class="about__section toc-target" id="code" aria-labelledby="terms-code">
         <h2 class="about__title" id="terms-code"><span class="terms__number">9.</span> {% translate "Исходный код и тексты" %}</h2>
         <div class="prose">
           <p>
@@ -315,7 +333,7 @@
         </div>
       </section>
 
-      <section class="about__section" id="changes" aria-labelledby="terms-changes">
+      <section class="about__section toc-target" id="changes" aria-labelledby="terms-changes">
         <h2 class="about__title" id="terms-changes"><span class="terms__number">10.</span> {% translate "Изменение условий" %}</h2>
         <div class="prose">
           <p>
@@ -328,14 +346,14 @@
         </div>
       </section>
 
-      <section class="about__section" id="law" aria-labelledby="terms-law">
+      <section class="about__section toc-target" id="law" aria-labelledby="terms-law">
         <h2 class="about__title" id="terms-law"><span class="terms__number">11.</span> {% translate "Применимое право" %}</h2>
         <div class="prose">
           <p>{% translate "К условиям и отношениям, связанным с сайтом, применяется законодательство Российской Федерации." %}</p>
         </div>
       </section>
 
-      <section class="about__section" id="contacts" aria-labelledby="terms-contacts">
+      <section class="about__section toc-target" id="contacts" aria-labelledby="terms-contacts">
         <h2 class="about__title" id="terms-contacts"><span class="terms__number">12.</span> {% translate "Контакты" %}</h2>
         <div class="prose">
           <p>
@@ -348,29 +366,12 @@
           </p>
         </div>
       </section>
-    </div>
 
-    <aside class="about__figures terms__toc" data-toc aria-labelledby="terms-toc">
-      <div class="terms__toc-title" id="terms-toc">{% translate "На странице" %}</div>
-      <ol class="terms__toc-list">
-        <li><a href="#general">{% translate "Общие положения" %}</a></li>
-        <li><a href="#data">{% translate "Данные и ссылка на источник" %}</a></li>
-        <li><a href="#calculations">{% translate "Расчёты RegionLens" %}</a></li>
-        <li><a href="#api">{% translate "Программный интерфейс" %}</a></li>
-        <li><a href="#account">{% translate "Учётная запись" %}</a></li>
-        <li><a href="#own-data">{% translate "Свои данные" %}</a></li>
-        <li><a href="#prohibited">{% translate "Недопустимые действия" %}</a></li>
-        <li><a href="#warranty">{% translate "Ограничение ответственности" %}</a></li>
-        <li><a href="#code">{% translate "Исходный код и тексты" %}</a></li>
-        <li><a href="#changes">{% translate "Изменение условий" %}</a></li>
-        <li><a href="#law">{% translate "Применимое право" %}</a></li>
-        <li><a href="#contacts">{% translate "Контакты" %}</a></li>
-      </ol>
       <p class="terms__toc-more">
         <a href="{% url 'core:privacy' %}">{% translate "Политика обработки персональных данных" %}</a>
         <a href="{% url 'core:consent' %}">{% translate "Согласие на обработку персональных данных" %}</a>
       </p>
-    </aside>
+    </div>
   </div>
 
 </div>

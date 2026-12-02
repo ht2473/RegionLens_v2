@@ -324,7 +324,13 @@ def navigation_context(request: HttpRequest) -> dict[str, object]:
         for group_title, links in FOOTER_NAVIGATION
     ]
 
-    return {"main_navigation": items, "footer_navigation": footer}
+    return {
+        "main_navigation": items,
+        "explore_navigation": [describe(item) for item in EXPLORE_VIEWS],
+        "footer_navigation": footer,
+        "nav_in_cabinet": current_path.startswith(reverse("accounts:dashboard")),
+        "nav_in_management": current_path.startswith(reverse("dashboard:index")),
+    }
 
 
 def matching_items(query: str) -> list[dict[str, object]]:
