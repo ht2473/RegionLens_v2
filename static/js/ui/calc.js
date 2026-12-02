@@ -46,7 +46,7 @@ function suggest(field) {
   const names = [...new Set(namesOf(field))]
     .map((name) => ({ name, at: name.toLocaleLowerCase("ru").indexOf(found.text) }))
     .filter((item) => item.at >= 0)
-    .sort((one, two) => (one.at === 0) - (two.at === 0) || one.name.length - two.name.length)
+    .sort((one, two) => (two.at === 0) - (one.at === 0) || one.name.length - two.name.length)
     .slice(0, LIMIT);
   if (!names.length) {
     close(field);
@@ -81,18 +81,32 @@ function choose(field, name) {
     field.selectionStart = field.selectionEnd = field.selectionStart + 1;
   }
   close(field);
-  field.focus();
+  field.focus({ preventScroll: true });
+}
+
+function revealInList(list, item) {
+  if (!list || !item) {
+    return;
+  }
+  const frame = list.getBoundingClientRect();
+  const entry = item.getBoundingClientRect();
+  if (entry.top < frame.top) {
+    list.scrollTop += entry.top - frame.top;
+  } else if (entry.bottom > frame.bottom) {
+    list.scrollTop += entry.bottom - frame.bottom;
+  }
 }
 
 function move(field, step) {
-  const buttons = [...(listOf(field)?.querySelectorAll("button") || [])];
+  const list = listOf(field);
+  const buttons = [...(list?.querySelectorAll("button") || [])];
   if (!buttons.length) {
     return;
   }
   const current = buttons.findIndex((button) => button.classList.contains("is-active"));
   const next = (current + step + buttons.length) % buttons.length;
   buttons.forEach((button, index) => button.classList.toggle("is-active", index === next));
-  buttons[next].scrollIntoView({ block: "nearest" });
+  revealInList(list, buttons[next]);
 }
 
 export function init() {
@@ -106,7 +120,7 @@ export function init() {
         const chosen = pick.querySelector("input[type=radio]:checked")?.closest("label");
         // Таблица выбранного раскрыта, даже если её свернули прежде.
         chosen?.closest(".series-pick__group")?.setAttribute("open", "");
-        chosen?.scrollIntoView({ block: "nearest" });
+        revealInList(pick.querySelector(".series-pick__list"), chosen);
       }
     },
     true

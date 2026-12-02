@@ -15,13 +15,14 @@
 
   <header class="page-head">
     <h1 class="page-head__title">{% translate "Своя таблица по регионам" %}</h1>
-    <p class="page-head__lead">
+    <p class="page-head__lead upload-intro-wide">
       {% blocktranslate trimmed %}
         Таблица со значениями по субъектам России — файлом, архивом ZIP или вставкой
         из буфера. Регионы, годы и показатели узнаются по таблице; что не узнано,
         можно выбрать на следующем шаге.
       {% endblocktranslate %}
     </p>
+    <p class="page-head__lead upload-intro-compact">{% translate "Выберите файл или вставьте данные. Проверьте, как распознаны регионы, годы и показатели." %}</p>
   </header>
 
   {% include "userdata/_steps.html" %}

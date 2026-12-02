@@ -141,6 +141,8 @@
           <label class="field__label" id="formula-insert-label" for="formula-insert">{% translate "Показатель сайта" %}</label>
           <rl-combobox class="combobox"
                        data-source="{% series_options_url %}"
+                       data-load-error="{% translate 'Не удалось загрузить перечень' %}"
+                       data-retry="{% translate 'Повторить' %}"
                        data-loading="{% translate 'Загрузка перечня…' %}"
                        data-search="{% translate 'Поиск по названию или разделу' %}"
                        data-empty="{% translate 'Ничего не найдено' %}"
@@ -206,7 +208,7 @@
         </p>
         {% if preview.geo_map %}
           {% translate "Предпросмотр формулы" as geo_caption %}
-          {% include "maps/partials/_geo_map.html" with geo_map=preview.geo_map plain=True %}
+          {% include "maps/partials/_geo_map.html" with geo_map=preview.geo_map plain=True expand_map=True %}
           {% if preview.legend %}
             <ol class="scale-legend" aria-label="{% translate 'Шкала цвета' %}">
               {% for item in preview.legend %}

@@ -19,6 +19,7 @@ const ELEMENTS = {
   "rl-chart": () => import("./elements/chart.js"),
   "rl-choropleth": () => import("./elements/choropleth.js"),
   "rl-combobox": () => import("./elements/combobox.js"),
+  "rl-coverage": () => import("./elements/coverage.js"),
   "rl-live-map": () => import("./elements/live-map.js"),
   "rl-map-viewer": () => import("./elements/map-viewer.js"),
   "rl-time-slider": () => import("./elements/time-slider.js"),

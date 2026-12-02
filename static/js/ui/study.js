@@ -27,16 +27,22 @@ function headers() {
 
 /** Строка «Сохранено» у сведений исследования; гаснет сама. */
 let statusTimer = null;
-function status(ok) {
+let saves = Promise.resolve();
+let waiting = 0;
+let unconfirmed = false;
+const failedConfigurations = new Set();
+
+function status(state) {
   const page = root();
   const node = document.querySelector("[data-study-status]");
   if (!page || !node) {
     return;
   }
-  node.textContent = ok ? page.dataset.labelSaved : page.dataset.labelFailed;
-  node.classList.toggle("is-failed", !ok);
+  node.textContent = page.dataset[state];
+  node.classList.toggle("is-failed", state === "labelFailed");
+  page.querySelector("[data-study-reload]").hidden = state !== "labelFailed";
   window.clearTimeout(statusTimer);
-  if (ok) {
+  if (state === "labelSaved") {
     statusTimer = window.setTimeout(() => {
       node.textContent = "";
     }, STATUS_DELAY);
@@ -57,19 +63,37 @@ async function save(values) {
   Object.entries(values).forEach(([name, value]) => {
     (Array.isArray(value) ? value : [value]).forEach((item) => body.append(name, item));
   });
-  try {
-    const response = await fetch(page.dataset.study, {
-      method: "POST",
-      headers: headers(),
-      body,
-      credentials: "same-origin",
-    });
-    status(response.ok);
-    return response.ok;
-  } catch (error) {
-    status(false);
-    return false;
-  }
+  waiting += 1;
+  status("labelSaving");
+  const next = saves.then(async () => {
+    let ok = false;
+    try {
+      const response = await fetch(page.dataset.study, {
+        method: "POST",
+        headers: headers(),
+        body,
+        credentials: "same-origin",
+        redirect: "error",
+      });
+      ok = response.ok;
+      return ok;
+    } catch {
+      return false;
+    } finally {
+      if (values.action === "configure") {
+        if (ok) failedConfigurations.delete(values.block);
+        else failedConfigurations.add(values.block);
+      } else {
+        unconfirmed ||= !ok;
+      }
+      waiting -= 1;
+      if (!waiting) {
+        status(unconfirmed || failedConfigurations.size ? "labelFailed" : "labelSaved");
+      }
+    }
+  });
+  saves = next;
+  return next;
 }
 
 /* --- Порядок: перетаскивание и «Выше»/«Ниже» ------------------------------------------- */
@@ -262,6 +286,7 @@ function onChangeSubmit(event) {
     return;
   }
   event.preventDefault();
+  if (form.hasAttribute("aria-busy")) return;
   // Повторённое поле (свои регионы карточки) — списком значений.
   const values = {};
   new FormData(form).forEach((value, name) => {
@@ -269,6 +294,10 @@ function onChangeSubmit(event) {
       values[name] = name in values ? [].concat(values[name], value) : value;
     }
   });
+  if (form.hasAttribute("data-card-settings")) {
+    applyCardSettings(form, values);
+    return;
+  }
   form.closest("[popover]")?.hidePopover();
   save(values).then((ok) => {
     const card = document.getElementById(`block-${values.block}`);
@@ -284,6 +313,70 @@ function onChangeSubmit(event) {
       note.textContent = values.text;
     }
   });
+}
+
+async function applyCardSettings(form, values) {
+  const card = form.closest(".study-card");
+  const slot = card.querySelector(".study-card__slot");
+  const feedback = card.querySelector("[data-card-feedback]");
+  const submit = form.querySelector('button[type="submit"]');
+  const error = form.querySelector("[data-card-error]");
+  const controls = [...form.querySelectorAll("input:enabled:not([type=hidden]), select:enabled")];
+  const labels = root().dataset;
+  feedback.textContent = labels.labelSaving;
+  feedback.classList.remove("is-failed");
+  error.textContent = labels.labelSaving;
+  error.hidden = false;
+  form.querySelector("[data-card-draft]").hidden = true;
+  form.setAttribute("aria-busy", "true");
+  submit.setAttribute("aria-disabled", "true");
+  controls.forEach((input) => { input.disabled = true; });
+  const saved = await save(values);
+  if (!form.isConnected) return;
+  if (!saved) {
+    feedback.textContent = error.textContent = labels.labelFailed;
+    feedback.classList.add("is-failed");
+    form.removeAttribute("aria-busy");
+    submit.removeAttribute("aria-disabled");
+    controls.forEach((input) => { input.disabled = false; });
+    updateRegionLimit(form.querySelector("[data-region-limit]"));
+    return;
+  }
+  const refocus = form.contains(document.activeElement);
+  form.closest("[popover]")?.hidePopover();
+  let finished = false;
+  function finish(successful) {
+    if (finished) return;
+    finished = true;
+    slot.removeEventListener("htmx:afterRequest", afterRefresh);
+    feedback.textContent = successful ? labels.labelCardApplied : labels.labelCardStale;
+    if (form.isConnected) {
+      form.removeAttribute("aria-busy");
+      submit.removeAttribute("aria-disabled");
+      controls.forEach((input) => { input.disabled = false; });
+      updateRegionLimit(form.querySelector("[data-region-limit]"));
+      error.textContent = feedback.textContent;
+    }
+    if (refocus && document.activeElement === document.body) {
+      slot.querySelector(".card-settings__toggle")?.focus({ preventScroll: true });
+    }
+  }
+  function afterRefresh(event) {
+    finish(event.detail.successful);
+  }
+  slot.addEventListener("htmx:afterRequest", afterRefresh);
+  window.htmx.ajax("GET", slot.getAttribute("hx-get"), { source: slot, target: slot, swap: "innerHTML" })
+    .catch(() => finish(false));
+}
+
+function updateRegionLimit(picker) {
+  if (!picker || picker.closest('[aria-busy="true"]')) return;
+  const inputs = [...picker.querySelectorAll("input[name=territory][type=checkbox]")];
+  const count = inputs.filter((input) => input.checked).length;
+  const limit = Number(picker.dataset.regionLimit);
+  const status = picker.querySelector("[data-region-count]");
+  status.textContent = status.dataset.format.replace("{count}", count).replace("{limit}", limit);
+  inputs.forEach((input) => { input.disabled = !input.checked && count >= limit; });
 }
 
 function bindExpand() {
@@ -433,7 +526,22 @@ export function init() {
   document.addEventListener("click", onExpand);
   document.addEventListener("click", onInplace);
   document.addEventListener("click", onPickPartner);
+  root().querySelector("[data-study-reload]")?.addEventListener("click", () => location.reload());
   document.addEventListener("beforetoggle", onPickerToggle, true);
+  document.addEventListener("beforetoggle", (event) => {
+    if (event.newState === "open" && event.target instanceof HTMLElement) {
+      updateRegionLimit(event.target.querySelector("[data-region-limit]"));
+    }
+  }, true);
+  root().addEventListener("change", (event) => {
+    const picker = event.target.closest("[data-region-limit]");
+    if (picker && event.target.name === "territory") updateRegionLimit(picker);
+    const form = event.target.closest("[data-card-settings]");
+    if (form && event.target.matches("input[name], select[name]")) {
+      form.querySelector("[data-card-draft]").hidden = false;
+      form.querySelector("[data-card-error]").hidden = true;
+    }
+  });
   document.addEventListener("fullscreenchange", refit);
   document.body.addEventListener("htmx:afterSwap", (event) => {
     markMine(event.target);

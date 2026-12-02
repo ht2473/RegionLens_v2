@@ -14,8 +14,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from playwright.sync_api import Browser, Page, expect
+from django.urls import reverse
+from playwright.sync_api import BrowserContext, Locator, Page, Route, expect
 
+from apps.userdata.models import Study
 from tests.e2e.conftest import open_session
 from tests.e2e.test_accessibility import AUDIT_SCRIPT, TARGET_SCRIPT
 from tests.e2e.test_responsive import OVERFLOW_SCRIPT
@@ -96,6 +98,29 @@ def test_journey_desktop(page: Page, own_data: Any, registered_user: Any) -> Non
     problems = _walk(page, own_data.url)
     expect(page.locator(".study-card__title").first).to_contain_text(TITLE)
     expect(page.locator(".study-page .own-private")).to_contain_text("видно только вам")
+    grip = page.locator(".study-card [data-grip]").first
+    expect(grip).to_be_visible()
+    expect(grip).to_have_css("opacity", "1")
+    card = page.locator(".study-card").filter(has=page.locator("[data-geo-map]"))
+    card.locator(".card-settings__toggle").click()
+    settings = card.locator("[data-card-settings]")
+    settings.locator('[name="marks"][value="symbols"]').check()
+    expect(settings.locator("[data-map-scale-settings]")).to_be_hidden()
+    expect(settings.locator("[data-card-draft]")).to_be_visible()
+    apply = settings.get_by_role("button", name="Применить к карточке")
+    edit = settings.get_attribute("action")
+    assert edit is not None
+    page.route(f"**{edit}", lambda route: route.fulfill(status=503))
+    apply.click()
+    expect(settings.locator("[data-card-error]")).to_have_text("Сохранение не подтверждено")
+    expect(apply).to_be_enabled()
+    page.unroute(f"**{edit}")
+    apply.click()
+    expect(card.locator("[data-card-feedback]")).to_have_text("Карточка обновлена")
+    expect(page.locator("[data-study-status]")).to_have_text("Сохранено")
+    expect(card.locator(".geo-map__symbol").first).to_be_visible()
+
+    _inspect_study_map(page, card)
     _open_card(page)
     expect(page.locator(".surface-head__private")).to_have_text("видно только вам")
     page.locator(".surface-head__about a").click()
@@ -107,23 +132,147 @@ def test_journey_desktop(page: Page, own_data: Any, registered_user: Any) -> Non
     assert not problems, "\n".join(problems)
 
 
-def test_journey_phone(browser: Browser, own_data: Any, registered_user: Any) -> None:
-    context = browser.new_context(
-        viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True
+def _inspect_study_map(page: Page, card: Locator) -> None:
+    """Выбрать регион с клавиатуры, снять выделение двумя способами и закрыть карту."""
+    opener = card.locator("[data-map-open]")
+    opener.click()
+    viewer = card.locator(".map-viewer")
+    expect(viewer).to_be_visible()
+    assert viewer.locator(".map-viewer__scroll").evaluate(
+        "e => e.scrollHeight - e.clientHeight <= 1 && e.scrollWidth - e.clientWidth <= 1"
     )
-    open_session(context, own_data, registered_user)
-    page = context.new_page()
-    session = context.new_cdp_session(page)
-    session.send(
-        "Emulation.setEmulatedMedia",
-        {"features": [{"name": "hover", "value": "none"}, {"name": "pointer", "value": "coarse"}]},
+    viewer.locator("[data-map-area]").select_option("0")
+    moscow = viewer.locator('.geo-map__inset a[data-region="RU-MOW"][tabindex="0"]')
+    url = page.url
+    moscow.focus()
+    moscow.press("Space")
+    expect(page).to_have_url(url)
+    expect(moscow).to_have_attribute("aria-pressed", "true")
+    expect(viewer.locator(".map-regions__value")).to_contain_text("Москва")
+    expect(viewer.locator("[data-map-passport]")).to_have_attribute("href", "/ru/regions/moskva/")
+    moscow.press("Space")
+    expect(moscow).to_have_attribute("aria-pressed", "false")
+    expect(viewer.locator("[data-map-clear]")).to_be_hidden()
+    moscow.press("Space")
+    viewer.locator("[data-map-clear]").click()
+    expect(moscow).to_have_attribute("aria-pressed", "false")
+    expect(viewer.locator(".map-regions__value")).to_be_empty()
+    expect(viewer.locator("[data-map-passport]")).to_be_hidden()
+    symbol = viewer.locator('.geo-map__symbol[data-territory="RU-MOW"]')
+    expect(symbol).to_have_css("cursor", "pointer")
+    symbol.click()
+    expect(moscow).to_have_attribute("aria-pressed", "true")
+    expect(viewer.locator(".map-regions__value")).to_contain_text("Москва")
+    viewer.get_by_role("button", name="Закрыть", exact=True).click()
+    expect(opener).to_be_focused()
+
+
+def test_journey_phone(phone_context: BrowserContext, own_data: Any, registered_user: Any) -> None:
+    open_session(phone_context, own_data, registered_user)
+    page = phone_context.new_page()
+    problems = _walk(page, own_data.url)
+    expect(page.locator(".study-card__title").first).to_contain_text(TITLE)
+    expect(page.locator(".study-card [data-grip]").first).to_be_visible()
+    expect(page.locator("#study-toast")).to_be_hidden()
+    actions = page.locator(".study-head__actions > *").evaluate_all(
+        "buttons => buttons.map(button => button.getBoundingClientRect().top)"
     )
-    try:
-        problems = _walk(page, own_data.url)
-        expect(page.locator(".study-card__title").first).to_contain_text(TITLE)
-        assert not problems, "\n".join(problems)
-    finally:
-        context.close()
+    assert actions[0] == actions[1] and actions[2] == actions[3] == actions[4]
+    map_index = page.locator(".study-card [data-map-index]")
+    map_index.locator("summary").tap()
+    map_index.locator("[data-map-search]").fill("Москва")
+    map_index.locator('[data-map-pick="RU-MOW"]').tap()
+    expect(map_index.locator(".map-regions__value")).to_contain_text("Москва")
+    map_index.locator("[data-map-clear]").tap()
+    expect(map_index.locator(".map-regions__value")).to_be_empty()
+    assert not problems, "\n".join(problems)
+    _open_card(page)
+    page.locator(".surface-head__about a").click()
+    page.wait_for_url(re.compile(r"/own-data/[^/]+/\?show="))
+    coverage = page.locator("rl-coverage")
+    expect(coverage).to_be_visible()
+    expect(page.locator(".quality-matrix")).to_be_hidden()
+    coverage.locator("#coverage-year").select_option(index=0)
+    counts = coverage.locator("[data-coverage-count]").all_text_contents()
+    assert sum(map(int, counts)) == 85
+    coverage.locator("summary").tap()
+    coverage.locator("#coverage-region").fill("Москва")
+    expect(coverage.locator("[data-coverage-regions] li").first).to_contain_text("Москва")
+    chosen_url = page.url
+    expect(page.locator("#dataset-detail")).to_be_visible()
+    page.get_by_role("link", name="Все показатели", exact=True).tap()
+    page.wait_for_url("**#dataset-browser")
+    assert "?show=" not in page.url
+    expect(page.locator("#dataset-detail")).not_to_be_visible()
+    first = page.locator("[data-dataset-pick]").first
+    expect(first).to_be_visible()
+    first.tap()
+    page.wait_for_url(re.compile(r"/own-data/[^/]+/\?show="))
+    expect(page.locator("#dataset-detail")).to_be_visible()
+    expect(first).to_have_attribute("aria-current", "true")
+    page.go_back()
+    page.wait_for_url("**#dataset-browser")
+    expect(first).to_be_visible()
+    page.go_back()
+    expect(page).to_have_url(chosen_url)
+    expect(page.locator("#dataset-detail")).to_be_visible()
+
+
+def test_study_save_phone(
+    phone_context: BrowserContext, own_data: Any, registered_user: Any
+) -> None:
+    """Быстрые правки идут по порядку, переадресация не выдаётся за запись."""
+    study = Study.objects.create(owner=registered_user, title="Исследование")
+    open_session(phone_context, own_data, registered_user)
+    page = phone_context.new_page()
+    path = reverse("userdata:study", args=[study.public_id])
+    page.goto(f"{own_data.url}{path}")
+    title = page.locator("[data-inplace=study-title]")
+    status = page.locator("[data-study-status]")
+    edit_url = page.locator("[data-study]").get_attribute("data-study")
+    assert edit_url is not None
+    edit = f"**{edit_url}"
+    intercepted: list[Route] = []
+
+    def hold_first(route: Route) -> None:
+        intercepted.append(route)
+        if len(intercepted) > 1:
+            route.continue_()
+
+    def rename(name: str) -> None:
+        title.tap()
+        editor = page.locator(".inplace__field")
+        editor.fill(name)
+        editor.press("Enter")
+
+    page.route(edit, hold_first)
+    with page.expect_request(edit):
+        rename("Первая правка")
+    rename("Вторая правка")
+    expect(status).to_have_text("Сохраняем…")
+    assert len(intercepted) == 1
+    intercepted[0].continue_()
+    expect(status).to_have_text("Сохранено")
+    study.refresh_from_db()
+    assert study.title == "Вторая правка"
+    page.unroute(edit, hold_first)
+
+    def without_script_header(route: Route) -> None:
+        # Сам сервер возвращает 302 после сохранения без X-Study; браузер не может его подтвердить.
+        headers = route.request.headers
+        del headers["x-study"]
+        route.continue_(headers=headers)
+
+    page.route(edit, without_script_header)
+    rename("Правка с переадресацией")
+    expect(status).to_have_text("Сохранение не подтверждено")
+    page.unroute(edit, without_script_header)
+
+    page.route(edit, lambda route: route.abort())
+    rename("Правка без соединения")
+    expect(status).to_have_text("Сохранение не подтверждено")
+    page.locator("[data-study-reload]").tap()
+    expect(title).to_have_text("Правка с переадресацией")
 
 
 def test_journey_english(page: Page, own_data: Any, registered_user: Any) -> None:
@@ -196,6 +345,10 @@ def _analysis(page: Page, base: str) -> list[str]:
     page.locator("button[name=action][value=check]").click()
     # Предпросмотр: карта и сколько субъектов посчитано.
     expect(page.locator(".calc-preview__count")).to_be_visible()
+    map_overflow = page.locator(".calc-preview .geo-map-wrapper").evaluate(
+        "wrapper => wrapper.scrollWidth - wrapper.clientWidth"
+    )
+    assert map_overflow <= 1
     audit()
     page.locator("button[name=action][value=save]").click()
     page.wait_for_url(re.compile(r"/own-data/[^/]+/\?show="))
@@ -218,15 +371,9 @@ def test_analysis_desktop(page: Page, own_data: Any, registered_user: Any) -> No
     assert not problems, "\n".join(problems)
 
 
-def test_analysis_phone(browser: Browser, own_data: Any, registered_user: Any) -> None:
-    context = browser.new_context(
-        viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True
-    )
-    open_session(context, own_data, registered_user)
-    page = context.new_page()
-    try:
-        problems = _walk(page, own_data.url)
-        problems += _analysis(page, own_data.url)
-        assert not problems, "\n".join(problems)
-    finally:
-        context.close()
+def test_analysis_phone(phone_context: BrowserContext, own_data: Any, registered_user: Any) -> None:
+    open_session(phone_context, own_data, registered_user)
+    page = phone_context.new_page()
+    problems = _walk(page, own_data.url)
+    problems += _analysis(page, own_data.url)
+    assert not problems, "\n".join(problems)

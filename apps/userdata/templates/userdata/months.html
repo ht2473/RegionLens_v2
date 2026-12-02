@@ -78,7 +78,7 @@
           <p class="month-block__title">
             {% blocktranslate trimmed with period=map.period %}Регионы, {{ period }}{% endblocktranslate %}
           </p>
-          {% include "maps/partials/_geo_map.html" with geo_map=map.geo_map geo_caption=group.label plain=True %}
+          {% include "maps/partials/_geo_map.html" with geo_map=map.geo_map geo_caption=group.label plain=True expand_map=True %}
           {% if map.legend %}
             <ol class="live-legend month-block__legend">
               {% for item in map.legend %}

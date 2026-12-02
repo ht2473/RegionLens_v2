@@ -547,7 +547,7 @@ msgstr "My tables"
 #: apps/core/navigation.py:152
 #: apps/core/templates/core/home.html:149
 #: apps/userdata/templates/userdata/index.html:43
-#: apps/userdata/templates/userdata/study.html:55
+#: apps/userdata/templates/userdata/study.html:59
 msgid "Загрузить таблицу"
 msgstr "Upload a table"
 
@@ -782,8 +782,8 @@ msgstr "Personal data"
 #: apps/accounts/templates/accounts/settings.html:32
 #: apps/dashboard/templates/dashboard/dataset_version_form.html:51
 #: apps/dashboard/templates/dashboard/user_detail.html:97
-#: apps/userdata/templates/userdata/_study_card_menu.html:77
-#: apps/userdata/templates/userdata/formula.html:182
+#: apps/userdata/templates/userdata/_study_card_menu.html:76
+#: apps/userdata/templates/userdata/formula.html:184
 msgid "Сохранить"
 msgstr "Save"
 
@@ -2868,7 +2868,7 @@ msgid "Версии наблюдения"
 msgstr "Observation versions"
 
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:229
-#: apps/userdata/templates/userdata/version.html:127
+#: apps/userdata/templates/userdata/version.html:123
 msgid "версии"
 msgstr "versions"
 
@@ -3358,7 +3358,7 @@ msgid "%(count)s обращений %(period)s"
 msgstr "%(count)s requests %(period)s"
 
 #: apps/api/docs.py:38
-#: apps/userdata/templates/userdata/_dataset_checks.html:140
+#: apps/userdata/templates/userdata/_dataset_checks.html:142
 msgid "Территории"
 msgstr "Territories"
 
@@ -4737,7 +4737,7 @@ msgstr "Breakdown of the indicator"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:169
 #: apps/dashboard/templates/dashboard/index.html:22
-#: apps/userdata/study_views.py:524
+#: apps/userdata/study_views.py:529
 #: apps/userdata/templates/userdata/index.html:136
 #: apps/workspace/templates/workspace/query_form.html:39
 msgid "Открыть"
@@ -5216,8 +5216,8 @@ msgstr "Regions with incomplete data left out of the calculation: %(skipped)s."
 #: apps/catalog/templates/catalog/partials/_territory_card.html:9
 #: apps/content/templates/content/methodology.html:51
 #: apps/maps/templates/maps/partials/_geo_map.html:122
-#: apps/userdata/templates/userdata/study.html:279
-#: apps/userdata/templates/userdata/study.html:295
+#: apps/userdata/templates/userdata/study.html:280
+#: apps/userdata/templates/userdata/study.html:294
 msgid "Закрыть"
 msgstr "Close"
 
@@ -5476,7 +5476,7 @@ msgid "Показатели, по которым регион в числе 15 %
 msgstr "Indicators on which the region is among the best or worst 15%%"
 
 #: apps/catalog/templates/catalog/territory_detail.html:199
-#: apps/userdata/templates/userdata/_dataset_checks.html:133
+#: apps/userdata/templates/userdata/_dataset_checks.html:135
 msgid "Свернуть"
 msgstr "Collapse"
 
@@ -5563,7 +5563,7 @@ msgid "(по России — %(country)s)"
 msgstr "(Russia: %(country)s)"
 
 #: apps/catalog/templates/catalog/territory_detail.html:193
-#: apps/userdata/templates/userdata/_dataset_checks.html:133
+#: apps/userdata/templates/userdata/_dataset_checks.html:135
 msgid "Ещё %(count)s"
 msgstr "%(count)s more"
 
@@ -5598,8 +5598,8 @@ msgstr "All 85 regions of Russia by federal district: the administrative centre,
 #: apps/catalog/templates/catalog/territory_list.html:32
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:36
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:38
-#: apps/userdata/templates/userdata/_study_toolbar.html:55
 #: apps/userdata/templates/userdata/_study_toolbar.html:57
+#: apps/userdata/templates/userdata/_study_toolbar.html:59
 msgid "Отобрать регион"
 msgstr "Filter regions"
 
@@ -6775,7 +6775,7 @@ msgid "Попробовать на примере"
 msgstr "Try an example"
 
 #: apps/core/templates/core/home.html:161
-#: apps/userdata/templates/userdata/cards/_card.html:27
+#: apps/userdata/templates/userdata/cards/_card.html:43
 msgid "Дальше"
 msgstr "Go deeper"
 
@@ -6836,6 +6836,7 @@ msgstr "Point at a region to see its value here; a click opens its card."
 #: apps/core/templates/core/partials/_live_find.html:7
 #: apps/maps/templates/maps/partials/_map_regions.html:7
 #: apps/surface/templates/surface/panels/_distribution.html:98
+#: apps/userdata/templates/userdata/_coverage_year.html:19
 msgid "Найти регион"
 msgstr "Find a region"
 
@@ -6883,7 +6884,6 @@ msgstr "Indicator on the map"
 
 #: apps/core/templates/core/partials/_live_map.html:68
 #: apps/dashboard/templates/dashboard/quality.html:49
-#: apps/userdata/templates/userdata/cards/_settings.html:142
 msgid "Применить"
 msgstr "Apply"
 
@@ -7909,7 +7909,7 @@ msgid "Терминов опубликовано"
 msgstr "Terms published"
 
 #: apps/dashboard/templates/dashboard/content.html:30
-#: apps/userdata/templates/userdata/formula.html:149
+#: apps/userdata/templates/userdata/formula.html:151
 #: templates/partials/_series_select.html:28
 msgid "всего"
 msgstr "in total"
@@ -7942,7 +7942,7 @@ msgstr "Glossary terms"
 #: apps/dashboard/templates/dashboard/content.html:60
 #: apps/userdata/templates/userdata/_calc_panel.html:138
 #: apps/userdata/templates/userdata/_indicator_field.html:9
-#: apps/userdata/templates/userdata/_study_card_menu.html:68
+#: apps/userdata/templates/userdata/_study_card_menu.html:67
 #: apps/userdata/templates/userdata/formula.html:39
 msgid "Название"
 msgstr "Title"
@@ -7964,7 +7964,7 @@ msgid "да"
 msgstr "yes"
 
 #: apps/dashboard/templates/dashboard/content.html:88
-#: apps/userdata/templates/userdata/cards/_settings.html:125
+#: apps/userdata/templates/userdata/cards/_settings.html:130
 msgid "нет"
 msgstr "no"
 
@@ -8324,7 +8324,7 @@ msgstr "Type"
 #: apps/dashboard/templates/dashboard/etl_run.html:171
 #: apps/dashboard/templates/dashboard/quality.html:60
 #: apps/userdata/forms.py:112
-#: apps/userdata/templates/userdata/study.html:140
+#: apps/userdata/templates/userdata/study.html:144
 msgid "Описание"
 msgstr "Description"
 
@@ -8783,6 +8783,7 @@ msgid "Закрыто без ответа"
 msgstr "Closed without a reply"
 
 #: apps/dashboard/templates/dashboard/ticket_list.html:50
+#: apps/userdata/templates/userdata/_coverage_year.html:25
 msgid "Все"
 msgstr "All"
 
@@ -9724,7 +9725,7 @@ msgstr "Change of the value"
 
 #: apps/maps/templates/maps/partials/_legend.html:33
 #: apps/surface/templates/surface/partials/_scale.html:8
-#: apps/userdata/templates/userdata/cards/_settings.html:93
+#: apps/userdata/templates/userdata/cards/_settings.html:98
 msgid "Способ разбиения"
 msgstr "Classification method"
 
@@ -9790,7 +9791,6 @@ msgid "На плиточной карте все регионы одного р�
 msgstr "On the tile map all regions are the same size: area has nothing to do with the indicator, and small regions are as visible as large ones."
 
 #: apps/maps/templates/maps/partials/_view.html:28
-#: apps/userdata/templates/userdata/cards/_settings.html:81
 msgid "Способ изображения"
 msgstr "Map type"
 
@@ -10231,7 +10231,7 @@ msgid "Поиск по запросу «%(corrected)s»"
 msgstr "Showing results for “%(corrected)s”"
 
 #: apps/search/templates/search/results.html:37
-#: apps/userdata/templates/userdata/_study_toolbar.html:28
+#: apps/userdata/templates/userdata/_study_toolbar.html:29
 msgid "Убрать: %(name)s"
 msgstr "Remove: %(name)s"
 
@@ -10256,7 +10256,7 @@ msgid "%(title)s, опубликован %(date)s"
 msgstr "%(title)s, published %(date)s"
 
 #: apps/surface/builders.py:35
-#: apps/userdata/templates/userdata/cards/_settings.html:126
+#: apps/userdata/templates/userdata/cards/_settings.html:131
 msgid "по значению"
 msgstr "by value"
 
@@ -10475,7 +10475,7 @@ msgstr "Maximum"
 
 #: apps/surface/templates/surface/panels/_distribution.html:88
 #: apps/surface/templates/surface/partials/_subject.html:68
-#: apps/userdata/templates/userdata/cards/_settings.html:47
+#: apps/userdata/templates/userdata/cards/_settings.html:49
 msgid "Отмеченные регионы"
 msgstr "Marked regions"
 
@@ -10755,8 +10755,8 @@ msgstr "Full list"
 
 #: apps/surface/templates/surface/partials/_territories.html:83
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:43
-#: apps/userdata/templates/userdata/_study_toolbar.html:62
-#: apps/userdata/templates/userdata/cards/_settings.html:63
+#: apps/userdata/templates/userdata/_study_toolbar.html:64
+#: apps/userdata/templates/userdata/cards/_settings.html:65
 #: apps/userdata/templates/userdata/groups.html:69
 msgid "вне округов"
 msgstr "outside the districts"
@@ -10845,7 +10845,7 @@ msgstr "Correlation with other indicators"
 
 #: apps/userdata/answers.py:66
 #: apps/userdata/templates/userdata/structure.html:17
-#: apps/userdata/templates/userdata/study.html:305
+#: apps/userdata/templates/userdata/study.html:304
 msgid "Структура"
 msgstr "Structure"
 
@@ -10855,7 +10855,7 @@ msgstr "Contribution to change"
 
 #: apps/userdata/answers.py:68
 #: apps/userdata/lab.py:697
-#: apps/userdata/templates/userdata/study.html:318
+#: apps/userdata/templates/userdata/study.html:315
 #: apps/userdata/templates/userdata/study_group.html:17
 msgid "Группа регионов"
 msgstr "Region group"
@@ -11037,7 +11037,7 @@ msgstr "No values for indicators: %(names)s."
 
 #: apps/userdata/calc_views.py:176
 #: apps/userdata/templates/userdata/calc.html:17
-#: apps/userdata/templates/userdata/study.html:292
+#: apps/userdata/templates/userdata/study.html:293
 msgid "Расчёт показателя"
 msgstr "Indicator calculation"
 
@@ -11586,8 +11586,8 @@ msgstr "Region groups"
 
 #: apps/userdata/group_views.py:71
 #: apps/userdata/study_views.py:104
-#: apps/userdata/study_views.py:344
-#: apps/userdata/study_views.py:499
+#: apps/userdata/study_views.py:349
+#: apps/userdata/study_views.py:504
 #: apps/workspace/views.py:133
 msgid "Слишком много изменений подряд. Повторите позже."
 msgstr "Too many changes in a row. Try again later."
@@ -12812,7 +12812,7 @@ msgstr "Pasted table"
 
 #: apps/userdata/services.py:104
 #: apps/userdata/services.py:157
-#: apps/userdata/templates/userdata/upload.html:71
+#: apps/userdata/templates/userdata/upload.html:72
 msgid "Вставка из буфера"
 msgstr "Paste from the clipboard"
 
@@ -12874,7 +12874,7 @@ msgid "В исследовании уже %(count)s карточек и заме
 msgstr "The study already has %(count)s cards and notes — that is the limit."
 
 #: apps/userdata/studies.py:108
-#: apps/userdata/templates/userdata/study.html:27
+#: apps/userdata/templates/userdata/study.html:30
 #: apps/workspace/tiles.py:170
 msgid "Исследование"
 msgstr "Study"
@@ -12883,27 +12883,27 @@ msgstr "Study"
 msgid "В исследовании уже %(count)s регионов — это предел."
 msgstr "The study already has %(count)s regions, which is the limit."
 
-#: apps/userdata/study_cards.py:351
+#: apps/userdata/study_cards.py:363
 msgid "Посчитано по значению на км²."
 msgstr "Calculated from the value per km²."
 
-#: apps/userdata/study_cards.py:353
+#: apps/userdata/study_cards.py:365
 msgid "Посчитано по значению на жителя."
 msgstr "Calculated from the value per resident."
 
-#: apps/userdata/study_views.py:433
+#: apps/userdata/study_views.py:438
 msgid "Отметьте, что исследование нужно удалить."
 msgstr "Tick the box to confirm that the study should be deleted."
 
-#: apps/userdata/study_views.py:436
+#: apps/userdata/study_views.py:441
 msgid "Исследование «%(title)s» удалено."
 msgstr "The study “%(title)s” has been deleted."
 
-#: apps/userdata/study_views.py:370
+#: apps/userdata/study_views.py:375
 msgid "Такого действия нет."
 msgstr "There is no such action."
 
-#: apps/userdata/study_views.py:558
+#: apps/userdata/study_views.py:563
 msgid "Слишком много отчётов подряд. Повторите позже."
 msgstr "Too many reports in a row. Try again later."
 
@@ -12915,11 +12915,11 @@ msgstr "“%(table)s”, %(source)s"
 msgid "«%(table)s» — ваша таблица"
 msgstr "“%(table)s”, your table"
 
-#: apps/userdata/study_views.py:508
+#: apps/userdata/study_views.py:513
 msgid "Регион «%(name)s» добавлен в исследование «%(title)s»."
 msgstr "Region “%(name)s” added to the study “%(title)s”."
 
-#: apps/userdata/study_views.py:514
+#: apps/userdata/study_views.py:519
 msgid "Вид добавлен в исследование «%(title)s»."
 msgstr "The view has been added to the study “%(title)s”."
 
@@ -12944,7 +12944,7 @@ msgid "Показатель — в квадратных скобках: начн
 msgstr "An indicator goes in square brackets: type “[” and matching names appear. A condition is IF([X] > 0; [X]; 0), a year is AT([X]; 2015), Russia is RUSSIA([X])."
 
 #: apps/userdata/templates/userdata/_calc_panel.html:129
-#: apps/userdata/templates/userdata/formula.html:165
+#: apps/userdata/templates/userdata/formula.html:167
 msgid "Вид величины"
 msgstr "Kind of value"
 
@@ -12954,7 +12954,7 @@ msgid "Сохранить в таблицу"
 msgstr "Save to the table"
 
 #: apps/userdata/templates/userdata/_calc_panel.html:156
-#: apps/userdata/templates/userdata/formula.html:194
+#: apps/userdata/templates/userdata/formula.html:196
 msgid "Предпросмотр"
 msgstr "Preview"
 
@@ -12983,7 +12983,7 @@ msgid "Сохранить и поставить на поле"
 msgstr "Save and add to the study"
 
 #: apps/userdata/templates/userdata/_calc_panel.html:203
-#: apps/userdata/templates/userdata/formula.html:184
+#: apps/userdata/templates/userdata/formula.html:186
 msgid "Проверить"
 msgstr "Check"
 
@@ -12992,13 +12992,13 @@ msgid "Недоступно: %(count)s. Почему"
 msgstr "Unavailable: %(count)s. Why"
 
 #: apps/userdata/templates/userdata/_calc_panel.html:166
-#: apps/userdata/templates/userdata/formula.html:205
+#: apps/userdata/templates/userdata/formula.html:207
 msgid "Посчитано для <b class=\"numeric\">%(count)s</b> из %(total)s"
 msgstr "Calculated for <b class=\"numeric\">%(count)s</b> of %(total)s"
 
 #: apps/userdata/templates/userdata/_calc_series.html:17
-#: apps/userdata/templates/userdata/formula.html:147
-#: apps/userdata/templates/userdata/formula.html:153
+#: apps/userdata/templates/userdata/formula.html:149
+#: apps/userdata/templates/userdata/formula.html:155
 msgid "Выберите показатель"
 msgstr "Choose an indicator"
 
@@ -13020,6 +13020,28 @@ msgstr "Find an indicator in all tables"
 msgid "столбец %(number)s"
 msgstr "column %(number)s"
 
+#: apps/userdata/templates/userdata/_coverage_year.html:12
+#: apps/userdata/templates/userdata/_coverage_year.html:26
+#: apps/userdata/templates/userdata/_dataset_checks.html:36
+msgid "есть значение"
+msgstr "value present"
+
+#: apps/userdata/templates/userdata/_coverage_year.html:13
+#: apps/userdata/templates/userdata/_coverage_year.html:27
+#: apps/userdata/templates/userdata/_dataset_checks.html:37
+msgid "скрыто: строка есть, числа нет"
+msgstr "hidden: row present, no number"
+
+#: apps/userdata/templates/userdata/_coverage_year.html:14
+#: apps/userdata/templates/userdata/_coverage_year.html:28
+#: apps/userdata/templates/userdata/_dataset_checks.html:38
+msgid "нет строки"
+msgstr "no row"
+
+#: apps/userdata/templates/userdata/_coverage_year.html:17
+msgid "Регионы за выбранный год"
+msgstr "Regions for the selected year"
+
 #: apps/userdata/templates/userdata/_dataset_access.html:5
 msgid "Кто видит"
 msgstr "Who can see it"
@@ -13037,15 +13059,15 @@ msgid "По ссылке таблицу смотрят без входа: пок
 msgstr "With the link, the table is viewed without signing in: indicators, the map and other views, checks. It cannot be changed or deleted, and the source file is not shown."
 
 #: apps/userdata/templates/userdata/_dataset_access.html:14
-msgid "Можно скачивать таблицу и документы"
-msgstr "The table and documents may be downloaded"
+msgid "Разрешить скачивание таблицы и документов"
+msgstr "Allow downloads of the table and documents"
 
 #: apps/userdata/templates/userdata/_dataset_checks.html:11
 msgid "Покрытие по годам"
 msgstr "Coverage by year"
 
 #: apps/userdata/templates/userdata/_dataset_checks.html:19
-#: apps/userdata/templates/userdata/_study_toolbar.html:39
+#: apps/userdata/templates/userdata/_study_toolbar.html:41
 #: apps/userdata/templates/userdata/months.html:46
 #: apps/userdata/templates/userdata/related.html:38
 #: apps/workspace/templates/workspace/saved.html:42
@@ -13053,102 +13075,94 @@ msgid "Показать"
 msgstr "Show"
 
 #: apps/userdata/templates/userdata/_dataset_checks.html:34
-msgid "есть значение"
-msgstr "value present"
+msgid "За весь период"
+msgstr "Across all years"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:35
-msgid "скрыто: строка есть, числа нет"
-msgstr "hidden: row present, no number"
-
-#: apps/userdata/templates/userdata/_dataset_checks.html:36
-msgid "нет строки"
-msgstr "no row"
-
-#: apps/userdata/templates/userdata/_dataset_checks.html:41
+#: apps/userdata/templates/userdata/_dataset_checks.html:43
 msgid "Столбцы — субъекты по федеральным округам, строки — годы. Название субъекта — при наведении на столбец."
 msgstr "Columns are regions grouped by federal district, rows are years. Hover over a column to see the region."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:51
+#: apps/userdata/templates/userdata/_dataset_checks.html:53
 msgid "Абсолютные величины"
 msgstr "Absolute values"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:53
+#: apps/userdata/templates/userdata/_dataset_checks.html:55
 msgid "На карте сумм крупные регионы выделяются размером: больше людей — больше преступлений, рублей и случаев."
 msgstr "On a map of totals large regions stand out because of their size: more people means more crimes, roubles and cases."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:54
+#: apps/userdata/templates/userdata/_dataset_checks.html:56
 msgid "Пересчитать на жителей можно в исследовании: нажмите на показатель, раздел «Расчёты»."
 msgstr "You can recalculate per inhabitant in a study: click the indicator, section “Calculations”."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:64
+#: apps/userdata/templates/userdata/_dataset_checks.html:66
 msgid "Коды вместо чисел считаются пропусками и на карту не попадают"
 msgstr "Codes instead of numbers are treated as gaps and do not appear on the map"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:65
+#: apps/userdata/templates/userdata/_dataset_checks.html:67
 msgid "Изменить выбор кодов"
 msgstr "Change the choice of codes"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:73
+#: apps/userdata/templates/userdata/_dataset_checks.html:75
 msgid "Регионов меньше 20: неравенство и соседство регионов по таблице не считаются. Карта, таблица и линии по годам работают."
 msgstr "Fewer than 20 regions: inequality and neighbourhood of regions are not computed for the table. The map, the table and lines by year work."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:81
+#: apps/userdata/templates/userdata/_dataset_checks.html:83
 msgid "Неполный последний год"
 msgstr "Incomplete last year"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:82
+#: apps/userdata/templates/userdata/_dataset_checks.html:84
 msgid "Значения последнего года есть не у всех регионов; карта и рейтинг по умолчанию открываются за последний полный год."
 msgstr "Not all regions have values for the last year; the map and ranking open for the last complete year by default."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:96
+#: apps/userdata/templates/userdata/_dataset_checks.html:98
 msgid "Область, похоже, уже без автономных округов"
 msgstr "The oblast already seems to exclude its autonomous okrugs"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:98
+#: apps/userdata/templates/userdata/_dataset_checks.html:100
 msgid "Значение области в таблице меньше суммы её автономных округов, поэтому это не итог вместе с ними, и вычитать округа нельзя. Область без округов не вычислена:"
 msgstr "The oblast’s value in the table is smaller than the sum of its autonomous okrugs, so it is not a total including them, and the okrugs cannot be subtracted. The oblast without okrugs was not calculated:"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:100
+#: apps/userdata/templates/userdata/_dataset_checks.html:102
 msgid "Ответить на вопрос о вложенных областях"
 msgstr "Answer the question about nested oblasts"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:110
+#: apps/userdata/templates/userdata/_dataset_checks.html:112
 msgid "Область в таблице — вместе с автономными округами. Для долей и средних область без округов не вычислить, и на карте она пустая:"
 msgstr "The oblast in the table includes its autonomous okrugs. For shares and averages the oblast without the okrugs cannot be calculated, so it is empty on the map:"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:119
+#: apps/userdata/templates/userdata/_dataset_checks.html:121
 msgid "Сводка по показателям"
 msgstr "Indicator summary"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:145
+#: apps/userdata/templates/userdata/_dataset_checks.html:147
 msgid "Область с автономными округами в таблице дана итогом вместе с ними. Для сумм область без округов вычислена, у таких значений пометка «вычислено»:"
 msgstr "A region with autonomous okrugs is given in the table as a total including them. For sums the region without the okrugs has been computed, and such values are marked “computed”:"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:155
+#: apps/userdata/templates/userdata/_dataset_checks.html:157
 msgid "Эти строки сохранены в таблице и в выгрузке, но на карту и в рейтинг не попадают: таких территорий нет в справочнике сайта."
 msgstr "These rows are kept in the table and in the download, but do not appear on the map or in the ranking: these territories are not in the site’s reference list."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:25
+#: apps/userdata/templates/userdata/_dataset_checks.html:26
 msgid "Субъекты по годам %(first)s–%(last)s: значения есть в %(share)s %% клеток"
 msgstr "Regions by year, %(first)s–%(last)s: values in %(share)s %% of cells"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:38
+#: apps/userdata/templates/userdata/_dataset_checks.html:40
 msgid "Значения есть в %(share)s %% клеток «субъект × год»."
 msgstr "Values are present in %(share)s %% of region × year cells."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:127
+#: apps/userdata/templates/userdata/_dataset_checks.html:129
 msgid "Регионов без значений в %(year)s году: %(count)s"
 msgstr "Regions without values in %(year)s: %(count)s"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:143
+#: apps/userdata/templates/userdata/_dataset_checks.html:145
 msgid "Субъектов со значениями: %(count)s из 85."
 msgstr "Federal subjects with values: %(count)s of 85."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:149
+#: apps/userdata/templates/userdata/_dataset_checks.html:151
 msgid "Повторов территории и года с разными числами: %(count)s; оставлено первое значение."
 msgstr "Repeated territory and year with different numbers: %(count)s; the first value was kept."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:154
+#: apps/userdata/templates/userdata/_dataset_checks.html:156
 #: apps/userdata/templates/userdata/table_step.html:213
 msgid "Строк вне справочника: %(count)s"
 msgstr "Rows outside the reference list: %(count)s"
@@ -13446,7 +13460,7 @@ msgid "Значения за месяц складываются, на коне�
 msgstr "Monthly values are added up; for end-of-month values December is taken; for shares and averages, the monthly average. A year without all months stays empty."
 
 #: apps/userdata/templates/userdata/_indicator_field.html:86
-#: apps/userdata/templates/userdata/formula.html:171
+#: apps/userdata/templates/userdata/formula.html:173
 msgid "Как оценивать рост"
 msgstr "How to judge growth"
 
@@ -13497,14 +13511,14 @@ msgid "Облако точек"
 msgstr "Scatter plot"
 
 #: apps/userdata/templates/userdata/_related_table.html:18
-#: apps/userdata/templates/userdata/formula.html:151
+#: apps/userdata/templates/userdata/formula.html:153
 #: templates/partials/_series_picker_item.html:9
 #: templates/partials/_series_select.html:30
 msgid "Величина не приведена к численности населения или иной основе"
 msgstr "Value is not adjusted for population or any other base"
 
 #: apps/userdata/templates/userdata/_related_table.html:18
-#: apps/userdata/templates/userdata/formula.html:150
+#: apps/userdata/templates/userdata/formula.html:152
 #: templates/partials/_series_picker_item.html:9
 #: templates/partials/_series_select.html:29
 msgid "абс."
@@ -13515,7 +13529,7 @@ msgid "Первые строки таблицы «%(name)s»"
 msgstr "First rows of the table “%(name)s”"
 
 #: apps/userdata/templates/userdata/_shares.html:9
-#: apps/userdata/templates/userdata/study.html:124
+#: apps/userdata/templates/userdata/study.html:128
 msgid "Закрытая ссылка"
 msgstr "Private link"
 
@@ -13540,8 +13554,8 @@ msgid "Отозвать"
 msgstr "Revoke"
 
 #: apps/userdata/templates/userdata/_shares.html:62
-msgid "Срок"
-msgstr "Term"
+msgid "Срок действия"
+msgstr "Valid for"
 
 #: apps/userdata/templates/userdata/_shares.html:66
 msgid "неделя"
@@ -13588,71 +13602,67 @@ msgid "Отметьте суммы, которые вместе составля
 msgstr "Tick the totals that together make up the whole. A total together with its parts would be counted twice."
 
 #: apps/userdata/templates/userdata/_study_card_menu.html:10
-msgid "Перетащить; без мыши — «Выше» и «Ниже» в меню"
-msgstr "Drag; without a mouse — “Up” and “Down” in the menu"
-
-#: apps/userdata/templates/userdata/_study_card_menu.html:11
 msgid "Перетащить"
 msgstr "Drag"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:15
-#: apps/userdata/templates/userdata/_study_card_menu.html:19
+#: apps/userdata/templates/userdata/_study_card_menu.html:14
+#: apps/userdata/templates/userdata/_study_card_menu.html:18
 msgid "Действия с карточкой"
 msgstr "Card actions"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:26
+#: apps/userdata/templates/userdata/_study_card_menu.html:25
 msgid "Развернуть"
 msgstr "Expand"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:30
+#: apps/userdata/templates/userdata/_study_card_menu.html:29
 msgid "В половину ширины"
 msgstr "Half width"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:30
+#: apps/userdata/templates/userdata/_study_card_menu.html:29
 msgid "Во всю ширину"
 msgstr "Full width"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:37
+#: apps/userdata/templates/userdata/_study_card_menu.html:36
 msgid "Сравнить с другим показателем"
 msgstr "Compare with another indicator"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:42
+#: apps/userdata/templates/userdata/_study_card_menu.html:41
 msgid "Не включать в отчёт"
 msgstr "Leave out of the report"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:42
+#: apps/userdata/templates/userdata/_study_card_menu.html:41
 msgid "Включить в отчёт"
 msgstr "Include in the report"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:45
+#: apps/userdata/templates/userdata/_study_card_menu.html:44
 msgid "Выше"
 msgstr "Up"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:48
+#: apps/userdata/templates/userdata/_study_card_menu.html:47
 msgid "Ниже"
 msgstr "Down"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:53
+#: apps/userdata/templates/userdata/_study_card_menu.html:52
 msgid "Убрать с поля"
 msgstr "Remove from the study"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:63
-#: apps/userdata/templates/userdata/study.html:246
+#: apps/userdata/templates/userdata/_study_card_menu.html:62
+#: apps/userdata/templates/userdata/study.html:250
 msgid "Текст заметки"
 msgstr "Note text"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:70
+#: apps/userdata/templates/userdata/_study_card_menu.html:69
 msgid "как у показателя"
 msgstr "as the indicator"
 
-#: apps/userdata/templates/userdata/_study_card_menu.html:73
+#: apps/userdata/templates/userdata/_study_card_menu.html:72
 #: templates/partials/_hint.html:10
 #: templates/partials/_hint.html:9
 msgid "Пояснение"
 msgstr "Note"
 
 #: apps/userdata/templates/userdata/_study_choose.html:25
-#: apps/userdata/templates/userdata/study.html:274
+#: apps/userdata/templates/userdata/study.html:277
 msgid "Добавить карточку"
 msgstr "Add a card"
 
@@ -13682,7 +13692,7 @@ msgstr "Study data"
 
 #: apps/userdata/templates/userdata/_study_panel.html:36
 #: apps/userdata/templates/userdata/index.html:50
-#: apps/userdata/templates/userdata/upload.html:65
+#: apps/userdata/templates/userdata/upload.html:66
 msgid "Загрузить"
 msgstr "Upload"
 
@@ -13727,19 +13737,24 @@ msgstr "each card’s latest"
 msgid "Регионы на всех карточках"
 msgstr "Regions on all cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:31
+#: apps/userdata/templates/userdata/_study_toolbar.html:32
 msgid "у каждой карточки свои"
 msgstr "each card’s own"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:43
+#: apps/userdata/templates/userdata/_study_toolbar.html:45
 msgid "Регионы карточек"
 msgstr "Regions of the cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:75
+#: apps/userdata/templates/userdata/_study_toolbar.html:78
+#: apps/userdata/templates/userdata/cards/_settings.html:78
+msgid "Выбрано {count} из {limit}"
+msgstr "{count} of {limit} selected"
+
+#: apps/userdata/templates/userdata/_study_toolbar.html:79
 msgid "Показать на карточках"
 msgstr "Show on the cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:50
+#: apps/userdata/templates/userdata/_study_toolbar.html:52
 msgid "Регионы карточек — не больше %(count)s"
 msgstr "Regions of the cards — no more than %(count)s"
 
@@ -13859,7 +13874,7 @@ msgid "Готовый расчёт или своя формула. Резуль�
 msgstr "A ready calculation or your own formula. The result is a new indicator in your table, and its map will be placed on the study board."
 
 #: apps/userdata/templates/userdata/calc.html:20
-#: apps/userdata/templates/userdata/formula.html:186
+#: apps/userdata/templates/userdata/formula.html:188
 #: apps/userdata/templates/userdata/groups.html:85
 #: apps/userdata/templates/userdata/structure.html:19
 #: apps/userdata/templates/userdata/study_group.html:18
@@ -13871,7 +13886,7 @@ msgid "Готовый расчёт или своя формула. Резуль�
 msgstr "A ready calculation or your own formula. The result is a new indicator in this table."
 
 #: apps/userdata/templates/userdata/calc.html:23
-#: apps/userdata/templates/userdata/formula.html:188
+#: apps/userdata/templates/userdata/formula.html:190
 #: apps/userdata/templates/userdata/months.html:120
 #: apps/userdata/templates/userdata/related.html:85
 #: apps/userdata/templates/userdata/version.html:35
@@ -13882,11 +13897,26 @@ msgstr "Back to the table"
 msgid "Считается — карточка обновится сама."
 msgstr "Calculating — the card will update itself."
 
-#: apps/userdata/templates/userdata/cards/_card.html:51
+#: apps/userdata/templates/userdata/cards/_card.html:25
+#: apps/userdata/templates/userdata/cards/_settings.html:89
+msgid "Круги по величине"
+msgstr "Proportional circles"
+
+#: apps/userdata/templates/userdata/cards/_card.html:25
+#: apps/userdata/templates/userdata/cards/_settings.html:88
+msgid "Цвет по диапазонам"
+msgstr "Colour by value range"
+
+#: apps/userdata/templates/userdata/cards/_card.html:29
+#: apps/userdata/templates/userdata/cards/_settings.html:91
+msgid "Для текущего года и вида карты круги недоступны."
+msgstr "Circles are unavailable for the current year and map view."
+
+#: apps/userdata/templates/userdata/cards/_card.html:67
 msgid "На отдельной странице"
 msgstr "On a separate page"
 
-#: apps/userdata/templates/userdata/cards/_card.html:16
+#: apps/userdata/templates/userdata/cards/_card.html:21
 msgid "Название карточки «%(title)s» — изменить"
 msgstr "Card title “%(title)s” — edit"
 
@@ -13936,7 +13966,7 @@ msgstr "Largest positive contribution"
 msgid "Наибольший отрицательный вклад"
 msgstr "Largest negative contribution"
 
-#: apps/userdata/templates/userdata/cards/_contributions.html:36
+#: apps/userdata/templates/userdata/cards/_contributions.html:37
 msgid "Вклады таблицей"
 msgstr "Contributions as a table"
 
@@ -13948,19 +13978,19 @@ msgstr "sum of parts from %(since)s to %(year)s: %(first)s → %(last)s"
 msgid "сумма регионов с %(since)s по %(year)s год: %(first)s → %(last)s"
 msgstr "sum of regions from %(since)s to %(year)s: %(first)s → %(last)s"
 
-#: apps/userdata/templates/userdata/cards/_contributions.html:38
+#: apps/userdata/templates/userdata/cards/_contributions.html:39
 msgid "%(title)s — вклады составляющих"
 msgstr "%(title)s — contributions of components"
 
-#: apps/userdata/templates/userdata/cards/_contributions.html:38
+#: apps/userdata/templates/userdata/cards/_contributions.html:39
 msgid "%(title)s — вклады регионов"
 msgstr "%(title)s — contributions of regions"
 
-#: apps/userdata/templates/userdata/cards/_contributions.html:46
+#: apps/userdata/templates/userdata/cards/_contributions.html:47
 msgid "В сумме — регионы со значениями всех частей в обоих годах: %(count)s."
 msgstr "The sum includes regions with values of all parts in both years: %(count)s."
 
-#: apps/userdata/templates/userdata/cards/_contributions.html:46
+#: apps/userdata/templates/userdata/cards/_contributions.html:47
 msgid "В сумме — регионы со значениями в обоих годах: %(count)s."
 msgstr "The sum includes regions with values in both years: %(count)s."
 
@@ -14070,6 +14100,10 @@ msgstr "My region, %(name)s: %(place)s of %(count)s (%(change)s)"
 msgid "Мой регион, %(name)s: %(place)s-е из %(count)s"
 msgstr "My region, %(name)s: %(place)s of %(count)s"
 
+#: apps/userdata/templates/userdata/cards/_map.html:20
+msgid "Скачать карту"
+msgstr "Download map"
+
 #: apps/userdata/templates/userdata/cards/_mine.html:16
 msgid "к России"
 msgstr "to Russia"
@@ -14164,72 +14198,80 @@ msgstr "Configure"
 msgid "Настройки карточки"
 msgstr "Card settings"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:24
+#: apps/userdata/templates/userdata/cards/_settings.html:26
 msgid "Показать как"
 msgstr "Show as"
 
 #: apps/userdata/templates/userdata/cards/_settings.html:37
-#: apps/userdata/templates/userdata/cards/_settings.html:49
+msgid "Год этой карточки"
+msgstr "Year for this card"
+
+#: apps/userdata/templates/userdata/cards/_settings.html:39
+#: apps/userdata/templates/userdata/cards/_settings.html:51
 msgid "как у исследования"
 msgstr "as in the study"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:50
+#: apps/userdata/templates/userdata/cards/_settings.html:52
 msgid "без отметок"
 msgstr "none marked"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:83
-msgid "по типу величины: сумма — картодиаграммой"
-msgstr "by value type: proportional symbols for a total"
-
-#: apps/userdata/templates/userdata/cards/_settings.html:84
-msgid "картограмма — заливка по классам"
-msgstr "choropleth: shading by class"
-
 #: apps/userdata/templates/userdata/cards/_settings.html:85
-msgid "картодиаграмма — площадь круга равна значению"
-msgstr "proportional symbols: circle area equals the value"
+msgid "Как показать значения"
+msgstr "How to show values"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:101
-msgid "Классов"
-msgstr "Classes"
+#: apps/userdata/templates/userdata/cards/_settings.html:87
+msgid "Автоматически по типу величины"
+msgstr "Automatic by data type"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:113
-msgid "Подписи"
-msgstr "Labels"
+#: apps/userdata/templates/userdata/cards/_settings.html:106
+msgid "Число диапазонов"
+msgstr "Number of ranges"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:115
+#: apps/userdata/templates/userdata/cards/_settings.html:118
+msgid "Подписать отмеченные регионы"
+msgstr "Label marked regions"
+
+#: apps/userdata/templates/userdata/cards/_settings.html:120
 msgid "значения отмеченных регионов"
 msgstr "values of marked regions"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:116
+#: apps/userdata/templates/userdata/cards/_settings.html:121
 msgid "без подписей значений"
 msgstr "no value labels"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:123
+#: apps/userdata/templates/userdata/cards/_settings.html:128
 msgid "Цветовая шкала"
 msgstr "Colour scale"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:133
+#: apps/userdata/templates/userdata/cards/_settings.html:138
 msgid "Ось значений"
 msgstr "Value axis"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:135
+#: apps/userdata/templates/userdata/cards/_settings.html:140
 msgid "общая для всех"
 msgstr "common for all"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:136
+#: apps/userdata/templates/userdata/cards/_settings.html:141
 msgid "своя у каждого"
 msgstr "own for each"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:138
+#: apps/userdata/templates/userdata/cards/_settings.html:143
 msgid "Общая ось: высота линии сравнима между регионами. Своя: в каждой клетке линия от наименьшего до наибольшего значения этого региона — виден ход, но не уровень."
 msgstr "Shared axis: line heights are comparable between regions. Own axis: in each cell the line runs from that region’s lowest to its highest value — the course is visible, but not the level."
 
-#: apps/userdata/templates/userdata/cards/_settings.html:37
+#: apps/userdata/templates/userdata/cards/_settings.html:148
+msgid "Изменения вступят в силу после применения."
+msgstr "Apply the settings to update the card."
+
+#: apps/userdata/templates/userdata/cards/_settings.html:150
+msgid "Применить к карточке"
+msgstr "Apply to card"
+
+#: apps/userdata/templates/userdata/cards/_settings.html:39
 msgid "как у исследования (%(year)s)"
 msgstr "as in the study (%(year)s)"
 
-#: apps/userdata/templates/userdata/cards/_settings.html:51
+#: apps/userdata/templates/userdata/cards/_settings.html:53
 msgid "свои — не больше %(count)s"
 msgstr "own, up to %(count)s"
 
@@ -14270,7 +14312,7 @@ msgid "%(title)s — доли частей, %%"
 msgstr "%(title)s — shares of parts, %%"
 
 #: apps/userdata/templates/userdata/cards/_table.html:31
-#: apps/userdata/templates/userdata/formula.html:211
+#: apps/userdata/templates/userdata/formula.html:213
 msgid "Шкала цвета"
 msgstr "Colour scale"
 
@@ -14331,7 +14373,7 @@ msgid "Описание показателей"
 msgstr "Indicator descriptions"
 
 #: apps/userdata/templates/userdata/dataset.html:60
-#: apps/userdata/templates/userdata/study.html:62
+#: apps/userdata/templates/userdata/study.html:66
 msgid "Рассчитать показатель"
 msgstr "Calculate an indicator"
 
@@ -14490,36 +14532,47 @@ msgid "Аргументы — через точку с запятой или з�
 msgstr "Arguments are separated by a semicolon or a comma. Russian names are understood too: ОКРУГЛ, МИН, МАКС, РАНГ, НАЗАД, КОРЕНЬ. The value is computed for each “territory × year” pair where all the terms exist. Division by zero and the logarithm of a non-positive number give an empty value."
 
 #: apps/userdata/templates/userdata/formula.html:144
+#: templates/partials/_series_select.html:20
+msgid "Не удалось загрузить перечень"
+msgstr "Could not load the list"
+
+#: apps/userdata/templates/userdata/formula.html:145
+#: templates/partials/_filter_error.html:6
+#: templates/partials/_series_select.html:21
+msgid "Повторить"
+msgstr "Try again"
+
+#: apps/userdata/templates/userdata/formula.html:146
 #: templates/partials/_series_select.html:19
 msgid "Загрузка перечня…"
 msgstr "Loading the list…"
 
-#: apps/userdata/templates/userdata/formula.html:145
+#: apps/userdata/templates/userdata/formula.html:147
 msgid "Поиск по названию или разделу"
 msgstr "Search by name or section"
 
-#: apps/userdata/templates/userdata/formula.html:148
+#: apps/userdata/templates/userdata/formula.html:150
 #: templates/partials/_series_select.html:27
 msgid "найдено"
 msgstr "found"
 
-#: apps/userdata/templates/userdata/formula.html:182
+#: apps/userdata/templates/userdata/formula.html:184
 msgid "Сохранить и показать в исследовании"
 msgstr "Save and show in the study"
 
-#: apps/userdata/templates/userdata/formula.html:199
+#: apps/userdata/templates/userdata/formula.html:201
 msgid "Формулу не посчитать"
 msgstr "The formula cannot be calculated"
 
-#: apps/userdata/templates/userdata/formula.html:208
+#: apps/userdata/templates/userdata/formula.html:210
 msgid "Предпросмотр формулы"
 msgstr "Formula preview"
 
-#: apps/userdata/templates/userdata/formula.html:236
+#: apps/userdata/templates/userdata/formula.html:238
 msgid "Удалить показатель"
 msgstr "Delete the indicator"
 
-#: apps/userdata/templates/userdata/formula.html:205
+#: apps/userdata/templates/userdata/formula.html:207
 msgid "годы %(first)s–%(last)s"
 msgstr "years %(first)s–%(last)s"
 
@@ -14606,8 +14659,8 @@ msgid "На жителя, доля в сумме, темп роста, Росс�
 msgstr "Per resident, share of total, growth rate, Russia = 100."
 
 #: apps/userdata/templates/userdata/index.html:171
-#: apps/userdata/templates/userdata/study.html:72
-#: apps/userdata/templates/userdata/study.html:93
+#: apps/userdata/templates/userdata/study.html:76
+#: apps/userdata/templates/userdata/study.html:97
 msgid "Отчёт"
 msgstr "Report"
 
@@ -14632,12 +14685,12 @@ msgid "Открыть пример"
 msgstr "Open the example"
 
 #: apps/userdata/templates/userdata/index.html:204
-#: apps/userdata/templates/userdata/upload.html:90
+#: apps/userdata/templates/userdata/upload.html:91
 msgid "Какие таблицы подходят"
 msgstr "Which tables fit"
 
 #: apps/userdata/templates/userdata/index.html:215
-#: apps/userdata/templates/userdata/upload.html:93
+#: apps/userdata/templates/userdata/upload.html:94
 msgid "Длинный формат"
 msgstr "Long format"
 
@@ -14667,7 +14720,7 @@ msgid "Регион, год, показатель, разрезы и значе�
 msgstr "Region, year, indicator, breakdowns and value are each in their own column. This is how open datasets are published."
 
 #: apps/userdata/templates/userdata/index.html:224
-#: apps/userdata/templates/userdata/upload.html:97
+#: apps/userdata/templates/userdata/upload.html:98
 msgid "Годы в столбцах"
 msgstr "Years in columns"
 
@@ -14676,7 +14729,7 @@ msgid "Как в статистических сборниках. Шапка м�
 msgstr "As in statistical yearbooks. The header may span several rows."
 
 #: apps/userdata/templates/userdata/index.html:233
-#: apps/userdata/templates/userdata/upload.html:101
+#: apps/userdata/templates/userdata/upload.html:102
 msgid "Периоды в столбцах"
 msgstr "Periods in columns"
 
@@ -14689,7 +14742,7 @@ msgid "Месяцы, кварталы, «с начала года»: кажды�
 msgstr "Months, quarters, “year to date”: each month or quarter becomes a separate indicator by year."
 
 #: apps/userdata/templates/userdata/index.html:242
-#: apps/userdata/templates/userdata/upload.html:105
+#: apps/userdata/templates/userdata/upload.html:106
 msgid "Показатели в столбцах"
 msgstr "Indicators in columns"
 
@@ -15014,7 +15067,7 @@ msgid "Срок ссылки истёк, владелец её отозвал и
 msgstr "The link has expired, or the owner has revoked it or deleted the table. Ask the owner for a new link."
 
 #: apps/userdata/templates/userdata/structure.html:18
-#: apps/userdata/templates/userdata/study.html:306
+#: apps/userdata/templates/userdata/study.html:309
 msgid "Доли частей в их сумме по каждому региону: столбец региона — 100 %%."
 msgstr "Shares of parts in their sum for each region: a region's bar is 100 %%."
 
@@ -15024,158 +15077,174 @@ msgid "Сохранено"
 msgstr "Saved"
 
 #: apps/userdata/templates/userdata/study.html:23
-msgid "Не сохранено — повторите"
-msgstr "Not saved — try again"
+msgid "Сохраняем…"
+msgstr "Saving…"
 
-#: apps/userdata/templates/userdata/study.html:28
+#: apps/userdata/templates/userdata/study.html:24
+msgid "Карточка обновлена"
+msgstr "Card updated"
+
+#: apps/userdata/templates/userdata/study.html:25
+msgid "Настройки сохранены. Обновите страницу, чтобы увидеть результат."
+msgstr "Settings saved. Reload the page to see the result."
+
+#: apps/userdata/templates/userdata/study.html:26
+msgid "Сохранение не подтверждено"
+msgstr "Saving could not be confirmed"
+
+#: apps/userdata/templates/userdata/study.html:31
 #: apps/userdata/templatetags/userdata.py:122
 msgid "открыто по закрытой ссылке"
 msgstr "opened by a private link"
 
-#: apps/userdata/templates/userdata/study.html:28
+#: apps/userdata/templates/userdata/study.html:31
 #: apps/userdata/templatetags/userdata.py:124
 msgid "видно вам и по закрытой ссылке"
 msgstr "visible to you and by a private link"
 
-#: apps/userdata/templates/userdata/study.html:28
+#: apps/userdata/templates/userdata/study.html:31
 #: apps/userdata/templatetags/userdata.py:125
 msgid "видно только вам"
 msgstr "visible only to you"
 
-#: apps/userdata/templates/userdata/study.html:50
+#: apps/userdata/templates/userdata/study.html:44
+msgid "Проверить после обновления"
+msgstr "Reload to check"
+
+#: apps/userdata/templates/userdata/study.html:54
 msgid "Карточка"
 msgstr "Card"
 
-#: apps/userdata/templates/userdata/study.html:66
+#: apps/userdata/templates/userdata/study.html:70
 msgid "Поделиться"
 msgstr "Share"
 
-#: apps/userdata/templates/userdata/study.html:114
-#: apps/userdata/templates/userdata/study.html:77
+#: apps/userdata/templates/userdata/study.html:118
+#: apps/userdata/templates/userdata/study.html:81
 msgid "Печать или PDF"
 msgstr "Print or PDF"
 
-#: apps/userdata/templates/userdata/study.html:131
-#: apps/userdata/templates/userdata/study.html:82
+#: apps/userdata/templates/userdata/study.html:135
+#: apps/userdata/templates/userdata/study.html:86
 msgid "Название и удаление"
 msgstr "Title and deletion"
 
-#: apps/userdata/templates/userdata/study.html:94
+#: apps/userdata/templates/userdata/study.html:98
 msgid "Отчёт собирается: графики и карты переводятся в картинки…"
 msgstr "Building the report: charts and maps are turned into pictures…"
 
-#: apps/userdata/templates/userdata/study.html:99
+#: apps/userdata/templates/userdata/study.html:103
 msgid "Word"
 msgstr "Word"
 
-#: apps/userdata/templates/userdata/study.html:100
+#: apps/userdata/templates/userdata/study.html:104
 msgid "карточки с графиками, заметки, расчёты и источники"
 msgstr "cards with charts, notes, methods and sources"
 
-#: apps/userdata/templates/userdata/study.html:107
+#: apps/userdata/templates/userdata/study.html:111
 msgid "Excel"
 msgstr "Excel"
 
-#: apps/userdata/templates/userdata/study.html:108
+#: apps/userdata/templates/userdata/study.html:112
 msgid "данные карточек: лист на карточку, годы по столбцам"
 msgstr "card data: a sheet per card, years in columns"
 
-#: apps/userdata/templates/userdata/study.html:115
+#: apps/userdata/templates/userdata/study.html:119
 msgid "поле исследования как на странице"
 msgstr "the study board as on the page"
 
-#: apps/userdata/templates/userdata/study.html:118
+#: apps/userdata/templates/userdata/study.html:122
 msgid "Карточки и заметки с пометкой «не в отчёте» в файлы и печать не входят."
 msgstr "Cards and notes marked “not in the report” are left out of the files and print."
 
-#: apps/userdata/templates/userdata/study.html:126
+#: apps/userdata/templates/userdata/study.html:130
 msgid "По ссылке исследование смотрят без входа, в том числе с телефона: карточки, заметки и ваши таблицы, показатели которых в нём есть. Изменить ничего нельзя."
 msgstr "With the link the study can be viewed without signing in, including on a phone: cards, notes and your tables whose indicators are in it. Nothing can be changed."
 
-#: apps/userdata/templates/userdata/study.html:127
-msgid "Можно скачивать таблицы и документы"
-msgstr "Tables and documents may be downloaded"
+#: apps/userdata/templates/userdata/study.html:131
+msgid "Разрешить скачивание таблиц и документов"
+msgstr "Allow downloads of tables and documents"
 
-#: apps/userdata/templates/userdata/study.html:148
+#: apps/userdata/templates/userdata/study.html:152
 msgid "Удалить исследование. Таблицы останутся."
 msgstr "Delete the study. The tables will remain."
 
-#: apps/userdata/templates/userdata/study.html:171
+#: apps/userdata/templates/userdata/study.html:175
 msgid "Карточка убрана с поля."
 msgstr "The card has been removed from the study."
 
-#: apps/userdata/templates/userdata/study.html:172
+#: apps/userdata/templates/userdata/study.html:176
 #: apps/workspace/templates/workspace/saved.html:17
 msgid "Вернуть"
 msgstr "Undo"
 
-#: apps/userdata/templates/userdata/study.html:186
+#: apps/userdata/templates/userdata/study.html:190
 msgid "Поле пока пустое"
 msgstr "The study is empty so far"
 
-#: apps/userdata/templates/userdata/study.html:188
+#: apps/userdata/templates/userdata/study.html:192
 msgid "Нажмите на показатель в панели «Данные» слева: откроется окно «Добавить карточку» с картой, рейтингом и ответами на вопросы. Показатель можно и перетащить сюда."
 msgstr "Click an indicator in the “Data” panel on the left: the “Add a card” window opens with a map, a ranking and analysis. You can also drag an indicator here."
 
-#: apps/userdata/templates/userdata/study.html:196
-#: apps/userdata/templates/userdata/study.html:239
+#: apps/userdata/templates/userdata/study.html:200
+#: apps/userdata/templates/userdata/study.html:243
 msgid "Заметка"
 msgstr "Note"
 
-#: apps/userdata/templates/userdata/study.html:197
-#: apps/userdata/templates/userdata/study.html:209
+#: apps/userdata/templates/userdata/study.html:201
+#: apps/userdata/templates/userdata/study.html:213
 msgid "не в отчёте"
 msgstr "not in the report"
 
-#: apps/userdata/templates/userdata/study.html:200
+#: apps/userdata/templates/userdata/study.html:204
 msgid "Заметка — изменить"
 msgstr "Note — edit"
 
-#: apps/userdata/templates/userdata/study.html:212
+#: apps/userdata/templates/userdata/study.html:217
 msgid "Строится…"
 msgstr "Building…"
 
-#: apps/userdata/templates/userdata/study.html:216
+#: apps/userdata/templates/userdata/study.html:220
 msgid "Сравнить с показателем карточки"
 msgstr "Compare with the card’s indicator"
 
-#: apps/userdata/templates/userdata/study.html:248
+#: apps/userdata/templates/userdata/study.html:252
 msgid "Вывод, оговорка или вопрос"
 msgstr "A conclusion, a caveat or a question"
 
-#: apps/userdata/templates/userdata/study.html:249
+#: apps/userdata/templates/userdata/study.html:253
 msgid "Добавить"
 msgstr "Add"
 
-#: apps/userdata/templates/userdata/study.html:275
+#: apps/userdata/templates/userdata/study.html:285
 msgid "Выберите карточку — она встанет в конец поля."
 msgstr "Choose a card, and it will be placed at the end of the board."
 
-#: apps/userdata/templates/userdata/study.html:284
-#: apps/userdata/templates/userdata/study.html:285
+#: apps/userdata/templates/userdata/study.html:286
+#: apps/userdata/templates/userdata/study.html:287
 #: apps/userdata/templates/userdata/study.html:299
-#: apps/userdata/templates/userdata/study.html:312
-#: apps/userdata/templates/userdata/study.html:325
+#: apps/userdata/templates/userdata/study.html:310
+#: apps/userdata/templates/userdata/study.html:321
 msgid "Загружается…"
 msgstr "Loading…"
 
-#: apps/userdata/templates/userdata/study.html:293
+#: apps/userdata/templates/userdata/study.html:298
 msgid "Готовый расчёт или своя формула. Результат — новый показатель в своей таблице, его карта встанет на поле."
 msgstr "A ready calculation or your own formula. The result is a new indicator in your table, and its map will be placed on the board."
 
-#: apps/userdata/templates/userdata/study.html:319
+#: apps/userdata/templates/userdata/study.html:320
 msgid "Итог своей группы регионов по годам рядом с итогом остальных регионов."
 msgstr "The total of your region group by year next to the total of the other regions."
 
-#: apps/userdata/templates/userdata/study.html:32
+#: apps/userdata/templates/userdata/study.html:35
 msgid "Название исследования «%(title)s» — изменить"
 msgstr "Study title “%(title)s” — edit"
 
-#: apps/userdata/templates/userdata/study.html:38
+#: apps/userdata/templates/userdata/study.html:41
 msgid "карточек: %(count)s"
 msgstr "cards: %(count)s"
 
-#: apps/userdata/templates/userdata/study.html:39
+#: apps/userdata/templates/userdata/study.html:42
 msgid "изменено %(moment)s"
 msgstr "changed %(moment)s"
 
@@ -15402,31 +15471,35 @@ msgstr "More columns with periods: %(count)s (from “%(first)s” to “%(last)
 msgid "Своя таблица по регионам"
 msgstr "Your own table by region"
 
-#: apps/userdata/templates/userdata/upload.html:33
+#: apps/userdata/templates/userdata/upload.html:25
+msgid "Выберите файл или вставьте данные. Проверьте, как распознаны регионы, годы и показатели."
+msgstr "Choose a file or paste data. Check the regions, years and indicators identified."
+
+#: apps/userdata/templates/userdata/upload.html:34
 msgid "Открыть в новом исследовании"
 msgstr "Open in a new study instead"
 
-#: apps/userdata/templates/userdata/upload.html:35
+#: apps/userdata/templates/userdata/upload.html:36
 msgid "Собранная таблица откроется картой в новом исследовании."
 msgstr "The built table will open as a map in a new study."
 
-#: apps/userdata/templates/userdata/upload.html:43
+#: apps/userdata/templates/userdata/upload.html:44
 msgid "Таблица не принята"
 msgstr "The table was not accepted"
 
-#: apps/userdata/templates/userdata/upload.html:94
+#: apps/userdata/templates/userdata/upload.html:95
 msgid "— регион, год, показатель и значение в своих столбцах; могут быть разрезы: пол, возраст."
 msgstr "— region, year, indicator and value in their own columns; breakdowns such as sex or age are possible."
 
-#: apps/userdata/templates/userdata/upload.html:98
+#: apps/userdata/templates/userdata/upload.html:99
 msgid "— регионы в строках, по столбцу на год."
 msgstr "— regions in rows, one column per year."
 
-#: apps/userdata/templates/userdata/upload.html:102
+#: apps/userdata/templates/userdata/upload.html:103
 msgid "— месяцы, кварталы или «с начала года» под общей шапкой с годами."
 msgstr "— months, quarters or “year to date” under a common header with years."
 
-#: apps/userdata/templates/userdata/upload.html:106
+#: apps/userdata/templates/userdata/upload.html:107
 msgid "— по столбцу на показатель за один год."
 msgstr "— one column per indicator for a single year."
 
@@ -15434,11 +15507,11 @@ msgstr "— one column per indicator for a single year."
 msgid "Таблица со значениями по субъектам России — файлом, архивом ZIP или вставкой из буфера. Регионы, годы и показатели узнаются по таблице; что не узнано, можно выбрать на следующем шаге."
 msgstr "A table with values for the regions of Russia — as a file, a ZIP archive or pasted from the clipboard. Regions, years and indicators are recognised from the table; whatever is not recognised can be chosen at the next step."
 
-#: apps/userdata/templates/userdata/upload.html:32
+#: apps/userdata/templates/userdata/upload.html:33
 msgid "Собранная таблица добавится картой в исследование «%(title)s»."
 msgstr "The built table will be added as a map to the study “%(title)s”."
 
-#: apps/userdata/templates/userdata/upload.html:110
+#: apps/userdata/templates/userdata/upload.html:111
 msgid "Регионы — субъекты Российской Федерации. Районы и города на карту сайта не попадут. Таблицу видите только вы."
 msgstr "Regions are the constituent entities of the Russian Federation. Districts and cities will not appear on the site map. Only you can see the table."
 
@@ -15524,7 +15597,7 @@ msgstr "Version %(number)s: what changed"
 msgid "Сравнение с версией %(base)s: файл загружен %(moment)s. Значения сравниваются по каждому ряду, субъекту и году — так же, как пересмотры между выпусками сборников."
 msgstr "Compared with version %(base)s: the file was uploaded on %(moment)s. Values are compared for every series, federal subject and year — the same way as revisions between editions of statistical yearbooks."
 
-#: apps/userdata/templates/userdata/version.html:139
+#: apps/userdata/templates/userdata/version.html:134
 msgid "Кнопка «версии» показывает значение во всех хранящихся версиях таблицы и весь ряд субъекта по версиям: строка — год, столбец — версия."
 msgstr "The “versions” button shows the value in all stored versions of the table and the subject’s whole series by version: a row is a year, a column is a version."
 
@@ -16295,11 +16368,6 @@ msgstr "Applying settings…"
 msgid "Не удалось применить настройки. Результат показан по предыдущему выбору."
 msgstr "Could not apply the settings. Results reflect the previous selection."
 
-#: templates/partials/_filter_error.html:6
-#: templates/partials/_series_select.html:21
-msgid "Повторить"
-msgstr "Try again"
-
 #: templates/partials/_footer.html:27
 msgid "Разработал"
 msgstr "Developed by"
@@ -16426,10 +16494,6 @@ msgstr "Choose from %(total)s indicators"
 #: templates/partials/_series_select.html:10
 msgid "В перечне — показатели со значениями не меньше чем у 80 %% регионов и хотя бы за десять лет"
 msgstr "The list shows indicators with values for at least 80%% of regions and for at least ten years"
-
-#: templates/partials/_series_select.html:20
-msgid "Не удалось загрузить перечень"
-msgstr "Could not load the list"
 
 #: templates/partials/_series_select.html:22
 msgid "Отобрать: название, тема или слово"
@@ -16567,3 +16631,33 @@ msgstr "Show all lines"
 
 #~ msgid "без значения за %(year)s: %(missing)s — причина в подсказке у прочерка"
 #~ msgstr "without a value for %(year)s: %(missing)s — the reason is in the tooltip on the dash"
+
+#~ msgid "Можно скачивать таблицу и документы"
+#~ msgstr "The table and documents may be downloaded"
+
+#~ msgid "Срок"
+#~ msgstr "Term"
+
+#~ msgid "Перетащить; без мыши — «Выше» и «Ниже» в меню"
+#~ msgstr "Drag; without a mouse — “Up” and “Down” in the menu"
+
+#~ msgid "по типу величины: сумма — картодиаграммой"
+#~ msgstr "by value type: proportional symbols for a total"
+
+#~ msgid "картограмма — заливка по классам"
+#~ msgstr "choropleth: shading by class"
+
+#~ msgid "картодиаграмма — площадь круга равна значению"
+#~ msgstr "proportional symbols: circle area equals the value"
+
+#~ msgid "Классов"
+#~ msgstr "Classes"
+
+#~ msgid "Подписи"
+#~ msgstr "Labels"
+
+#~ msgid "Не сохранено — повторите"
+#~ msgstr "Not saved — try again"
+
+#~ msgid "Можно скачивать таблицы и документы"
+#~ msgstr "Tables and documents may be downloaded"

@@ -14,7 +14,9 @@
 <div class="menu-popover card-settings no-print" id="card-settings-{{ block_id }}" popover role="dialog"
      aria-label="{% translate 'Настройки карточки' %}">
   <form method="post" action="{% url 'userdata:study-edit' study.public_id %}" class="stack card-settings__form"
-        data-card-change>
+        data-card-change data-card-settings
+        {% if settings.auto_symbols %}data-auto-symbols{% endif %}
+        {% if settings.common_regions %}data-common-regions{% endif %}>
     {% csrf_token %}
     <input type="hidden" name="action" value="configure">
     <input type="hidden" name="block" value="{{ block_id }}">
@@ -32,7 +34,7 @@
 
     {% if settings.years %}
       <div class="field">
-        <label class="field__label" for="settings-year-{{ block_id }}">{% translate "Год" %}</label>
+        <label class="field__label" for="settings-year-{{ block_id }}">{% translate "Год этой карточки" %}</label>
         <select class="select" id="settings-year-{{ block_id }}" name="year">
           <option value=""{% if settings.year is None %} selected{% endif %}>{% if settings.common_year %}{% blocktranslate trimmed with year=settings.common_year|year %}как у исследования ({{ year }}){% endblocktranslate %}{% else %}{% translate "как у исследования" %}{% endif %}</option>
           {% for item in settings.years %}
@@ -43,7 +45,7 @@
     {% endif %}
 
     {% if settings.regions %}
-    <fieldset class="field card-settings__regions">
+    <fieldset class="field card-settings__regions" data-region-limit="{{ settings.max_compare }}">
       <legend class="field__label">{% translate "Отмеченные регионы" %}</legend>
       <div class="stack stack--tight">
         <label class="radio"><input type="radio" name="regions" value="common"{% if settings.regions == "common" %} checked{% endif %}><span>{% translate "как у исследования" %}</span></label>
@@ -72,23 +74,26 @@
             </div>
           {% endfor %}
         </div>
+        <p class="field__hint" role="status" data-region-count
+           data-format="{% translate 'Выбрано {count} из {limit}' %}"></p>
       </div>
     </fieldset>
     {% endif %}
 
     {% if settings.marks %}
       <fieldset class="field">
-        <legend class="field__label">{% translate "Способ изображения" %}</legend>
+        <legend class="field__label">{% translate "Как показать значения" %}</legend>
         <div class="stack stack--tight">
-          <label class="radio"><input type="radio" name="marks" value="auto"{% if settings.marks == "auto" %} checked{% endif %}><span>{% translate "по типу величины: сумма — картодиаграммой" %}</span></label>
-          <label class="radio"><input type="radio" name="marks" value="fill"{% if settings.marks == "fill" %} checked{% endif %}><span>{% translate "картограмма — заливка по классам" %}</span></label>
-          <label class="radio"><input type="radio" name="marks" value="symbols"{% if settings.marks == "symbols" %} checked{% endif %}><span>{% translate "картодиаграмма — площадь круга равна значению" %}</span></label>
+          <label class="radio"><input type="radio" name="marks" value="auto"{% if settings.marks == "auto" %} checked{% endif %}><span>{% translate "Автоматически по типу величины" %}</span></label>
+          <label class="radio"><input type="radio" name="marks" value="fill"{% if settings.marks == "fill" %} checked{% endif %}><span>{% translate "Цвет по диапазонам" %}</span></label>
+          <label class="radio"><input type="radio" name="marks" value="symbols"{% if settings.marks == "symbols" %} checked{% endif %}{% if not settings.symbols_possible %} disabled{% endif %}><span>{% translate "Круги по величине" %}</span></label>
         </div>
+        {% if not settings.symbols_possible %}<p class="field__hint">{% translate "Для текущего года и вида карты круги недоступны." %}</p>{% endif %}
       </fieldset>
     {% endif %}
 
     {% if settings.scale %}
-      <div class="card-settings__pair">
+      <div class="card-settings__pair" {% if settings.marks %}data-map-scale-settings{% endif %}>
         <div class="field">
           <label class="field__label" for="settings-method-{{ block_id }}">{% translate "Способ разбиения" %}</label>
           <select class="select" id="settings-method-{{ block_id }}" name="method">
@@ -98,7 +103,7 @@
           </select>
         </div>
         <div class="field">
-          <label class="field__label" for="settings-classes-{{ block_id }}">{% translate "Классов" %}</label>
+          <label class="field__label" for="settings-classes-{{ block_id }}">{% translate "Число диапазонов" %}</label>
           <select class="select" id="settings-classes-{{ block_id }}" name="classes">
             {% for count in settings.classes %}
               <option value="{{ count }}"{% if count == settings.class_count %} selected{% endif %}>{{ count }}</option>
@@ -109,8 +114,8 @@
     {% endif %}
 
     {% if settings.labels is not None %}
-      <fieldset class="field">
-        <legend class="field__label">{% translate "Подписи" %}</legend>
+      <fieldset class="field" data-map-label-settings>
+        <legend class="field__label">{% translate "Подписать отмеченные регионы" %}</legend>
         <div class="stack stack--tight">
           <label class="radio"><input type="radio" name="labels" value=""{% if not settings.labels %} checked{% endif %}><span>{% translate "значения отмеченных регионов" %}</span></label>
           <label class="radio"><input type="radio" name="labels" value="off"{% if settings.labels == "off" %} checked{% endif %}><span>{% translate "без подписей значений" %}</span></label>
@@ -139,7 +144,11 @@
       </fieldset>
     {% endif %}
 
-    <div><button class="button button--sm button--primary" type="submit">{% translate "Применить" %}</button></div>
+    <div class="card-settings__apply">
+      <p class="field__hint" data-card-draft hidden>{% translate "Изменения вступят в силу после применения." %}</p>
+      <p class="field__hint" data-card-error role="status" hidden></p>
+      <button class="button button--sm button--primary" type="submit">{% translate "Применить к карточке" %}</button>
+    </div>
   </form>
 </div>
 {% endwith %}

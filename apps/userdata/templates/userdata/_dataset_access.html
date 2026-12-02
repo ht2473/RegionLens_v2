@@ -11,5 +11,5 @@
 
 {% url 'userdata:share-create' dataset.public_id as share_create_url %}
 {% translate "По ссылке таблицу смотрят без входа: показатели, карту и другие виды, проверки. Изменить, удалить и увидеть исходный файл нельзя." as share_lead %}
-{% translate "Можно скачивать таблицу и документы" as share_downloads_label %}
+{% translate "Разрешить скачивание таблицы и документов" as share_downloads_label %}
 {% include "userdata/_shares.html" with share_target=dataset share_revoke_name="userdata:share-revoke" %}

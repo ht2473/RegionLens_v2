@@ -167,7 +167,7 @@
       </p>
       {% if preview.geo_map %}
         {% translate "Предпросмотр расчёта" as geo_caption %}
-        {% include "maps/partials/_geo_map.html" with geo_map=preview.geo_map plain=True %}
+        {% include "maps/partials/_geo_map.html" with geo_map=preview.geo_map plain=True expand_map=True %}
       {% endif %}
       {% if extremes.top %}
         <div class="calc-preview__extremes">

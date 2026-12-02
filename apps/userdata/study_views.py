@@ -296,7 +296,12 @@ class StudyCardView(View):
         elif owner and card["template"] not in study_cards.EMPTY_TEMPLATES:
             card["next"] = lab.next_steps(study, block)
         if owner and card["template"] != "userdata/cards/_building.html":
-            card["settings"] = study_cards.settings_of(block, card, common_year=common_year)
+            card["settings"] = study_cards.settings_of(
+                block, card, common_year=common_year, common_territories=common_territories
+            )
+        if owner:
+            keys = studies.series_keys(block)
+            block["primary_key"] = keys[0] if keys else ""
         # Имена вида — и на верхнем уровне: карта и легенда холста включаются как есть.
         response = render(
             request,

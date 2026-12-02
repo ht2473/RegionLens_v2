@@ -598,8 +598,7 @@ def waterfall_option(steps: list[dict[str, Any]], *, low: float | None = None) -
         axis["min"] = low
     return {
         "grid": {"left": 8, "right": 72, "top": 8, "bottom": 8, "containLabel": True},
-        # Подсказка показала бы длину столбца без знака; вклад со знаком — в подписи.
-        "tooltip": {"show": False},
+        "tooltip": {"trigger": "item"},
         "xAxis": axis,
         "yAxis": {
             "type": "category",
@@ -619,6 +618,7 @@ def waterfall_option(steps: list[dict[str, Any]], *, low: float | None = None) -
             {
                 "type": "bar",
                 "stack": "fall",
+                "stackStrategy": "all",
                 "data": bars,
                 "barCategoryGap": "30%",
                 "label": {
