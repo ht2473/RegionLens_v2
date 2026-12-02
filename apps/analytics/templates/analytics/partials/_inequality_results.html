@@ -137,6 +137,24 @@
         </div>
         <rl-chart class="chart" data-options="lorenz-option"></rl-chart>
         {{ lorenz_option|json_script:"lorenz-option" }}
+        <details class="disclosure" id="lorenz-values" data-keep-open>
+          <summary>{% translate "Точные значения" %}</summary>
+          <div class="data-table-wrapper" data-page-scroll>
+            <table class="data-table">
+              <caption class="visually-hidden">{% translate "Кривая Лоренца" %}</caption>
+              <thead><tr>
+                <th scope="col" class="is-numeric">{{ lorenz_option.xAxis.name|capfirst }}</th>
+                <th scope="col" class="is-numeric">{{ lorenz_option.yAxis.name|capfirst }}</th>
+              </tr></thead>
+              <tbody>
+                {% for share, value in lorenz_option.series.1.data %}
+                  <tr><td class="is-numeric">{{ share|ru_number:3 }}</td>
+                      <td class="is-numeric">{{ value|ru_number:3 }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
         <div class="chart-frame__footer">
           {% blocktranslate trimmed %}
             Диагональ отвечает равному распределению. Удвоенная площадь между ней и кривой — коэффициент Джини.
@@ -166,9 +184,6 @@
             первому году. График отвечает на вопрос о направлении изменения; сами
             уровни приведены в таблице ниже.
           {% endblocktranslate %}
-          {% if breaks %}
-            {% translate "Пунктир — год разрыва сопоставимости." %}
-          {% endif %}
         </div>
       </div>
     {% endif %}
@@ -206,7 +221,7 @@
 
         {% if decomposition_option %}
           <div>
-            <rl-chart class="chart chart--short" data-options="decomposition-option"></rl-chart>
+            <rl-chart class="chart chart--short" data-options="decomposition-option" data-chart-layout="districts"></rl-chart>
             {{ decomposition_option|json_script:"decomposition-option" }}
             <div class="chart-frame__footer">
               {% translate "Вклад округа во внутригрупповую составляющую индекса" %}
@@ -215,7 +230,29 @@
         {% endif %}
       </div>
 
-      <div class="data-table-wrapper" style="margin-top: var(--space-4)">
+      <ul class="district-facts">
+        {% for group in decomposition.groups %}
+          <li>
+            <details class="disclosure">
+              <summary>
+                <strong>{{ group.name }}</strong>
+                <span>{% translate "Вклад" %} · {{ group.contribution|ru_number:4 }}</span>
+              </summary>
+              <dl class="definition-list definition-list--compact">
+                <dt>{% translate "Субъектов" %}</dt>
+                <dd>{{ group.size }}</dd>
+                <dt>{% translate "Среднее" %}</dt>
+                <dd>{{ group.mean|ru_number }}</dd>
+                <dt>{% translate "К среднему по стране" %}</dt>
+                <dd>×{{ group.ratio_to_mean|ru_number:2 }}</dd>
+                <dt>{% translate "Индекс Тейла внутри" %}</dt>
+                <dd>{{ group.theil|ru_number:4 }}</dd>
+              </dl>
+            </details>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="data-table-wrapper district-table" style="margin-top: var(--space-4)">
         <table class="data-table">
           <caption class="visually-hidden">{% translate "Разложение индекса Тейла по федеральным округам" %}</caption>
           <thead>

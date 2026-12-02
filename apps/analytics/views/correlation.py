@@ -84,24 +84,24 @@ class CorrelationView(AnalyticsView):
         strongest = correlation.strongest_pairs(matrix, limit=STRONGEST_LIMIT)
         for item in strongest:
             item["url"] = _pair_url(request, item["first_key"], item["second_key"])
+        context.update(_pair_context(request, selected, columns, matrix, year))
+        shown = {context["pair_first"]["key"], context["pair_second"]["key"]}
+        for item in strongest:
+            item["current"] = {item["first_key"], item["second_key"]} == shown
         context.update(
             {
                 "matrix": matrix,
-                "matrix_option": _matrix_option(matrix, [column["title"] for column in columns]),
+                "matrix_option": _matrix_option(
+                    matrix, [column["title"] for column in columns], shown
+                ),
                 "strongest": strongest,
                 "partial": correlation.partial_correlation(columns),
             }
         )
-        context.update(_pair_context(request, selected, columns, matrix, year))
-        # Пара, разобранная ниже, отмечена в перечне связей.
-        if context.get("pair_first"):
-            shown = {context["pair_first"]["key"], context["pair_second"]["key"]}
-            for item in strongest:
-                item["current"] = {item["first_key"], item["second_key"]} == shown
         return context
 
 
-def _matrix_option(matrix: dict[str, Any], titles: list[str]) -> dict[str, Any]:
+def _matrix_option(matrix: dict[str, Any], titles: list[str], shown: set[str]) -> dict[str, Any]:
     """
     Подготовить нижний треугольник матрицы связей к отрисовке; по осям — краткие названия.
 
@@ -118,13 +118,14 @@ def _matrix_option(matrix: dict[str, Any], titles: list[str]) -> dict[str, Any]:
                     "y": row,
                     "value": round(coefficient, 2) if coefficient is not None else None,
                     "significant": bool(cell.is_significant),
+                    "selected": {matrix["keys"][column], matrix["keys"][row]} == shown,
                 }
             )
     return charts.matrix_option(
         [str(title) for title in titles],
         matrix["keys"],
         cells,
-        pick={"x": "#pair-x", "y": "#pair-y", "reveal": "#pair"},
+        pick={"x": "#pair-x", "y": "#pair-y"},
     )
 
 
@@ -201,11 +202,17 @@ def _pair_context(
             method=method,
         ),
     )
+    by_lag = {item["lag"]: item for item in lag_profile}
+    lag_rows = [
+        by_lag.get(lag, {"lag": lag, "year": target_year - lag, "correlation": None})
+        for lag in range(correlation.MAX_LAG + 1)
+    ]
 
     return {
         "pair_first": first,
         "pair_second": second,
         "pair": pair,
+        "pair_enough_observations": pair.pairs >= correlation.MIN_PAIRS,
         "pair_points": points,
         "pair_fit": fit,
         "pair_finding": relation_finding(str(first["title"]), str(second["title"]), pair),
@@ -226,7 +233,12 @@ def _pair_context(
         else None,
         "lag_profile": lag_profile,
         "lag_target_year": target_year,
-        "lag_option": charts.lag_option(lag_profile) if lag_profile else None,
+        "lag_rows": lag_rows,
+        "lag_option": (
+            charts.lag_option(lag_rows, target_year)
+            if any(item["correlation"].is_available for item in lag_profile)
+            else None
+        ),
     }
 
 

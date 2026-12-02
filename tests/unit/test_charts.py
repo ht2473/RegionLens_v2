@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from apps.analytics.charts import matrix_option
+from apps.analytics.charts import lag_option, matrix_option, scatter_fit_option
+from apps.analytics.core.correlation import Correlation
 from apps.compare.panel import _base_year, _rebased
 from apps.core import chart_layout as layout
 from apps.core.charts import bump_option, timeline_option
@@ -14,6 +15,36 @@ from apps.core.charts import bump_option, timeline_option
 pytestmark = pytest.mark.unit
 
 YEARS = [2019, 2020, 2021, 2022]
+
+
+def test_lag_keeps_years_without_a_coefficient() -> None:
+    """Нулевой сдвиг остаётся на оси, даже если коэффициент не рассчитан."""
+    option = lag_option(
+        [
+            {"lag": 0, "year": 2023, "correlation": None},
+            {"lag": 1, "year": 2022, "correlation": Correlation(0.231, 0.1, 85)},
+        ],
+        2023,
+    )
+    assert option["xAxis"]["data"] == ["0", "1"]
+    assert option["lagReadout"]["years"] == [2023, 2022]
+    assert option["lagReadout"]["targetYear"] == 2023
+    assert option["series"][0]["data"] == [None, 0.231]
+
+
+def test_scatter_window_preserves_the_complete_series() -> None:
+    """Границы приближения хранятся отдельно от всех точек графика."""
+    points = [{"name": str(value), "x": value, "y": value} for value in range(19)]
+    points.append({"name": "Выброс", "x": 10_000, "y": 20})
+    option = scatter_fit_option(points)
+    focus = option["scatterWindow"]
+    assert focus == {
+        "x": {"min": 2, "max": 17},
+        "y": {"min": 2, "max": 17},
+        "count": 16,
+        "total": 20,
+    }
+    assert option["series"][0]["data"][-1]["value"] == [10_000, 20]
 
 
 def line(name: str, values: list[float | None], **flags: object) -> dict[str, object]:

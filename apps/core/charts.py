@@ -23,6 +23,7 @@ MARK_COLOUR = "var(--text-muted)"
 
 # Облако точек: сколько крайних точек подписывать по каждой оси с каждой стороны.
 EXTREME_LABELS = 3
+FOCUS_MIN_POINTS = 12
 
 # Полоса точек: размер точки и выбранной, поле сверху под подписи отметок, цвет точки
 # без класса шкалы.
@@ -459,6 +460,25 @@ def extreme_codes(points: list[dict[str, Any]], count: int = EXTREME_LABELS) -> 
     return chosen
 
 
+def scatter_window(points: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Окно просмотра между крайними децилями каждой оси."""
+    if len(points) < FOCUS_MIN_POINTS:
+        return None
+    trim = len(points) // 10
+    bounds = {}
+    for axis in ("x", "y"):
+        values = sorted(point[axis] for point in points)
+        low, high = values[trim], values[-trim - 1]
+        if low == high:
+            return None
+        bounds[axis] = {"min": low, "max": high}
+    count = sum(
+        all(bounds[axis]["min"] <= point[axis] <= bounds[axis]["max"] for axis in bounds)
+        for point in points
+    )
+    return {**bounds, "count": count, "total": len(points)} if count else None
+
+
 def scatter_option(
     points: list[dict[str, Any]],
     *,
@@ -483,6 +503,7 @@ def scatter_option(
         return entry
 
     return {
+        "scatterWindow": scatter_window(points),
         "grid": layout.grid(axis_name=bool(y_name), bottom_name=bool(x_name), right=24),
         "tooltip": {"trigger": "item"},
         "xAxis": horizontal_axis,

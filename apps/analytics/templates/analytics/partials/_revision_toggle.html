@@ -1,0 +1,9 @@
+{% load i18n formatting %}
+{% url 'analytics:revision-trace' as trace %}
+<a class="button {{ classes }}"
+   href="{{ trace }}?series={{ row.series_key|urlencode }}&amp;territory={{ row.territory_code }}&amp;year={{ row.year|year }}"
+   hx-get="{{ trace }}?series={{ row.series_key|urlencode }}&amp;territory={{ row.territory_code }}&amp;year={{ row.year|year }}"
+   hx-target="#{{ prefix }}{{ number }}" hx-push-url="false" hx-sync="this:drop" hx-swap="innerHTML show:none"
+   aria-controls="{{ prefix }}{{ number }}" aria-expanded="false" data-revision-toggle
+   data-close-label="{% translate 'Свернуть версии' %}"
+   data-error="{% translate 'Не удалось загрузить версии наблюдения. Сверните и откройте их снова.' %}">{{ label }}</a>

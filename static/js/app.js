@@ -38,6 +38,7 @@ function defineElements() {
 
 const BEHAVIOURS = {
   calc: ["[data-calc-form], #calc-dialog", () => import("./ui/calc.js")],
+  correlation: ["[data-pair-axis]", () => import("./ui/correlation.js")],
   clipboard: ["[data-copy], [data-select-all]", () => import("./ui/clipboard.js")],
   forms: [
     "[data-count-of], [data-filter-input], [data-summary-of], form[data-autosubmit]",
@@ -51,6 +52,7 @@ const BEHAVIOURS = {
   more: ["[data-more-toggle]", () => import("./ui/more.js")],
   print: ["[data-print]", () => import("./ui/print.js")],
   report: ["form[data-report]", () => import("./ui/report.js")],
+  revisionTrace: ["[data-revision-toggle]", () => import("./ui/revision-trace.js")],
   scroll: [
     "#breadcrumbs, .data-table-wrapper, .admin-table-wrapper, .edition-list, .admin-log, .code-block, .methodology__formula-content",
     () => import("./ui/scroll.js"),

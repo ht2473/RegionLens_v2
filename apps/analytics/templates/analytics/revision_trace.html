@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/analytics.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div class="container page">
+    <header class="page-head">
+      <h1 class="page-head__title">{% translate "Версии наблюдения" %}</h1>
+      <a href="{% url 'analytics:revisions' %}">{% translate "Пересмотры статистики" %}</a>
+    </header>
+    {% include "analytics/partials/_revision_trace.html" %}
+  </div>
+{% endblock %}

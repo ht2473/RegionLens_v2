@@ -130,22 +130,35 @@
 
   {# --- Состав оценки ---------------------------------------------------------------------- #}
   {% if contribution_option %}
-    <div class="chart-frame" style="margin-top: var(--space-5)">
+    <div class="chart-frame chart-frame--adaptive" style="margin-top: var(--space-5)">
       <div class="chart-frame__header">
         <div>
-          <div class="chart-frame__title">{% translate "Из чего складывается оценка" %}</div>
+          <div class="chart-frame__title">
+            {% if aggregation == "additive" %}
+              {% translate "Из чего складывается оценка" %}
+            {% else %}
+              {% translate "Взвешенные значения показателей" %}
+            {% endif %}
+          </div>
           <div class="chart-frame__subtitle">
-            {% translate "верхняя часть рейтинга; высота столбца — итоговая оценка" %}
+            {% translate "Регионы в верхней части рейтинга" %}
           </div>
         </div>
       </div>
-      <rl-chart class="chart chart--tall" data-options="contribution-option"></rl-chart>
+      <ul class="chart-key chart-key--series" aria-label="{% translate 'Показатели' %}">
+        {% for column in columns %}
+          <li style="--key-color: var(--series-{% cycle '1' '2' '3' '4' '5' '6' '7' '8' %})"{% if column.lang %} lang="{{ column.lang }}"{% endif %}>{{ column.label }}</li>
+        {% endfor %}
+      </ul>
+      <rl-chart class="chart chart--tall" data-options="contribution-option"
+                data-chart-layout="contributions" style="--chart-rows: {{ contribution_option.yAxis.data|length }}"></rl-chart>
       {{ contribution_option|json_script:"contribution-option" }}
       <div class="chart-frame__footer">
-        {% blocktranslate trimmed %}
-          Два субъекта с одинаковой оценкой могут иметь разный профиль:
-          состав столбца показывает, за счёт чего получено место.
-        {% endblocktranslate %}
+        {% if aggregation == "additive" %}
+          {% translate "Длина всей полосы или высота столбца соответствует итоговой оценке. Цветные части показывают вклад каждого показателя." %}
+        {% else %}
+          {% translate "Для итоговой оценки применяется отдельный расчёт. Итоговые оценки приведены в рейтинге." %}
+        {% endif %}
       </div>
     </div>
   {% endif %}

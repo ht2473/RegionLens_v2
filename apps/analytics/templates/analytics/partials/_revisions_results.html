@@ -46,7 +46,7 @@
       <div class="kpi__value numeric">{{ summary.large_count }}</div>
       <div class="kpi__footer">
         {% blocktranslate trimmed with limit=large_revision|percent:0 %}
-          изменение свыше {{ limit }}
+          изменение от {{ limit }}
         {% endblocktranslate %}
       </div>
     </div>
@@ -113,7 +113,8 @@
       <h2 class="card__title">{% translate "Разделы сборников" %}</h2>
       <span class="card__meta">{% translate "по числу пересмотренных наблюдений" %}</span>
     </div>
-    <div class="data-table-wrapper">
+    {% include "analytics/partials/_revision_summary.html" with items=sections more_label=_("Остальные разделы") %}
+    <div class="data-table-wrapper revision-summary-table">
       <table class="data-table">
         <caption class="visually-hidden">{% translate "Разделы сборников" %}</caption>
         <thead>
@@ -148,7 +149,8 @@
         <span class="card__meta">{% translate "отобран раздел" %}</span>
       {% endif %}
     </div>
-    <div class="data-table-wrapper">
+    {% include "analytics/partials/_revision_summary.html" with items=series_rows for_series=True more_label=_("Остальные ряды") %}
+    <div class="data-table-wrapper revision-summary-table">
       <table class="data-table">
         <caption class="visually-hidden">{% translate "Ряды, пересматриваемые чаще всего" %}</caption>
         <thead>
@@ -185,7 +187,18 @@
       <h2 class="card__title">{% translate "Наиболее крупные расхождения" %}</h2>
       <span class="card__meta">{% translate "изменение от 1 % до пятикратного" %}</span>
     </div>
-    <div class="data-table-wrapper">
+    <ul class="revision-cards stack">
+      {% for item in examples %}
+        <li>
+          <strong>{{ item.full_title }}</strong>
+          <div class="text-secondary">{{ item.territory_name }} · {{ item.year|year }}</div>
+          <p class="numeric">{{ item.first_value|ru_number }} → {{ item.last_value|ru_number }} ({{ item.rel_change|percent_delta:1 }})</p>
+          {% include "analytics/partials/_revision_toggle.html" with row=item number=forloop.counter prefix="revision-mobile-" classes="button--secondary" label=_("Версии наблюдения") %}
+          <div id="revision-mobile-{{ forloop.counter }}" class="revision-mobile-trace" aria-live="polite" data-revision-panel hidden></div>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="data-table-wrapper revision-example-table">
       <table class="data-table">
         <caption class="visually-hidden">{% translate "Наиболее крупные расхождения" %}</caption>
         <thead>
@@ -213,16 +226,11 @@
                 </span>
               </td>
               <td>
-                <button type="button" class="button button--ghost button--sm"
-                        hx-get="{% url 'analytics:revision-trace' %}?series={{ item.series_key|urlencode }}&amp;territory={{ item.territory_code }}&amp;year={{ item.year|year }}"
-                        hx-target="#revision-trace-{{ forloop.counter }}"
-                        hx-swap="innerHTML">
-                  {% translate "версии" %}
-                </button>
+                {% include "analytics/partials/_revision_toggle.html" with row=item number=forloop.counter prefix="revision-trace-" classes="button--ghost button--sm" label=_("версии") %}
               </td>
             </tr>
             <tr>
-              <td colspan="7" class="revision-trace" id="revision-trace-{{ forloop.counter }}"></td>
+              <td colspan="7" class="revision-trace" id="revision-trace-{{ forloop.counter }}" data-revision-panel hidden></td>
             </tr>
           {% endfor %}
         </tbody>

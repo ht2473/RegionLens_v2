@@ -120,7 +120,9 @@ class IndexBuilderView(AnalyticsView):
                 "weights": result["weights"],
                 "weight_rows": _weight_rows(columns, result["weights"], expert),
                 "normalized": result["normalized"],
-                "contribution_option": _contribution_option(result["scores"], columns),
+                "contribution_option": _contribution_option(
+                    result["scores"], columns, additive=options["aggregation"] == "additive"
+                ),
                 "slugs": {row["code"]: row["slug"] for row in rows},
             }
         )
@@ -277,6 +279,8 @@ def _rounded_contribution(contributions: list[float | None], index: int) -> floa
 def _contribution_option(
     scores: list[aggregation.Score],
     columns: list[dict[str, Any]],
+    *,
+    additive: bool,
 ) -> dict[str, Any] | None:
     """Построить состав оценки для верхней части рейтинга."""
     if not scores:
@@ -286,12 +290,12 @@ def _contribution_option(
     names = [score.name for score in top]
     components = [
         {
-            "label": str(column["short"]),
+            "label": str(column["label"]),
             "values": [_rounded_contribution(score.contributions, index) for score in top],
         }
         for index, column in enumerate(columns)
     ]
-    return charts.contribution_option(names, components)
+    return charts.contribution_option(names, components, additive=additive)
 
 
 def _sensitivity(

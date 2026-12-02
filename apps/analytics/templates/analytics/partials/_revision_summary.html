@@ -1,0 +1,16 @@
+{% load i18n %}
+{% if items %}
+  <div class="revision-summary">
+    <ul class="revision-cards stack">
+      {% include "analytics/partials/_revision_summary_rows.html" with rows=items|slice:":3" %}
+    </ul>
+    {% if items|length > 3 %}
+      <details class="disclosure">
+        <summary>{{ more_label }}</summary>
+        <ul class="revision-cards stack">
+          {% include "analytics/partials/_revision_summary_rows.html" with rows=items|slice:"3:" %}
+        </ul>
+      </details>
+    {% endif %}
+  </div>
+{% endif %}

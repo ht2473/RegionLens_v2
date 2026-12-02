@@ -12,7 +12,15 @@
         {{ territory }}, {{ year }} год — как значение публиковалось в разных изданиях:
       {% endblocktranslate %}
     </div>
-    <table class="data-table">
+    <ul class="revision-versions stack stack--tight">
+      {% for item in versions %}
+        <li>
+          <strong class="numeric">{{ item.edition_label|default:item.edition_year }} · {{ item.value|ru_number }}</strong>
+          <span>{{ item.publication|default:item.edition_code }} · {{ item.quality|quality_label }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <table class="data-table revision-versions-table">
       <caption class="visually-hidden">{% translate "Значение в разных изданиях" %}</caption>
       <thead>
         <tr>
@@ -39,67 +47,74 @@
 
     {# Треугольник пересмотров (как ALFRED): строка — год величины, столбец — выпуск сборника. #}
     {% if triangle.available %}
-      <div class="stack stack--tight" style="margin-top: var(--space-4)">
-        <div class="text-secondary text-small">
-          {% translate "Весь ряд по выпускам: строка — год наблюдения, столбец — выпуск сборника" %}
-        </div>
+      <details class="disclosure revision-editions">
+        <summary>{% translate "Весь ряд по выпускам" %}</summary>
+        <div class="stack stack--tight" style="margin-top: var(--space-2)">
+          <p class="text-secondary text-small">
+            {% translate "В строках — годы наблюдений, в столбцах — выпуски сборников." %}
+          </p>
 
-        <div class="data-table-wrapper">
-          <table class="data-table triangle">
-            <caption class="visually-hidden">{% translate "Весь ряд по выпускам" %}</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="is-numeric">{% translate "Год" %}</th>
-                {% for edition in triangle.editions %}
-                  <th scope="col" class="is-numeric">{{ edition }}</th>
-                {% endfor %}
-              </tr>
-            </thead>
-            <tbody>
-              {% for row in triangle.rows %}
-                <tr {% if row.year == trace_year %}class="is-selected"{% endif %}>
-                  <th scope="row" class="is-numeric numeric">{{ row.year|year }}</th>
-                  {% for cell in row.cells %}
-                    {% if not cell.known %}
-                      {# Выпуск этого года не печатал — ячейка пуста. #}
-                      <td class="triangle__empty"></td>
-                    {% else %}
-                      <td class="is-numeric {% if cell.revised %}triangle__revised{% endif %}">
-                        {{ cell.value|ru_number }}
-                        {% if cell.revised %}
-                          {# Два знака: при одном пересмотр в четверть процента печатался бы нулём. #}
-                          <span class="triangle__change {% if cell.change > 0 %}text-positive{% else %}text-negative{% endif %}">
-                            {{ cell.change|percent:2 }}
-                          </span>
-                        {% endif %}
-                      </td>
-                    {% endif %}
+          <div class="data-table-wrapper" data-page-scroll>
+            <table class="data-table triangle">
+              <caption class="visually-hidden">{% translate "Весь ряд по выпускам" %}</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="is-numeric">{% translate "Год" %}</th>
+                  {% for edition in triangle.editions %}
+                    <th scope="col" class="is-numeric">{{ edition }}</th>
                   {% endfor %}
                 </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {% for row in triangle.rows %}
+                  <tr {% if row.year == trace_year %}class="is-selected"{% endif %}>
+                    <th scope="row" class="is-numeric numeric">{{ row.year|year }}</th>
+                    {% for cell in row.cells %}
+                      {% if not cell.known %}
+                        {# Выпуск этого года не печатал — ячейка пуста. #}
+                        <td class="triangle__empty"></td>
+                      {% else %}
+                        <td class="is-numeric {% if cell.revised %}triangle__revised{% endif %}">
+                          {{ cell.value|ru_number }}
+                          {% if cell.revised %}
+                            {# Два знака: при одном пересмотр в четверть процента печатался бы нулём. #}
+                            <span class="triangle__change {% if cell.change > 0 %}text-positive{% else %}text-negative{% endif %}">
+                              {{ cell.change|percent:2 }}
+                            </span>
+                          {% endif %}
+                        </td>
+                      {% endif %}
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
 
-        {% if triangle.horizons %}
-          <div class="text-muted text-small">
-            {% translate "Насколько значение меняется после первой публикации" %}:
-            {# Без согласования числа: множественные формы сборщик переводов не поддерживает. #}
-            {% for item in triangle.horizons %}
-              {% blocktranslate trimmed with step=item.step|stringformat:"d" mean=item.mean|percent:1 count=item.count|stringformat:"d" %}
-                выпусков спустя: {{ step }} — среднее изменение {{ mean }}, наблюдений: {{ count }}
-              {% endblocktranslate %}{% if not forloop.last %};{% endif %}
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="text-muted text-small">
-            {% blocktranslate trimmed %}
-              Повторных публикаций у этого ряда нет: каждый выпуск печатает свои годы
-              и прежние не переиздаёт, поэтому сравнивать нечего.
-            {% endblocktranslate %}
-          </div>
-        {% endif %}
-      </div>
+          {% if triangle.horizons %}
+            <div class="text-muted text-small">
+              {% translate "Насколько значение меняется после первой публикации" %}:
+              {# Без согласования числа: множественные формы сборщик переводов не поддерживает. #}
+              {% for item in triangle.horizons %}
+                {% blocktranslate trimmed with step=item.step|stringformat:"d" mean=item.mean|percent:1 count=item.count|stringformat:"d" %}
+                  выпусков спустя: {{ step }} — среднее изменение {{ mean }}, наблюдений: {{ count }}
+                {% endblocktranslate %}{% if not forloop.last %};{% endif %}
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-muted text-small">
+              {% blocktranslate trimmed %}
+                Повторных публикаций у этого ряда нет: каждый выпуск печатает свои годы
+                и прежние не переиздаёт, поэтому сравнивать нечего.
+              {% endblocktranslate %}
+            </div>
+          {% endif %}
+        </div>
+      </details>
     {% endif %}
   </div>
 {% endif %}
+
+<button type="button" class="button button--secondary" data-revision-close hidden>
+  {% translate "Свернуть версии" %}
+</button>

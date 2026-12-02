@@ -10,6 +10,7 @@ from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import chart_layout
 from apps.warehouse.queries import (
     edition_activity,
     largest_revisions,
@@ -71,7 +72,7 @@ class RevisionsView(AnalyticsView):
 class RevisionTraceView(AnalyticsView):
     """Перечень версий одного наблюдения — фрагментом по запросу из таблицы."""
 
-    template_name = "analytics/partials/_revision_trace.html"
+    template_name = "analytics/revision_trace.html"
     results_template = "analytics/partials/_revision_trace.html"
     tool_code = "revisions"
 
@@ -101,14 +102,14 @@ class RevisionTraceView(AnalyticsView):
 def _distribution_option(buckets: list[dict[str, Any]]) -> dict[str, Any]:
     """Построить распределение пересмотров по величине расхождения."""
     return {
-        "grid": {"left": 8, "right": 24, "top": 12, "bottom": 8, "containLabel": True},
+        "grid": chart_layout.grid(axis_name=True, right=24),
         "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
         "xAxis": {
             "type": "category",
             "data": [str(bucket["label"]) for bucket in buckets],
             "axisLabel": {"fontSize": 11},
         },
-        "yAxis": {"type": "value", "name": str(_("наблюдений"))},
+        "yAxis": chart_layout.value_axis(str(_("наблюдений"))),
         "series": [
             {
                 "type": "bar",
@@ -125,20 +126,20 @@ def _year_option(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
         return None
 
     return {
-        "grid": {"left": 8, "right": 24, "top": 32, "bottom": 8, "containLabel": True},
-        "legend": {"show": True, "top": 0, "icon": "roundRect", "itemWidth": 14, "itemHeight": 8},
+        "grid": chart_layout.grid(legend=True, axis_name=True, right=24),
+        "legend": chart_layout.legend(selectedMode=False),
         "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
         "xAxis": {"type": "category", "data": [str(row["year"]) for row in rows]},
-        "yAxis": {"type": "value", "name": str(_("наблюдений"))},
+        "yAxis": chart_layout.value_axis(str(_("наблюдений"))),
         "series": [
             {
-                "name": str(_("все пересмотры")),
+                "name": str(_("пересмотры менее 5 %")),
                 "type": "bar",
                 "stack": "revisions",
                 "data": [row["revision_count"] - row["large_count"] for row in rows],
             },
             {
-                "name": str(_("крупные (свыше 5 %)")),
+                "name": str(_("крупные (от 5 %)")),
                 "type": "bar",
                 "stack": "revisions",
                 "data": [row["large_count"] for row in rows],
