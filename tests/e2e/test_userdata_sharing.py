@@ -91,7 +91,7 @@ def test_study_and_link_desktop(
         with page.expect_download() as download:
             card.locator(".chart-save", has_text=kind.upper()).first.click()
         assert download.value.suggested_filename.endswith(f".{kind}")
-    reader = browser.new_context(viewport={"width": 1440, "height": 900})
+    reader = browser.new_context(viewport={"width": 1440, "height": 900}, locale="ru-RU")
     try:
         other = reader.new_page()
         other.goto(link)
@@ -104,22 +104,34 @@ def test_study_and_link_desktop(
     assert not problems, "\n".join(problems)
 
 
+@pytest.mark.parametrize(
+    ("language", "privacy"),
+    [("ru", "открыто по закрытой ссылке"), ("en", "opened by a private link")],
+)
 def test_study_link_phone(
-    page: Page, own_data: Any, registered_user: Any, phone_context: BrowserContext
+    page: Page,
+    own_data: Any,
+    registered_user: Any,
+    phone_context: BrowserContext,
+    *,
+    language: str,
+    privacy: str,
 ) -> None:
     page.set_viewport_size({"width": 1440, "height": 900})
     sign_in(page, own_data, registered_user.email)
     link = _study_with_link(page, own_data.url)
+    phone_context.set_extra_http_headers({"Accept-Language": language})
     phone = phone_context.new_page()
     problems: list[str] = []
     phone.goto(link)
+    expect(phone.locator("html")).to_have_attribute("lang", language)
     expect(phone.locator(".study-card__body")).to_have_count(6)
     _audit(phone, problems)
     width = phone.locator(".study-card").first.evaluate("e => e.getBoundingClientRect().width")
     assert width > 340
     phone.locator(".study-card__open").first.click()
     phone.wait_for_url("**/map/**")
-    expect(phone.locator(".surface-head__private")).to_have_text("открыто по закрытой ссылке")
+    expect(phone.locator(".surface-head__private")).to_have_text(privacy)
     _audit(phone, problems)
     assert not problems, "\n".join(problems)
 
