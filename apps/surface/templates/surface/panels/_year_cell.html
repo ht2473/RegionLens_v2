@@ -1,0 +1,8 @@
+{% load i18n formatting %}
+{% if cell.value is not None %}{{ cell.value|ru_number:precision }}{% endif %}
+{% if cell.note %}
+  <details class="year-cell-note">
+    <summary aria-label="{% translate 'Пояснение к значению' %}" title="{{ cell.note }}">{% if cell.value is None %}—{% else %}*{% endif %}</summary>
+    <span>{{ cell.note }}</span>
+  </details>
+{% elif cell.value is None %}—{% endif %}

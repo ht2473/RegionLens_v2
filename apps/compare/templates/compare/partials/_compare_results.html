@@ -29,15 +29,17 @@
       <div class="chart-frame__header">
         <div>
           <div class="chart-frame__title">{% translate "Динамика по выбранным территориям" %}</div>
-          <div class="chart-frame__subtitle">
-            {{ timeline_years.0|year }}–{{ timeline_years|last|year }}
-            {% if timeline_base_year %}
-              · {% blocktranslate trimmed with base=timeline_base_year|stringformat:"d" %}
-                  {{ base }} год принят за 100
-                {% endblocktranslate %}
-            {% elif subject.unit %}
-              · {{ subject.unit }}
-            {% endif %}
+          <div class="chart-frame__subtitle field__head">
+            <span>
+              {{ timeline_years.0|year }}–{{ timeline_years|last|year }}
+              {% if timeline_base_year %}
+                · {% blocktranslate trimmed with base=timeline_base_year|stringformat:"d" %}
+                    {{ base }} год принят за 100
+                  {% endblocktranslate %}
+              {% elif subject.unit %}
+                · {{ subject.unit }}
+              {% endif %}
+            </span>
             {% if timeline_breaks %}
               {% translate "Пунктиром отмечен год из общего выбора: карта, рейтинг и таблица показывают именно его. Отметками цвета внимания показаны годы разрывов сопоставимости." as timeline_hint %}
             {% else %}
@@ -74,13 +76,11 @@
 
             <ul class="break-list">
               {% for item in timeline_breaks_shown %}
-                {# Примечание источника — подсказкой: оно длинное и повторяется по годам. #}
-                <li class="break-list__item" title="{{ item.description }}">
-                  <span class="break-list__year numeric">{{ item.year|year }}</span>
-                  <span>
-                    {{ item.kind }}
-                    {% if item.territory %} · {{ item.territory }}{% endif %}
-                  </span>
+                <li class="break-list__item">
+                  <details class="break-detail">
+                    <summary><span class="break-list__year numeric">{{ item.year|year }}</span> {{ item.kind }}{% if item.territory %} · {{ item.territory }}{% endif %}</summary>
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                  </details>
                 </li>
               {% endfor %}
               {% if timeline_breaks_hidden %}
@@ -135,8 +135,38 @@
           </div>
         </div>
       {% endif %}
-      <rl-chart class="chart chart--tall" data-options="compare-timeline-option"></rl-chart>
+      {% include "partials/_timeline_period.html" with shared_year=True %}
+      <rl-chart class="chart chart--tall" data-options="compare-timeline-option"
+                data-inspect-timeline data-shared-year></rl-chart>
       {{ timeline_option|json_script:"compare-timeline-option" }}
+      {% if timeline_base_year %}
+        {% include "partials/_timeline_values.html" with selected_period=year|year digits=1 %}
+      {% else %}
+        {% include "partials/_timeline_values.html" with selected_period=year|year digits=precision %}
+      {% endif %}
+      {% if timeline_multiples %}
+        <details class="disclosure timeline-multiples">
+          <summary>{% translate "Отдельный график для каждой территории" %}</summary>
+          <p class="text-secondary text-small">
+            {{ timeline_years.0|year }}–{{ timeline_years|last|year }} ·
+            {% blocktranslate trimmed with low=timeline_multiples.low|ru_number high=timeline_multiples.high|ru_number unit=timeline_multiples.unit %}
+              Общая шкала от {{ low }} до {{ high }} {{ unit }}
+            {% endblocktranslate %}
+          </p>
+          <p class="field__hint">{% blocktranslate trimmed with last=timeline_years|last|year %}Под мини-графиками — значения за {{ last }} год.{% endblocktranslate %}</p>
+          <ul class="multiples-grid">
+            {% for cell in timeline_multiples.cells %}
+              <li class="multiples-cell">
+                <span class="multiples-cell__name">{{ cell.name }}</span>
+                <svg class="multiples-cell__line" viewBox="0 0 {{ cell.width }} {{ cell.height }}" aria-hidden="true" preserveAspectRatio="none">
+                  <path d="{{ cell.path }}" fill="none"></path>
+                </svg>
+                <span class="multiples-cell__value numeric">{{ cell.value|ru_number }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
     </div>
   {% elif series %}
     <div class="empty-state">
@@ -150,13 +180,13 @@
   {% if profile_dots %}
     <section class="chart-frame" aria-labelledby="compare-profile-dots-title">
       <div class="chart-frame__header">
-        <div>
-          <h2 class="chart-frame__title" id="compare-profile-dots-title">{% translate "Место среди регионов по ключевым показателям" %}</h2>
-          <div class="chart-frame__subtitle">
-            {% translate "Слева — хуже всех регионов, справа — лучше всех" %}
+        <div class="chart-frame__heading">
+          <div class="field__head">
+            <h2 class="chart-frame__title" id="compare-profile-dots-title">{% translate "Место среди регионов по ключевым показателям" %}</h2>
             {% translate "Учтено, где рост — к лучшему, а где к худшему: у безработицы и бедности лучше низкое значение. Показатели без такой оценки в профиль не входят." as profile_hint %}
             {% include "partials/_hint.html" with hint_id="hint-profile" hint_text=profile_hint hint_label=_("Как читать профиль") %}
           </div>
+          <div class="chart-frame__subtitle">{% translate "Слева — хуже всех регионов, справа — лучше всех" %}</div>
         </div>
       </div>
       <ul class="dot-legend" aria-hidden="true">
@@ -197,8 +227,8 @@
     <section aria-labelledby="compare-profile-title">
       <div class="surface-block__head">
         <h2 class="surface-block__title" id="compare-profile-title">{% translate "Таблица различий" %}</h2>
-        <span class="surface-block__note">
-          {% translate "Последнее доступное значение и место среди субъектов" %}
+        <span class="surface-block__note field__head">
+          <span>{% translate "Последнее доступное значение и место среди субъектов" %}</span>
           {% blocktranslate trimmed asvar years_hint %}
             Год указан у каждой величины отдельно: последний доступный год у разных рядов
             не совпадает, и приведение всех значений к одному году потребовало бы
@@ -208,6 +238,19 @@
         </span>
       </div>
 
+      <div class="mobile-profile no-print">
+        {% for row in profile_rows %}
+          <details>
+            <summary>{{ row.series.short_title }} · {{ row.series.unit_label }}</summary>
+            <dl>
+              {% for cell in row.cells %}
+                <div><dt>{{ cell.territory.name }}</dt><dd class="numeric">{% if cell.cell %}{{ cell.cell.value|ru_number:row.series.precision }} · {{ cell.cell.year|year }}{% else %}—{% endif %}</dd></div>
+              {% endfor %}
+              {% if row.country %}<div><dt>{% translate "РФ" %}</dt><dd class="numeric">{{ row.country.value|ru_number:row.series.precision }} · {{ row.country.year|year }}</dd></div>{% endif %}
+            </dl>
+          </details>
+        {% endfor %}
+      </div>
       <div class="data-table-wrapper">
         <table class="matrix-table">
           <caption class="visually-hidden">{% translate "Таблица различий" %}</caption>

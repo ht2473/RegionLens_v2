@@ -1,12 +1,19 @@
-{% load i18n %}
+{% load i18n l10n %}
 {# Географическая картограмма, собранная в apps/maps/cartogram.py; контуры — в defs, врезки — use. #}
 {# plain — без подписей значений (живая карта и карта-указатель). #}
 {# role="group": внутри ссылки на паспорта, роль img скрыла бы их от программ чтения. #}
 
-<div class="geo-map-wrapper">
+{% if expand_map %}
+<rl-map-viewer{% if map_focus %} data-map-focus="{{ map_focus }}"{% endif %}>
+  <button class="button button--secondary map-viewer__open no-print" type="button"
+          aria-haspopup="dialog" data-map-open hidden>
+    {% translate "Открыть карту" %}
+  </button>
+{% endif %}
+<div class="geo-map-wrapper" data-map-overview>
   <svg class="geo-map" viewBox="{{ geo_map.view_box }}" role="group"
        preserveAspectRatio="xMidYMid meet" aria-label="{{ geo_caption }}"
-       data-geo-map>
+       data-geo-map data-map-height="{{ geo_map.map_height|unlocalize }}">
     <defs>
       {# Штриховка «нет данных». #}
       <pattern id="{{ geo_map.no_data_pattern }}" width="10" height="10"
@@ -52,7 +59,7 @@
 
     {# --- Врезки ------------------------------------------------------------------- #}
     {% for inset in geo_map.insets %}
-      <g class="geo-map__inset">
+      <g class="geo-map__inset" data-map-inset-regions="{{ inset.focus|join:' ' }}">
         <rect class="geo-map__inset-backdrop" x="{{ inset.x }}" y="{{ inset.y }}"
               width="{{ inset.width }}" height="{{ inset.height }}" rx="6"></rect>
         <g clip-path="url(#{{ inset.clip }})">
@@ -84,7 +91,7 @@
       </g>
     {% endfor %}
 
-    {# --- Значки: площадь круга — значение; поверх карты и врезок, щелчок проходит к субъекту. #}
+    {# --- Значки: площадь круга — значение; доступ с клавиатуры остаётся у контуров и в списке. #}
     {% if geo_map.symbols %}
       <g class="geo-map__symbols" aria-hidden="true">
         {% for symbol in geo_map.symbols %}<circle class="geo-map__symbol{% if symbol.selected %} is-selected{% endif %}" cx="{{ symbol.x }}" cy="{{ symbol.y }}" r="{{ symbol.radius }}" data-territory="{{ symbol.code }}"></circle>{% endfor %}
@@ -106,3 +113,45 @@
     {% endfor %}{% endif %}
   </svg>
 </div>
+{% if expand_map %}
+  <dialog class="map-viewer" aria-label="{% translate 'Карта' %}">
+    <header class="map-viewer__head">
+      <div class="map-viewer__head-row">
+        <strong>{% translate "Карта" %}</strong>
+        <button class="button button--secondary" type="button" data-dialog-close autofocus>
+          {% translate "Закрыть" %}
+        </button>
+      </div>
+      <div data-map-viewer-index></div>
+      {% if geo_map.insets %}
+        <label class="field map-viewer__areas">
+          <span class="visually-hidden">{% translate "Врезки карты" %}</span>
+          <select class="select" data-map-area>
+            <option value="">{% translate "Вся карта" %}</option>
+            {% for inset in geo_map.insets %}
+              <option value="{{ forloop.counter0 }}">{% blocktranslate trimmed with name=inset.title %}Врезка: {{ name }}{% endblocktranslate %}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% endif %}
+    </header>
+    <div class="map-viewer__tools">
+      <div class="map-viewer__zoom" role="group" aria-label="{% translate 'Масштаб карты' %}">
+        <button class="button button--secondary" type="button" data-map-step="-1"
+                aria-label="{% translate 'Уменьшить масштаб' %}">−</button>
+        <button class="button button--secondary numeric" type="button" data-map-reset
+                aria-label="{% translate 'Показать всю карту' %}">{% translate "Вписать карту" %}</button>
+        <button class="button button--secondary" type="button" data-map-step="1"
+                aria-label="{% translate 'Увеличить масштаб' %}">+</button>
+      </div>
+      <details class="disclosure map-viewer__legend" hidden>
+        <summary>{% translate "Условные обозначения" %}</summary>
+        <div data-map-viewer-legend></div>
+      </details>
+    </div>
+    <div class="map-viewer__scroll" tabindex="0" role="region" aria-label="{% translate 'Область карты' %}">
+      <div class="map-viewer__stage"></div>
+    </div>
+  </dialog>
+</rl-map-viewer>
+{% endif %}

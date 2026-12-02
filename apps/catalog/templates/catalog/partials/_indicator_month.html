@@ -23,8 +23,10 @@
             Россия по месяцам, {{ first }}–{{ last }}
           {% endblocktranslate %}
         </p>
-        <rl-chart class="chart chart--tall" data-options="indicator-month-option"></rl-chart>
+        {% include "partials/_timeline_period.html" %}
+        <rl-chart class="chart chart--tall" data-options="indicator-month-option" data-inspect-timeline></rl-chart>
         {{ month.chart|json_script:"indicator-month-option" }}
+        {% include "partials/_timeline_values.html" with digits=month.spec.precision selected_period=month.chart_period %}
         {% if month.chart_note %}
           <figcaption class="indicator-chart__caption">
             <span class="indicator-chart__hint">{{ month.chart_note }}</span>
@@ -38,7 +40,7 @@
         <p class="month-block__title">
           {% blocktranslate trimmed with period=month.period %}Регионы, {{ period }}{% endblocktranslate %}
         </p>
-        {% include "maps/partials/_geo_map.html" with geo_map=month.geo_map geo_caption=month.spec.title plain=True %}
+        {% include "maps/partials/_geo_map.html" with geo_map=month.geo_map geo_caption=month.spec.title plain=True expand_map=True %}
         {% if month.legend %}
           <ol class="live-legend month-block__legend">
             {% for item in month.legend %}

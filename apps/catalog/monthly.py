@@ -492,6 +492,7 @@ def month_block(series_key: str) -> dict[str, Any] | None:
         )
         context["chart_years"] = years
         context["chart_note"] = _chart_note(spec)
+        context["chart_period"] = str(MONTHS_SHORT[max(by_year[years[-1]]) - 1])
 
     latest = month_latest(series_key, spec.kind)
     if latest is not None:

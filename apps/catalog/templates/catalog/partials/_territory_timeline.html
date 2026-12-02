@@ -18,8 +18,10 @@
       <span id="timeline-indicator" class="htmx-indicator text-muted text-small">{% translate "Обновление…" %}</span>
     </div>
 
-    <rl-chart class="chart" data-options="territory-timeline-option"></rl-chart>
+    {% include "partials/_timeline_period.html" %}
+    <rl-chart class="chart" data-options="territory-timeline-option" data-inspect-timeline></rl-chart>
     {{ timeline_option|json_script:"territory-timeline-option" }}
+    {% include "partials/_timeline_values.html" with selected_period=timeline_selected_period digits=timeline_precision %}
 
     <div class="chart-frame__footer">
       {% if timeline_corridor %}

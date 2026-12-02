@@ -444,14 +444,29 @@ class TestSymbolPanel:
 
     def test_symbols_need_non_negative_values(self) -> None:
         """Отрицательное значение или сравнение лет — только заливка."""
-        from apps.maps.panel import MODE_GEOGRAPHIC, MODE_TILES, _symbols_possible
+        from apps.maps.panel import (
+            MARKS_FILL,
+            MARKS_SYMBOLS,
+            MODE_GEOGRAPHIC,
+            MODE_TILES,
+            resolve_marks,
+        )
 
         rows = [{"mapped": 5.0}, {"mapped": 0.0}, {"mapped": None}]
-        assert _symbols_possible(rows, MODE_GEOGRAPHIC, None)
-        assert not _symbols_possible(rows, MODE_TILES, None)
-        assert not _symbols_possible(rows, MODE_GEOGRAPHIC, 2019)
-        assert not _symbols_possible([{"mapped": -1.0}, {"mapped": 3.0}], MODE_GEOGRAPHIC, None)
-        assert not _symbols_possible([{"mapped": 0.0}], MODE_GEOGRAPHIC, None)
+        assert resolve_marks(rows, MODE_GEOGRAPHIC, None, MARKS_SYMBOLS, absolute=False) == (
+            MARKS_SYMBOLS,
+            True,
+        )
+        for values, mode, compared_year in (
+            (rows, MODE_TILES, None),
+            (rows, MODE_GEOGRAPHIC, 2019),
+            ([{"mapped": -1.0}, {"mapped": 3.0}], MODE_GEOGRAPHIC, None),
+            ([{"mapped": 0.0}], MODE_GEOGRAPHIC, None),
+        ):
+            assert resolve_marks(values, mode, compared_year, MARKS_SYMBOLS, absolute=False) == (
+                MARKS_FILL,
+                False,
+            )
 
     def test_legend_values_are_round_and_shrinking(self) -> None:
         """Образцы — круглые числа не больше долей наибольшего, без повторов."""

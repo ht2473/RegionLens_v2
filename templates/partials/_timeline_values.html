@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="timeline-controls no-print" data-timeline-controls
+     data-year="{{ selected_period|default_if_none:'' }}" data-precision="{{ digits|stringformat:'d' }}" hidden>
+  <ul class="timeline-values" data-timeline-rows aria-label="{% translate 'Значения и линии графика' %}"></ul>
+  <button type="button" class="button button--ghost" data-timeline-all hidden>{% translate "Показать все линии" %}</button>
+</div>

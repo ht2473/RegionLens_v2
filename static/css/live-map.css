@@ -51,6 +51,14 @@
   color: var(--text-muted);
 }
 
+.live-map__region-pick {
+  display: none;
+}
+
+.live-map [data-map-overview] .geo-map {
+  touch-action: pan-y pinch-zoom;
+}
+
 /* Карточка под указателем не ниже постоянной высоты: иначе всё под ней сдвигалось бы при
    движении указателя. Выше она становится, только если текст не помещается — при крупном
    шрифте или увеличенных интервалах; обрезать его нельзя (WCAG 1.4.12). */
@@ -376,17 +384,36 @@ rl-live-map:not(:defined) .live-map__time {
 
 /* Панель (popover) — справа под шапкой, на телефоне — снизу. */
 .region-card {
+  --region-card-height: calc(100dvh - var(--header-height) - 2 * var(--space-4));
+
+  position: fixed;
   inset: calc(var(--header-height) + var(--space-4)) var(--space-4) auto auto;
   width: min(24rem, calc(100vw - 2 * var(--space-4)));
-  max-height: calc(100dvh - var(--header-height) - 2 * var(--space-4));
+  max-height: var(--region-card-height);
   margin: 0;
-  padding: var(--space-5) var(--space-6) var(--space-6);
-  overflow-y: auto;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
   background-color: var(--surface-overlay);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   color: var(--text-primary);
+}
+
+.region-card:popover-open,
+.region-card[open] {
+  display: block;
+}
+
+.region-card::backdrop {
+  background: var(--scrim);
+}
+
+.region-card__body {
+  display: grid;
+  max-height: calc(var(--region-card-height) - 2px);
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .region-card__body[aria-busy="true"] {
@@ -398,6 +425,13 @@ rl-live-map:not(:defined) .live-map__time {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-2);
+}
+
+.region-card__content {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 0 var(--space-6) var(--space-6);
 }
 
 .region-card__title {
@@ -415,6 +449,7 @@ rl-live-map:not(:defined) .live-map__time {
 .region-card__close {
   flex-shrink: 0;
   border-radius: var(--radius-pill);
+  touch-action: manipulation;
 }
 
 .region-card__summary {
@@ -522,11 +557,31 @@ rl-live-map:not(:defined) .live-map__time {
 
   /* На телефоне карточка региона — лист снизу. */
   .region-card {
+    --region-card-height: 85dvh;
+
     inset: auto 0 0 0;
     width: 100%;
-    max-height: 85dvh;
+    max-width: none;
     border-end-start-radius: 0;
     border-end-end-radius: 0;
+  }
+
+  .region-card__close {
+    min-inline-size: var(--control-touch);
+    min-block-size: var(--control-touch);
+  }
+
+  rl-live-map:defined .live-map__region-pick {
+    display: grid;
+    margin-block-end: var(--space-3);
+  }
+
+  .live-map__region-pick .select {
+    min-block-size: var(--control-touch);
+  }
+
+  rl-live-map:defined .live-map__find {
+    display: none;
   }
 }
 

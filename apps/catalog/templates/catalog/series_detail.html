@@ -21,8 +21,5 @@
 </div>
 
 {# Карточка региона (popover) — вне заменяемой части. #}
-<div class="region-card" id="region-card" popover role="dialog"
-     aria-label="{% translate 'Карточка региона' %}">
-  <div class="region-card__body" data-region-card-body></div>
-</div>
+{% include "catalog/partials/_region_card_panel.html" %}
 {% endblock %}

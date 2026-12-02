@@ -220,13 +220,18 @@ SPARK_HEIGHT = 32
 SPARK_YEARS = 12
 
 
-def sparkline_path(values: list[float | None]) -> dict[str, Any] | None:
+def sparkline_path(
+    values: list[float | None],
+    *,
+    extent: tuple[float, float] | None = None,
+    max_points: int | None = SPARK_YEARS,
+) -> dict[str, Any] | None:
     """Миниатюрный график хода величины — путь SVG без осей; пропуск разрывает линию."""
-    points = values[-SPARK_YEARS:]
+    points = values[-max_points:] if max_points is not None else values
     known = [value for value in points if value is not None]
     if len(known) < 2:  # noqa: PLR2004 - по одной точке линии нет
         return None
-    low, high = min(known), max(known)
+    low, high = extent if extent is not None else (min(known), max(known))
     spread = (high - low) or 1.0
     step = SPARK_WIDTH / (len(points) - 1)
     pad = 3.0

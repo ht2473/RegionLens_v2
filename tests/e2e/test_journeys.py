@@ -664,16 +664,20 @@ class TestRailOnAPhone:
     def test_chart_gives_the_lines_room(
         self, page: Page, site: Any, warehouse_committed: Any
     ) -> None:
-        """
-        На узком холсте подписи у концов линий уступают место легенде снизу.
-
-        Поле под подписи — 186 точек: на телефоне это половина холста, и линиям
-        оставалось меньше половины ширины.
-        """
+        """На телефоне названия и значения рядов под графиком освобождают ширину линиям."""
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto(f"{site.url}/ru/compare/")
-        page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(2000)
+        timeline = page.locator("[data-timeline-controls]")
+        expect(timeline).to_be_visible()
+        period = page.locator("[data-timeline-period-controls]")
+        expect(period).to_be_visible()
+        assert period.evaluate("e => e.nextElementSibling.matches('.visually-hidden, rl-chart')")
+        expect(timeline.locator("[data-timeline-rows] button").first).to_be_visible()
+        chart = page.locator(".chart").first
+        chart.scroll_into_view_if_needed()
+        page.wait_for_function(
+            "() => window.echarts?.getInstanceByDom(document.querySelector('.chart'))"
+        )
 
         state = page.evaluate(
             """() => {
@@ -687,15 +691,16 @@ class TestRailOnAPhone:
                         .filter(s => s.endLabel && s.endLabel.show).length,
                     legend: Boolean(option.legend && option.legend[0] && option.legend[0].show),
                     right: option.grid && option.grid[0] ? option.grid[0].right : null,
+                    plotRatio: inst.getModel().getComponent('grid').coordinateSystem.getRect()
+                        .width / inst.getWidth(),
                 };
             }"""
         )
-        if state is None:
-            pytest.skip("Библиотека графиков не загрузилась")
-
+        assert state is not None
         assert state["labelled"] == 0
-        assert state["legend"]
+        assert not state["legend"]
         assert state["right"] is not None and state["right"] <= 24
+        assert state["plotRatio"] >= 0.6
 
 
 class TestScreenshots:

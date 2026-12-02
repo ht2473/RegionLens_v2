@@ -5,11 +5,13 @@
     {% if territory.parent %}<p class="kicker">{{ territory.parent.name }}</p>{% endif %}
     <h2 class="region-card__title">{{ territory.name }}</h2>
   </div>
-  <button type="button" class="icon-button region-card__close" popovertarget="region-card"
-          popovertargetaction="hide" aria-label="{% translate 'Закрыть' %}">
+  <button type="button" class="icon-button region-card__close" data-region-card-close
+          aria-label="{% translate 'Закрыть' %}">
     <svg aria-hidden="true"><use href="#icon-close"></use></svg>
   </button>
 </header>
+
+<div class="region-card__content">
 
 {% if passport %}
   <ul class="region-card__summary">
@@ -54,3 +56,4 @@
     {% endblocktranslate %}
   </p>
 {% endif %}
+</div>

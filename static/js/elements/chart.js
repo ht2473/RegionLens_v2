@@ -3,6 +3,7 @@
    ниже первого экрана. Освобождается, когда уносят; перед печатью строятся все. */
 
 import {
+  chartBreakYears,
   describe,
   describeWords,
   fixTextMeasure,
@@ -21,7 +22,9 @@ import {
   saveLabels,
 } from "../lib/image-export.js";
 import { onThemeChange } from "../lib/theme.js";
+import { scatterInspector } from "../lib/scatter.js";
 import { token } from "../lib/tokens.js";
+import { timelineInspector } from "../lib/timeline.js";
 
 // Прозрачность линии и её подписи, когда выделена другая линия.
 const DIMMED_LINE = 0.15;
@@ -29,25 +32,28 @@ const DIMMED_LABEL = 0.3;
 
 /** Графики, стоящие сейчас в документе: их перерисовывают смена темы и размера окна. */
 const mounted = new Set();
+let touchChart = null;
 
 /** Ждущие подхода к окну; без IntersectionObserver график строится сразу. */
-const waiting = new Set();
-const watcher =
+const waiting = new Map();
+const watch = (rootMargin) =>
   "IntersectionObserver" in window
     ? new IntersectionObserver(
-        (entries) => {
+        (entries, observer) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              watcher.unobserve(entry.target);
+              observer.unobserve(entry.target);
               waiting.delete(entry.target);
               entry.target.mount();
             }
           });
         },
-        // С запасом в полэкрана: график готов, когда до него докрутили.
-        { rootMargin: "50% 0px" },
+        { rootMargin },
       )
     : null;
+// Обычно строим с запасом в полэкрана. Когда сначала даём текстовый ответ, ждём холст.
+const watcher = watch("50% 0px");
+const viewportWatcher = watch("0px");
 
 /* --- Библиотека: подключена тегом или догружается по адресу из body ----------------- */
 
@@ -149,10 +155,19 @@ class RegionChart extends HTMLElement {
       const options = this.isConnected ? readOptions(this) : null;
       if (options) {
         this.describe(options);
+        this.narrow = isNarrow(this);
+        this.breakYears = chartBreakYears(options);
+        this.showBreakYears();
+        this.scatter ??= scatterInspector(this, options);
+        this.scatter?.sync();
+        if (this.hasAttribute("data-inspect-timeline") && !this.timeline) {
+          this.timeline = timelineInspector(this, options);
+        }
       }
-      if (watcher && this.isConnected && !this.instance) {
-        waiting.add(this);
-        watcher.observe(this);
+      const observer = this.hasAttribute("data-chart-in-view") ? viewportWatcher : watcher;
+      if (observer && this.isConnected && !this.instance) {
+        waiting.set(this, observer);
+        observer.observe(this);
       } else {
         this.mount();
       }
@@ -161,18 +176,22 @@ class RegionChart extends HTMLElement {
 
   disconnectedCallback() {
     mounted.delete(this);
+    this.scatter?.remove();
+    this.scatter = null;
+    this.breakNote?.remove();
+    this.breakNote = null;
+    if (touchChart === this) {
+      touchChart = null;
+    }
     // Унесли один график, а не фрагмент целиком, — его описание уносится вместе с ним.
     if (this.description && !this.isConnected) {
       this.description.remove();
       this.description = null;
     }
-    if (watcher) {
-      watcher.unobserve(this);
-      waiting.delete(this);
-    }
-    if (this.saveControl && !this.saveControl.isConnected) {
-      this.saveControl = null;
-    }
+    waiting.get(this)?.unobserve(this);
+    waiting.delete(this);
+    this.saveControl?.remove();
+    this.saveControl = null;
     if (this.unfollow) {
       this.unfollow();
       this.unfollow = null;
@@ -232,10 +251,26 @@ class RegionChart extends HTMLElement {
     this.narrow = isNarrow(this);
     // Настройки — до создания: полоса точек задаёт холсту высоту по своей раскладке.
     const prepared = prepare(options, this);
-    this.instance = echarts.init(this, null, { renderer: "canvas" });
+    this.scatter?.sync(prepared);
+    this.timeline?.sync(prepared);
+    const coarse = matchMedia("(pointer: coarse)").matches;
+    // Выбор ячейки меняет расчёт, поэтому срабатывает только на самой ячейке.
+    this.instance = echarts.init(this, null, {
+      renderer: "canvas",
+      useCoarsePointer: coarse && !options.pick,
+    });
     this.instance.setOption(prepared);
+    this.scatter?.highlight();
+    this.showBreakYears();
+    if (coarse) {
+      this.instance.getZr().on("click", () => { touchChart = this; });
+    }
     this.enableFocus(prepared);
     this.enablePick();
+    if (this.timeline) {
+      this.timeline.updateLines();
+      this.instance.getZr().on("click", this.timeline.selectFromPlot);
+    }
     this.addSaveControl();
     // Соответствие «название линии — код территории»; у мер неравенства пусто.
     this.unfollow = follow(this.instance, options.territories || null);
@@ -249,7 +284,14 @@ class RegionChart extends HTMLElement {
     }
     this.pinned = null;
     this.narrow = isNarrow(this);
-    this.instance.setOption(prepare(this.options, this), true);
+    const prepared = prepare(this.options, this);
+    this.scatter?.sync(prepared);
+    this.timeline?.sync(prepared);
+    this.instance.setOption(prepared, true);
+    this.scatter?.highlight();
+    this.showBreakYears();
+    this.timeline?.updateLines();
+    this.placeSaveControl();
     // Полоса точек могла сменить высоту холста.
     this.instance.resize();
   }
@@ -262,17 +304,31 @@ class RegionChart extends HTMLElement {
     if (!this.instance) {
       return;
     }
-    if (isNarrow(this) !== this.narrow || this.options.swarm) {
+    if (isNarrow(this) !== this.narrow || this.options.swarm ||
+        ["contributions", "waterfall"].includes(this.dataset.chartLayout) ||
+        (this.narrow && this.dataset.chartLayout)) {
       this.redraw();
     }
     this.instance.resize();
   }
 
+  /** Подписать годы разрывов под узким графиком. */
+  showBreakYears() {
+    if (!this.narrow || !this.breakYears?.length) {
+      this.breakNote?.remove();
+      this.breakNote = null;
+      return;
+    }
+    if (!this.breakNote) {
+      this.breakNote = document.createElement("p");
+      this.breakNote.className = "chart-break-years";
+      this.after(this.breakNote);
+    }
+    this.breakNote.textContent = `${document.body.dataset.chartBreakLabel} ${this.breakYears.join(", ")}.`;
+  }
+
   /**
-   * Выбор щелчком по элементу графика (служебный раздел pick: {x, y} — селекторы полей формы,
-   * reveal — блок итога): у элемента данных pick — значения полей; поле получает значение,
-   * форма — событие change, а после ответа экран переходит к итогу — иначе он появляется
-   * ниже края окна и щелчок кажется пустым. То же без мыши — ссылками рядом с графиком.
+   * Выбор щелчком по элементу графика: pick содержит поля формы и значения для них.
    */
   enablePick() {
     const pick = this.options.pick;
@@ -291,14 +347,12 @@ class RegionChart extends HTMLElement {
       fields.forEach((field, index) => {
         field.value = values[index];
       });
-      if (pick.reveal) {
-        document.body.addEventListener(
-          "htmx:afterSettle",
-          () => document.querySelector(pick.reveal)?.scrollIntoView({ block: "start" }),
-          { once: true },
-        );
-      }
-      fields[0].dispatchEvent(new Event("change", { bubbles: true }));
+      const detail = {
+        chart: this.id,
+        top: this.getBoundingClientRect().top,
+        scroll: window.scrollY,
+      };
+      fields[0].dispatchEvent(new CustomEvent("change", { bubbles: true, detail }));
     });
   }
 
@@ -340,7 +394,7 @@ class RegionChart extends HTMLElement {
     };
 
     this.instance.on("click", (params) => {
-      if (params.componentType !== "series") {
+      if (params.componentType !== "series" || (this.narrow && this.timeline)) {
         return;
       }
       this.pinned = this.pinned === params.seriesName ? null : params.seriesName;
@@ -360,19 +414,36 @@ class RegionChart extends HTMLElement {
    * Поставить кнопки сохранения картинкой: PNG (двойное разрешение) и SVG, обе — с
    * заголовком, годом и единицей сверху и строкой источника снизу.
    *
-   * Кнопки — в строке заголовка рамки графика, без неё — в углу холста; подписи — из разметки.
+   * Кнопки — в заголовке рамки или после графика.
    */
   addSaveControl() {
     if (!document.body.dataset.imageSave || this.saveControl) {
       return;
     }
-    const frame = this.closest(".chart-frame, .card, .indicator-chart");
+    const frame = this.closest(".chart-frame, .card, .indicator-chart, .study-card");
     const row = frame
       ? frame.querySelector(".chart-frame__header, .card__header, .indicator-chart__caption")
       : null;
-    const group = saveControls(saveLabels(), (kind) => this.saveImage(kind), Boolean(row));
-    (row || this).appendChild(group);
-    this.saveControl = group;
+    this.saveRow = row;
+    this.saveControl = saveControls(saveLabels(), (kind) => this.saveImage(kind), true);
+    this.placeSaveControl();
+  }
+
+  placeSaveControl() {
+    if (!this.saveControl) {
+      return;
+    }
+    const controls = this.timeline && this.narrow
+      ? this.parentElement.querySelector("[data-timeline-controls]")
+      : null;
+    const parent = controls || this.saveRow;
+    if (!parent) {
+      this.saveControl.classList.add("chart-save-group--below");
+      if (this.saveControl.previousElementSibling !== this) this.after(this.saveControl);
+    } else if (this.saveControl.parentElement !== parent) {
+      this.saveControl.classList.remove("chart-save-group--below");
+      parent.appendChild(this.saveControl);
+    }
   }
 
   /** Сохранить график картинкой с подписью: «png» или «svg». */
@@ -381,29 +452,41 @@ class RegionChart extends HTMLElement {
       return;
     }
     const caption = captionOf(this);
-    const width = this.instance.getWidth();
-    const height = this.instance.getHeight();
-    if (kind === "svg") {
-      // Чертёж — отдельным экземпляром с векторной отрисовкой в невидимом узле, без анимации.
+    const contributions = this.dataset.chartLayout === "contributions";
+    const waterfall = this.dataset.chartLayout === "waterfall";
+    const wideImage = Boolean(this.breakNote) ||
+      contributions || this.hasAttribute("data-chart-compact") || this.scatter?.active;
+    const width = wideImage ? 960 : this.instance.getWidth();
+    const height = contributions ? this.instance.getHeight() + 120
+      : wideImage && !waterfall ? 520 : this.instance.getHeight();
+    let chart;
+    if (kind === "svg" || wideImage || this.timeline) {
+      // Выгрузка с легендой внутри рисунка, даже если экранная легенда — кнопки.
       const holder = document.createElement("div");
+      if (waterfall) holder.dataset.chartLayout = "waterfall";
       holder.style.cssText = `position:absolute;left:-10000px;top:0;width:${width}px;height:${height}px`;
       document.body.appendChild(holder);
-      const vector = window.echarts.init(holder, null, { renderer: "svg", width, height });
-      vector.setOption({ ...singleQuotedFonts(prepare(this.options, this)), animation: false });
-      const drawing = vector.renderToSVGString();
-      vector.dispose();
-      holder.remove();
-      if (drawing) {
-        downloadSvg(composeSvg(drawing, width, height, caption).svg, fileName(caption, "svg"));
+      const image = window.echarts.init(holder, null, { renderer: kind === "svg" ? "svg" : "canvas", width, height });
+      try {
+        const prepared = prepare(this.options, holder);
+        this.timeline?.sync(prepared);
+        if (contributions) prepared.grid.top = 120;
+        image.setOption({ ...singleQuotedFonts(prepared), animation: false });
+        if (kind === "svg") {
+          const drawing = image.renderToSVGString();
+          if (drawing) {
+            downloadSvg(composeSvg(drawing, width, height, caption).svg, fileName(caption, "svg"));
+          }
+          return;
+        }
+        chart = image.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: token("--surface-raised", "#ffffff") });
+      } finally {
+        image.dispose();
+        holder.remove();
       }
-      return;
+    } else {
+      chart = this.instance.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: token("--surface-raised", "#ffffff") });
     }
-    // Подложка явно: холст прозрачен.
-    const chart = this.instance.getDataURL({
-      type: "png",
-      pixelRatio: 2,
-      backgroundColor: token("--surface-raised", "#ffffff"),
-    });
     framePng(chart, width, height, caption)
       .then((url) => download(url, fileName(caption, "png")))
       .catch(() => download(chart, fileName(caption, "png")));
@@ -412,8 +495,8 @@ class RegionChart extends HTMLElement {
 
 // Печать: строятся и те, до которых не докрутили.
 window.addEventListener("beforeprint", () => {
-  [...waiting].forEach((chart) => {
-    watcher.unobserve(chart);
+  waiting.forEach((observer, chart) => {
+    observer.unobserve(chart);
     waiting.delete(chart);
     chart.mount();
   });
@@ -428,6 +511,13 @@ document.addEventListener("keydown", (event) => {
     mounted.forEach((chart) => chart.instance?.dispatchAction({ type: "hideTip" }));
   }
 });
+
+document.addEventListener("pointerdown", (event) => {
+  if (touchChart && !touchChart.contains(event.target)) {
+    touchChart.instance?.dispatchAction({ type: "hideTip" });
+    touchChart = null;
+  }
+}, { capture: true, passive: true });
 
 let resizeTimer = null;
 window.addEventListener("resize", () => {

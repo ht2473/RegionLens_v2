@@ -18,7 +18,7 @@
 {% else %}
 
   {# <rl-choropleth>: разбор карты по классам легенды и сохранение чертежа. #}
-  <rl-choropleth class="chart-frame">
+  <rl-choropleth class="chart-frame" data-map-keep-class>
     {% if finding and not compare_year %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
     {% if compare_year %}
       <div class="chart-frame__header">
@@ -34,9 +34,18 @@
       {% if finding %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
     {% endif %}
 
+    <div class="map-mobile-actions no-print">
+      <button class="button button--secondary" type="button" aria-controls="surface-rail"
+              aria-expanded="false" data-rail-focus=".territory-search input">
+        <svg aria-hidden="true"><use href="#icon-filter"></use></svg>
+        {% translate "Отметить регионы" %}
+      </button>
+    </div>
+
     {# --- Поверхность карты ------------------------------------------------------------ #}
+    {% include "maps/partials/_map_regions.html" %}
     {% if mode == 'geo' and geo_map %}
-      {% include "maps/partials/_geo_map.html" %}
+      {% include "maps/partials/_geo_map.html" with expand_map=True %}
     {% else %}
       {% include "partials/_tile_map.html" with tile_rows=rows tile_caption=tile_caption %}
     {% endif %}
@@ -58,23 +67,30 @@
   </rl-choropleth>
 
   {# --- Крайние значения: на бумаге, без карточек ------------------------------------- #}
-  <div class="surface-columns">
-    <section aria-labelledby="map-top-title">
-      <div class="surface-block__head">
-        <h2 class="surface-block__title" id="map-top-title">{% translate "Наибольшие значения" %}</h2>
-        {% if leaders_top.0.ratio %}
-          <span class="surface-block__note">{% translate "× — отношение к значению по России" %}</span>
-        {% endif %}
-      </div>
-      {% include "maps/partials/_leaders.html" with leaders=leaders_top %}
-    </section>
+  <div class="map-leaders">
+    {% if has_leader_ratios %}
+      <p class="map-leaders-note">
+        {% blocktranslate trimmed %}
+          Последний столбец сравнивает значение региона со значением по России.
+          ×1 — столько же, ×0,5 — половина.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+    <div class="surface-columns">
+      <section aria-labelledby="map-top-title">
+        <div class="surface-block__head">
+          <h2 class="surface-block__title" id="map-top-title">{% translate "Наибольшие значения" %}</h2>
+        </div>
+        {% include "maps/partials/_leaders.html" with leaders=leaders_top %}
+      </section>
 
-    <section aria-labelledby="map-bottom-title">
-      <div class="surface-block__head">
-        <h2 class="surface-block__title" id="map-bottom-title">{% translate "Наименьшие значения" %}</h2>
-      </div>
-      {% include "maps/partials/_leaders.html" with leaders=leaders_bottom %}
-    </section>
+      <section aria-labelledby="map-bottom-title">
+        <div class="surface-block__head">
+          <h2 class="surface-block__title" id="map-bottom-title">{% translate "Наименьшие значения" %}</h2>
+        </div>
+        {% include "maps/partials/_leaders.html" with leaders=leaders_bottom %}
+      </section>
+    </div>
   </div>
 
 {% endif %}

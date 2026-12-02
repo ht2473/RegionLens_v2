@@ -1,0 +1,10 @@
+{% load i18n %}
+<div class="timeline-period no-print" data-timeline-period-controls
+     data-outside-period="{% translate 'Год вне показанного периода' %}" hidden>
+  <button type="button" class="button button--secondary" data-period-before aria-label="{% translate 'Предыдущий период' %}">‹</button>
+  <select class="select" aria-label="{% translate 'Период на графике' %}"></select>
+  <button type="button" class="button button--secondary" data-period-after aria-label="{% translate 'Следующий период' %}">›</button>
+  {% if shared_year %}
+    <p class="field__hint" role="status" data-shared-year-loading hidden>{% translate "Обновляем год…" %}</p>
+  {% endif %}
+</div>

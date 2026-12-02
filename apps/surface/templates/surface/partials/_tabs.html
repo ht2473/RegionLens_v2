@@ -6,7 +6,9 @@
        href="{{ tab.url }}"
        hx-get="{{ tab.url }}"
        hx-target="#surface"
+       hx-sync="#surface:replace"
        hx-swap="outerHTML transition:true"
+       data-surface-tab
        hx-push-url="true"
        {% if tab.active %}aria-current="page"{% endif %}>
       <svg class="tabs__icon" aria-hidden="true"><use href="#icon-{{ tab.icon }}"></use></svg>

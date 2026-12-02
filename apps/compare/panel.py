@@ -17,7 +17,7 @@ from apps.catalog.indicator import describe_series
 from apps.catalog.models import Series, SeriesBreak, Territory
 from apps.catalog.selectors import MAX_COMPARE, default_territories
 from apps.core import chart_layout as layout
-from apps.core.charts import timeline_option
+from apps.core.charts import sparkline_path, timeline_option
 from apps.surface.findings import timeline_finding
 from apps.surface.state import SurfaceState, build_query
 from apps.warehouse.queries import (
@@ -251,6 +251,7 @@ def _timeline_context(
             years, lines, unit=unit, breaks=marks, year_mark=year_mark
         ),
         "timeline_years": years,
+        "timeline_multiples": _timeline_multiples(lines, unit),
         "finding": finding,
         "timeline_base_year": base_year,
         # Приведение просили, но общего базового года нет.
@@ -262,6 +263,22 @@ def _timeline_context(
         "comparable_from": comparable_from,
         "timeline_trimmed": trimmed,
     }
+
+
+def _timeline_multiples(lines: list[dict[str, Any]], unit: str) -> dict[str, Any] | None:
+    """Подготовить отдельные линии динамики в общей шкале для плотного графика."""
+    if len(lines) < 4:  # noqa: PLR2004 — до трёх траекторий читаются на общем графике
+        return None
+    all_values = [value for line in lines for value in line["values"] if value is not None]
+    if not all_values:
+        return None
+    low, high = min(all_values), max(all_values)
+    cells = [
+        {"name": line["name"], "value": line["values"][-1], **spark}
+        for line in lines
+        if (spark := sparkline_path(line["values"], extent=(low, high), max_points=None))
+    ]
+    return {"cells": cells, "low": low, "high": high, "unit": unit} if cells else None
 
 
 def _breaks(series: Series, codes: list[str], years: list[int]) -> list[dict[str, Any]]:

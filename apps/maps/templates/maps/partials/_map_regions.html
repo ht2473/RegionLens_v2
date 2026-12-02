@@ -1,0 +1,35 @@
+{% load i18n formatting %}
+<div class="map-regions no-print" data-map-index
+     data-map-period="{% if compare_year %}{{ period_start|year }}–{{ period_end|year }}{% elif year %}{{ year|year }}{% endif %}">
+  <details class="disclosure">
+    <summary>{% translate "Список регионов" %}</summary>
+    <label class="field">
+      <span class="field__label">{% translate "Найти регион" %}</span>
+      <input class="input" type="search" autocomplete="off" data-map-search>
+    </label>
+    <div class="map-regions__scroll">
+      <div class="map-regions__heading" aria-hidden="true">
+        <span>{% translate "Регион" %}</span>
+        <span>
+          {% if compare_year %}{% translate "Изменение значения" %}{% else %}{% translate "Значение" %}{% endif %}{% if map_list_unit %}, {{ map_list_unit }}{% endif %}
+        </span>
+      </div>
+      <ul class="map-regions__list">
+        {% for row in rows|dictsort:"name" %}
+          <li>
+            <button type="button" data-map-pick="{{ row.code }}">
+              <span>{{ row.name }}</span>
+              <span class="numeric">{{ row.readout }}{% if row.mapped is not None and map_list_unit %}<span class="visually-hidden"> {{ map_list_unit }}</span>{% endif %}</span>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <p class="field__hint" data-map-empty hidden>{% translate "Ничего не найдено" %}</p>
+  </details>
+  <p class="map-regions__value" role="status"></p>
+  <div class="map-regions__actions">
+    <a class="map-regions__passport" data-map-passport hidden>{% translate "Открыть паспорт региона" %}</a>
+    <button class="button button--ghost" type="button" data-map-clear hidden>{% translate "Снять выделение" %}</button>
+  </div>
+</div>

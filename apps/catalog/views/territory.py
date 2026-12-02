@@ -299,6 +299,8 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
             return {
                 "timeline_series": series,
                 "timeline_option": option,
+                "timeline_precision": spec.precision,
+                "timeline_selected_period": mark,
                 "timeline_period": gettext("На 1-е число месяца, %(first)s–%(last)s")
                 % {"first": first, "last": last},
             }
@@ -337,11 +339,13 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
 
     unit = series.unit.short_name if series.unit else ""
     corridor = _corridor(series.key, years)
+    item = series_descriptor(series.key)
     return {
         "timeline_series": series,
         "timeline_option": timeline_option(years, lines, unit=unit, corridor=corridor),
         "timeline_years": years,
         "timeline_corridor": bool(corridor),
+        "timeline_precision": item.precision if item else None,
     }
 
 

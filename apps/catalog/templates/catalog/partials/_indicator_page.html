@@ -249,8 +249,10 @@
       </div>
 
       <figure class="indicator-chart">
-        <rl-chart class="chart chart--tall" data-options="indicator-timeline-option"></rl-chart>
+        {% include "partials/_timeline_period.html" %}
+        <rl-chart class="chart chart--tall" data-options="indicator-timeline-option" data-inspect-timeline></rl-chart>
         {{ timeline_option|json_script:"indicator-timeline-option" }}
+        {% include "partials/_timeline_values.html" with digits=item.precision %}
         <figcaption class="indicator-chart__caption">
           <span class="indicator-chart__key indicator-chart__key--line">
             <span class="indicator-chart__swatch indicator-chart__swatch--country" aria-hidden="true"></span>

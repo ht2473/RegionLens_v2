@@ -567,7 +567,7 @@ def build_map(
 
 # Карта значками: радиус наибольшего круга и наименьший видимый — в единицах чертежа;
 # площадь круга пропорциональна значению.
-SYMBOL_RADIUS = 72.0
+SYMBOL_RADIUS = 48.0
 SYMBOL_MIN_RADIUS = 3.0
 
 
@@ -896,6 +896,7 @@ def _inset(
     return {
         "key": inset.key,
         "title": inset.title,
+        "focus": inset.focus,
         "x": _number(left),
         "y": _number(top),
         "width": _number(width),

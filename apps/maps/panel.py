@@ -64,7 +64,7 @@ def build(
     state: SurfaceState,
     *,
     prefix: str = DEFINITION_PREFIX,
-    marks: str = MARKS_FILL,
+    marks: str = MARKS_AUTO,
 ) -> dict[str, Any]:
     """
     Подготовить всё, что нужно для отрисовки карты и легенды; ``prefix`` — приставка
@@ -74,7 +74,7 @@ def build(
     context: dict[str, Any] = {
         "boundaries_available": boundaries_available(),
         "boundaries_meta": boundaries_meta(),
-        "mode": _resolve_mode(request.GET.get("mode")),
+        "mode": resolve_mode(request.GET.get("mode")),
     }
     context.update(build_values(request, state))
     context["view_summary"] = [
@@ -88,13 +88,24 @@ def build(
     series = state.series
     mode = context["mode"]
     item = describe_series(series)
-    possible = _symbols_possible(rows, mode, context["compare_year"])
-    wanted = request.GET.get("marks") or marks
-    symbols = possible and (
-        wanted == MARKS_SYMBOLS or (wanted == MARKS_AUTO and bool(item.absolute))
+    context["map_list_unit"] = item.unit_label
+    for row in rows:
+        value = row["mapped"]
+        if value is not None:
+            sign = "+" if context["compare_year"] and value > 0 else ""
+            row["readout"] = f"{sign}{ru_number(value, item.precision)}"
+        else:
+            row["readout"] = row["note"] or _("нет данных")
+    style, possible = resolve_marks(
+        rows,
+        mode,
+        context["compare_year"],
+        request.GET.get("marks") or marks,
+        absolute=item.absolute,
     )
+    symbols = style == MARKS_SYMBOLS
     context.update(
-        marks=MARKS_SYMBOLS if symbols else MARKS_FILL,
+        marks=style,
         symbols_possible=possible,
         symbol_legend=_symbol_legend(rows, item.precision) if symbols else [],
     )
@@ -105,6 +116,7 @@ def build(
         {
             "leaders_top": top,
             "leaders_bottom": bottom,
+            "has_leader_ratios": any(row["ratio"] is not None for row in (*top, *bottom)),
             "tile_grid": tile_grid(rows),
             "tile_caption": _("Плиточная картограмма: %(title)s") % {"title": series.full_title},
             "geo_map": (
@@ -125,19 +137,21 @@ def build(
     return context
 
 
-def _symbols_possible(rows: list[dict[str, Any]], mode: str, compare_year: int | None) -> bool:
-    """
-    Значки можно нарисовать: карта географическая, лет не сравнивают (изменение со знаком —
-    заливка расходящейся шкалой) и значения не отрицательны, хотя бы одно больше нуля.
-    """
+def resolve_marks(
+    rows: list[dict[str, Any]], mode: str, compare_year: int | None, wanted: str, *, absolute: bool
+) -> tuple[str, bool]:
+    """Вернуть режим карты и доступность кругов для данного ряда."""
     values = [row["mapped"] for row in rows if row["mapped"] is not None]
-    return (
+    # Изменения со знаком показываются расходящейся шкалой заливки.
+    possible = (
         mode == MODE_GEOGRAPHIC
         and compare_year is None
         and bool(values)
         and min(values) >= 0
         and max(values) > 0
     )
+    symbols = possible and (wanted == MARKS_SYMBOLS or (wanted == MARKS_AUTO and absolute))
+    return (MARKS_SYMBOLS if symbols else MARKS_FILL), possible
 
 
 def _symbol_legend(rows: list[dict[str, Any]], precision: int) -> list[dict[str, str]]:
@@ -209,7 +223,9 @@ def _leaders(
 # ---------------------------------------------------------------------------------------
 
 
-def build_values(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
+def build_values(
+    request: HttpRequest, state: SurfaceState, *, include_scale_options: bool = True
+) -> dict[str, Any]:
     """Разложить значения ряда за год по классам шкалы — для карты и распределения."""
     method = request.GET.get("method", DEFAULT_METHOD)
     if method not in METHODS:
@@ -283,7 +299,11 @@ def build_values(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
         "histogram": histogram(values),
         "no_data_count": sum(1 for row in rows if row["mapped"] is None),
         # Образец способа — на уровнях года; у изменений шкала одна, симметричная.
-        "scale_options": _scale_options([] if compare_year else values, class_count),
+        "scale_options": (
+            _scale_options([] if compare_year else values, class_count)
+            if include_scale_options
+            else []
+        ),
         "scale_summary": _scale_summary(method, class_count, period),
     }
 
@@ -323,7 +343,7 @@ def _scale_summary(method: str, class_count: int, period: list[int] | None) -> l
     return summary
 
 
-def _resolve_mode(value: str | None) -> str:
+def resolve_mode(value: str | None) -> str:
     """Определить режим отображения карты; без файла границ вместо географии — плитки."""
     mode = value if value in MODES else MODE_GEOGRAPHIC
     if mode == MODE_GEOGRAPHIC and not boundaries_available():
