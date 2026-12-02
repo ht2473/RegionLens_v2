@@ -81,11 +81,7 @@
           <li data-filter-item data-filter-text="{{ item.study.title }} {{ item.sources|join:' ' }}">
             <a class="desk-card" href="{% url 'userdata:study' item.study.public_id %}">
               <span class="desk-card__thumb" aria-hidden="true">
-                {% if item.thumbnail %}
-                  <svg class="desk-thumb" viewBox="0 0 {{ item.thumbnail.width }} {{ item.thumbnail.height }}" preserveAspectRatio="xMidYMid meet">
-                    {% for tile in item.thumbnail.tiles %}<rect x="{{ tile.x }}" y="{{ tile.y }}" width="9" height="9" rx="1"{% if tile.step %} data-step="{{ tile.step }}"{% endif %}></rect>{% endfor %}
-                  </svg>
-                {% endif %}
+                {% include "workspace/partials/_thumb.html" with thumb=item.thumbnail %}
               </span>
               <span class="desk-card__body">
                 <span class="desk-card__title"{% with lang=item.study.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ item.study.title }}</span>

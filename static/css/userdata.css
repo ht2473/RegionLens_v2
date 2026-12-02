@@ -1629,25 +1629,9 @@ a.dataset-series__item:hover {
   background-color: var(--surface-sunken);
 }
 
-.desk-thumb {
-  width: 100%;
-  height: 100%;
-}
-
-.desk-thumb rect {
-  fill: var(--no-data-fill);
-}
-
-.desk-thumb rect[data-step="1"],
 .desk-task__pic [data-step="1"] { fill: var(--scale-seq-1); }
-.desk-thumb rect[data-step="2"] { fill: var(--scale-seq-2); }
-.desk-thumb rect[data-step="3"],
 .desk-task__pic [data-step="3"] { fill: var(--scale-seq-3); }
-.desk-thumb rect[data-step="4"] { fill: var(--scale-seq-4); }
-.desk-thumb rect[data-step="5"],
 .desk-task__pic [data-step="5"] { fill: var(--scale-seq-5); }
-.desk-thumb rect[data-step="6"] { fill: var(--scale-seq-6); }
-.desk-thumb rect[data-step="7"] { fill: var(--scale-seq-7); }
 
 .desk-card__body {
   display: flex;

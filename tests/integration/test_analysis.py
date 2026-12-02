@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlencode
 
 import pytest
+from django.http import QueryDict
 from django.test import Client
 from django.urls import reverse
 
+from apps.workspace.thumbs import view_thumb
 from tests.support import synthetic
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
@@ -43,6 +46,34 @@ def series_keys(warehouse: Any) -> list[str]:
 
 class TestChoropleth:
     """Картограмма."""
+
+    @pytest.mark.parametrize(
+        ("options", "kind"),
+        [
+            ({}, "symbols"),
+            ({"marks": "symbols"}, "symbols"),
+            ({"marks": "symbols", "mode": "tiles"}, "map"),
+            ({"marks": "fill", "method": "equal", "classes": "3"}, "map"),
+            ({"marks": "symbols", "compare": "2010"}, "map"),
+        ],
+    )
+    def test_map_cover_matches_the_open_view(
+        self, client: Client, series_key: str, options: dict[str, str], kind: str
+    ) -> None:
+        """Превью использует те же знаки или шкалу, в том числе при сравнении лет."""
+        params = {"series": series_key, "year": "2018", "territory": "RU-MOW", **options}
+        response = client.get(reverse("maps:choropleth"), params)
+        thumb = view_thumb("map", QueryDict(urlencode(params)), "map")
+        assert thumb.kind == kind
+        if kind == "symbols":
+            assert response.context["marks"] == "symbols"
+            assert sum(selected for _x, _y, _radius, selected in thumb.circles) == 1
+            assert len({radius for _x, _y, radius, _selected in thumb.circles}) > 1
+        else:
+            assert response.context["marks"] == "fill"
+            assert {colour for colour, _path in thumb.bands} == {
+                row["colour"] for row in response.context["rows"] if row["colour"]
+            }
 
     def test_map_is_filled_with_values(self, client: Client, series_key: str) -> None:
         """Картограмма построена: у субъектов есть значения и шкала классов."""

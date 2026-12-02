@@ -5598,8 +5598,8 @@ msgstr "All 85 regions of Russia by federal district: the administrative centre,
 #: apps/catalog/templates/catalog/territory_list.html:32
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:36
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:38
+#: apps/userdata/templates/userdata/_study_toolbar.html:55
 #: apps/userdata/templates/userdata/_study_toolbar.html:57
-#: apps/userdata/templates/userdata/_study_toolbar.html:59
 msgid "Отобрать регион"
 msgstr "Filter regions"
 
@@ -6858,7 +6858,7 @@ msgid "Квантили · в каждом классе поровну реги�
 msgstr "Quantiles · an equal number of regions in each class"
 
 #: apps/core/templates/core/partials/_live_legend.html:38
-#: apps/maps/panel.py:371
+#: apps/maps/panel.py:360
 #: apps/maps/panel.py:98
 #: apps/maps/templates/maps/partials/_legend.html:21
 #: apps/maps/templates/maps/partials/_legend.html:74
@@ -9644,23 +9644,23 @@ msgstr "geography"
 msgid "плитки"
 msgstr "tiles"
 
-#: apps/maps/panel.py:121
+#: apps/maps/panel.py:118
 msgid "Плиточная картограмма: %(title)s"
 msgstr "Tile choropleth map: %(title)s"
 
-#: apps/maps/panel.py:127
+#: apps/maps/panel.py:124
 msgid "Картограмма: %(title)s"
 msgstr "Choropleth map: %(title)s"
 
-#: apps/maps/panel.py:339
+#: apps/maps/panel.py:328
 msgid "изменение с %(start)s по %(end)s год"
 msgstr "change from %(start)s to %(end)s"
 
-#: apps/maps/panel.py:342
+#: apps/maps/panel.py:331
 msgid "классов: %(count)s"
 msgstr "classes: %(count)s"
 
-#: apps/maps/panel.py:377
+#: apps/maps/panel.py:366
 msgid "изменение"
 msgstr "change"
 
@@ -10231,7 +10231,7 @@ msgid "Поиск по запросу «%(corrected)s»"
 msgstr "Showing results for “%(corrected)s”"
 
 #: apps/search/templates/search/results.html:37
-#: apps/userdata/templates/userdata/_study_toolbar.html:29
+#: apps/userdata/templates/userdata/_study_toolbar.html:28
 msgid "Убрать: %(name)s"
 msgstr "Remove: %(name)s"
 
@@ -10755,7 +10755,7 @@ msgstr "Full list"
 
 #: apps/surface/templates/surface/partials/_territories.html:83
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:43
-#: apps/userdata/templates/userdata/_study_toolbar.html:64
+#: apps/userdata/templates/userdata/_study_toolbar.html:62
 #: apps/userdata/templates/userdata/cards/_settings.html:65
 #: apps/userdata/templates/userdata/groups.html:69
 msgid "вне округов"
@@ -11329,7 +11329,7 @@ msgstr "Who published the data: Rosstat, the Ministry of Internal Affairs, your 
 
 #: apps/userdata/forms.py:133
 #: apps/userdata/templates/userdata/_study_choose.html:12
-#: apps/workspace/tiles.py:208
+#: apps/workspace/tiles.py:215
 msgid "Своя таблица"
 msgstr "Own table"
 
@@ -12875,7 +12875,7 @@ msgstr "The study already has %(count)s cards and notes — that is the limit."
 
 #: apps/userdata/studies.py:108
 #: apps/userdata/templates/userdata/study.html:30
-#: apps/workspace/tiles.py:170
+#: apps/workspace/tiles.py:177
 msgid "Исследование"
 msgstr "Study"
 
@@ -13067,7 +13067,7 @@ msgid "Покрытие по годам"
 msgstr "Coverage by year"
 
 #: apps/userdata/templates/userdata/_dataset_checks.html:19
-#: apps/userdata/templates/userdata/_study_toolbar.html:41
+#: apps/userdata/templates/userdata/_study_toolbar.html:39
 #: apps/userdata/templates/userdata/months.html:46
 #: apps/userdata/templates/userdata/related.html:38
 #: apps/workspace/templates/workspace/saved.html:42
@@ -13737,24 +13737,24 @@ msgstr "each card’s latest"
 msgid "Регионы на всех карточках"
 msgstr "Regions on all cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:32
+#: apps/userdata/templates/userdata/_study_toolbar.html:31
 msgid "у каждой карточки свои"
 msgstr "each card’s own"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:45
+#: apps/userdata/templates/userdata/_study_toolbar.html:43
 msgid "Регионы карточек"
 msgstr "Regions of the cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:78
+#: apps/userdata/templates/userdata/_study_toolbar.html:76
 #: apps/userdata/templates/userdata/cards/_settings.html:78
 msgid "Выбрано {count} из {limit}"
 msgstr "{count} of {limit} selected"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:79
+#: apps/userdata/templates/userdata/_study_toolbar.html:77
 msgid "Показать на карточках"
 msgstr "Show on the cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:52
+#: apps/userdata/templates/userdata/_study_toolbar.html:50
 msgid "Регионы карточек — не больше %(count)s"
 msgstr "Regions of the cards — no more than %(count)s"
 
@@ -16094,7 +16094,7 @@ msgstr "The first %(limit)s saved regions are compared."
 msgid "Кнопка «Сохранить» есть в паспорте региона, на странице показателя, на карте, в рейтинге и в инструментах анализа. Сохранённый вид вернёт вас к тому же расчёту, но выполненному на актуальных данных."
 msgstr "The “Save” button is on the region profile, the indicator page, the map, the ranking and the analysis tools. A saved view brings you back to the same calculation, run on current data."
 
-#: apps/workspace/tiles.py:204
+#: apps/workspace/tiles.py:211
 msgid "не собрана"
 msgstr "not built"
 
@@ -16107,27 +16107,31 @@ msgstr "opened %(date)s"
 msgid "сохранён %(date)s"
 msgstr "saved %(date)s"
 
-#: apps/workspace/tiles.py:202
+#: apps/workspace/tiles.py:209
 msgid "рядов: %(count)s"
 msgstr "series: %(count)s"
 
-#: apps/workspace/tiles.py:176
+#: apps/workspace/tiles.py:128
+msgid "Динамика по России · %(first)s–%(last)s"
+msgstr "Trend for Russia · %(first)s–%(last)s"
+
+#: apps/workspace/tiles.py:183
 msgid "карточек и заметок: %(count)s"
 msgstr "cards and notes: %(count)s"
 
-#: apps/workspace/tiles.py:178
+#: apps/workspace/tiles.py:185
 msgid "открыто %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:180
+#: apps/workspace/tiles.py:187
 msgid "изменено %(date)s"
 msgstr "changed %(date)s"
 
-#: apps/workspace/tiles.py:216
+#: apps/workspace/tiles.py:223
 msgid "открыта %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:218
+#: apps/workspace/tiles.py:225
 msgid "изменена %(date)s"
 msgstr "changed %(date)s"
 
@@ -16566,98 +16570,3 @@ msgstr "Chart series and values"
 #: templates/partials/_timeline_values.html:5
 msgid "Показать все линии"
 msgstr "Show all lines"
-
-# --- Устаревшие переводы: строк с такими идентификаторами в коде нет ---
-
-#~ msgid "Панель управления: глоссарий и разделы методики, ответы на обращения."
-#~ msgstr "Control panel: glossary and methodology sections, answers to enquiries."
-
-#~ msgid "Всё сохранённое"
-#~ msgstr "All saved items"
-
-#~ msgid "нажмите на клетку — ниже разбор этой пары"
-#~ msgstr "click a cell to examine that pair below"
-
-#~ msgid "Показана ниже"
-#~ msgstr "Shown below"
-
-#~ msgid "Логарифмическая шкала: равные расстояния — равные отношения значений."
-#~ msgstr "Logarithmic scale: equal distances mean equal ratios of values."
-
-#~ msgid "Серая клетка — коэффициент не удалось отличить от нуля на уровне значимости 5 %% с поправкой Бенджамини — Хохберга: при многих парах часть выходит «значимой» случайно, и поправка сдерживает долю таких находок."
-#~ msgstr "A grey cell means the coefficient could not be told apart from zero at the 5 %% significance level with the Benjamini–Hochberg correction: with many pairs some come out “significant” by chance, and the correction limits the share of such findings."
-
-#~ msgid "«%(x)s» за более ранние годы и «%(y)s» за %(target)s год"
-#~ msgstr "“%(x)s” for earlier years and “%(y)s” for %(target)s"
-
-#~ msgid "верхняя часть рейтинга; высота столбца — итоговая оценка"
-#~ msgstr "the top of the ranking; the height of the bar is the final score"
-
-#~ msgid "Два субъекта с одинаковой оценкой могут иметь разный профиль: состав столбца показывает, за счёт чего получено место."
-#~ msgstr "Two regions with the same score may have different profiles: the composition of the bar shows what the place was obtained from."
-
-#~ msgid "Весь ряд по выпускам: строка — год наблюдения, столбец — выпуск сборника"
-#~ msgstr "The whole series by edition: rows are observation years, columns are editions of the statistical collection"
-
-#~ msgid "изменение свыше %(limit)s"
-#~ msgstr "change over %(limit)s"
-
-#~ msgid "Соседи"
-#~ msgstr "Neighbours"
-
-#~ msgid "Соседей"
-#~ msgstr "Neighbours"
-
-#~ msgid "все пересмотры"
-#~ msgstr "all revisions"
-
-#~ msgid "крупные (свыше 5 %)"
-#~ msgstr "large (over 5 %)"
-
-#~ msgid "Соседние регионы — ссылки на их паспорта."
-#~ msgstr "Neighbouring regions link to their profiles."
-
-#~ msgid "Ответ один: он уходит письмом, а обращению из учётной записи виден и в кабинете автора. Если вопрос не исчерпан, автор напишет новое обращение."
-#~ msgstr "There is one answer: it is sent by email and, for an enquiry sent from an account, is also shown in the author's personal account. If the question remains, the author writes a new enquiry."
-
-#~ msgid "× — отношение к значению по России"
-#~ msgstr "× — ratio to the value for Russia"
-
-#~ msgid "За %(wanted)s год данных нет — показан %(shown)s."
-#~ msgstr "No data for %(wanted)s — showing %(shown)s."
-
-#~ msgid "Все регионы · %(shown)s · %(start)s–%(end)s"
-#~ msgstr "All regions · %(shown)s · %(start)s–%(end)s"
-
-#~ msgid "без значения за %(year)s: %(missing)s — причина в подсказке у прочерка"
-#~ msgstr "without a value for %(year)s: %(missing)s — the reason is in the tooltip on the dash"
-
-#~ msgid "Можно скачивать таблицу и документы"
-#~ msgstr "The table and documents may be downloaded"
-
-#~ msgid "Срок"
-#~ msgstr "Term"
-
-#~ msgid "Перетащить; без мыши — «Выше» и «Ниже» в меню"
-#~ msgstr "Drag; without a mouse — “Up” and “Down” in the menu"
-
-#~ msgid "по типу величины: сумма — картодиаграммой"
-#~ msgstr "by value type: proportional symbols for a total"
-
-#~ msgid "картограмма — заливка по классам"
-#~ msgstr "choropleth: shading by class"
-
-#~ msgid "картодиаграмма — площадь круга равна значению"
-#~ msgstr "proportional symbols: circle area equals the value"
-
-#~ msgid "Классов"
-#~ msgstr "Classes"
-
-#~ msgid "Подписи"
-#~ msgstr "Labels"
-
-#~ msgid "Не сохранено — повторите"
-#~ msgstr "Not saved — try again"
-
-#~ msgid "Можно скачивать таблицы и документы"
-#~ msgstr "Tables and documents may be downloaded"

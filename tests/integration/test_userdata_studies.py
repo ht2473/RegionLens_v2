@@ -358,7 +358,7 @@ class TestLab:
     def test_section_desk(self, member_client: Client, warehouse: Any) -> None:
         """
         Рабочий стол: в первый раз — «Что получится» и примеры; затем исследования
-        карточками с миниатюрой плитками и таблицы строками.
+        карточками с миниатюрой и таблицы строками.
         """
         first = member_client.get(reverse("userdata:index")).text
         assert "Что получится" in first and "Начните с примера" in first
@@ -368,10 +368,18 @@ class TestLab:
         key = _key(dataset, _first(dataset))
         study = _study(member_client)
         _edit(member_client, study, action="add", do="view:map", series=key)
-        desk = member_client.get(reverse("userdata:index")).text
+        response = member_client.get(reverse("userdata:index"))
+        desk = response.text
         assert "Продолжить" in desk and "desk-drop--big" not in desk
         assert reverse("userdata:study", args=[study.public_id]) in desk
-        assert "desk-thumb" in desk and 'data-step="' in desk
+        cover = next(
+            item.thumbnail for item in response.context["study_cards"] if item.study == study
+        )
+        cabinet = member_client.get(reverse("accounts:dashboard"))
+        tile = next(item for item in cabinet.context["continue_tiles"] if item.title == study.title)
+        assert tile.thumb == cover
+        assert cover.kind == "symbols"
+        assert "thumb__circle" in desk
         assert reverse("userdata:dataset", args=[dataset.public_id]) in desk
         # Сборка открыла таблицу в своём исследовании, второе — с картой из неё.
         assert "исследований: 2" in desk
