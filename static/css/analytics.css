@@ -121,6 +121,20 @@
   white-space: nowrap;
 }
 
+@media (max-width: 639px) {
+  .spatial-group__header > .card__meta {
+    flex-basis: 100%;
+  }
+
+  #lorenz-values .data-table {
+    table-layout: fixed;
+  }
+
+  #lorenz-values .data-table th {
+    white-space: normal;
+  }
+}
+
 .tool-canvas .card__footer {
   border-top: 0;
   padding-top: 0;

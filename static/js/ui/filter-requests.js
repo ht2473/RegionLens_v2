@@ -1,6 +1,6 @@
 /* Состояние запроса фильтров: ошибка оставляет последний результат и позволяет повторить GET. */
 
-import { say } from "../lib/announce.js";
+import { say } from "../lib/toasts.js";
 
 const pending = new WeakMap();
 const failed = new WeakMap();

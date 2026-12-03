@@ -2,7 +2,6 @@
    поведения ui/ и пользовательские элементы elements/ загружаются, когда их признак
    появляется в документе. */
 
-import * as announce from "./lib/announce.js";
 import * as highlight from "./lib/highlight.js";
 import * as theme from "./lib/theme.js";
 import * as toasts from "./lib/toasts.js";
@@ -11,7 +10,6 @@ import * as filterRequests from "./ui/filter-requests.js";
 import * as fold from "./ui/fold.js";
 import * as palette from "./ui/palette.js";
 import * as popovers from "./ui/popovers.js";
-import * as tapTargets from "./ui/tap-targets.js";
 
 /* --- Пользовательские элементы: адреса строками — так их переписывает хранилище статики -- */
 
@@ -105,7 +103,6 @@ highlight.init();
 dialogs.init();
 palette.init();
 popovers.init();
-tapTargets.init();
 fold.init();
 filterRequests.init();
 loadBehaviours();
@@ -118,6 +115,18 @@ const yearAnchorSelectors = [
   "[data-year-table] .year-table-tools",
   "rl-chart[data-shared-year]",
 ];
+
+// Оси меняются местами до того, как HTMX прочитает форму.
+document.addEventListener("change", (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLSelectElement) || !field.hasAttribute("data-pair-axis")) {
+    return;
+  }
+  const other = document.getElementById(field.dataset.pairAxis);
+  if (other?.value === field.value) {
+    other.value = Array.from(field.options).find((option) => option.defaultSelected).value;
+  }
+}, true);
 
 function restoreSurfaceYear(target, xhr) {
   const anchor = surfaceYearAnchors.get(xhr);
@@ -202,5 +211,5 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
   refresh("yearTable", (table) => table.enhance(event.target));
   loadBehaviours();
   fold.enhance(event.target);
-  announce.fromSwap(event.target);
+  toasts.fromSwap(event.target);
 });

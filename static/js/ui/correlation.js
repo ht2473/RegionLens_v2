@@ -21,17 +21,6 @@ function visibleAnchor(result) {
 }
 
 export function init() {
-  document.addEventListener("change", (event) => {
-    const field = event.target;
-    if (!(field instanceof HTMLSelectElement) || !field.hasAttribute("data-pair-axis")) {
-      return;
-    }
-    const other = field.closest(".correlation-pair-controls").querySelector(`#${field.dataset.pairAxis}`);
-    if (other.value === field.value) {
-      other.value = Array.from(field.options).find((option) => option.defaultSelected).value;
-    }
-  }, { capture: true });
-
   const resultSelector = "#analytics-results";
   let anchor = null;
   document.body.addEventListener("htmx:beforeSwap", (event) => {

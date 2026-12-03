@@ -41,7 +41,7 @@ def _walk(page: Page, base: str, language: str = "ru") -> list[str]:
     problems: list[str] = []
 
     def audit() -> None:
-        page.wait_for_load_state("networkidle")
+        page.evaluate("async () => { await document.fonts.ready; }")
         problems.extend(f"{page.url}: {item}" for item in page.evaluate(AUDIT_SCRIPT))
         problems.extend(f"{page.url}: {item}" for item in page.evaluate(TARGET_SCRIPT))
         overflow = page.evaluate(OVERFLOW_SCRIPT)
@@ -53,6 +53,7 @@ def _walk(page: Page, base: str, language: str = "ru") -> list[str]:
     # Выбранный файл уходит сам; одна таблица без вопросов — сразу проверка.
     page.set_input_files("input[type=file]", str(FIXTURE))
     page.wait_for_url("**/series/")
+    expect(page.locator(".series-form")).to_be_visible()
     audit()
     review = page.url
     for step in ("file", "table"):

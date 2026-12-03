@@ -31,7 +31,7 @@
       <span class="own-private">{% if not owner %}{% translate "открыто по закрытой ссылке" %}{% elif shared %}{% translate "видно вам и по закрытой ссылке" %}{% else %}{% translate "видно только вам" %}{% endif %}</span>
     </p>
     <h1 class="page-head__title"{% with lang=study.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>
-      {% if owner %}<button type="button" class="inplace" data-inplace="study-title" data-default="{{ study.title }}"
+      {% if owner %}<button type="button" class="inplace" data-inplace="study-title" data-default="{{ study.title }}" disabled
               aria-label="{% blocktranslate trimmed with title=study.title %}Название исследования «{{ title }}» — изменить{% endblocktranslate %}">{{ study.title }}</button>{% else %}{{ study.title }}{% endif %}
     </h1>
     {% if study.description %}
@@ -200,7 +200,7 @@
             <section class="study-note{% if block.id in added %} is-new{% endif %}{% if block.report is False %} is-off-report{% endif %}" id="block-{{ block.id }}" data-block="{{ block.id }}" aria-label="{% translate 'Заметка' %}">
               {% if owner %}<span class="study-off-report no-print">{% translate "не в отчёте" %}</span>{% endif %}
               {% if owner %}
-                <button type="button" class="inplace inplace--text study-note__body" data-inplace="text" data-block="{{ block.id }}"
+                <button type="button" class="inplace inplace--text study-note__body" data-inplace="text" data-block="{{ block.id }}" disabled
                         aria-label="{% translate 'Заметка — изменить' %}"{% with lang=block.text|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ block.text|linebreaksbr }}</button>
                 {% include "userdata/_study_card_menu.html" %}
               {% else %}

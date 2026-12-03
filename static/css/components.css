@@ -2644,8 +2644,10 @@ rl-time-slider {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .chart-save-group.chart-save-group--inline {
-    justify-self: end;
+  .chart-frame__header > .chart-save-group--inline {
+    justify-self: stretch;
+    justify-content: flex-end;
+    margin-inline-start: 0;
   }
 
   .chart-save-group--inline .chart-save {

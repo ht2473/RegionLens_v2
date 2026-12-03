@@ -544,6 +544,7 @@ export function init() {
   });
   document.addEventListener("fullscreenchange", refit);
   document.body.addEventListener("htmx:afterSwap", (event) => {
+    enableInplace();
     markMine(event.target);
     bindSortable();
     bindExpand();
@@ -587,6 +588,7 @@ export function init() {
       choose.closest("dialog")?.close();
     }
   });
+  enableInplace();
   markMine();
   bindExpand();
   openNewShare();
@@ -595,4 +597,10 @@ export function init() {
   } else {
     window.addEventListener("load", bindSortable, { once: true });
   }
+}
+
+function enableInplace() {
+  root()?.querySelectorAll("button[data-inplace]:disabled").forEach((button) => {
+    button.disabled = false;
+  });
 }

@@ -22,9 +22,7 @@ import {
   saveLabels,
 } from "../lib/image-export.js";
 import { onThemeChange } from "../lib/theme.js";
-import { scatterInspector } from "../lib/scatter.js";
 import { token } from "../lib/tokens.js";
-import { timelineInspector } from "../lib/timeline.js";
 
 // Прозрачность линии и её подписи, когда выделена другая линия.
 const DIMMED_LINE = 0.15;
@@ -158,11 +156,9 @@ class RegionChart extends HTMLElement {
         this.narrow = isNarrow(this);
         this.breakYears = chartBreakYears(options);
         this.showBreakYears();
-        this.scatter ??= scatterInspector(this, options);
-        this.scatter?.sync();
-        if (this.hasAttribute("data-inspect-timeline") && !this.timeline) {
-          this.timeline = timelineInspector(this, options);
-        }
+        this.inspectors ??= this.loadInspectors(options).catch((error) => {
+          window.console.error("Не удалось подключить управление графиком", error);
+        });
       }
       const observer = this.hasAttribute("data-chart-in-view") ? viewportWatcher : watcher;
       if (observer && this.isConnected && !this.instance) {
@@ -176,6 +172,7 @@ class RegionChart extends HTMLElement {
 
   disconnectedCallback() {
     mounted.delete(this);
+    this.inspectors = null;
     this.scatter?.remove();
     this.scatter = null;
     this.breakNote?.remove();
@@ -199,6 +196,22 @@ class RegionChart extends HTMLElement {
     if (this.instance) {
       this.instance.dispose();
       this.instance = null;
+    }
+  }
+
+  async loadInspectors(options) {
+    if (Object.hasOwn(options, "scatterWindow")) {
+      const { scatterInspector } = await import("../lib/scatter.js");
+      if (this.isConnected && !this.scatter) {
+        this.scatter = scatterInspector(this, options);
+        this.scatter?.sync();
+      }
+    }
+    if (this.hasAttribute("data-inspect-timeline")) {
+      const { timelineInspector } = await import("../lib/timeline.js");
+      if (this.isConnected && !this.timeline) {
+        this.timeline = timelineInspector(this, options);
+      }
     }
   }
 
@@ -237,7 +250,7 @@ class RegionChart extends HTMLElement {
     }
 
     this.mounting = true;
-    const echarts = await loadLibrary().catch(() => null);
+    const [echarts] = await Promise.all([loadLibrary().catch(() => null), this.inspectors]);
     this.mounting = false;
     // Пока шла библиотека, график могли унести новым фрагментом.
     if (!echarts || !this.isConnected || this.instance) {
