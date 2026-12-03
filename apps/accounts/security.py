@@ -27,6 +27,8 @@ SECOND_FACTOR_SESSION_KEY = "accounts:second-factor"
 
 # Ключ для подтверждения, настраиваемый при включении входа с кодом.
 SETUP_SESSION_KEY = "accounts:pending-totp"
+# Раздел панели, к которому пользователь вернётся после настройки кода.
+PANEL_AFTER_SETUP_KEY = "accounts:panel-after-setup"
 
 # Ссылка подтверждения нового адреса живёт столько же, сколько ссылка восстановления пароля.
 EMAIL_CHANGE_SALT = "apps.accounts.email-change"

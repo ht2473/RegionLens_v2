@@ -5,16 +5,32 @@
 {% endcomment %}
 <div class="study-card__body">
   <header class="study-card__head">
-    {% if owner and card.settings %}{% include "userdata/cards/_settings.html" %}{% endif %}
-    <p class="kicker study-card__kicker">
-      <svg aria-hidden="true"><use href="#icon-{{ card.icon }}"></use></svg>
-      {{ card.target_title }}{% if card.year and card.target != "compare" %} · <span class="numeric">{{ card.year|year }}</span>{% endif %}{% if card.unit %} · <span{% with lang=card.unit|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ card.unit }}</span>{% endif %}
-    </p>
+    <div class="study-card__toolbar">
+      <p class="kicker study-card__kicker">
+        <svg aria-hidden="true"><use href="#icon-{{ card.icon }}"></use></svg>
+        <span>{{ card.target_title }}{% if card.year and card.target != "compare" %} · <span class="numeric">{{ card.year|year }}</span>{% endif %}</span>
+      </p>
+      {% if owner %}
+        {% if card.settings %}{% include "userdata/cards/_settings.html" %}{% endif %}
+        {% include "userdata/_study_card_menu.html" with block=card.block %}
+      {% endif %}
+    </div>
     <h2 class="study-card__title"{% with lang=card.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>
-      {% if owner %}<button type="button" class="inplace" data-inplace="title" data-block="{{ card.block.id }}"
+      {% if owner %}<button type="button" class="inplace" data-inplace="title" data-block="{{ card.block.id }}" disabled
               data-default="{{ card.title|default:card.target_title }}"
               aria-label="{% blocktranslate trimmed with title=card.title|default:card.target_title %}Название карточки «{{ title }}» — изменить{% endblocktranslate %}">{{ card.title|default:card.target_title }}</button>{% else %}{{ card.title|default:card.target_title }}{% endif %}
     </h2>
+    {% if card.target == "map" and rows %}
+      <p class="study-card__note">
+        {% if card.marks == "symbols" %}{% translate "Круги по величине" %}{% else %}{% translate "Цвет по диапазонам" %}{% endif %}
+        {% if card.unit %} · <span{% with lang=card.unit|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ card.unit }}</span>{% endif %}
+      </p>
+      {% if card.block.parameters.marks == "symbols" and card.marks != "symbols" %}
+        <p class="field__hint">{% translate "Для текущего года и вида карты круги недоступны." %}</p>
+      {% endif %}
+    {% elif card.unit %}
+      <p class="study-card__note"{% with lang=card.unit|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ card.unit }}</p>
+    {% endif %}
     {% if card.block.note %}<p class="study-card__note"{% with lang=card.block.note|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ card.block.note }}</p>{% endif %}
     {% if card.via_note %}<p class="study-card__note">{{ card.via_note }}</p>{% endif %}
   </header>

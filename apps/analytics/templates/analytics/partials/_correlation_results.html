@@ -13,13 +13,6 @@
   </div>
 {% else %}
 
-  {# Пара разбора — в форме расчёта: её меняют щелчок по клетке матрицы и ссылки перечня. #}
-  {% if pair_first %}
-    <input type="hidden" id="pair-x" name="x" value="{{ pair_first.key }}">
-    <input type="hidden" id="pair-y" name="y" value="{{ pair_second.key }}">
-    {% if pair_log %}<input type="hidden" name="log" value="{{ pair_log }}">{% endif %}
-  {% endif %}
-
   <header class="tool-subject">
     <div class="tool-subject__text">
       <h2 class="tool-subject__title">
@@ -33,126 +26,170 @@
     <span id="analytics-indicator" class="htmx-indicator tool-subject__busy">{% translate "Расчёт…" %}</span>
   </header>
 
-  {# --- Матрица связей ------------------------------------------------------------------- #}
-  <div class="chart-frame">
-    <div class="chart-frame__header">
-      <div>
-        <div class="chart-frame__title">{% translate "Матрица парных связей" %}</div>
-        <div class="chart-frame__subtitle">
-          {% translate "нажмите на клетку — ниже разбор этой пары" %}
-          {% blocktranslate trimmed asvar matrix_hint %}
-            Серая клетка — коэффициент не удалось отличить от нуля на уровне значимости 5 %
-            с поправкой Бенджамини — Хохберга: при многих парах часть выходит «значимой»
-            случайно, и поправка сдерживает долю таких находок.
-          {% endblocktranslate %}
-          {% include "partials/_hint.html" with hint_id="hint-matrix" hint_text=matrix_hint hint_label=_("Что значит серая клетка") %}
-        </div>
+  {% if pair_first %}
+    <div class="correlation-pair-controls" id="correlation-pair-controls" data-pair-position>
+      <div class="field">
+        <label class="field__label" for="pair-x">{% translate "Первый показатель" %}</label>
+        <select class="select" id="pair-x" name="x" data-pair-axis="pair-y">
+          {% for column in columns %}
+            <option value="{{ column.key }}"{% if column.key == pair_first.key %} selected{% endif %}>{{ column.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="pair-y">{% translate "Второй показатель" %}</label>
+        <select class="select" id="pair-y" name="y" data-pair-axis="pair-x">
+          {% for column in columns %}
+            <option value="{{ column.key }}"{% if column.key == pair_second.key %} selected{% endif %}>{{ column.title }}</option>
+          {% endfor %}
+        </select>
       </div>
     </div>
-    <rl-chart class="chart chart--tall" data-options="correlation-matrix-option"></rl-chart>
-    {{ matrix_option|json_script:"correlation-matrix-option" }}
-  </div>
-
-  {# --- Наиболее выраженные связи ----------------------------------------------------------- #}
-  {% if strongest %}
-    <div class="card" style="margin-top: var(--space-5)">
-      <div class="card__header">
-        <h2 class="card__title">{% translate "Наиболее выраженные связи" %}</h2>
-        <span class="card__meta">{% translate "только значимые с поправкой" %}</span>
-      </div>
-      <div class="data-table-wrapper">
-        <table class="data-table">
-          <caption class="visually-hidden">{% translate "Наиболее выраженные связи" %}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{% translate "Показатель" %}</th>
-              <th scope="col">{% translate "Показатель" %}</th>
-              <th scope="col" class="is-numeric">{% term "correlation-coefficient" _("Коэффициент") %}</th>
-              <th scope="col">{% translate "Теснота" %}</th>
-              <th scope="col" class="is-numeric">{% translate "Пар" %}</th>
-              <th scope="col" class="is-numeric">{% translate "p" %}</th>
-              <th scope="col" class="is-numeric">{% term "significance-level" _("p с поправкой") %}</th>
-              <th scope="col">{% translate "Пара на диаграмме" %}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in strongest %}
-              <tr{% if item.current %} class="is-selected" aria-current="true"{% endif %}>
-                <td class="data-table__long">{{ item.first_label }}</td>
-                <td class="data-table__long">{{ item.second_label }}</td>
-                <td class="is-numeric">
-                  <span class="{% if item.correlation.direction == 'positive' %}text-positive{% else %}text-negative{% endif %}">
-                    {{ item.correlation.coefficient|ru_number:2 }}
-                  </span>
-                </td>
-                <td class="text-secondary">{{ item.correlation.strength }}</td>
-                <td class="is-numeric text-secondary">{{ item.correlation.pairs }}</td>
-                <td class="is-numeric text-secondary">{{ item.correlation.p_value|p_level }}</td>
-                <td class="is-numeric">{{ item.correlation.p_adjusted|p_level }}</td>
-                <td class="data-table__action">
-                  {% if item.current %}
-                    <a href="#pair">{% translate "Показана ниже" %}</a>
-                  {% else %}
-                    <a href="{{ item.url }}" hx-get="{{ item.url }}" hx-target="#analytics-results"
-                       hx-push-url="true" hx-swap="innerHTML show:#pair:top transition:true">{% translate "Показать на диаграмме" %}</a>
-                  {% endif %}
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    {% if pair_log %}<input type="hidden" name="log" value="{{ pair_log }}">{% endif %}
   {% endif %}
 
   {# --- Разбор пары ------------------------------------------------------------------------- #}
-  {% if scatter_option %}
-    <div class="chart-frame pair-frame" id="pair" style="margin-top: var(--space-5)">
+  {% if pair_first %}
+    <div class="chart-frame chart-frame--adaptive" id="pair" data-pair-position tabindex="-1"
+         data-image-title="{{ pair_first.title }} · {{ pair_second.title }}">
       <div class="chart-frame__header">
         <div>
-          <div class="chart-frame__title">
-            {{ pair_second.title }} {% translate "и" %} {{ pair_first.title }}
-          </div>
+          <h2 class="chart-frame__title">{% translate "Диаграмма рассеяния" %}</h2>
+          <p class="chart-frame__subtitle">
+            X: {{ pair_first.title }} · {{ pair_first.year|year }}{% if pair_first.unit %} · {{ pair_first.unit }}{% endif %}<br>
+            Y: {{ pair_second.title }} · {{ pair_second.year|year }}{% if pair_second.unit %} · {{ pair_second.unit }}{% endif %}
+          </p>
+          {% if pair_first.year != year or pair_second.year != year %}
+            <p class="chart-frame__subtitle">
+              {% blocktranslate trimmed with requested=year|year %}
+                Срез {{ requested }}: при неполном покрытии берётся ближайший год с полными данными. Фактические годы показаны у X и Y.
+              {% endblocktranslate %}
+            </p>
+          {% endif %}
           <div class="chart-frame__subtitle">
-            {% if pair.is_available %}
-              {{ methods|dict_value:method }}: {{ pair.coefficient|ru_number:2 }}
-              ({{ pair.strength }}) ·
-              {% translate "пар" %}: {{ pair.pairs }} ·
-              {{ pair.p_value|p_level:"p" }}{% if pair.p_adjusted is not None %},
-              {% translate "с поправкой" %} {{ pair.p_adjusted|p_level }}{% endif %}
-              {% if not pair.is_significant %}
-                · <span class="text-attention">{% translate "связь не подтверждена" %}</span>
-              {% endif %}
-            {% else %}
-              {% translate "коэффициент не рассчитан: слишком мало пар наблюдений" %}
-            {% endif %}
+            {% include "analytics/partials/_correlation_pair_metrics.html" %}
           </div>
+          <a class="chart-frame__jump" href="#correlation-matrix">{% translate "К матрице парных связей" %}</a>
         </div>
       </div>
       {% if pair_finding %}<p class="chart-frame__finding">{{ pair_finding }}</p>{% endif %}
       {% if pair_log %}
         <p class="chart-frame__offer">
-          {% translate "Логарифмическая шкала: равные расстояния — равные отношения значений." %}
+          {% translate "На логарифмических осях показаны положительные значения. Коэффициент связи рассчитан по всем парам." %}
           <a href="{{ pair_linear_url }}" hx-get="{{ pair_linear_url }}" hx-target="#analytics-results"
-             hx-push-url="true" hx-swap="innerHTML transition:true">{% translate "Обычная шкала" %}</a>
+             hx-push-url="true" hx-swap="innerHTML show:none">{% translate "Обычная шкала" %}</a>
         </p>
       {% elif pair_skewed %}
         <p class="chart-frame__offer">
           {% translate "Несколько регионов далеко от остальных, и точки сжаты у начала оси." %}
           <a href="{{ pair_log_url }}" hx-get="{{ pair_log_url }}" hx-target="#analytics-results"
-             hx-push-url="true" hx-swap="innerHTML transition:true">{% translate "Логарифмическая шкала" %}</a>
+             hx-push-url="true" hx-swap="innerHTML show:none">{% translate "Логарифмическая шкала" %}</a>
         </p>
       {% endif %}
-      <rl-chart class="chart chart--tall" data-options="correlation-scatter-option"></rl-chart>
-      {{ scatter_option|json_script:"correlation-scatter-option" }}
-      <div class="chart-frame__footer">
-        {% blocktranslate trimmed %}
-          На диаграмме видно, держится ли связь на всех регионах или её создают несколько
-          выделяющихся; подписаны крайние.
-        {% endblocktranslate %}
-      </div>
+      {% if scatter_option %}
+        <rl-chart class="chart chart--tall" id="correlation-scatter" data-pair-position
+                  data-options="correlation-scatter-option" data-chart-layout="pair"></rl-chart>
+        {{ scatter_option|json_script:"correlation-scatter-option" }}
+        <div class="chart-frame__footer">
+          {% blocktranslate trimmed %}
+            На диаграмме видно, держится ли связь на всех регионах или её создают несколько
+            выделяющихся; подписаны крайние.
+          {% endblocktranslate %}
+        </div>
+      {% else %}
+        <p>{% translate "Нет регионов с данными по обоим показателям для диаграммы." %}</p>
+      {% endif %}
     </div>
+  {% endif %}
 
+  <section class="correlation-matrix" id="correlation-matrix" data-pair-position aria-labelledby="correlation-matrix-title">
+      {# --- Матрица связей ------------------------------------------------------------------- #}
+      <div class="chart-frame chart-frame--adaptive">
+        <div class="chart-frame__header">
+          <div class="chart-frame__heading">
+            <div class="field__head">
+              <h2 class="chart-frame__title" id="correlation-matrix-title">{% translate "Матрица парных связей" %}</h2>
+              {% blocktranslate trimmed asvar matrix_hint %}
+                Серая клетка — коэффициент не удалось отличить от нуля на уровне значимости 5 %
+                с поправкой Бенджамини — Хохберга: при многих парах часть выходит «значимой»
+                случайно, и поправка сдерживает долю таких находок.
+                Пустая клетка — коэффициент не рассчитан.
+              {% endblocktranslate %}
+              {% include "partials/_hint.html" with hint_id="hint-matrix" hint_text=matrix_hint hint_label=_("Что значит серая клетка") %}
+            </div>
+            <p class="chart-frame__subtitle">{% translate "Нажмите на клетку, чтобы выбрать пару." %}</p>
+            <a class="chart-frame__jump" href="#pair">{% translate "К разбору пары" %}</a>
+          </div>
+        </div>
+        <details class="disclosure matrix-key" id="correlation-axis-key" data-keep-open>
+          <summary>{% translate "Что означают номера на осях" %}</summary>
+          <ol class="chart-key chart-key--numbered">
+            {% for column in columns %}<li{% if column.lang %} lang="{{ column.lang }}"{% endif %}>{{ column.label }}</li>{% endfor %}
+          </ol>
+        </details>
+        <rl-chart class="chart chart--tall" id="correlation-heatmap" data-pair-position
+                  data-options="correlation-matrix-option" data-chart-layout="matrix"></rl-chart>
+        {{ matrix_option|json_script:"correlation-matrix-option" }}
+        <p class="chart-frame__footer correlation-matrix__selected">
+          {% translate "Выбранная пара" %}: {{ pair_first.title }} · {{ pair_second.title }}
+          · <a href="#pair">{% translate "К разбору пары" %}</a>
+        </p>
+      </div>
+
+      {# --- Наиболее выраженные связи ----------------------------------------------------------- #}
+      {% if strongest %}
+        <div class="card" id="correlation-strongest" data-pair-position style="margin-top: var(--space-5)">
+          <div class="card__header">
+            <h2 class="card__title">{% translate "Наиболее выраженные связи" %}</h2>
+            <span class="card__meta">{% translate "только значимые с поправкой" %}</span>
+          </div>
+          <div class="data-table-wrapper">
+            <table class="data-table">
+              <caption class="visually-hidden">{% translate "Наиболее выраженные связи" %}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{% translate "Показатель" %}</th>
+                  <th scope="col">{% translate "Показатель" %}</th>
+                  <th scope="col" class="is-numeric">{% term "correlation-coefficient" _("Коэффициент") %}</th>
+                  <th scope="col">{% translate "Теснота" %}</th>
+                  <th scope="col" class="is-numeric">{% translate "Пар" %}</th>
+                  <th scope="col" class="is-numeric">{% translate "p" %}</th>
+                  <th scope="col" class="is-numeric">{% term "significance-level" _("p с поправкой") %}</th>
+                  <th scope="col">{% translate "Пара на диаграмме" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in strongest %}
+                  <tr{% if item.current %} class="is-selected" aria-current="true"{% endif %}>
+                    <td class="data-table__long">{{ item.first_label }}</td>
+                    <td class="data-table__long">{{ item.second_label }}</td>
+                    <td class="is-numeric">
+                      <span class="{% if item.correlation.direction == 'positive' %}text-positive{% else %}text-negative{% endif %}">
+                        {{ item.correlation.coefficient|ru_number:2 }}
+                      </span>
+                    </td>
+                    <td class="text-secondary">{{ item.correlation.strength }}</td>
+                    <td class="is-numeric text-secondary">{{ item.correlation.pairs }}</td>
+                    <td class="is-numeric text-secondary">{{ item.correlation.p_value|p_level }}</td>
+                    <td class="is-numeric">{{ item.correlation.p_adjusted|p_level }}</td>
+                    <td class="data-table__action">
+                      {% if item.current %}
+                        <a href="#pair">{% translate "К разбору пары" %}</a>
+                      {% else %}
+                        <a href="{{ item.url }}#pair" hx-get="{{ item.url }}" hx-target="#analytics-results"
+                           hx-push-url="true" hx-swap="innerHTML show:none">{% translate "Показать на диаграмме" %}</a>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+  </section>
+
+  {% if pair_first %}
     {% if pair_fit %}
       <div class="card" style="margin-top: var(--space-4)">
         <div class="card__header">
@@ -186,26 +223,58 @@
   {% endif %}
 
   {# --- Запаздывание --------------------------------------------------------------------------- #}
-  {% if lag_option %}
+  {% if lag_rows %}
     <div class="chart-frame" style="margin-top: var(--space-5)">
       <div class="chart-frame__header">
         <div>
           <div class="chart-frame__title">{% translate "Связь при сдвиге во времени" %}</div>
           <div class="chart-frame__subtitle">
             {% blocktranslate trimmed with x=pair_first.title y=pair_second.title target=lag_target_year|stringformat:"d" %}
-              «{{ x }}» за более ранние годы и «{{ y }}» за {{ target }} год
+              «{{ x }}» (X) за более ранние годы и «{{ y }}» (Y) за {{ target }} год
             {% endblocktranslate %}
           </div>
         </div>
       </div>
-      <rl-chart class="chart chart--short" data-options="correlation-lag-option"></rl-chart>
-      {{ lag_option|json_script:"correlation-lag-option" }}
+      {% if lag_option %}
+        <rl-chart class="chart chart--short" data-options="correlation-lag-option"></rl-chart>
+        {{ lag_option|json_script:"correlation-lag-option" }}
+      {% endif %}
       <div class="chart-frame__footer">
-        {% blocktranslate trimmed %}
-          Если связь заметно сильнее при сдвиге в несколько лет, чем при нулевом,
-          это довод в пользу того, что первый показатель предшествует второму, но не
-          доказательство: одновременное движение обоих вслед за третьим даёт ту же картину.
-        {% endblocktranslate %}
+        <p>{% translate "Сдвиг 0 сравнивает показатели за один год. Пустое место означает, что коэффициент за этот сдвиг не рассчитан." %}</p>
+        {% if lag_rows.0.correlation.is_available %}
+          <p>{% blocktranslate trimmed %}
+            Если связь заметно сильнее при сдвиге в несколько лет, чем при нулевом,
+            это довод в пользу того, что первый показатель предшествует второму, но не
+            доказательство: одновременное движение обоих вслед за третьим даёт ту же картину.
+          {% endblocktranslate %}</p>
+        {% else %}
+          <p>{% translate "Для сдвига 0 коэффициента нет. Сравнить с ним остальные сдвиги нельзя." %}</p>
+        {% endif %}
+        <details class="disclosure lag-values">
+          <summary>{% translate "Коэффициенты и число пар" %}</summary>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{% translate "Сдвиг, лет" %}</th>
+                <th scope="col">{% translate "Год X" %}</th>
+                <th scope="col">{% translate "Год Y" %}</th>
+                <th scope="col">{% translate "Коэффициент" %}</th>
+                <th scope="col">{% translate "Пар" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in lag_rows %}
+                <tr>
+                  <th scope="row">{{ item.lag }}</th>
+                  <td>{{ item.year|year }}</td>
+                  <td>{{ lag_target_year|year }}</td>
+                  <td>{{ item.correlation.coefficient|ru_number:3 }}</td>
+                  <td>{% if item.correlation %}{{ item.correlation.pairs }}{% else %}—{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </details>
       </div>
     </div>
   {% endif %}
@@ -220,21 +289,31 @@
           {% translate "исключено влияние остальных показателей" %}
         </span>
       </div>
-      <div class="data-table-wrapper">
+      <details class="disclosure partial-key">
+        <summary>{% translate "Полные названия показателей" %}</summary>
+        <ol>
+          {% for label in partial.labels %}<li>{{ label }}</li>{% endfor %}
+        </ol>
+      </details>
+      <div class="data-table-wrapper partial-matrix" style="--partial-columns: {{ columns|length }}" data-page-scroll>
         <table class="data-table matrix-table">
           <caption class="visually-hidden">{% translate "Частная корреляция" %}</caption>
           <thead>
             <tr>
-              <th scope="col"></th>
-              {% for label in partial.labels %}
-                <th scope="col" class="is-numeric" title="{{ label }}">{{ forloop.counter }}</th>
+              <th scope="col">{% translate "Показатель" %}</th>
+              {% for column in columns %}
+                <th scope="col" class="is-numeric" title="{{ column.label }}" aria-label="{{ forloop.counter }}. {{ column.label }}">
+                  <span class="partial-matrix__number">{{ forloop.counter }}</span><span class="partial-matrix__col-name">. {{ column.title }}</span>
+                </th>
               {% endfor %}
             </tr>
           </thead>
           <tbody>
             {% for row in partial.rows %}
               <tr>
-                <th scope="row" class="data-table__long">{{ forloop.counter }}. {{ row.label }}</th>
+                <th scope="row" aria-label="{{ forloop.counter }}. {{ row.label }}">
+                  {{ forloop.counter }}. {{ row.title }}
+                </th>
                 {% for value in row.values %}
                   <td class="is-numeric {% if forloop.parentloop.counter0 == forloop.counter0 %}text-muted{% endif %}">
                     {{ value|ru_number:2 }}

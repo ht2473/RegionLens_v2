@@ -133,9 +133,15 @@
 
     {# Меню учётной записи; гостю — ссылка входа. #}
     {% if request.user.is_authenticated %}
+      <a class="icon-button app-header__cabinet no-print" href="{% url 'accounts:dashboard' %}"
+         aria-label="{% translate 'Личный кабинет' %}" title="{% translate 'Личный кабинет' %}"
+         {% if nav_in_cabinet %}aria-current="location"{% endif %}>
+        <svg aria-hidden="true"><use href="#icon-user"></use></svg>
+      </a>
       <div class="user-menu no-print">
         <button type="button" class="user-menu__trigger"
-                popovertarget="user-menu-panel" aria-haspopup="true">
+                popovertarget="user-menu-panel" aria-haspopup="true"
+                {% if nav_in_cabinet %}aria-current="location"{% endif %}>
           <svg aria-hidden="true" style="width: 15px; height: 15px">
             <use href="#icon-user"></use>
           </svg>

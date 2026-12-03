@@ -14,27 +14,33 @@
 
 {% block admin_content %}
 
-  <section class="admin-tiles">
-    <div class="admin-tile {% if statistics.open %}admin-tile--attention{% endif %}">
-      <span class="admin-tile__value">{{ statistics.open }}</span>
-      <span class="admin-tile__label">{% translate "Ждут ответа" %}</span>
+  <details class="fold" data-fold-narrow open>
+    <summary>
+      <svg class="fold__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      {% translate "Сводка по обращениям" %}
+    </summary>
+    <div class="admin-tiles">
+      <div class="admin-tile {% if statistics.open %}admin-tile--attention{% endif %}">
+        <span class="admin-tile__value">{{ statistics.open }}</span>
+        <span class="admin-tile__label">{% translate "Ждут ответа" %}</span>
+      </div>
+      <div class="admin-tile">
+        <span class="admin-tile__value">{{ statistics.answered }}</span>
+        <span class="admin-tile__label">{% translate "Отвечено" %}</span>
+      </div>
+      <div class="admin-tile">
+        <span class="admin-tile__value">
+          {% if statistics.avg_response_hours is not None %}{{ statistics.avg_response_hours|ru_number:1 }}{% else %}—{% endif %}
+        </span>
+        <span class="admin-tile__label">{% translate "Часов до ответа" %}</span>
+        <span class="admin-tile__hint">{% translate "в среднем" %}</span>
+      </div>
+      <div class="admin-tile">
+        <span class="admin-tile__value">{{ statistics.closed }}</span>
+        <span class="admin-tile__label">{% translate "Закрыто без ответа" %}</span>
+      </div>
     </div>
-    <div class="admin-tile">
-      <span class="admin-tile__value">{{ statistics.answered }}</span>
-      <span class="admin-tile__label">{% translate "Отвечено" %}</span>
-    </div>
-    <div class="admin-tile">
-      <span class="admin-tile__value">
-        {% if statistics.avg_response_hours is not None %}{{ statistics.avg_response_hours|ru_number:1 }}{% else %}—{% endif %}
-      </span>
-      <span class="admin-tile__label">{% translate "Часов до ответа" %}</span>
-      <span class="admin-tile__hint">{% translate "в среднем" %}</span>
-    </div>
-    <div class="admin-tile">
-      <span class="admin-tile__value">{{ statistics.closed }}</span>
-      <span class="admin-tile__label">{% translate "Закрыто без ответа" %}</span>
-    </div>
-  </section>
+  </details>
 
   <form class="admin-filters" data-autosubmit method="get" action="{% url 'dashboard:ticket-list' %}">
     <div class="admin-filters__field">

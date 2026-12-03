@@ -198,6 +198,7 @@ def export_account(user: User) -> dict[str, Any]:
         "tickets": [
             {
                 "number": ticket.pk,
+                "previous_number": ticket.previous_ticket_id,
                 "topic": ticket.topic,
                 "subject": ticket.subject,
                 "body": ticket.body,

@@ -17,8 +17,8 @@
     <h1 class="page-head__title">{% translate "Полный перечень рядов" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed with total=total_series|ru_number:0 ready=ready_series|ru_number:0 %}
-        {{ total }} рядов: сборник Росстата, ряды Банка России и ФНС. {{ ready }} из них пригодны
-        для сравнения регионов: покрывают не менее 80 % субъектов и не менее десяти лет.
+        {{ total }} рядов из сборника Росстата и выпусков внешних источников.
+        {{ ready }} из них пригодны для сравнения регионов.
       {% endblocktranslate %}
     </p>
     <div class="page-head__actions">

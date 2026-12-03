@@ -17,7 +17,8 @@
       {% include "surface/partials/_rail.html" %}
 
       <div class="workspace__content">
-        <div id="surface-main" class="canvas" data-announce="{% translate 'Холст обновлён' %}">
+        {% include "partials/_filter_error.html" %}
+        <div id="surface-main" class="canvas" data-filter-result data-announce="{% translate 'Холст обновлён' %}">
           {% include "surface/partials/_main.html" %}
         </div>
       </div>

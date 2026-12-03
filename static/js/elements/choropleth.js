@@ -16,8 +16,8 @@ import { token } from "../lib/tokens.js";
 
 /* --- Живая легенда: наведение приглушает остальные классы, щелчок оставляет выбранный -- */
 
-// Класс, оставленный щелчком, — вне элемента: он переживает замену карты.
-let locked = null;
+// На рабочей поверхности класс сохраняется при замене карты фрагментом.
+let surfaceClass = null;
 
 /* --- Сохранение чертежа: цвета из переменных оформления проставляются в копию ------- */
 
@@ -88,6 +88,10 @@ function serialize(source) {
     const href = target[at].getAttribute("href");
     if (target[at].tagName === "a" && href && href.charAt(0) === "/") {
       target[at].setAttribute("href", new URL(href, window.location.href).href);
+      if (target[at].getAttribute("role") === "button") {
+        target[at].removeAttribute("role");
+        target[at].removeAttribute("aria-pressed");
+      }
     }
   }
 
@@ -245,7 +249,7 @@ export function picture(root) {
   root.apply?.(null);
   const plan = drawing(root, map);
   root.classList.remove("is-exporting");
-  root.apply?.(locked);
+  root.apply?.(root.lockedClass ?? null);
   return svgToPng(plan.svg, plan.width, plan.height);
 }
 
@@ -258,7 +262,7 @@ function save(root, map, kind) {
   root.apply(null);
   const plan = drawing(root, map);
   root.classList.remove("is-exporting");
-  root.apply(locked);
+  root.apply(root.lockedClass);
   const composed = composeSvg(plan.svg, plan.width, plan.height, caption);
   if (kind === "svg") {
     downloadSvg(composed.svg, fileName(caption, "svg"));
@@ -270,14 +274,25 @@ function save(root, map, kind) {
 }
 
 class Choropleth extends HTMLElement {
+  selectionClass = null;
+
+  get lockedClass() {
+    return this.hasAttribute("data-map-keep-class") ? surfaceClass : this.selectionClass;
+  }
+
+  set lockedClass(value) {
+    if (this.hasAttribute("data-map-keep-class")) surfaceClass = value;
+    else this.selectionClass = value;
+  }
+
   connectedCallback() {
     if (!this.bound) {
       this.bound = true;
       this.bind();
     }
     this.onKeydown = (event) => {
-      if (event.key === "Escape" && locked !== null) {
-        locked = null;
+      if (event.key === "Escape" && this.lockedClass !== null) {
+        this.lockedClass = null;
         this.apply(null);
       }
     };
@@ -285,10 +300,10 @@ class Choropleth extends HTMLElement {
     this.addSaveControl();
 
     // Закреплённого класса может не быть в новой шкале.
-    if (locked !== null && !this.regions().some((region) => region.dataset.class === locked)) {
-      locked = null;
+    if (this.lockedClass !== null && !this.regions().some((region) => region.dataset.class === this.lockedClass)) {
+      this.lockedClass = null;
     }
-    this.apply(locked);
+    this.apply(this.lockedClass);
   }
 
   disconnectedCallback() {
@@ -312,13 +327,110 @@ class Choropleth extends HTMLElement {
     this.querySelectorAll("[data-legend-class]").forEach((control) => {
       const active = value !== null && control.dataset.legendClass === value;
       control.classList.toggle("is-active", active);
-      control.setAttribute("aria-pressed", control.dataset.legendClass === locked ? "true" : "false");
+      control.setAttribute("aria-pressed", String(control.dataset.legendClass === this.lockedClass));
     });
   }
 
   bind() {
+    const index = this.querySelector("[data-map-index]");
+    if (index) {
+      const buttons = [...index.querySelectorAll("[data-map-pick]")];
+      const list = index.querySelector(".map-regions__scroll");
+      const search = index.querySelector("[data-map-search]");
+      const details = index.querySelector("details");
+      const summary = details.querySelector("summary");
+      const result = index.querySelector("[role=status]");
+      const passport = index.querySelector("[data-map-passport]");
+      const clear = index.querySelector("[data-map-clear]");
+      const empty = index.querySelector("[data-map-empty]");
+      const linkSelector = "[data-geo-map] a[data-region], .tile-map a[data-territory]";
+      let selectedCode = null;
+      const normalize = (name) => name.toLocaleLowerCase().replaceAll("ё", "е").trim();
+      const names = buttons.map((button) => normalize(button.firstElementChild.textContent));
+      search.addEventListener("input", () => {
+        const query = normalize(search.value);
+        buttons.forEach((button, position) => {
+          button.parentElement.hidden = !names[position].includes(query);
+        });
+        list.hidden = !buttons.some((button) => !button.parentElement.hidden);
+        empty.hidden = !list.hidden;
+      });
+      const applySelection = (code) => {
+        selectedCode = code;
+        this.querySelectorAll("[data-territory]").forEach((shape) => {
+          const chosen = shape.dataset.territory === code;
+          shape.classList.toggle("is-inspected", chosen);
+          if (shape.matches('a[role="button"]')) {
+            shape.setAttribute("aria-pressed", String(chosen));
+          }
+        });
+      };
+      const clearSelection = () => {
+        applySelection(null);
+        result.textContent = "";
+        passport.hidden = true;
+        clear.hidden = true;
+      };
+      clear.addEventListener("click", () => {
+        summary.focus({ preventScroll: true });
+        clearSelection();
+      });
+      const pick = (button, centre, link) => {
+        const code = button.dataset.mapPick;
+        if (code === selectedCode) {
+          clearSelection();
+          return false;
+        }
+        applySelection(code);
+        const [name, value] = [...button.children].map((span) => span.textContent.trim());
+        result.textContent = [name, index.dataset.mapPeriod, value].filter(Boolean).join(" · ");
+        if (link) passport.href = link.getAttribute("href");
+        passport.hidden = !link;
+        clear.hidden = false;
+        this.dispatchEvent(new CustomEvent("map-region:pick", { detail: { code, centre } }));
+        return true;
+      };
+      for (const link of this.querySelectorAll(linkSelector)) {
+        link.setAttribute("role", "button");
+        link.setAttribute("aria-pressed", "false");
+        const nativeTitle = link.querySelector("title");
+        if (nativeTitle) {
+          link.setAttribute("aria-label", nativeTitle.textContent.trim());
+          nativeTitle.remove();
+        }
+      }
+      const selectShape = (event) => {
+        const shape = event.target.closest(`${linkSelector}, .geo-map__symbol`);
+        const code = shape?.dataset.territory;
+        const button = buttons.find((item) => item.dataset.mapPick === code);
+        if (button) {
+          const link = shape.matches("a") ? shape : this.querySelector(
+            `a[data-region][data-territory="${CSS.escape(code)}"]`
+          );
+          event.preventDefault();
+          pick(button, false, link);
+        }
+      };
+      this.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        selectShape(event);
+      });
+      this.addEventListener("keydown", (event) => {
+        if (event.key === " ") selectShape(event);
+      });
+      index.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-map-pick]");
+        if (!button) return;
+        const selector = `[data-territory="${CSS.escape(button.dataset.mapPick)}"]`;
+        details.open = false;
+        summary.focus({ preventScroll: true });
+        if (pick(button, true, this.querySelector(`a${selector}`))) {
+          this.querySelector(`.tile-map ${selector}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      });
+    }
     this.addEventListener("mouseover", (event) => {
-      if (locked !== null) {
+      if (this.lockedClass !== null) {
         return;
       }
       const control = event.target.closest("[data-legend-class]");
@@ -336,7 +448,7 @@ class Choropleth extends HTMLElement {
       const inside =
         event.target.closest("[data-legend-class]") ||
         event.target.closest("[data-geo-map] [data-region]");
-      if (inside && locked === null) {
+      if (inside && this.lockedClass === null) {
         this.apply(null);
       }
     });
@@ -347,18 +459,26 @@ class Choropleth extends HTMLElement {
         return;
       }
       const value = control.dataset.legendClass;
-      locked = locked === value ? null : value;
-      this.apply(locked);
+      this.lockedClass = this.lockedClass === value ? null : value;
+      this.apply(this.lockedClass);
     });
   }
 
-  /** Поставить кнопки сохранения картинкой PNG и SVG в угол карты. */
+  /** Поставить кнопки сохранения картинки вне карты. */
   addSaveControl() {
     const map = this.querySelector("[data-geo-map], svg.tile-map");
-    if (!map || !document.body.dataset.imageSave || map.parentNode.querySelector(".chart-save")) {
+    if (!map || !document.body.dataset.imageSave || this.querySelector(".chart-save")) {
       return;
     }
-    map.parentNode.appendChild(saveControls(saveLabels(), (kind) => save(this, map, kind), false));
+    const row = this.querySelector(":scope > [data-map-download], :scope > .chart-frame__header");
+    const controls = saveControls(saveLabels(), (kind) => save(this, map, kind), true);
+    if (row) {
+      row.hidden = false;
+      row.append(controls);
+    } else {
+      controls.classList.add("chart-save-group--below");
+      (map.closest("rl-map-viewer") || map.parentElement).after(controls);
+    }
   }
 }
 

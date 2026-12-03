@@ -1,33 +1,45 @@
 """
-Миниатюры сохранённого: плиточная картограмма, линии, столбики или точки — по виду.
+Миниатюры сохранённого: карта, линии, столбики или точки — по виду.
 
-Миниатюра узнаётся глазом, а не читается: несколько путей SVG без подписей, по одному
-на класс. Значения — из тех же выборок склада, что у страниц (кэш до пересборки);
-без склада, без ряда и у инструментов анализа — значок вида.
+Значения и классы — из тех же выборок, что у страниц. Карты используют компактную
+схему регионов, графики — SVG без подписей. Если вида или данных нет, используется значок.
 """
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import duckdb
 from django.core.cache import cache
+from django.http import Http404, HttpRequest, QueryDict
 
+from apps.catalog.indicator import describe_series
+from apps.catalog.selectors import resolve_year
+from apps.compare.panel import BASIS_INDEX, SPAN_COMPARABLE
+from apps.maps.cartogram import SYMBOL_RADIUS, symbol_radius
+from apps.maps.panel import MARKS_AUTO, MARKS_SYMBOLS, build_values, resolve_marks, resolve_mode
+from apps.rankings.panel import first_at_smallest
+from apps.surface.state import SurfaceState, resolve_state
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import (
     COUNTRY_CODE,
-    available_years,
+    ranked_years,
+    ranking_table,
     series_values,
-    series_values_by_territory,
 )
+
+if TYPE_CHECKING:
+    from apps.userdata.models import Study
 
 # Плитка картограммы: шаг сетки и сторона квадрата в единицах чертежа.
 TILE_STEP = 10
 TILE_SIZE = 9
-# Классы картограммы — квинтили склада.
-CLASSES = 5
+# Наибольший круг занимает одну клетку, малый должен быть различим на миниатюре.
+THUMB_SYMBOL_RADIUS = TILE_SIZE / 2
+THUMB_MIN_SYMBOL_RADIUS = 0.75
 # Поле линий, столбиков и точек: пропорции окна миниатюры в плитке.
 WIDTH = 200
 HEIGHT = 64
@@ -42,7 +54,7 @@ TILES_CACHE_KEY = "workspace:thumb-tiles"
 TILES_CACHE_SECONDS = 3600
 
 # Чего нет в складе или в файле набора — миниатюра становится значком.
-_UNAVAILABLE = (WarehouseNotBuiltError, duckdb.Error, LookupError, ValueError)
+_UNAVAILABLE = (WarehouseNotBuiltError, duckdb.Error, Http404, LookupError, ValueError)
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +66,9 @@ class Thumb:
     width: int = WIDTH
     height: int = HEIGHT
     paths: tuple[tuple[str, str], ...] = ()
+    period: tuple[int, int] | None = None
+    bands: tuple[tuple[str, str], ...] = ()
+    circles: tuple[tuple[float, float, float, bool], ...] = ()
 
 
 def icon_thumb(icon: str) -> Thumb:
@@ -91,41 +106,63 @@ def _grid_size(tiles: dict[str, tuple[int, int]]) -> tuple[int, int]:
     return columns * TILE_STEP, rows * TILE_STEP
 
 
-def _latest_year(key: str, year: Any) -> int | None:
-    """Год вида или последний год ряда со значениями по субъектам."""
-    try:
-        return int(year)
-    except TypeError, ValueError:
-        years = available_years(key)
-        return years[-1] if years else None
-
-
-def map_thumb(key: str, year: Any = None, chosen: Iterable[str] = ()) -> Thumb | None:
-    """Плиточная картограмма ряда за год: пять классов, без данных и выбранные регионы."""
+def map_thumb(request: HttpRequest, state: SurfaceState) -> Thumb | None:
+    """Миниатюра карты с теми же значениями, классами и способом изображения."""
     tiles = _tiles()
-    found_year = _latest_year(key, year)
-    if not tiles or found_year is None:
+    if not tiles or state.series is None or state.year is None:
         return None
-    rows = series_values_by_territory(key, found_year)
-    steps: dict[str, int] = {}
-    for row in rows:
-        if row["value"] is not None and row.get("quintile"):
-            steps[row["territory_code"]] = min(int(row["quintile"]), CLASSES)
-    if not steps:
+    context = build_values(request, state, include_scale_options=False)
+    rows = context["rows"]
+    valued = [row for row in rows if row["mapped"] is not None and row["code"] in tiles]
+    if not valued:
         return None
-    paths = [
-        (
-            f"step-{step}",
-            _squares(cell for code, cell in tiles.items() if steps.get(code) == step),
-        )
-        for step in range(1, CLASSES + 1)
-    ]
-    paths.append(("none", _squares(cell for code, cell in tiles.items() if code not in steps)))
-    marked = [tiles[code] for code in chosen if code in tiles]
-    if marked:
-        paths.append(("chosen", _squares(marked)))
+    style, _possible = resolve_marks(
+        rows,
+        resolve_mode(request.GET.get("mode")),
+        context["compare_year"],
+        request.GET.get("marks") or MARKS_AUTO,
+        absolute=describe_series(state.series).absolute,
+    )
     width, height = _grid_size(tiles)
-    return Thumb(kind="map", width=width, height=height, paths=_present(paths))
+    if style == MARKS_SYMBOLS:
+        highest = max(row["mapped"] for row in rows if row["mapped"] is not None)
+        circles = []
+        for row in valued:
+            if row["mapped"] <= 0:
+                continue
+            x, y = tiles[row["code"]]
+            radius = max(
+                THUMB_MIN_SYMBOL_RADIUS,
+                symbol_radius(row["mapped"], highest) * THUMB_SYMBOL_RADIUS / SYMBOL_RADIUS,
+            )
+            circles.append(
+                (
+                    x * TILE_STEP + TILE_SIZE / 2,
+                    y * TILE_STEP + TILE_SIZE / 2,
+                    round(radius, 2),
+                    row["selected"],
+                )
+            )
+        if not circles:
+            return None
+        return Thumb(
+            kind="symbols",
+            width=width,
+            height=height,
+            paths=(("land", _squares(tiles.values())),),
+            circles=tuple(circles),
+        )
+    cells_by_colour = defaultdict(list)
+    for row in valued:
+        if row["colour"]:
+            cells_by_colour[row["colour"]].append(tiles[row["code"]])
+    filled = {cell for cells in cells_by_colour.values() for cell in cells}
+    paths = [
+        ("none", _squares(cell for cell in tiles.values() if cell not in filled)),
+        ("chosen", _squares(tiles[code] for code in state.codes if code in tiles)),
+    ]
+    bands = tuple((colour, _squares(cells)) for colour, cells in cells_by_colour.items())
+    return Thumb(kind="map", width=width, height=height, paths=_present(paths), bands=bands)
 
 
 def region_thumb(code: str) -> Thumb | None:
@@ -156,11 +193,14 @@ def lines_thumb(key: str, chosen: Iterable[str] = ()) -> Thumb | None:
 
     def path(points: dict[int, float]) -> str:
         parts = []
-        for index, year in enumerate(sorted(points)):
+        previous = None
+        for year in sorted(points):
             x = PAD + (year - years[0]) / span_x * (WIDTH - 2 * PAD)
             y = HEIGHT - PAD - (points[year] - low) / span_y * (HEIGHT - 2 * PAD)
-            parts.append(f"{'M' if index == 0 else 'L'}{x:.1f} {y:.1f}")
-        return "".join(parts)
+            command = "L" if previous == year - 1 else "M"
+            parts.append(f"{command}{x:.1f} {y:.1f}")
+            previous = year
+        return "".join(parts) if any(part.startswith("L") for part in parts) else ""
 
     paths = []
     if COUNTRY_CODE in lines:
@@ -168,59 +208,68 @@ def lines_thumb(key: str, chosen: Iterable[str] = ()) -> Thumb | None:
     paths.extend(
         (f"line-{index}", path(lines[code])) for index, code in enumerate(codes, 1) if code in lines
     )
-    return Thumb(kind="lines", paths=_present(paths))
-
-
-def bars_thumb(key: str, year: Any = None, chosen: Iterable[str] = ()) -> Thumb | None:
-    """Регионы по убыванию столбиками; выбранные — цветом."""
-    found_year = _latest_year(key, year)
-    if found_year is None:
+    present = _present(paths)
+    if not present:
         return None
-    rows = sorted(
-        (row for row in series_values_by_territory(key, found_year) if row["value"] is not None),
-        key=lambda row: -row["value"],
-    )
+    return Thumb(kind="lines", paths=present, period=(years[0], years[-1]))
+
+
+def bars_thumb(request: HttpRequest, state: SurfaceState) -> Thumb | None:
+    """Столбики в порядке рейтинга за его фактический год, в выбранном округе."""
+    if state.series is None or state.year is None:
+        return None
+    key = state.series.key
+    year = resolve_year(str(state.year), ranked_years(key))
+    if year is None:
+        return None
+    district = request.GET.get("district")
+    ascending = first_at_smallest(state.series, request.GET.get("order"))
+    rows = [
+        row
+        for row in ranking_table(key, year, ascending=ascending)
+        if not district or row["district_code"] == district
+    ]
     if not rows:
         return None
-    marked = set(chosen)
+    marked = set(state.codes)
     low = min(0.0, *(row["value"] for row in rows))
-    high = max(row["value"] for row in rows)
+    high = max(0.0, *(row["value"] for row in rows))
     span = (high - low) or 1
+    baseline = HEIGHT - PAD + low / span * (HEIGHT - 2 * PAD)
     step = (WIDTH - 2 * PAD) / len(rows)
     others: list[str] = []
     picked: list[str] = []
     for index, row in enumerate(rows):
         x = PAD + index * step + step / 2
         top = HEIGHT - PAD - (row["value"] - low) / span * (HEIGHT - 2 * PAD)
-        bar = f"M{x:.1f} {HEIGHT - PAD}V{top:.1f}"
+        bar = f"M{x:.1f} {baseline:.1f}V{top:.1f}"
         (picked if row["territory_code"] in marked else others).append(bar)
     return Thumb(
         kind="bars", paths=_present([("bar", "".join(others)), ("chosen", "".join(picked))])
     )
 
 
-def dots_thumb(key: str, year: Any = None, chosen: Iterable[str] = ()) -> Thumb | None:
+def dots_thumb(request: HttpRequest, state: SurfaceState) -> Thumb | None:
     """Распределение точками: регион — точка в столбце своего значения."""
-    found_year = _latest_year(key, year)
-    if found_year is None:
+    if state.year is None:
         return None
-    rows = [row for row in series_values_by_territory(key, found_year) if row["value"] is not None]
-    if not rows:
+    context = build_values(request, state, include_scale_options=False)
+    rows = [row for row in context["rows"] if row["mapped"] is not None]
+    if len(rows) < 2:  # noqa: PLR2004 — разброса по одной точке нет
         return None
-    low = min(row["value"] for row in rows)
-    high = max(row["value"] for row in rows)
+    low = min(row["mapped"] for row in rows)
+    high = max(row["mapped"] for row in rows)
     span = (high - low) or 1
-    marked = set(chosen)
     heights = [0] * DOT_BINS
     others: list[str] = []
     picked: list[str] = []
-    for row in sorted(rows, key=lambda row: row["value"]):
-        column = min(int((row["value"] - low) / span * DOT_BINS), DOT_BINS - 1)
+    for row in sorted(rows, key=lambda row: row["mapped"]):
+        column = min(int((row["mapped"] - low) / span * DOT_BINS), DOT_BINS - 1)
         x = PAD + column * (WIDTH - 2 * PAD) / DOT_BINS
         y = HEIGHT - PAD - (heights[column] + 1) * (DOT + 1)
         heights[column] += 1
         dot = f"M{x:.1f} {max(y, 0):.1f}h{DOT}v{DOT}h-{DOT}z"
-        (picked if row["territory_code"] in marked else others).append(dot)
+        (picked if row["selected"] else others).append(dot)
     return Thumb(
         kind="dots", paths=_present([("dot", "".join(others)), ("chosen", "".join(picked))])
     )
@@ -231,9 +280,6 @@ def _present(paths: list[tuple[str, str]]) -> tuple[tuple[str, str], ...]:
     return tuple((name, d) for name, d in paths if d)
 
 
-# Чертёж по коду страницы вида; остальные страницы — значком. Страницы поверхности без ряда
-# в адресе открываются рядом по умолчанию — им и рисуются.
-_SURFACE = ("map", "rankings", "distribution", "compare")
 _BY_TARGET = {
     "map": map_thumb,
     "rankings": bars_thumb,
@@ -241,22 +287,23 @@ _BY_TARGET = {
 }
 
 
-def view_thumb(target: str, parameters: dict[str, Any] | None, icon: str) -> Thumb:
+def view_thumb(target: str, parameters: QueryDict, icon: str) -> Thumb:
     """Миниатюра сохранённого вида: по странице и её ряду, иначе значок."""
-    from apps.catalog.selectors import default_series_key
-
-    values = parameters or {}
-    listed = values.get("series")
-    key = (listed[0] if isinstance(listed, list) and listed else listed) or ""
-    if not key and target in _SURFACE:
-        key = default_series_key() or ""
-    chosen = values.get("territory") or []
-    chosen = chosen if isinstance(chosen, list) else [chosen]
+    if target not in _BY_TARGET and target != "compare":
+        return icon_thumb(icon)
+    request = HttpRequest()
+    setattr(request, "GET", parameters)  # noqa: B010 — тип запроса объявляет GET неизменяемым
     try:
-        if key and target == "compare":
-            found = lines_thumb(str(key), chosen)
-        elif key and target in _BY_TARGET:
-            found = _BY_TARGET[target](str(key), values.get("year"), chosen)
+        state = resolve_state(request)
+        if target != "compare":
+            found = _BY_TARGET[target](request, state)
+        elif (
+            state.series is not None
+            and parameters.get("basis") != BASIS_INDEX
+            and parameters.get("span") != SPAN_COMPARABLE
+            and not (parameters.get("from") or parameters.get("to"))
+        ):
+            found = lines_thumb(state.series.key, parameters.getlist("territory"))
         else:
             found = None
     except _UNAVAILABLE:
@@ -264,10 +311,31 @@ def view_thumb(target: str, parameters: dict[str, Any] | None, icon: str) -> Thu
     return found or icon_thumb(icon)
 
 
-def series_thumb(key: str, icon: str = "map") -> Thumb:
-    """Миниатюра ряда — картограмма последнего года (показатель, ряд своей таблицы)."""
+def study_thumb(study: Study, blocks: list[dict[str, Any]]) -> Thumb:
+    """Миниатюра первой содержательной карточки с её годом и отмеченными регионами."""
+    from apps.userdata import answers
+    from apps.userdata.studies import ANSWER, VIEW, card_common
+    from apps.userdata.study_cards import card_query
+
+    from .constants import QUERY_TARGETS_BY_CODE
+
+    for block in blocks:
+        if block["kind"] == VIEW:
+            year, territories = card_common(block, study.year, list(study.territories or []))
+            query = card_query(block["parameters"], year=year, territories=territories)
+            target = block["target"]
+            info = QUERY_TARGETS_BY_CODE.get(target)
+            return view_thumb(target, query, info.icon if info else "multiples")
+        if block["kind"] == ANSWER:
+            icon = answers.ICONS.get(block["question"], "multiples")
+            return icon_thumb(icon)
+    return icon_thumb("multiples")
+
+
+def series_thumb(key: str, icon: str = "activity") -> Thumb:
+    """Миниатюра ряда — его динамика по России, если она доступна."""
     try:
-        found = map_thumb(key) if key else None
+        found = lines_thumb(key) if key else None
     except _UNAVAILABLE:
         found = None
     return found or icon_thumb(icon)

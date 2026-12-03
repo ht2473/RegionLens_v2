@@ -9,6 +9,10 @@
              data-label-play="{% translate 'Показать по годам' %}"
              data-label-pause="{% translate 'Пауза' %}"
              data-label-missing="{% translate 'нет данных за этот год' %}">
+  <div class="live-map__search">
+    {% include "search/_field.html" with examples=search_examples %}
+  </div>
+
   <header class="page-head live-map__head">
     <p class="kicker">
       {% blocktranslate trimmed with count=live.frame.classes|length first=live.first_year last=live.last_year %}
@@ -30,14 +34,9 @@
     </p>
   </header>
 
-  {# Поле первого экрана — общий поиск: регион, показатель или вопрос. #}
-  <div class="live-map__search">
-    {% include "search/_field.html" with examples=search_examples %}
-  </div>
-
   <div class="live-map__choices">
-    <p class="live-map__label" id="live-map-choices">{% translate "Показать на карте" %}</p>
-    <ul class="choice-list" aria-labelledby="live-map-choices">
+    <p class="live-map__label live-map__choices-label" id="live-map-choices">{% translate "Показать на карте" %}</p>
+    <ul class="choice-list live-map__choice-links" aria-labelledby="live-map-choices">
       {% for choice in live_choices %}
         <li>
           <a class="choice-chip" href="?series={{ choice.series.key }}"
@@ -47,6 +46,27 @@
         </li>
       {% endfor %}
     </ul>
+    <form class="live-map__pick" method="get" action="{% url 'core:home' %}" data-autosubmit
+          hx-get="{% url 'core:home' %}" hx-target="#{{ live_map_id }}" hx-sync="#{{ live_map_id }}:replace"
+          hx-swap="outerHTML" hx-push-url="true">
+      <div class="field">
+        <label class="field__label" for="home-map-series">{% translate "Показатель на карте" %}</label>
+        <select class="select" name="series" id="home-map-series">
+          {% for choice in live_choices %}
+            <option value="{{ choice.series.key }}"{% if choice.active %} selected{% endif %}>{{ choice.series.short_title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="home-map-year">{% translate "Год" %}</label>
+        <select class="select numeric" name="year" id="home-map-year" data-live="year-select">
+          {% for item in live.years %}
+            <option value="{{ item|year }}"{% if item == live.year %} selected{% endif %}>{{ item|year }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button button--secondary" type="submit" data-autosubmit-button>{% translate "Применить" %}</button>
+    </form>
   </div>
 
   {% include "core/partials/_live_card.html" %}

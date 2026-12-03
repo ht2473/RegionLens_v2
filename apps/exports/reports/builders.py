@@ -11,10 +11,12 @@ from typing import Any
 
 from django.conf import settings
 from django.utils import timezone, translation
+from django.utils.translation import gettext
 
 from apps.catalog.constants import ValueFlag
 from apps.catalog.indicator import describe_series
 from apps.catalog.models import Series, Territory
+from apps.catalog.monthly import monthly_spec
 from apps.catalog.passport import Position, build_passport
 from apps.catalog.provenance import origin_of_year, release_phrase, source_title
 from apps.catalog.status import series_status
@@ -33,6 +35,7 @@ from apps.warehouse.queries import (
     territory_coverage,
     territory_profile,
 )
+from apps.warehouse.queries.monthly import month_observations
 from apps.warehouse.queries.sources import source_years
 from apps.warehouse.routing import is_user_key
 
@@ -56,6 +59,7 @@ def build_report(kind: str, parameters: dict[str, Any], *, max_rows: int) -> Rep
     """Собрать отчёт указанного вида по его параметрам."""
     builders = {
         ReportKind.SERIES: build_series_report,
+        ReportKind.MONTHLY: build_monthly_report,
         ReportKind.TERRITORY: build_territory_report,
         ReportKind.RANKING: build_ranking_report,
     }
@@ -68,6 +72,42 @@ def build_report(kind: str, parameters: dict[str, Any], *, max_rows: int) -> Rep
 # ---------------------------------------------------------------------------------------
 # Отчёт по ряду наблюдений
 # ---------------------------------------------------------------------------------------
+
+
+def build_monthly_report(parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
+    """Собрать таблицу «субъекты × месяцы» с исходной точностью значений."""
+    key = str(parameters.get("series", ""))
+    spec = monthly_spec(key)
+    if spec is None:
+        raise ReportParameterError(gettext("У ряда нет помесячных данных"))
+    observations, _ = month_observations(key, kind=spec.chart_kind, limit=None)
+    if not observations:
+        raise ReportParameterError(gettext("У ряда нет помесячных данных"))
+
+    periods = sorted({f"{row['year']:04d}-{row['month']:02d}" for row in observations})
+    panel: dict[str, dict[str, Any]] = defaultdict(dict)
+    for row in observations:
+        period = f"{row['year']:04d}-{row['month']:02d}"
+        panel[row["territory_code"]][period] = row["value"]
+    language = "en" if translation.get_language() == "en" else "ru"
+    columns = [Column("territory", gettext("Субъект Российской Федерации"), COLUMN_TEXT, width=42)]
+    columns.extend(
+        Column(period, period, COLUMN_NUMBER, width=14, decimals=spec.precision)
+        for period in periods
+    )
+    rows = [
+        {"territory": region[f"name_{language}"], **panel.get(region["territory_code"], {})}
+        for region in region_directory()[:max_rows]
+    ]
+    return ReportDocument(
+        title=spec.title,
+        subtitle=gettext("Значения по субъектам и месяцам"),
+        meta=[
+            (gettext("Единица измерения"), spec.chart_unit),
+            (gettext("Источник"), source_title(observations[0]["source_code"])),
+        ],
+        sections=[Section(tables=[Table(columns=columns, rows=rows)])],
+    )
 
 
 def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:

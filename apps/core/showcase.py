@@ -346,6 +346,10 @@ def live_map(
         "last_year": years[-1],
         "frame": frame,
         "geo_map": geo_map,
+        "region_choices": sorted(
+            ((row["code"], row["name"]) for row in rows),
+            key=lambda item: item[1].casefold().replace("ё", "е"),
+        ),
         "ends": scale_ends(item),
         "breaks": frames["breaks"],
         "break_years": ", ".join(str(mark["year"]) for mark in frames["breaks"]),

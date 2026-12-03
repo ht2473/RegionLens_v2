@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from playwright.sync_api import Browser, BrowserContext, BrowserType, Error, Playwright
 
 # Playwright работает в потоке с циклом событий, где Django запрещает обращения к базе;
 # обращения здесь последовательны. Разрешение — до импорта моделей.
@@ -20,34 +21,31 @@ os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "1")
 ARTIFACTS_DIR = Path(__file__).resolve().parents[2] / "data" / "tmp" / "e2e"
 
 
-def browser_available(name: str) -> bool:
+@pytest.fixture(scope="session")
+def selected_browser_available(browser_type: BrowserType) -> bool:
     """Проверить, установлен ли исполняемый файл браузера."""
     try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:  # pragma: no cover - зависит от состава окружения
-        return False
-
-    try:
-        with sync_playwright() as driver:
-            engine = getattr(driver, name)
-            handle = engine.launch()
-            handle.close()
-    except Exception:  # pragma: no cover - браузер не установлен
+        handle = browser_type.launch()
+        handle.close()
+    except Error:  # pragma: no cover - браузер не установлен
         return False
     return True
 
 
-@pytest.fixture(scope="session")
-def chromium_available() -> bool:
-    """Признак доступности браузера: вычисляется один раз на прогон."""
-    return browser_available("chromium")
-
-
 @pytest.fixture(autouse=True)
-def skip_without_browser(chromium_available: bool) -> None:
+def skip_without_browser(selected_browser_available: bool) -> None:
     """Пропустить сквозные проверки, если браузеры не установлены."""
-    if not chromium_available:
+    if not selected_browser_available:
         pytest.skip("Браузеры Playwright не установлены: uv run playwright install")
+
+
+@pytest.fixture
+def phone_context(browser: Browser, playwright: Playwright) -> Iterator[BrowserContext]:
+    """Сенсорный профиль 390 пикселей для обоих движков."""
+    preset = "iPhone 13" if browser.browser_type.name == "webkit" else "Pixel 7"
+    options = {**playwright.devices[preset], "viewport": {"width": 390, "height": 844}}
+    with browser.new_context(**options) as context:
+        yield context
 
 
 @pytest.fixture

@@ -2,11 +2,11 @@
    поведения ui/ и пользовательские элементы elements/ загружаются, когда их признак
    появляется в документе. */
 
-import * as announce from "./lib/announce.js";
 import * as highlight from "./lib/highlight.js";
 import * as theme from "./lib/theme.js";
 import * as toasts from "./lib/toasts.js";
 import * as dialogs from "./ui/dialogs.js";
+import * as filterRequests from "./ui/filter-requests.js";
 import * as fold from "./ui/fold.js";
 import * as palette from "./ui/palette.js";
 import * as popovers from "./ui/popovers.js";
@@ -17,7 +17,9 @@ const ELEMENTS = {
   "rl-chart": () => import("./elements/chart.js"),
   "rl-choropleth": () => import("./elements/choropleth.js"),
   "rl-combobox": () => import("./elements/combobox.js"),
+  "rl-coverage": () => import("./elements/coverage.js"),
   "rl-live-map": () => import("./elements/live-map.js"),
+  "rl-map-viewer": () => import("./elements/map-viewer.js"),
   "rl-time-slider": () => import("./elements/time-slider.js"),
 };
 
@@ -35,6 +37,7 @@ function defineElements() {
 
 const BEHAVIOURS = {
   calc: ["[data-calc-form], #calc-dialog", () => import("./ui/calc.js")],
+  correlation: ["[data-pair-axis]", () => import("./ui/correlation.js")],
   clipboard: ["[data-copy], [data-select-all]", () => import("./ui/clipboard.js")],
   forms: [
     "[data-count-of], [data-filter-input], [data-summary-of], form[data-autosubmit]",
@@ -48,13 +51,15 @@ const BEHAVIOURS = {
   more: ["[data-more-toggle]", () => import("./ui/more.js")],
   print: ["[data-print]", () => import("./ui/print.js")],
   report: ["form[data-report]", () => import("./ui/report.js")],
+  revisionTrace: ["[data-revision-toggle]", () => import("./ui/revision-trace.js")],
   scroll: [
-    ".data-table-wrapper, .admin-table-wrapper, .edition-list, .admin-log, .code-block",
+    "#breadcrumbs, .data-table-wrapper, .admin-table-wrapper, .edition-list, .admin-log, .code-block, .methodology__formula-content",
     () => import("./ui/scroll.js"),
   ],
   sheet: ["[data-rail-open]", () => import("./ui/sheet.js")],
   study: ["[data-study]", () => import("./ui/study.js")],
   toc: ["[data-toc]", () => import("./ui/toc.js")],
+  yearTable: ["[data-year-table]", () => import("./ui/year-table.js")],
   upload: [
     "form[data-upload-form], textarea.textarea--table, [data-error-summary]",
     () => import("./ui/upload.js"),
@@ -99,20 +104,64 @@ dialogs.init();
 palette.init();
 popovers.init();
 fold.init();
+filterRequests.init();
 loadBehaviours();
 defineElements();
 
-// Пересчитываемая область — aria-busy.
+const surfaceTabRequests = new WeakSet();
+const surfaceYearAnchors = new WeakMap();
+const yearAnchorSelectors = [
+  "[data-timeline-period-controls]",
+  "[data-year-table] .year-table-tools",
+  "rl-chart[data-shared-year]",
+];
+
+// Оси меняются местами до того, как HTMX прочитает форму.
+document.addEventListener("change", (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLSelectElement) || !field.hasAttribute("data-pair-axis")) {
+    return;
+  }
+  const other = document.getElementById(field.dataset.pairAxis);
+  if (other?.value === field.value) {
+    other.value = Array.from(field.options).find((option) => option.defaultSelected).value;
+  }
+}, true);
+
+function restoreSurfaceYear(target, xhr) {
+  const anchor = surfaceYearAnchors.get(xhr);
+  if (!anchor || target?.id !== "surface-main") return;
+  const control = target.querySelector(anchor.selector);
+  if (control?.getClientRects().length) {
+    window.scrollBy({ top: control.getBoundingClientRect().top - anchor.top, behavior: "instant" });
+  }
+}
 document.body.addEventListener("htmx:beforeRequest", (event) => {
-  const canvas = event.detail.target;
-  if (canvas && canvas.classList && canvas.classList.contains("canvas")) {
+  const { elt, target: canvas, xhr } = event.detail;
+  if (elt?.hasAttribute("data-surface-tab")) {
+    surfaceTabRequests.add(xhr);
+  }
+  if (canvas?.matches(".canvas:not([data-filter-result])")) {
     canvas.setAttribute("aria-busy", "true");
+  }
+});
+
+document.body.addEventListener("htmx:afterSettle", (event) => {
+  const { xhr } = event.detail;
+  const target = event.target;
+  if (target?.id === "surface-main") {
+    restoreSurfaceYear(target, xhr);
+    surfaceYearAnchors.delete(xhr);
+  }
+  if (target?.id === "surface" && surfaceTabRequests.delete(xhr)) {
+    target.querySelector("[data-surface-tab][aria-current=page]")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 });
 
 document.body.addEventListener("htmx:afterRequest", (event) => {
   const canvas = event.detail.target;
-  if (canvas && canvas.removeAttribute) {
+  if (canvas?.matches(".canvas:not([data-filter-result])")) {
     canvas.removeAttribute("aria-busy");
   }
 });
@@ -120,12 +169,27 @@ document.body.addEventListener("htmx:afterRequest", (event) => {
 // Раскрытые панели с data-keep-open остаются раскрытыми после замены фрагмента:
 // «Настроить вид» не закрывается от каждой смены параметра.
 let keptOpen = [];
-document.body.addEventListener("htmx:beforeSwap", () => {
+document.body.addEventListener("htmx:beforeSwap", (event) => {
   keptOpen = [...document.querySelectorAll("details[data-keep-open][open][id]")].map((node) => node.id);
+  const { target, xhr, requestConfig } = event.detail;
+  if (target?.id !== "surface-main" || requestConfig?.triggeringEvent?.target?.id !== "surface-year") {
+    return;
+  }
+  const stickyBottom = document.getElementById("breadcrumbs")?.getBoundingClientRect().bottom ?? 0;
+  for (const selector of yearAnchorSelectors) {
+    const control = target.querySelector(selector);
+    const rect = control?.getBoundingClientRect();
+    if (rect?.height && rect.bottom > stickyBottom && rect.top < window.innerHeight) {
+      surfaceYearAnchors.set(xhr, { selector, top: rect.top });
+      break;
+    }
+  }
 });
 
 // Пришедший фрагмент: элементы, поведения, формы, счётчики и состояние листа рейля.
 document.body.addEventListener("htmx:afterSwap", (event) => {
+  const { target, xhr } = event.detail;
+  if (surfaceYearAnchors.has(xhr)) queueMicrotask(() => restoreSurfaceYear(target, xhr));
   keptOpen.forEach((id) => {
     const node = document.getElementById(id);
     if (node instanceof HTMLDetailsElement) {
@@ -144,7 +208,8 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
   refresh("more", (more) => more.enhance(event.target));
   refresh("scroll", (scroll) => scroll.enhance(event.target));
   refresh("sheet", (sheet) => sheet.reflect());
+  refresh("yearTable", (table) => table.enhance(event.target));
   loadBehaviours();
   fold.enhance(event.target);
-  announce.fromSwap(event.target);
+  toasts.fromSwap(event.target);
 });

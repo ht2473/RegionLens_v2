@@ -28,6 +28,7 @@
 </div>
 {% with option_id=card.prefix|add:"-waterfall" %}
   <rl-chart data-report-image class="chart study-card__chart" style="height: {{ card.chart_height }}px" data-options="{{ option_id }}"
+            data-chart-layout="waterfall"
             data-image-title="{{ card.title }}" data-image-subtitle="{{ card.since|year }}–{{ card.year|year }}"
             data-image-source="{{ card.source }}"></rl-chart>
   {{ card.chart|json_script:option_id }}

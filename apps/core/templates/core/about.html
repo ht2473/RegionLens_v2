@@ -74,10 +74,15 @@
             {% translate "Проверяйте отметки разрывов: если методика наблюдения менялась, сравнение во времени требует оговорки." %}
           </li>
           <li>
-            {% blocktranslate trimmed %}
-              Сочетание клавиш <kbd>Ctrl</kbd>+<kbd>K</kbd> открывает быстрый переход
-              к показателю, региону или разделу.
-            {% endblocktranslate %}
+            <span class="keyboard-hint">
+              {% blocktranslate trimmed %}
+                Сочетание клавиш <kbd>Ctrl</kbd>+<kbd>K</kbd> открывает быстрый переход
+                к показателю, региону или разделу.
+              {% endblocktranslate %}
+            </span>
+            <span class="keyboard-hint-alternative">
+              {% translate "Через поиск можно перейти к показателю, региону или разделу." %}
+            </span>
           </li>
         </ol>
       </section>
@@ -120,7 +125,7 @@
 
       <section class="about__section" aria-labelledby="about-source">
         <h2 class="about__title" id="about-source">{% translate "Источники данных" %}</h2>
-        <p class="about__cite">{% translate "Данные — Росстат, Банк России, ФНС России." %}</p>
+        <p class="about__cite">{% translate "Данные — Росстат, Банк России, ФНС и Минфин России." %}</p>
         <p class="about__links">
           <a href="{% url 'catalog:sources' %}">{% translate "Источники данных" %}</a>
           <a href="{% url 'catalog:dataset' %}">{% translate "О наборе данных: охват, полнота, проверки" %}</a>

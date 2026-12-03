@@ -64,6 +64,7 @@ def profile(dataset: Dataset, version: DatasetVersion, wanted: str = "") -> dict
     columns: list[dict[str, Any]] = []
     districts: list[dict[str, Any]] = []
     counts = {PRESENT: 0, HIDDEN: 0, ABSENT: 0}
+    by_year = [{PRESENT: 0, HIDDEN: 0, ABSENT: 0} for _ in years]
     left = LEFT
     for region in region_rows():
         if not districts or districts[-1]["code"] != region["district_code"]:
@@ -83,6 +84,7 @@ def profile(dataset: Dataset, version: DatasetVersion, wanted: str = "") -> dict
         for row, year in enumerate(years):
             state = _state(points.get(year))
             counts[state] += 1
+            by_year[row][state] += 1
             cells.append({"y": row * STEP, "state": state})
         columns.append({"name": region["name"], "x": left, "cells": cells})
         districts[-1]["end"] = left + CELL
@@ -111,6 +113,15 @@ def profile(dataset: Dataset, version: DatasetVersion, wanted: str = "") -> dict
         "shown_height": round((height + BOTTOM) * SCALE),
         "cell": CELL,
         "counts": counts,
+        "coverage": {
+            "years": [
+                {"year": year, "counts": count} for year, count in zip(years, by_year, strict=True)
+            ],
+            "regions": [
+                {"name": column["name"], "states": [cell["state"] for cell in column["cells"]]}
+                for column in columns
+            ],
+        },
         "share": round(100 * counts[PRESENT] / total) if total else 0,
         "first_year": years[0],
         "last_year": years[-1],

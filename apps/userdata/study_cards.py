@@ -168,7 +168,11 @@ def _canvas(
 
 
 def settings_of(
-    block: dict[str, Any], card: dict[str, Any], *, common_year: int | None
+    block: dict[str, Any],
+    card: dict[str, Any],
+    *,
+    common_year: int | None,
+    common_territories: list[str],
 ) -> dict[str, Any]:
     """
     Настройки карточки для её «Вида»: что уместно виду и что выбрано сейчас. Годы — ряда
@@ -206,6 +210,11 @@ def settings_of(
         # Карточку не меняет ни одна настройка — кнопки «Настроить» у неё нет.
         return {}
     classes = str(parameters.get("classes", DEFAULT_CLASSES))
+    marks = parameters.get("marks", "auto") if target == "map" else ""
+    symbols_possible = bool(card.get("symbols_possible"))
+    if marks == MARKS_SYMBOLS and not symbols_possible:
+        marks = card.get("marks", "fill")
+    subject = card.get("subject")
     return {
         "views": (
             [(code, QUERY_TARGETS_BY_CODE[code].title) for code in CANVAS_TARGETS]
@@ -219,7 +228,10 @@ def settings_of(
         "territories": block.get("territories") or [],
         "territory_groups": grouped_territories(),
         "max_compare": MAX_COMPARE,
-        "marks": parameters.get("marks", "auto") if target == "map" else "",
+        "marks": marks,
+        "symbols_possible": symbols_possible,
+        "auto_symbols": symbols_possible and bool(subject and subject.item.absolute),
+        "common_regions": bool(common_territories),
         "scale": target in {"map", "distribution"},
         "methods": METHODS,
         "method": parameters.get("method", DEFAULT_METHOD),

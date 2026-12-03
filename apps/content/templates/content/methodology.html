@@ -6,7 +6,7 @@
   пример на нынешних данных (content/examples.py), ограничения, свёрнутые изложение и литература
   (details data-fold: static/js/ui/fold.js раскрывает их при переходе по якорю). Ссылка
   на инструмент — на линии заголовка.
-  На телефоне свёрнуто и оглавление (data-fold-narrow).
+  На узком экране оглавление открывается отдельным окном.
 {% endcomment %}
 
 {% block meta_description %}{% translate "Формулы и правила, по которым RegionLens выполняет расчёты: подготовка данных, нормализация, взвешивание, статистические методы, неравенство и пространственный анализ." %}{% endblock %}
@@ -30,24 +30,32 @@
 
   {% if blocks %}
     <div class="methodology">
-      <nav class="methodology__toc" data-toc aria-label="{% translate 'Содержание методики' %}">
+      <nav class="methodology__toc" data-toc data-toc-sticky
+           aria-label="{% translate 'Содержание методики' %}">
+        <button type="button" class="button button--secondary methodology__toc-open" hidden
+                data-dialog-open="methodology-contents" aria-haspopup="dialog" aria-controls="methodology-contents">
+          {% translate "Содержание" %}
+          <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+        </button>
         <details class="fold" data-fold-narrow open>
           <summary>{% translate "Содержание" %} <svg class="fold__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></summary>
           <div class="methodology__toc-title">{% translate "Содержание" %}</div>
-          <ol class="methodology__toc-list">
-            {% for block in blocks %}
-              <li>
-                <span class="methodology__toc-block">{{ block.title }}</span>
-                <ul>
-                  {% for section in block.sections %}
-                    <li><a href="#{{ section.anchor }}">{{ section.title }}</a></li>
-                  {% endfor %}
-                </ul>
-              </li>
-            {% endfor %}
-          </ol>
+          {% include "content/partials/_methodology_contents.html" %}
         </details>
       </nav>
+      <dialog class="methodology__toc-dialog" id="methodology-contents" data-toc-dialog
+              aria-labelledby="methodology-contents-title">
+        <header class="methodology__toc-head">
+          <h2 id="methodology-contents-title">{% translate "Содержание методики" %}</h2>
+          <button type="button" class="icon-button" data-dialog-close autofocus
+                  aria-label="{% translate 'Закрыть' %}">
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <nav class="methodology__toc-scroll" aria-labelledby="methodology-contents-title">
+          {% include "content/partials/_methodology_contents.html" %}
+        </nav>
+      </dialog>
 
       <div class="methodology__body">
         {% for block in blocks %}
@@ -64,7 +72,7 @@
             {% endif %}
 
             {% for section in block.sections %}
-              <article class="methodology__section" id="{{ section.anchor }}">
+              <article class="methodology__section toc-target" id="{{ section.anchor }}" tabindex="-1">
                 <div class="methodology__section-head">
                   <h3 class="methodology__section-title">{{ section.title }}</h3>
                   {% if section.tool_url %}
@@ -85,7 +93,9 @@
                       {% for line in lines %}
                         <div class="methodology__formula">
                           {% if line.label %}<span class="methodology__formula-label">{{ line.label }}</span>{% endif %}
-                          {% if line.math %}{{ line.math }}{% else %}<code>{{ line.text }}</code>{% endif %}
+                          <div class="methodology__formula-content">
+                            {% if line.math %}{{ line.math }}{% else %}<code>{{ line.text }}</code>{% endif %}
+                          </div>
                         </div>
                       {% endfor %}
                     </div>

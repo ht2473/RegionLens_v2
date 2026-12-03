@@ -3,7 +3,7 @@
    data-dialog-open="<id>", закрывает data-dialog-close, data-dialog-light — ещё и нажатие мимо. */
 
 /** Открыть окно по опознавателю; прочие открытые окна закрываются. */
-export function open(id) {
+export function open(id, opener) {
   const dialog = document.getElementById(id);
   if (!dialog || typeof dialog.showModal !== "function") {
     return null;
@@ -14,6 +14,7 @@ export function open(id) {
     }
   });
   if (!dialog.open) {
+    opener?.focus({ preventScroll: true });
     dialog.showModal();
   }
   return dialog;
@@ -74,7 +75,7 @@ export function init() {
     const opener = target.closest("[data-dialog-open]");
     if (opener) {
       event.preventDefault();
-      open(opener.dataset.dialogOpen);
+      open(opener.dataset.dialogOpen, opener);
       return;
     }
     const closer = target.closest("[data-dialog-close]");

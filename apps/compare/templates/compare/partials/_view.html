@@ -3,6 +3,8 @@
 {% if span and span != 'all' %}
   <input type="hidden" name="span" value="{{ span }}" form="surface-rail">
 {% endif %}
+{% if bounds.from %}<input type="hidden" name="from" value="{{ bounds.from|stringformat:'d' }}" form="surface-rail">{% endif %}
+{% if bounds.to %}<input type="hidden" name="to" value="{{ bounds.to|stringformat:'d' }}" form="surface-rail">{% endif %}
 
 <div class="field view-field">
   <div class="field__head">

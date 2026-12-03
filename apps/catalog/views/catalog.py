@@ -10,7 +10,7 @@ import re
 from typing import Any
 
 from django.core.cache import cache
-from django.db.models import Count, QuerySet
+from django.db.models import Count, Q, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
@@ -102,11 +102,13 @@ class SeriesListView(BreadcrumbMixin, ListView):
 
     def get_queryset(self) -> QuerySet[Series]:
         """Собрать выборку с учётом поискового запроса и фасетных фильтров."""
-        queryset = Series.objects.select_related("indicator", "indicator__section", "unit")
+        queryset: QuerySet[Series] = Series.objects.select_related(
+            "indicator", "indicator__section", "unit"
+        )
 
         query = self.request.GET.get("q", "").strip()
         if len(query) >= MIN_QUERY_LENGTH:
-            queryset = queryset.filter(search_q(query, *SERIES_SEARCH_FIELDS))
+            queryset = _search_series(queryset, query)
 
         sections = self.request.GET.getlist("section")
         if sections:
@@ -149,6 +151,17 @@ class SeriesListView(BreadcrumbMixin, ListView):
         return [self.template_name]
 
 
+def _search_series(queryset: QuerySet[Series], query: str) -> QuerySet[Series]:
+    """Отобрать ряды по названию, написанию или синонимам."""
+    from apps.search.parse import parse
+    from apps.search.results import catalog_matches
+
+    exact = queryset.filter(search_q(query, *SERIES_SEARCH_FIELDS))
+    if exact.exists():
+        return exact
+    return queryset.filter(key__in=catalog_matches(parse(query)))
+
+
 def headcount(thousands: float | None) -> str:
     """Численность населения из тысяч человек словами: «4,0 млн чел.», «527 тыс. чел.»."""
     if thousands is None:
@@ -186,7 +199,15 @@ class TerritoryListView(BreadcrumbMixin, ListView):
 
         query = self.request.GET.get("q", "").strip()
         if query:
-            queryset = queryset.filter(search_q(query, *TERRITORY_SEARCH_FIELDS))
+            from apps.search.correction import repair
+            from apps.search.places import find_places
+            from apps.search.text import words
+
+            corrected = repair(query)
+            codes = [code for place in find_places(words(corrected)) for code in place.codes]
+            queryset = queryset.filter(
+                search_q(corrected, *TERRITORY_SEARCH_FIELDS) | Q(code__in=codes)
+            )
 
         district = self.request.GET.get("district", "")
         if district:
@@ -209,6 +230,9 @@ class TerritoryListView(BreadcrumbMixin, ListView):
         context["districts"] = districts
 
         territories = list(context["territories"])
+        context["matched_territory_codes"] = (
+            [territory.code for territory in territories] if context["query"] else []
+        )
         population = region_population([territory.code for territory in territories])
 
         grouped: dict[str, dict[str, Any]] = {}

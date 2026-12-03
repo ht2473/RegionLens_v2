@@ -2,33 +2,67 @@
 {# Навигация для узких экранов — <dialog>; закрытие кнопкой data-dialog-close, без формы. #}
 <dialog class="mobile-nav" id="mobile-nav" aria-label="{% translate 'Меню разделов' %}">
   <div class="mobile-nav__header">
-    <span class="app-header__brand">{{ project.name }}</span>
+    <span class="app-header__brand">{% translate "Меню разделов" %}</span>
     <button type="button" class="icon-button" data-dialog-close
             aria-label="{% translate 'Закрыть меню' %}">
       <svg aria-hidden="true"><use href="#icon-close"></use></svg>
     </button>
   </div>
 
+  <div class="mobile-nav__quick">
+    <button type="button" class="button button--secondary button--block"
+            data-dialog-open="palette" aria-haspopup="dialog">
+      {% translate "Поиск по показателям и регионам" %}
+    </button>
+    {% if request.user.is_authenticated %}
+      <a class="mobile-nav__account" href="{% url 'accounts:dashboard' %}"
+         {% if nav_in_cabinet %}aria-current="location"{% endif %}>
+        <svg aria-hidden="true"><use href="#icon-user"></use></svg>
+        <span>
+          <strong>{% translate "Личный кабинет" %}</strong>
+          <span class="mobile-nav__account-name">{{ request.user.get_short_name }}</span>
+        </span>
+      </a>
+    {% else %}
+      <a class="button button--primary" href="{% url 'accounts:login' %}">{% translate "Войти" %}</a>
+    {% endif %}
+  </div>
+
   <ul class="mobile-nav__list">
     {% for item in main_navigation %}
-      <li>
-        <a class="mobile-nav__link {% if item.active %}is-active{% endif %}" href="{{ item.url }}">
-          {{ item.title }}
-        </a>
-      </li>
-      {% if item.children %}
+      {% if item.url == explore_navigation.0.url %}
         <li>
-          <ul class="mobile-nav__list mobile-nav__list--nested">
-            {% for child in item.children %}
-              <li>
-                <a class="mobile-nav__link {% if child.active %}is-active{% endif %}"
-                   href="{{ child.url }}"
-                   {% if child.active %}aria-current="page"{% endif %}>
-                  <span class="text-secondary">{{ child.title }}</span>
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
+          <details class="mobile-nav__group"{% if item.active %} open{% endif %}>
+            <summary class="mobile-nav__link">{{ item.title }}</summary>
+            <ul class="mobile-nav__list mobile-nav__list--nested">
+              {% for child in explore_navigation %}
+                <li><a class="mobile-nav__link{% if child.active %} is-active{% endif %}"
+                       href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </details>
+        </li>
+      {% elif item.children %}
+        <li>
+          <details class="mobile-nav__group"{% if item.active %} open{% endif %}>
+            <summary class="mobile-nav__link">{{ item.title }}</summary>
+            <ul class="mobile-nav__list mobile-nav__list--nested">
+              <li><a class="mobile-nav__link" href="{{ item.url }}">{% translate "Все инструменты анализа" %}</a></li>
+              {% for child in item.children %}
+                <li>
+                  <a class="mobile-nav__link {% if child.active %}is-active{% endif %}"
+                     href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}>
+                    {{ child.title }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        </li>
+      {% else %}
+        <li>
+          <a class="mobile-nav__link {% if item.active %}is-active{% endif %}" href="{{ item.url }}"
+             {% if item.active %}aria-current="page"{% endif %}>{{ item.title }}</a>
         </li>
       {% endif %}
     {% endfor %}
@@ -36,11 +70,6 @@
 
   {# Поиск и учётная запись, не поместившиеся в шапку. #}
   <div class="mobile-nav__footer">
-    <button type="button" class="button button--secondary button--block"
-            data-dialog-open="palette" aria-haspopup="dialog">
-      {% translate "Поиск по показателям и регионам" %}
-    </button>
-
     <div class="mobile-nav__theme">
       <span class="mobile-nav__theme-label">{% translate "Оформление" %}</span>
       <div class="theme-switch" role="group" aria-label="{% translate 'Оформление' %}">
@@ -66,11 +95,9 @@
     {% endif %}
 
     {% if request.user.is_authenticated %}
-      <a class="mobile-nav__link" href="{% url 'accounts:dashboard' %}">
-        {% translate "Личный кабинет" %}
-      </a>
       {% if request.user.has_panel_access %}
-        <a class="mobile-nav__link" href="{% url 'dashboard:index' %}">
+        <a class="mobile-nav__link{% if nav_in_management %} is-active{% endif %}" href="{% url 'dashboard:index' %}"
+           {% if nav_in_management %}aria-current="location"{% endif %}>
           {% translate "Панель управления" %}
         </a>
       {% endif %}
@@ -81,9 +108,6 @@
         </button>
       </form>
     {% else %}
-      <a class="button button--primary button--block" href="{% url 'accounts:login' %}">
-        {% translate "Войти" %}
-      </a>
       <a class="mobile-nav__link" href="{% url 'accounts:register' %}">
         {% translate "Зарегистрироваться" %}
       </a>

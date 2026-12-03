@@ -120,16 +120,11 @@
                 <td class="is-numeric">{{ row.new|ru_number }}</td>
                 <td class="is-numeric">{% if row.rel is not None %}{{ row.rel|percent_delta:1 }}{% else %}—{% endif %}</td>
                 <td>
-                  <button type="button" class="button button--ghost button--sm"
-                          hx-get="{% url 'analytics:revision-trace' %}?series={{ row.series_key|urlencode }}&amp;territory={{ row.territory_code }}&amp;year={{ row.year|year }}"
-                          hx-target="#version-trace-{{ forloop.counter }}"
-                          hx-swap="innerHTML">
-                    {% translate "версии" %}
-                  </button>
+                  {% include "analytics/partials/_revision_toggle.html" with number=forloop.counter prefix="version-trace-" classes="button--ghost button--sm" label=_("версии") %}
                 </td>
               </tr>
               <tr>
-                <td colspan="7" class="revision-trace" id="version-trace-{{ forloop.counter }}"></td>
+                <td colspan="7" class="revision-trace" id="version-trace-{{ forloop.counter }}" data-revision-panel hidden></td>
               </tr>
             {% endfor %}
           </tbody>

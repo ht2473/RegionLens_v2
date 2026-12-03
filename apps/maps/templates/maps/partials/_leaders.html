@@ -6,7 +6,7 @@
       <a class="leader-list__name" href="{{ row.href }}">{{ row.name }}</a>
       <span class="leader-list__value numeric">{{ row.value }}</span>
       <span class="leader-list__ratio numeric"
-            title="{% translate 'Отношение к значению по Российской Федерации' %}">{% if row.ratio %}×{{ row.ratio|ru_number:2 }}{% endif %}</span>
+            title="{% translate 'Отношение к значению по Российской Федерации' %}">{% if row.ratio is not None %}×{{ row.ratio|ru_number:2 }}{% endif %}</span>
       {% if row.share %}
         <span class="leader-list__bar" style="--share: {{ row.share }}{% if row.colour %}; --bar: var({{ row.colour }}){% endif %}" aria-hidden="true"></span>
       {% endif %}

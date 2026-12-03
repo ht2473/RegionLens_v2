@@ -112,6 +112,7 @@ class SpatialView(AnalyticsView):
             {
                 "isolated": isolated,
                 "quadrant_labels": spatial.QUADRANT_LABELS,
+                "moran_option": _moran_option(analysis["global_moran"], analysis["local"]),
                 "tile_rows": _tile_rows(rows, analysis.get("local", [])),
                 "tile_grid": tile_grid(rows),
                 "tile_caption": _("Карта локальных пространственных кластеров"),
@@ -149,7 +150,6 @@ def _analyse(
         "global_moran": global_index,
         "local": local,
         "quadrants": spatial.summarize_quadrants(local),
-        "moran_option": _moran_option(global_index, local),
         "significant_count": sum(1 for entry in local if entry.is_significant),
         "raw_count": raw_count,
         # Сколько субъектов окажутся значимыми случайно при уровне 0,05 без поправки.
@@ -176,7 +176,11 @@ def _moran_option(
         )
 
     quadrants = [
-        {"name": str(spatial.QUADRANT_LABELS[code]), "points": points}
+        {
+            "name": str(spatial.QUADRANT_LABELS[code]),
+            "points": points,
+            "colour": f"var({QUADRANT_COLOURS[code]})",
+        }
         for code, points in grouped.items()
         if points
     ]

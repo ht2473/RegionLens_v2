@@ -7,11 +7,13 @@
 
 from __future__ import annotations
 
+from http import HTTPStatus
 from typing import Any
 
 from django.contrib import messages
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.functional import Promise
 from django.utils.http import urlencode
@@ -141,7 +143,10 @@ class DatasetStepMixin(BreadcrumbMixin):
         if version is None:
             return redirect("userdata:upload")
         self.version = version
-        return super().dispatch(request, *args, **kwargs)  # type: ignore[misc]
+        response: HttpResponse = super().dispatch(request, *args, **kwargs)  # type: ignore[misc]
+        if isinstance(response, TemplateResponse) and response.status_code == HTTPStatus.OK:
+            services.remember_opened(request, self.dataset)
+        return response
 
     def get_crumbs(self) -> tuple[Crumb, ...]:
         return (

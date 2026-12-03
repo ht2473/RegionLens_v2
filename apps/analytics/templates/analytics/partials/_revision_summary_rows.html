@@ -1,0 +1,24 @@
+{% load i18n formatting %}
+{% for item in rows %}
+  <li>
+    <strong>{% if for_series %}{{ item.full_title }}{% else %}{{ item.name }}{% endif %}</strong>
+    {% if for_series %}<div class="text-secondary">{{ item.section_name }}</div>{% endif %}
+    <dl class="revision-summary__facts">
+      <dt>{% translate "Наблюдений" %}</dt>
+      <dd>{{ item.revision_count }}</dd>
+      {% if for_series %}
+        <dt>{% translate "Территорий" %}</dt>
+        <dd>{{ item.territory_count }}</dd>
+        <dt>{% translate "Годы" %}</dt>
+        <dd>{{ item.first_year|year }}–{{ item.last_year|year }}</dd>
+      {% else %}
+        <dt>{% translate "Рядов" %}</dt>
+        <dd>{{ item.series_count }}</dd>
+        <dt>{% translate "Наибольшее" %}</dt>
+        <dd>{{ item.max_change|percent:0 }}</dd>
+      {% endif %}
+      <dt>{% translate "Типичное изменение" %}</dt>
+      <dd>{{ item.median_change|percent:1 }}</dd>
+    </dl>
+  </li>
+{% endfor %}

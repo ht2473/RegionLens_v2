@@ -216,7 +216,9 @@ class InequalityView(AnalyticsView):
                 else {},
                 "snapshot": snapshot,
                 "lorenz_option": charts.lorenz_option(
-                    snapshot["lorenz"], label=str(series.indicator.name)
+                    snapshot["lorenz"],
+                    label=str(series.indicator.name),
+                    population_weighted=bool(weights_panel.get(year)),
                 )
                 if snapshot.get("lorenz")
                 else None,

@@ -102,9 +102,11 @@ class TestNarrowFace:
     def test_dense_places_use_it(self, css: str) -> None:
         """Узким начертанием набраны таблица данных, подписи картограммы и легенда шкалы."""
         for selector in (".data-table", ".geo-map__label", ".tile-map__label", ".map-legend"):
-            block = re.search(re.escape(selector) + r"\s*\{[^}]*\}", css)
+            block = re.search(r"(?m)^[ \t]*" + re.escape(selector) + r"\s*\{[^}]*\}", css)
             assert block, f"правило {selector} не найдено"
-            assert "var(--font-narrow)" in block.group(0), f"{selector} набран не узким"
+            assert "font-family: var(--font-narrow)" in block.group(0), (
+                f"для {selector} не задан узкий шрифт"
+            )
 
     def test_it_covers_the_russian_alphabet(self, static_dir: Path) -> None:
         """Узкое начертание содержит русские буквы: иначе браузер молча подставит запасное."""

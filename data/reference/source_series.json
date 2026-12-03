@@ -1,10 +1,10 @@
 {
   "meta": {
-    "purpose": "Ряды внешних источников, которых нет в наборе «Если быть точным» (Банк России, ФНС), и помесячный слой: из каких показателей разобранных выпусков строятся значения по месяцам и годовые значения рядов. Сборка склада читает этот файл вместе с разобранными выпусками (data/sources).",
+    "purpose": "Ряды внешних источников, которых нет в наборе «Социально-экономические показатели регионов России», и помесячный слой: из каких показателей разобранных выпусков строятся значения по месяцам и годовые значения рядов. Сборка склада читает этот файл вместе с разобранными выпусками (data/sources).",
     "checked": "25.09.2026",
-    "fields_note": "series — ряды проекта: key — ключ ряда в складе, indicator — код показателя, section — раздел каталога, unit — единица из перечня units, source — модуль источника. monthly — как строятся значения по месяцам: measure — показатель разобранного выпуска; ratio — отношение двух рядов проекта (numerator, denominator) или ряда к численности населения (denominator population) с множителем factor; weights — ряд, по значениям которого взвешиваются месяцы при расчёте годового значения; flow — величина за месяц, её сумма с начала года — нарастающий итог; country sum_regions — значение по России — сумма субъектов справочника. annual — годовое значение: sum — сумма двенадцати месяцев; december — значение за декабрь (на 1 января следующего года); january_next — сведения на 10 января следующего года (реестр ФНС отражает состояние на 1 января); weighted_mean — среднее месяцев с весами weights; ratio — отношение годовых значений. compare — как значение сравнивается с тем же периодом прошлого года: percent — изменение в процентах, points — разница в пунктах. dataset_monthly — помесячный слой рядов набора: series — ключ ряда набора, measure — показатель бюллетеня Росстата, period_kind — вид периода в выпуске, kind — вид значения: level — значение месяца (для безработицы — среднее за три месяца, окончившихся этим месяцем), ytd — с начала года, yoy — к тому же периоду прошлого года.",
+    "fields_note": "series — ряды проекта: key — ключ ряда в складе, indicator — код показателя, section — раздел каталога, unit — единица из перечня units, source — модуль источника. monthly — как строятся значения по месяцам: measure — показатель разобранного выпуска; ratio — отношение двух рядов проекта (numerator, denominator) или ряда к численности населения (denominator population) с множителем factor; weights — ряд, по значениям которого взвешиваются месяцы при расчёте годового значения; flow — величина за месяц, её сумма с начала года — нарастающий итог; country sum_regions — значение по России — сумма субъектов справочника. annual — годовое значение: sum — сумма двенадцати месяцев; december — значение за декабрь (на 1 января следующего года); january_next — сведения на 10 января следующего года (реестр ФНС отражает состояние на 1 января); month_start — срез на 1 января следующего года; weighted_mean — среднее месяцев с весами weights; ratio — отношение годовых значений. У годовых рядов direct берёт значение выпуска по measure верхнего уровня, same_year_population делит по ratio верхнего уровня на среднегодовую численность за тот же год. compare — как значение сравнивается с тем же периодом прошлого года: percent — изменение в процентах, points — разница в пунктах. dataset_monthly — помесячный слой рядов набора: series — ключ ряда набора, measure — показатель бюллетеня Росстата, period_kind — вид периода в выпуске, kind — вид значения: level — значение месяца (для безработицы — среднее за три месяца, окончившихся этим месяцем), ytd — с начала года, yoy — к тому же периоду прошлого года.",
     "population_note": "Численность населения для рядов на жителя — среднегодовая, та, на которую Росстат делит ВРП: ВРП, делённый на ВРП на душу (scale переводит отношение миллионов рублей к рублям в человек). После последнего года ВРП знаменатель заморожен — значения отмечены признаком «знаменатель заморожен».",
-    "readiness_note": "Ряды проекта начинаются с первого года источника (Банк России — 2019): для пригодности к сравнению им достаточно пяти лет наблюдений при охвате не меньше 80 % субъектов (SERIES_MIN_YEARS_SOURCE)."
+    "readiness_note": "Для сравнения требуется охват не меньше 80 % субъектов и пять лет наблюдений (SERIES_MIN_YEARS_SOURCE). При наличии minimum_years берётся указанный минимум."
   },
   "population": {
     "total": "Y477110005:00",
@@ -25,12 +25,26 @@
       "source": "fns_sme",
       "name_ru": "Малое и среднее предпринимательство",
       "name_en": "Small and medium-sized businesses"
+    },
+    {
+      "code": "income_taxes",
+      "source": "fns_ndfl",
+      "name_ru": "Доходы и налоги",
+      "name_en": "Income and taxes"
+    },
+    {
+      "code": "regional_finance",
+      "source": "minfin_debt",
+      "name_ru": "Региональные финансы",
+      "name_en": "Regional finance"
     }
   ],
   "units": {
     "units": {"name_ru": "Единиц", "short_ru": "ед.", "name_en": "Units", "short_en": "units", "kind": "absolute"},
     "persons": {"name_ru": "Человек", "short_ru": "чел.", "name_en": "Persons", "short_en": "persons", "kind": "absolute"},
     "rub_mln": {"name_ru": "Миллионов рублей", "short_ru": "млн руб.", "name_en": "Million roubles", "short_en": "RUB mn", "kind": "currency"},
+    "rub_bln": {"name_ru": "Миллиардов рублей", "short_ru": "млрд руб.", "name_en": "Billion roubles", "short_en": "RUB bn", "kind": "currency"},
+    "rub_person": {"name_ru": "Рублей на жителя", "short_ru": "руб. на жителя", "name_en": "Roubles per resident", "short_en": "RUB per resident", "kind": "rate"},
     "rub_thousand": {"name_ru": "Тысяч рублей", "short_ru": "тыс. руб.", "name_en": "Thousand roubles", "short_en": "RUB th.", "kind": "currency"},
     "rub": {"name_ru": "Рублей", "short_ru": "руб.", "name_en": "Roubles", "short_en": "RUB", "kind": "currency"},
     "months": {"name_ru": "Месяцев", "short_ru": "мес.", "name_en": "Months", "short_en": "months", "kind": "physical"},
@@ -383,6 +397,52 @@
       "annual": "ratio",
       "compare": "percent",
       "precision": 0
+    },
+    {
+      "key": "RL_NDFL_WITHHELD:00",
+      "indicator": "RL_NDFL_WITHHELD",
+      "section": "income_taxes",
+      "source": "fns_ndfl",
+      "unit": "rub_mln",
+      "name_ru": "Удержанный налог на доходы физических лиц",
+      "name_en": "Personal income tax withheld",
+      "short_ru": "Удержанный НДФЛ",
+      "short_en": "Personal income tax withheld",
+      "measure": "withheld",
+      "annual": "direct",
+      "compare": "percent",
+      "precision": 1
+    },
+    {
+      "key": "RL_NDFL_WITHHELD_PC:00",
+      "indicator": "RL_NDFL_WITHHELD_PC",
+      "section": "income_taxes",
+      "source": "fns_ndfl",
+      "unit": "rub_person",
+      "name_ru": "Удержанный налог на доходы физических лиц на жителя",
+      "name_en": "Personal income tax withheld per resident",
+      "short_ru": "Удержанный НДФЛ на жителя",
+      "short_en": "Personal income tax withheld per resident",
+      "ratio": {"numerator": "RL_NDFL_WITHHELD:00", "denominator": "Y477150037:00", "factor": 1000},
+      "annual": "same_year_population",
+      "compare": "percent",
+      "precision": 0
+    },
+    {
+      "key": "RL_REGION_DEBT:00",
+      "indicator": "RL_REGION_DEBT",
+      "section": "regional_finance",
+      "source": "minfin_debt",
+      "unit": "rub_bln",
+      "name_ru": "Государственный долг субъекта Российской Федерации",
+      "name_en": "Regional government debt",
+      "short_ru": "Государственный долг субъекта",
+      "short_en": "Regional government debt",
+      "monthly": {"measure": "debt", "country": "sum_regions"},
+      "annual": "month_start",
+      "compare": "percent",
+      "precision": 1,
+      "minimum_years": 3
     }
   ],
   "dataset_monthly": [
@@ -426,6 +486,7 @@
     "RL_MORTGAGE_COUNT:00",
     "RL_MORTGAGE_OVERDUE_SHARE:00",
     "RL_RETAIL_DEBT_PC:00",
-    "RL_SME_COUNT:00"
+    "RL_SME_COUNT:00",
+    "RL_REGION_DEBT:00"
   ]
 }

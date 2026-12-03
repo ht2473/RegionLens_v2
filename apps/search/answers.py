@@ -44,8 +44,18 @@ def build(reading: Reading, home_code: str | None = None) -> dict[str, Any] | No
     builder = builders.get(reading.kind)
     if builder is None or not kinds.feasible(reading):
         return None
+    if (
+        reading.unrelated
+        or reading.city
+        or reading.unknown_region
+        or any(len(place.codes) > 1 for place in reading.places)
+    ):
+        return None
     try:
-        answer = _rank(reading, home_code) if reading.kind == kinds.RANK else builder(reading)
+        if reading.month is not None:
+            answer = _monthly(reading)
+        else:
+            answer = _rank(reading, home_code) if reading.kind == kinds.RANK else builder(reading)
     except WarehouseNotBuiltError:
         return None
     if answer is not None:
@@ -85,13 +95,9 @@ def _frames(item: Any) -> dict[str, Any]:
     return live_frames(item)
 
 
-def _year(years: list[int], wanted: int | None) -> tuple[int | None, bool]:
-    """Год ответа: запрошенный, если он есть, иначе последний; второе — подменён ли год."""
-    if not years:
-        return None, False
-    if wanted in years:
-        return wanted, False
-    return years[-1], wanted is not None
+def _missing(alternative: int | None = None) -> dict[str, Any]:
+    """Пропуск с предложением доступного года."""
+    return {"missing": True, "alternative": alternative}
 
 
 def _url(name: str, **params: Any) -> str:
@@ -108,14 +114,19 @@ def _timeline(key: str, code: str) -> list[dict[str, Any]]:
     """Значения ряда по годам для территории."""
     from apps.warehouse.queries import series_timeline
 
-    return [row for row in series_timeline(key, code) if row.get("value") is not None]
+    return series_timeline(key, code)
 
 
-def _spark(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """Малая линия по значениям."""
+def _spark(values: dict[int, Any], first: int, last: int) -> dict[str, Any] | None:
+    """Малая линия по значениям с пропусками между годами."""
     from apps.core.charts import sparkline_path
 
-    return sparkline_path([row["value"] for row in rows])
+    return sparkline_path([values.get(year) for year in range(first, last + 1)])
+
+
+def _values(rows: list[dict[str, Any]]) -> dict[int, float]:
+    """Годы с опубликованными значениями ряда."""
+    return {row["year"]: row["value"] for row in rows if row["value"] is not None}
 
 
 # --- Где больше и где меньше ---------------------------------------------------------------
@@ -124,7 +135,11 @@ def _spark(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
 def _rank(reading: Reading, home_code: str | None) -> dict[str, Any] | None:
     item = _item(reading.series[0])
     frames = _frames(item)
-    year, replaced = _year(frames["years"], reading.year)
+    years = frames["years"]
+    latest = years[-1] if years else None
+    year = reading.year if reading.year is not None else latest
+    if reading.year is not None and year not in years:
+        return _missing(latest)
     if year is None:
         return None
     frame = frames["frames"][str(year)]
@@ -141,20 +156,20 @@ def _rank(reading: Reading, home_code: str | None) -> dict[str, Any] | None:
         ]
 
     mine = None
-    if home_code in frames["codes"]:
-        index = frames["codes"].index(home_code)
+    place = reading.codes[0] if reading.codes else home_code
+    if place in frames["codes"]:
+        index = frames["codes"].index(place)
         if frame["values"][index]:
             mine = {"name": frames["names"][index], "place": frame["places"][index]}
     return {
         "template": "search/answers/_rank.html",
         "item": item,
         "year": year,
-        "year_replaced": replaced,
         "top": rows(frame["top"]),
         "bottom": rows(frame["bottom"]),
         "country": frame["country"],
         "mine": mine,
-        "link": _url("rankings:index", series=item.key, year=year),
+        "link": _url("rankings:index", series=item.key, year=year, territory=reading.codes),
         "link_label": _("Весь рейтинг"),
     }
 
@@ -168,15 +183,15 @@ def _value(reading: Reading) -> dict[str, Any] | None:
     territory = _territories([code]).get(code)
     if territory is None:
         return None
-    frames = _frames(item)
-    rows = _timeline(item.key, code)
-    if not rows:
-        return None
-    years = [int(row["year"]) for row in rows]
-    year, replaced = _year(years, reading.year)
+    values = _values(_timeline(item.key, code))
+    latest = max(values, default=None)
+    year = reading.year if reading.year is not None else latest
+    if reading.year is not None and year not in values:
+        return _missing(latest)
     if year is None:
         return None
-    value = next(row["value"] for row in rows if int(row["year"]) == year)
+    value = values[year]
+    frames = _frames(item)
     position: dict[str, Any] = {}
     frame = frames["frames"].get(str(year))
     if frame and code in frames["codes"]:
@@ -192,12 +207,11 @@ def _value(reading: Reading) -> dict[str, Any] | None:
         "item": item,
         "territory": territory,
         "year": year,
-        "year_replaced": replaced,
         "value": _number(item, value),
         "country": frame["country"] if frame else "",
         "position": position,
-        "spark": _spark([row for row in rows if int(row["year"]) <= year]),
-        "first_year": years[0],
+        "spark": _spark(values, min(values), year),
+        "first_year": min(values),
         "link": _url("rankings:index", series=item.key, territory=code, year=year),
         "link_label": _("Место среди регионов"),
         "passport": reverse("catalog:territory-detail", kwargs={"slug": territory.slug}),
@@ -211,61 +225,149 @@ def _number(item: Any, value: float) -> str:
     return ru_number(value, item.precision)
 
 
+def _monthly(reading: Reading) -> dict[str, Any] | None:  # noqa: PLR0911 - доступность периода
+    """Значение за явно указанный месяц или срез на указанную дату."""
+    from datetime import date
+
+    from apps.catalog.monthly import monthly_spec, period_text, value_text
+    from apps.warehouse.queries.monthly import month_timeline
+
+    if not reading.series or len(reading.codes) != 1 or reading.kind != kinds.VALUE:
+        return None
+    if reading.year is None or reading.month is None:
+        return None
+    year, month = reading.year, reading.month
+    try:
+        requested = date(year, month, reading.day if reading.day is not None else 1)
+    except ValueError:
+        return {"invalid_date": True, "alternative": None}
+    spec = monthly_spec(reading.series[0])
+    if spec is None:
+        return _missing()
+    if reading.day is not None:
+        if requested.day != 1 or spec.style not in {"stock", "month_start"}:
+            return _missing()
+        if spec.style == "stock":
+            year, month = (year, month - 1) if month > 1 else (year - 1, 12)
+    code = reading.codes[0]
+    territory = _territories([code]).get(code)
+    if territory is None:
+        return None
+    rows = month_timeline(spec.key, code, spec.kind)
+    row = next((row for row in rows if (row["year"], row["month"]) == (year, month)), None)
+    if row is None or row["value"] is None:
+        return _missing()
+    item = _item(spec.key)
+    from apps.catalog.models import Series
+
+    slug = Series.objects.values_list("indicator__slug", flat=True).get(key=spec.key)
+    link = reverse("catalog:series-detail", kwargs={"slug": slug})
+    link += "?" + urlencode({"series": spec.key}) + "#indicator-month-title"
+    if spec.style == "month_start":
+        link = reverse("catalog:territory-detail", kwargs={"slug": territory.slug})
+        link += "?" + urlencode({"series": spec.key, "month": f"{year:04d}-{month:02d}"})
+        link += "#passport-timeline"
+    return {
+        "template": "search/answers/_monthly.html",
+        "item": item,
+        "territory": territory,
+        "year": reading.year,
+        "period": period_text(spec.style, year, month),
+        "value": value_text(spec, row["value"]),
+        "unit": spec.unit,
+        "link": link,
+        "link_label": _("Помесячный ряд"),
+    }
+
+
 # --- Сравнение регионов ----------------------------------------------------------------------
 
 
-def _compare(reading: Reading) -> dict[str, Any] | None:
-    from apps.warehouse.queries import featured_set, latest_values_matrix
+def _compare(reading: Reading) -> dict[str, Any] | None:  # noqa: PLR0911 - варианты сравнения
+    from apps.catalog.selectors import MAX_COMPARE
+    from apps.warehouse.queries import featured_set
 
-    codes = reading.codes[:2]
+    codes = reading.codes
+    if len(codes) > MAX_COMPARE:
+        return None
     territories = _territories(codes)
     if len(territories) < len(codes):
         return None
     ordered = [territories[code] for code in codes]
     if reading.series:
         item = _item(reading.series[0])
-        lines = []
-        for territory in ordered:
-            rows = _timeline(item.key, territory.code)
-            last = rows[-1] if rows else None
-            lines.append(
-                {
-                    "territory": territory,
-                    "value": _number(item, last["value"]) if last else "",
-                    "year": int(last["year"]) if last else None,
-                    "spark": _spark(rows),
-                }
-            )
+        year, latest, rows = _comparison(item, codes, reading.year)
+        if reading.year is not None and not any(year in values for values in rows.values()):
+            return _missing(latest)
+        if reading.first_year and year and reading.first_year > year:
+            return _missing()
+        first = reading.first_year or (
+            year - reading.duration if year and reading.duration else None
+        )
+        lines = [
+            {
+                "territory": territory,
+                "value": _number(item, rows[territory.code][year])
+                if year is not None and year in rows[territory.code]
+                else "",
+                "year": year,
+                "spark": _spark(rows[territory.code], first or min(rows[territory.code]), year)
+                if year and rows[territory.code]
+                else None,
+            }
+            for territory in ordered
+        ]
         return {
             "template": "search/answers/_compare.html",
             "item": item,
             "lines": lines,
-            "link": _url("compare:index", series=item.key, territory=codes),
+            "link": _url(
+                "compare:index",
+                series=item.key,
+                territory=codes,
+                year=year,
+                **({"from": first, "to": year} if first else {}),
+            ),
             "link_label": _("Динамика рядом"),
         }
     headline = [item for item in featured_set().series if item.headline][:COMPARE_HEADLINE]
-    matrix = latest_values_matrix([item.key for item in headline], codes)
-    table = []
+    table: list[dict[str, Any]] = []
+    alternatives: list[int] = []
     for item in headline:
-        cells = []
-        for code in codes:
-            cell = matrix.get((item.key, code))
-            cells.append(
-                {
-                    "value": _number(item, cell["value"])
-                    if cell and cell.get("value") is not None
-                    else "",
-                    "year": cell.get("year") if cell else None,
-                }
-            )
+        year, latest, rows = _comparison(item, codes, reading.year)
+        if latest is not None:
+            alternatives.append(latest)
+        cells = [
+            {
+                "value": _number(item, values[year]) if year is not None and year in values else "",
+                "year": year,
+            }
+            for values in rows.values()
+        ]
         table.append({"item": item, "cells": cells})
+    if reading.year is not None and not any(
+        cell["value"] for row in table for cell in row["cells"]
+    ):
+        return _missing(max(alternatives, default=None))
     return {
         "template": "search/answers/_compare_table.html",
         "territories": ordered,
         "table": table,
-        "link": _url("compare:index", territory=codes),
+        "link": _url("compare:index", territory=codes, year=reading.year),
         "link_label": _("Сравнить подробно"),
     }
+
+
+def _comparison(
+    item: Any, codes: list[str], wanted: int | None
+) -> tuple[int | None, int | None, dict[str, dict[int, float]]]:
+    """Значения по территориям и последний общий год."""
+    from apps.warehouse.queries import series_timeline_multi
+
+    timelines = series_timeline_multi(item.key, codes)
+    values = {code: _values(timelines.get(code, [])) for code in codes}
+    latest = max(set.intersection(*(set(rows) for rows in values.values())), default=None)
+    return wanted if wanted is not None else latest, latest, values
 
 
 # --- Как менялся показатель ------------------------------------------------------------------
@@ -277,32 +379,46 @@ def _trend(reading: Reading) -> dict[str, Any] | None:
     item = _item(reading.series[0])
     code = reading.codes[0] if reading.codes else "RU"
     territory = _territories([code]).get(code)
-    rows = _timeline(item.key, code)
-    if not rows or territory is None:
+    values = _values(_timeline(item.key, code))
+    if territory is None:
         return None
-    last = rows[-1]
-    last_year = int(last["year"])
-    before = next((row for row in rows if int(row["year"]) == last_year - TREND_YEARS), None)
-    change, direction = change_between(item, last["value"], before["value"] if before else None)
+    latest = max(values, default=None)
+    last_year = reading.year if reading.year is not None else latest
+    if last_year not in values:
+        return _missing(latest) if reading.year is not None else None
+    assert last_year is not None
+    first_year = reading.first_year or (last_year - (reading.duration or TREND_YEARS))
+    if first_year > last_year:
+        return _missing()
+    before = values.get(first_year)
+    change, direction = change_between(item, values[last_year], before)
     breaks = [
         mark["year"]
         for mark in _frames(item)["breaks"]
-        if last_year - TREND_YEARS < int(mark["year"]) <= last_year
+        if first_year < int(mark["year"]) <= last_year
     ]
     return {
         "template": "search/answers/_trend.html",
         "item": item,
         "territory": territory,
         "is_country": code == "RU",
-        "value": _number(item, last["value"]),
+        "value": _number(item, values[last_year]),
         "year": last_year,
-        "first_year": int(rows[0]["year"]),
+        "first_year": first_year,
         "change": change,
         "direction": direction,
-        "since": last_year - TREND_YEARS if before else None,
+        "since": first_year if before is not None else None,
+        "start_missing": before is None and bool(reading.first_year or reading.duration),
+        "start": first_year,
         "breaks": breaks,
-        "spark": _spark(rows),
-        "link": _url("compare:index", series=item.key, territory=[] if code == "RU" else [code]),
+        "spark": _spark(values, first_year, last_year),
+        "link": _url(
+            "compare:index",
+            series=item.key,
+            territory=[code],
+            year=last_year,
+            **{"from": first_year, "to": last_year},
+        ),
         "link_label": _("Динамика полностью"),
     }
 
@@ -324,12 +440,17 @@ def _relation(reading: Reading) -> dict[str, Any] | None:
                 by_year.setdefault(int(row["year"]), {})[row["territory_code"]] = row["value"]
         panels.append(by_year)
     common = sorted(set(panels[0]) & set(panels[1]), reverse=True)
-    year = next(
+    latest = next(
         (year for year in common if len(set(panels[0][year]) & set(panels[1][year])) >= MIN_PAIRS),
         None,
     )
+    if reading.codes:
+        return None
+    year = reading.year if reading.year is not None else latest
     if year is None:
         return None
+    if year not in common or len(set(panels[0][year]) & set(panels[1][year])) < MIN_PAIRS:
+        return _missing(latest)
     codes = sorted(set(panels[0][year]) & set(panels[1][year]))
     territories = _territories(codes)
     x: list[float | None] = [panels[0][year][code] for code in codes]

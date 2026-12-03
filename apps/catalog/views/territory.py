@@ -5,13 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
 
 from apps.analytics.similar import similar_territories
 from apps.catalog.indicator import series_descriptor
 from apps.catalog.models import Territory
-from apps.catalog.monthly import now_rows
+from apps.catalog.monthly import monthly_spec, now_rows, period_text, snapshot_timeline
 from apps.catalog.passport import build_passport, position_for
 from apps.catalog.selectors import resolve_series, series_options
 from apps.core.charts import sparkline_path, timeline_option
@@ -26,6 +27,7 @@ from apps.warehouse.queries import (
     series_timeline_multi,
     territory_coverage,
 )
+from apps.warehouse.queries.monthly import month_timeline
 from apps.warehouse.routing import is_user_key
 
 # Сколько сильных и слабых сторон показывать сразу; остальные — под «ещё N».
@@ -279,8 +281,31 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
     if series is None:
         return {"timeline_series": None}
 
-    codes = [territory.code]
     district = territory.parent if territory.is_region else None
+    spec = monthly_spec(series.key)
+    if spec is not None and spec.style == "month_start":
+        points = month_timeline(series.key, territory.code, spec.chart_kind)
+        if points:
+            month = request.GET.get("month", "")
+            mark = next(
+                (
+                    period_text(spec.style, row["year"], row["month"])
+                    for row in points
+                    if f"{row['year']:04d}-{row['month']:02d}" == month
+                ),
+                "",
+            )
+            option, (first, last) = snapshot_timeline(spec, points, territory.name, mark=mark)
+            return {
+                "timeline_series": series,
+                "timeline_option": option,
+                "timeline_precision": spec.precision,
+                "timeline_selected_period": mark,
+                "timeline_period": gettext("На 1-е число месяца, %(first)s–%(last)s")
+                % {"first": first, "last": last},
+            }
+
+    codes = [territory.code]
     if district is not None:
         codes.append(district.code)
     codes.append(COUNTRY_CODE)
@@ -314,11 +339,13 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
 
     unit = series.unit.short_name if series.unit else ""
     corridor = _corridor(series.key, years)
+    item = series_descriptor(series.key)
     return {
         "timeline_series": series,
         "timeline_option": timeline_option(years, lines, unit=unit, corridor=corridor),
         "timeline_years": years,
         "timeline_corridor": bool(corridor),
+        "timeline_precision": item.precision if item else None,
     }
 
 

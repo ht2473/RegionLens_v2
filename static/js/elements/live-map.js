@@ -2,8 +2,8 @@
    поверх серверной карты. Всё показанное приходит готовым в кадрах (apps/core/showcase.py);
    ячейки data-live необязательны. */
 
-// Задержка между кадрами воспроизведения.
 const FRAME_DELAY = 800;
+const CARD_SHEET = window.matchMedia("(max-width: 720px)");
 
 class LiveMap extends HTMLElement {
   connectedCallback() {
@@ -46,17 +46,26 @@ class LiveMap extends HTMLElement {
 
   disconnectedCallback() {
     this.stop();
+    this.cardRequest?.abort();
     window.removeEventListener("resize", this.onResize);
-    if (this.panelHandler && this.panel) {
-      this.panel.removeEventListener("toggle", this.panelHandler);
-    }
+    this.panelEvents?.abort();
   }
 
   /** Подключить обработчики наведения, щелчка, ползунка и поиска. */
   bind() {
     const map = this.querySelector("[data-geo-map]");
     if (map) {
+      for (const shape of map.querySelectorAll("a[data-region]")) {
+        const label = shape.querySelector("title");
+        if (label) {
+          shape.setAttribute("aria-label", label.textContent.trim());
+          label.remove();
+        }
+      }
       map.addEventListener("pointerover", (event) => {
+        if (event.pointerType === "touch" || this.panel?.matches(":modal, :popover-open") || event.buttons) {
+          return;
+        }
         const code = this.codeAt(event.target);
         if (code) {
           this.showCard(code);
@@ -65,7 +74,7 @@ class LiveMap extends HTMLElement {
       map.addEventListener("pointerleave", () => this.showCard(null));
       map.addEventListener("focusin", (event) => {
         const code = this.codeAt(event.target);
-        if (code) {
+        if (code && !this.panel?.open) {
           this.showCard(code);
         }
       });
@@ -76,7 +85,9 @@ class LiveMap extends HTMLElement {
           return;
         }
         event.preventDefault();
-        this.openCard(code);
+        if (event.detail === 0 || code === this.codeAt(document.elementFromPoint(event.clientX, event.clientY))) {
+          this.openCard(code, event.target.closest("[data-region]"));
+        }
       });
     }
 
@@ -106,26 +117,57 @@ class LiveMap extends HTMLElement {
       find.addEventListener("change", () => {
         const code = this.codeByName(find.value);
         if (code) {
-          this.openCard(code);
+          this.openCard(code, find);
         }
       });
       find.form.addEventListener("submit", (event) => {
         const code = this.codeByName(find.value);
         if (code) {
           event.preventDefault();
-          this.openCard(code);
+          this.openCard(code, find);
         }
       });
     }
 
+    const region = this.slots["region-select"];
+    region?.addEventListener("change", () => {
+      if (region.value) {
+        this.openCard(region.value, region);
+        region.value = "";
+      }
+    });
+
     if (this.panel) {
-      // Закрытие карточки любым способом снимает отметку.
-      this.panelHandler = (event) => {
-        if (event.newState === "closed") {
+      this.panelEvents = new AbortController();
+      const signal = this.panelEvents.signal;
+      this.panel.addEventListener("toggle", (event) => {
+        // Закрытие окна обрабатывает close, а панели — toggle.
+        if (event.newState === "closed" && this.panel.hasAttribute("popover")) {
           this.mark(null);
         }
-      };
-      this.panel.addEventListener("toggle", this.panelHandler);
+      }, { signal });
+      this.panel.addEventListener("close", () => {
+        this.mark(null);
+        this.cardOpener?.focus({ preventScroll: true });
+      }, { signal });
+      this.panel.addEventListener("click", (event) => {
+        if (!event.target.closest("[data-region-card-close]")) {
+          return;
+        }
+        this.cardRequest?.abort();
+        if (this.panel.open) {
+          this.panel.close();
+        } else {
+          this.panel.hidePopover();
+        }
+      }, { signal });
+      CARD_SHEET.addEventListener("change", () => {
+        if (this.panel.open) {
+          this.panel.close();
+        } else if (this.panel.matches(":popover-open")) {
+          this.panel.hidePopover();
+        }
+      }, { signal });
     }
 
     // Обработчики — на перечнях: строки переписываются при смене года.
@@ -143,7 +185,7 @@ class LiveMap extends HTMLElement {
           return;
         }
         event.preventDefault();
-        this.openCard(code);
+        this.openCard(code, event.target.closest("a[data-code]"));
       });
     });
   }
@@ -245,34 +287,61 @@ class LiveMap extends HTMLElement {
    * Открыть короткий паспорт региона во всплывающей панели.
    *
    * @param {string} code код субъекта
+   * @param {Element} opener элемент, вызвавший карточку
    */
-  async openCard(code) {
+  async openCard(code, opener) {
     const position = this.index.get(code);
     if (position === undefined || !this.panel) {
       return;
     }
-    this.mark(code);
-    this.showCard(code);
+    const viewer = opener?.closest(".map-viewer");
+    this.cardRequest?.abort();
+    const request = new AbortController();
+    this.cardRequest = request;
     const body = this.panel.querySelector("[data-region-card-body]");
     const url = `${this.state.cards[position]}?series=${encodeURIComponent(this.state.series)}`;
     body.setAttribute("aria-busy", "true");
     try {
-      const response = await fetch(url, { headers: { Accept: "text/html" } });
+      const response = await fetch(url, {
+        headers: { Accept: "text/html" },
+        signal: request.signal,
+      });
       if (!response.ok) {
         throw new Error(String(response.status));
       }
-      body.innerHTML = await response.text();
+      const markup = await response.text();
+      if (request.signal.aborted || (viewer && !viewer.open)) {
+        return;
+      }
+      body.innerHTML = markup;
     } catch (error) {
-      // Карточка не пришла — переход в паспорт.
-      window.location.href = this.shapes.get(code)[0].getAttribute("href");
+      if (!request.signal.aborted && (!viewer || viewer.open)) {
+        window.location.assign(this.state.links[position]);
+      }
       return;
     } finally {
-      body.removeAttribute("aria-busy");
+      if (this.cardRequest === request) {
+        body.removeAttribute("aria-busy");
+      }
     }
-    if (!this.panel.matches(":popover-open")) {
-      this.panel.showPopover();
+    this.cardOpener = opener;
+    if (viewer || CARD_SHEET.matches) {
+      this.panel.removeAttribute("popover");
+      if (!this.panel.open) {
+        this.panel.showModal();
+      }
+    } else {
+      this.panel.setAttribute("popover", "");
+      if (!this.panel.matches(":popover-open")) {
+        this.panel.showPopover();
+      }
     }
     this.mark(code);
+    this.showCard(code);
+    const scroll = body.querySelector(".region-card__content");
+    if (scroll.scrollHeight > scroll.clientHeight) {
+      scroll.tabIndex = 0;
+    }
     const heading = body.querySelector("h2");
     if (heading) {
       heading.setAttribute("tabindex", "-1");
@@ -362,10 +431,7 @@ class LiveMap extends HTMLElement {
         if (use) {
           use.setAttribute("fill", fill);
         }
-        const label = shape.querySelector("title");
-        if (label) {
-          label.textContent = title;
-        }
+        shape.setAttribute("aria-label", title);
       });
     });
 
@@ -373,6 +439,9 @@ class LiveMap extends HTMLElement {
     this.write("year-output", String(frame.year));
     if (this.slots.range) {
       this.slots.range.value = String(frame.year);
+    }
+    if (this.slots["year-select"]) {
+      this.slots["year-select"].value = String(frame.year);
     }
     if (frame.highest) {
       this.write("highest-name", frame.highest.name);

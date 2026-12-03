@@ -10,15 +10,17 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit
 
+from django.http import QueryDict
 from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy
 
-from .constants import QUERY_TARGETS, QUERY_TARGETS_BY_CODE
+from .constants import QUERY_TARGETS
 from .describe import parameter_parts
 from .models import Favorite, SavedQuery
 from .services import mark_name
-from .thumbs import Thumb, icon_thumb, series_thumb, territory_thumb, view_thumb
+from .thumbs import Thumb, icon_thumb, series_thumb, study_thumb, territory_thumb, view_thumb
 
 # Отбор «Сохранённого»: виды в порядке перечня — регионы, показатели, затем страницы.
 KIND_TERRITORY = "territory"
@@ -78,7 +80,7 @@ def query_tile(query: SavedQuery) -> Tile:
         icon=icon,
         title=query.title,
         url=reverse("workspace:query-open", kwargs={"public_id": query.public_id}),
-        thumb=view_thumb(query.target, query.parameters, icon),
+        thumb=view_thumb(query.target, QueryDict(urlsplit(query.url).query), icon),
         moment=query.last_opened_at or query.updated_at,
         subtitle=" · ".join(what),
         chips=rest,
@@ -121,12 +123,19 @@ def favorite_tile(favorite: Favorite) -> Tile:
     full = mark_name(favorite)
     short = _short_title(series) or full
     common["title"] = short
+    thumb = series_thumb(series.key) if series is not None else icon_thumb("activity")
+    subtitle = [full] if full != short else []
+    if thumb.period:
+        subtitle.append(
+            gettext("Динамика по России · %(first)s–%(last)s")
+            % {"first": thumb.period[0], "last": thumb.period[1]}
+        )
     return Tile(
         kind=KIND_INDICATOR,
         kind_label=gettext("Показатель"),
         icon="activity",
-        thumb=series_thumb(series.key) if series is not None else icon_thumb("activity"),
-        subtitle=full if full != short else "",
+        thumb=thumb,
+        subtitle=" · ".join(subtitle),
         **common,
     )
 
@@ -153,38 +162,37 @@ def _main_series(favorite: Favorite) -> Any:
 
 def study_tile(study: Any) -> Tile:
     """Плитка исследования: миниатюра — первая карточка вида или ответа."""
-    from apps.userdata.studies import ANSWER, VIEW, blocks_of
+    from apps.userdata.studies import blocks_of
 
     blocks = blocks_of(study)
-    thumb = icon_thumb("multiples")
-    for block in blocks:
-        if block["kind"] == VIEW:
-            info = QUERY_TARGETS_BY_CODE.get(block["target"])
-            thumb = view_thumb(block["target"], block["parameters"], info.icon if info else "map")
-            break
-        if block["kind"] == ANSWER and block.get("series"):
-            thumb = series_thumb(block["series"])
-            break
     return Tile(
         kind="study",
         kind_label=gettext("Исследование"),
         icon="multiples",
         title=study.title,
         url=reverse("userdata:study", args=[study.public_id]),
-        thumb=thumb,
-        moment=study.updated_at,
+        thumb=study_thumb(study, blocks),
+        moment=study.last_opened_at or study.updated_at,
         subtitle=gettext("карточек и заметок: %(count)s") % {"count": len(blocks)},
-        meta=gettext("изменено %(date)s") % {"date": _date(study.updated_at)},
+        meta=(
+            gettext("открыто %(date)s") % {"date": _date(study.last_opened_at)}
+            if study.last_opened_at
+            else gettext("изменено %(date)s") % {"date": _date(study.updated_at)}
+        ),
     )
 
 
 def dataset_tile(dataset: Any) -> Tile:
     """Плитка своей таблицы: миниатюра — картограмма первого ряда."""
+    from apps.userdata.pages import continue_url
     from apps.warehouse.routing import USER_PREFIX
 
     version = dataset.current_version
-    first = version.series.order_by("order").first() if version is not None else None
     built = version is not None and version.state == "built"
+    first = version.series.order_by("order").first() if built else None
+    url = reverse("userdata:dataset", args=[dataset.public_id])
+    if version is not None and not built:
+        url = continue_url(dataset, version)
     thumb = (
         series_thumb(f"{USER_PREFIX}{dataset.code}:{first.code}", "table")
         if built and first is not None
@@ -200,9 +208,13 @@ def dataset_tile(dataset: Any) -> Tile:
         kind_label=gettext("Своя таблица"),
         icon="table",
         title=dataset.title,
-        url=reverse("userdata:dataset", args=[dataset.public_id]),
+        url=url,
         thumb=thumb,
-        moment=dataset.updated_at,
+        moment=dataset.last_opened_at or dataset.updated_at,
         subtitle=subtitle,
-        meta=gettext("изменена %(date)s") % {"date": _date(dataset.updated_at)},
+        meta=(
+            gettext("открыта %(date)s") % {"date": _date(dataset.last_opened_at)}
+            if dataset.last_opened_at
+            else gettext("изменена %(date)s") % {"date": _date(dataset.updated_at)}
+        ),
     )

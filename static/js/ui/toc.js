@@ -10,6 +10,31 @@ const GAP = 24;
 // доле короткий раздел методики уступал бы отметку следующему сразу после перехода к нему.
 const READING_SHARE = 0.15;
 
+function addPicker(toc, entries) {
+  const select = document.createElement("select");
+  select.className = "select toc-pills__picker";
+  select.setAttribute("aria-label", toc.dataset.tocPicker);
+  select.add(new Option(toc.dataset.tocPicker, ""));
+  const groups = new Map();
+  entries.forEach(({ link }) => {
+    const option = new Option(link.dataset.tocName || link.textContent.trim(), link.hash);
+    const group = link.closest("[data-toc-group]");
+    if (group && !groups.has(group)) {
+      const options = document.createElement("optgroup");
+      options.label = group.dataset.tocGroup;
+      groups.set(group, options);
+      select.append(options);
+    }
+    (groups.get(group) || select).append(option);
+  });
+  select.addEventListener("change", () => {
+    entries.find(({ link }) => link.hash === select.value)?.link.click();
+  });
+  toc.prepend(select);
+  toc.setAttribute("data-toc-picker-ready", "");
+  return select;
+}
+
 function watch(toc) {
   const links = [...toc.querySelectorAll('a[href^="#"]')]
     .map((link) => ({ link, target: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
@@ -20,26 +45,38 @@ function watch(toc) {
 
   const bar = toc.classList.contains("toc-pills");
   const strip = bar ? toc.querySelector("ul") || toc : toc;
+  const picker = toc.hasAttribute("data-toc-picker") ? addPicker(toc, links) : null;
+  const tracksSticky = bar || toc.hasAttribute("data-toc-sticky");
   if (bar) {
     addArrows(toc, strip);
   }
   let current = null;
   // Во время плавной прокрутки после нажатия отметка держится.
   let heldUntil = 0;
+  const narrowReading = matchMedia("(max-width: 767px)");
+
+  function isStickyBar() {
+    return (bar || (tracksSticky && narrowReading.matches)) &&
+      getComputedStyle(toc).position === "sticky";
+  }
 
   /** Нижний край закреплённой части экрана. */
   function readingLine() {
-    return bar ? toc.getBoundingClientRect().bottom : stickyOffset();
+    return isStickyBar()
+      ? Math.max(stickyOffset(), toc.getBoundingClientRect().bottom)
+      : stickyOffset();
   }
 
   /** Отступ заголовка после перехода — по настоящей высоте полосы-пилюль с зазором. */
   function syncOffset() {
-    if (bar) {
-      const height = toc.getBoundingClientRect().height;
+    if (tracksSticky) {
+      const navHeight = toc.getBoundingClientRect().height;
+      const top = stickyOffset();
+      toc.toggleAttribute("data-toc-unpinned", narrowReading.matches && top + navHeight > window.innerHeight / 2);
+      const height = isStickyBar() ? navHeight : 0;
       const root = document.documentElement.style;
-      root.setProperty("--toc-offset", `${stickyOffset() + height + GAP}px`);
-      // Нижний край полосы — для того, что закрепляется под ней (шапка таблицы паспорта).
-      root.setProperty("--toc-bottom", `${stickyOffset() + height}px`);
+      root.setProperty("--toc-offset", `${top + height + GAP}px`);
+      root.setProperty("--toc-bottom", `${top + height}px`);
     }
   }
 
@@ -51,21 +88,26 @@ function watch(toc) {
       if (box.left < frame.left || box.right > frame.right) {
         strip.scrollBy({ left: box.left - frame.left - (frame.width - box.width) / 2, behavior: "smooth" });
       }
-    } else if (box.top < frame.top || box.bottom > frame.bottom) {
+    } else if (strip.scrollHeight > strip.clientHeight && (box.top < frame.top || box.bottom > frame.bottom)) {
       strip.scrollBy({ top: box.top - frame.top - (frame.height - box.height) / 2, behavior: "smooth" });
     }
   }
 
   function mark(entry) {
+    if (picker) {
+      picker.value = entry?.link.hash || "";
+    }
     if (entry === current) {
       return;
     }
     if (current) {
       current.link.classList.remove("is-current");
+      current.link.removeAttribute("aria-current");
     }
     current = entry;
     if (current) {
       current.link.classList.add("is-current");
+      current.link.setAttribute("aria-current", "location");
       reveal(current.link);
     }
   }
@@ -74,10 +116,16 @@ function watch(toc) {
     if (performance.now() < heldUntil) {
       return;
     }
-    const line = readingLine();
+    const available = links.filter(({ target }) => target.getClientRects().length);
+    if (picker) {
+      links.forEach(({ target }, index) => {
+        picker.options[index + 1].disabled = !target.getClientRects().length;
+      });
+    }
+    const line = Math.min(readingLine(), window.innerHeight);
     const reach = line + (window.innerHeight - line) * READING_SHARE;
     let found = null;
-    links.forEach((entry) => {
+    available.forEach((entry) => {
       if (entry.target.getBoundingClientRect().top <= reach) {
         found = entry;
       }
@@ -85,7 +133,7 @@ function watch(toc) {
     // Дочитанная до конца страница отмечает последний раздел.
     const root = document.documentElement;
     if (window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
-      found = links[links.length - 1];
+      found = available.at(-1) || null;
     }
     mark(found);
   }
@@ -110,6 +158,22 @@ function watch(toc) {
       mark(entry);
     }
   });
+  toc.addEventListener("focusin", (event) => {
+    const control = event.target;
+    if (!isStickyBar()) {
+      return;
+    }
+    requestAnimationFrame(() => {
+      if (document.activeElement !== control) {
+        return;
+      }
+      const box = control.getBoundingClientRect();
+      const top = stickyOffset();
+      if (box.bottom <= top) {
+        window.scrollBy({ top: box.top - top, behavior: "instant" });
+      }
+    });
+  });
   // По окончании прокрутки отмеченным остаётся нажатое.
   window.addEventListener("scrollend", () => {
     if (heldUntil) {
@@ -124,6 +188,14 @@ function watch(toc) {
     syncOffset();
     schedule();
   });
+  if (tracksSticky && "ResizeObserver" in window) {
+    const observer = new ResizeObserver(syncOffset);
+    [toc, document.getElementById("breadcrumbs")].forEach((element) => element && observer.observe(element));
+  }
+  const filtered = toc.nextElementSibling;
+  if (picker && filtered?.id === "glossary-groups") {
+    new MutationObserver(schedule).observe(filtered, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  }
   syncOffset();
   update();
 }
@@ -163,4 +235,28 @@ function addArrows(toc, strip) {
 
 export function init() {
   document.querySelectorAll("[data-toc]").forEach(watch);
+  document.querySelectorAll("[data-toc-dialog]").forEach((dialog) => {
+    if (typeof dialog.showModal !== "function") {
+      return;
+    }
+    const media = matchMedia("(max-width: 1023px)");
+    const opener = document.querySelector(`[data-dialog-open="${dialog.id}"]`);
+    if (!opener) {
+      return;
+    }
+    opener.hidden = false;
+    media.addEventListener("change", () => {
+      if (!media.matches && dialog.open) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener("click", (event) => {
+      if (
+        event.target.closest('a[href^="#"]') &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+      ) {
+        dialog.close();
+      }
+    });
+  });
 }

@@ -6,6 +6,7 @@
       aria-label="{% translate 'Что смотрим' %}"
       hx-get="{{ panel.url }}"
       hx-target="#surface-main"
+      hx-sync="#surface:replace" data-filter-source
       hx-push-url="true"
       hx-trigger="change"
       hx-swap="innerHTML transition:true"
@@ -13,6 +14,7 @@
 
   {% translate "Что смотрим" as rail_title %}
   {% include "partials/_rail_sheet_head.html" with sheet_title=rail_title %}
+  {% include "partials/_filter_error.html" %}
 
   <div class="filter-rail__group">
     {% include "partials/_series_select.html" %}

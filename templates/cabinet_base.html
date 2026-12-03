@@ -14,7 +14,7 @@
     <h1 class="page-head__title">{% translate "Личный кабинет" %}</h1>
     {% if cabinet_user %}
       <p class="page-head__meta">
-        <span>{{ cabinet_user.name }}</span>
+        {% if cabinet_user.name %}<span>{{ cabinet_user.name }}</span>{% endif %}
         <span>{{ cabinet_user.email }}</span>
         <span>{{ cabinet_user.role }}</span>
       </p>

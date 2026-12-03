@@ -185,7 +185,9 @@ def _visit(page: Page, url: str, shown: list[int]) -> list[str]:
     tips, literal = page.evaluate(TOOLTIP_SCRIPT)
     found += tips
     shown.append(literal)
-    region = page.locator("[data-geo-map] [data-region]").first
+    symbols = page.locator("[data-geo-map] .geo-map__symbol")
+    outlines = page.locator("[data-geo-map] a[data-region]")
+    region = symbols.first if symbols.count() else outlines.first
     if region.count():
         region.hover()
     trigger = page.locator("rl-combobox .combobox__trigger").first

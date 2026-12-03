@@ -8,13 +8,6 @@
   <link rel="stylesheet" href="{% static 'css/surface.css' %}">
 {% endblock %}
 
-{% block extra_js %}
-  {# Модули частей поверхности загружаются вместе с входным, а не после него. #}
-  <link rel="modulepreload" href="{% static 'js/elements/combobox.js' %}">
-  <link rel="modulepreload" href="{% static 'js/elements/time-slider.js' %}">
-  <link rel="modulepreload" href="{% static 'js/elements/choropleth.js' %}">
-{% endblock %}
-
 {% block content %}
 <div class="container page">
   {% include "surface/partials/_workspace.html" %}

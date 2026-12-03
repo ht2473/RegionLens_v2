@@ -14,11 +14,10 @@
     <h1 class="page-head__title">{% translate "Источники данных" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed with title=data_source.title_local %}
-        Основа — набор «{{ title }}», собранный из сборников Росстата; сайт работает
-        на его последней версии. Ряды, которые Росстат публикует и после последнего года
-        набора, продолжаются по другим его изданиям: они собираются автоматически,
-        сверяются с набором за общие годы и хранятся в архиве в том виде, в каком получены.
-        Ипотека, кредиты и малый бизнес — ряды по данным Банка России и ФНС, помесячно.
+        Основной набор «{{ title }}» собран из изданий Росстата. Бюллетень Росстата
+        продолжает часть рядов, а таблица ВРП уточняет их значения. Банк России, ФНС
+        и Минфин дают отдельные ряды. В карточках указан результат сбора.
+        Даты наблюдений, доступных в RegionLens, приведены в таблицах ниже.
       {% endblocktranslate %}
     </p>
   </header>
@@ -35,15 +34,13 @@
           <dd>{{ data_source.origin }}; {% translate "обработка" %} — «<span lang="ru">{{ data_source.processor }}</span>»</dd>
           <dt>{% translate "Условия" %}</dt>
           <dd>{{ data_source.license }}</dd>
-          <dt>{% translate "Версия" %}</dt>
-          <dd class="numeric">{{ data_source.version }}</dd>
-          <dt>{% translate "Состояние" %}</dt>
-          <dd>{% translate "выпуск завершён в 2025 году" %}</dd>
+          <dt>{% translate "Версия в RegionLens" %}</dt>
+          <dd class="numeric">{{ dataset_version|default:"—" }}</dd>
         </dl>
         <p><a href="{{ data_source.url }}" rel="noopener noreferrer">{{ data_source.url }}</a></p>
       </article>
       {% for entry in sources %}
-        {% with source=entry.source latest=entry.latest %}
+        {% with source=entry.source %}
           <article class="card sources-card">
             <h3 class="sources-card__title">{{ source.title }}</h3>
             <dl class="about-credits">
@@ -51,22 +48,30 @@
               <dd>{{ source.publisher }}</dd>
               <dt>{% translate "Условия" %}</dt>
               <dd>{{ source.licence }}</dd>
-              <dt>{% translate "Последний выпуск" %}</dt>
+              <dt>{% translate "Последний разобранный выпуск" %}</dt>
               <dd>
-                {% if latest %}
-                  {{ latest.display_title }}
+                {% if entry.latest_title %}
+                  {{ entry.latest_title|capfirst }}
                 {% else %}
                   {% translate "ещё не получен" %}
                 {% endif %}
               </dd>
-              <dt>{% translate "Проверка" %}</dt>
+              <dt>{% translate "Последняя проверка сборщиком" %}</dt>
               <dd>
                 {% if source.checked_at %}
-                  {% blocktranslate trimmed with date=source.checked_at|date:"d.m.Y" %}последняя — {{ date }}{% endblocktranslate %}
+                  {{ source.checked_at|date:"d.m.Y" }}
+                  {% if not source.check_ok %}
+                    <span class="badge badge--attention">{% translate "ошибка проверки" %}</span>
+                  {% endif %}
                 {% else %}—{% endif %}
               </dd>
             </dl>
             <p><a href="{{ source.page_url }}" rel="noopener noreferrer">{{ source.page_url }}</a></p>
+            {% if entry.city_report %}
+              <p><a href="{{ entry.city_report }}" rel="noopener noreferrer">
+                {% translate "Свод ФНС по Санкт-Петербургу за 2025 год (ZIP)" %}
+              </a></p>
+            {% endif %}
           </article>
         {% endwith %}
       {% endfor %}
@@ -76,9 +81,9 @@
   {% if continued %}
     <section class="page-section" aria-labelledby="sources-continued">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="sources-continued">{% translate "Какие ряды продолжаются" %}</h2>
+        <h2 class="page-section__title" id="sources-continued">{% translate "Продолжение и уточнение рядов Росстата" %}</h2>
         <p class="page-section__note">
-          {% translate "Годы после набора, способ получения годового значения и совпадение с набором за общие годы" %}
+          {% translate "Годы из издания, способ получения годового значения и результат сверки с основным набором" %}
         </p>
       </div>
       {% for group in continued %}
@@ -153,9 +158,9 @@
   {% if collected %}
     <section class="page-section" aria-labelledby="sources-collected">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="sources-collected">{% translate "Ряды Банка России и ФНС" %}</h2>
+        <h2 class="page-section__title" id="sources-collected">{% translate "Ряды из внешних источников" %}</h2>
         <p class="page-section__note">
-          {% translate "Годовое значение строится из месяцев; последний месяц — в «Что сейчас» паспорта и на странице показателя" %}
+          {% translate "Периоды наблюдений и способы расчёта годовых значений" %}
         </p>
       </div>
       {% for group in collected %}
@@ -166,8 +171,8 @@
             <thead>
               <tr>
                 <th scope="col">{% translate "Показатель" %}</th>
-                <th scope="col" class="is-numeric">{% translate "Годы" %}</th>
-                <th scope="col">{% translate "Последние данные" %}</th>
+                <th scope="col" class="is-numeric">{% translate "Период годовых данных" %}</th>
+                <th scope="col">{% translate "Последний период наблюдений" %}</th>
               </tr>
             </thead>
             <tbody>
@@ -187,12 +192,17 @@
       {% endfor %}
       <p class="page-section__footnote">
         {% blocktranslate trimmed %}
-          Ряды на жителя делятся на среднегодовую численность населения, по которой Росстат
+          Кредиты и показатели реестра МСП на жителя делятся на численность, по которой Росстат
           считает ВРП на душу; после последнего опубликованного года численность не меняется.
           Значение по России у реестра МСП — сумма 85 субъектов: в итог ФНС входят и субъекты,
           которых нет в справочнике проекта.
         {% endblocktranslate %}
         <a href="{% url 'content:methodology' %}#m-monthly">{% translate "Подробнее в методике" %}</a>
+      </p>
+      <p class="page-section__footnote">
+        <a href="{% url 'content:methodology' %}#m-tax-and-regional-debt">
+          {% translate "Методика расчёта НДФЛ и госдолга" %}
+        </a>
       </p>
     </section>
   {% endif %}

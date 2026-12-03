@@ -68,12 +68,22 @@
       data-chart-highest="{% translate 'наибольшее' %}"
       data-chart-across="{% translate 'по горизонтали' %}"
       data-chart-up="{% translate 'по вертикали' %}"
+      data-chart-zoom="{% translate 'Приблизить центральную область' %}"
+      data-chart-reset="{% translate 'Показать все точки' %}"
+      data-chart-window="{% translate 'В приближённой области {count} из {total} точек. Поиск работает по всем регионам.' %}"
+      data-chart-break-label="{% translate 'Годы разрывов сопоставимости отмечены пунктиром.' %}"
+      data-chart-find="{% translate 'Найти регион на графике' %}"
+      data-chart-point="{% translate 'Введите название региона' %}"
+      data-chart-no-points="{% translate 'Ничего не найдено' %}"
+      data-chart-point-reset="{% translate 'Масштаб сброшен, чтобы показать этот регион' %}"
+      data-chart-point-outside="{% translate 'Регион за пределами приближённой области' %}"
+      data-copy-failed="{% translate 'Автоматическое копирование недоступно. Выделите и скопируйте текст вручную.' %}"
       data-site-name="{{ project.name }}"
       data-scroll-back="{% translate 'Прокрутить назад' %}"
       data-scroll-forward="{% translate 'Прокрутить вперёд' %}">
   <a class="skip-link" href="#main-content">{% translate "Перейти к содержимому" %}</a>
 
-  {# Объявление программе чтения с экрана о заменённом фрагменте (static/js/lib/announce.js). #}
+  {# Объявление программе чтения с экрана о заменённом фрагменте. #}
   <p class="visually-hidden" id="live-status" role="status" aria-live="polite"></p>
 
   {% include "partials/_icons.html" %}

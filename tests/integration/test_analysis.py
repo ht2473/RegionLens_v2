@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlencode
 
 import pytest
+from django.http import QueryDict
 from django.test import Client
 from django.urls import reverse
 
+from apps.workspace.thumbs import view_thumb
 from tests.support import synthetic
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
@@ -43,6 +46,34 @@ def series_keys(warehouse: Any) -> list[str]:
 
 class TestChoropleth:
     """Картограмма."""
+
+    @pytest.mark.parametrize(
+        ("options", "kind"),
+        [
+            ({}, "symbols"),
+            ({"marks": "symbols"}, "symbols"),
+            ({"marks": "symbols", "mode": "tiles"}, "map"),
+            ({"marks": "fill", "method": "equal", "classes": "3"}, "map"),
+            ({"marks": "symbols", "compare": "2010"}, "map"),
+        ],
+    )
+    def test_map_cover_matches_the_open_view(
+        self, client: Client, series_key: str, options: dict[str, str], kind: str
+    ) -> None:
+        """Превью использует те же знаки или шкалу, в том числе при сравнении лет."""
+        params = {"series": series_key, "year": "2018", "territory": "RU-MOW", **options}
+        response = client.get(reverse("maps:choropleth"), params)
+        thumb = view_thumb("map", QueryDict(urlencode(params)), "map")
+        assert thumb.kind == kind
+        if kind == "symbols":
+            assert response.context["marks"] == "symbols"
+            assert sum(selected for _x, _y, _radius, selected in thumb.circles) == 1
+            assert len({radius for _x, _y, radius, _selected in thumb.circles}) > 1
+        else:
+            assert response.context["marks"] == "fill"
+            assert {colour for colour, _path in thumb.bands} == {
+                row["colour"] for row in response.context["rows"] if row["colour"]
+            }
 
     def test_map_is_filled_with_values(self, client: Client, series_key: str) -> None:
         """Картограмма построена: у субъектов есть значения и шкала классов."""
@@ -519,14 +550,13 @@ class TestAnalyticsTools:
         assert response.context["strongest"]
 
     def test_shown_pair_is_marked_and_reached(self, client: Client, series_keys: list[str]) -> None:
-        """
-        Пара, разобранная ниже, отмечена в перечне связей; выбор другой пары и щелчок
-        по клетке матрицы ведут экран к разбору — иначе он появляется ниже края окна.
-        """
+        """Пара отмечена в перечне; к диаграмме над матрицей ведёт отдельная ссылка."""
         response = client.get(reverse("analytics:correlation"), {"series": series_keys[:3]})
-        assert response.context["matrix_option"]["pick"]["reveal"] == "#pair"
+        assert response.context["matrix_option"]["pick"] == {"x": "#pair-x", "y": "#pair-y"}
         page = response.content.decode()
-        assert 'id="pair"' in page
+        assert page.index('id="pair"') < page.index('id="correlation-matrix"')
+        assert 'href="#pair"' in page
+        assert "show:#pair:top" not in page
         strongest = response.context["strongest"]
         if not strongest:
             pytest.skip("Значимых связей в синтетическом складе нет")
@@ -534,8 +564,6 @@ class TestAnalyticsTools:
         shown = {response.context["pair_first"]["key"], response.context["pair_second"]["key"]}
         assert all({item["first_key"], item["second_key"]} == shown for item in current)
         assert page.count('aria-current="true"') >= len(current)
-        if len(current) < len(strongest):
-            assert "show:#pair:top" in page
 
     def test_spatial_autocorrelation_is_measured(self, client: Client, series_key: str) -> None:
         """
@@ -615,6 +643,17 @@ class TestAnalyticsTools:
         scores = response.context["scores"]
         values = [score.value for score in scores]
         assert values == sorted(values, reverse=True)
+        option = response.context["contribution_option"]
+        assert option is not None
+        assert option["yAxis"]["data"][0] == scores[0].name
+        assert option["xAxis"]["type"] == "value"
+        illustrated_total = sum(series["data"][0] or 0 for series in option["series"])
+        if aggregation == "additive":
+            assert illustrated_total == pytest.approx(scores[0].value, abs=0.02)
+            assert "Из чего складывается оценка" in response.text
+        else:
+            assert "Взвешенные значения показателей" in response.text
+            assert "Для итоговой оценки применяется отдельный расчёт" in response.text
 
     def test_index_comparison_shows_two_rankings(
         self, client: Client, series_keys: list[str]
@@ -768,6 +807,14 @@ class TestAnalyticsTools:
             {"series": series.key, "territory": "RU-BEL", "year": 2015},
         )
         assert len(response.context["versions"]) == 2
+        assert "<h1" in response.text
+        fragment = client.get(
+            reverse("analytics:revision-trace"),
+            {"series": series.key, "territory": "RU-BEL", "year": 2015},
+            headers={"HX-Request": "true"},
+        )
+        assert "<h1" not in fragment.text
+        assert "data-revision-close" in fragment.text
 
     @pytest.mark.parametrize("route", ANALYTICS_TOOLS)
     def test_tool_returns_fragment_for_htmx(

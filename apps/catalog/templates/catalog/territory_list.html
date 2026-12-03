@@ -32,9 +32,16 @@
           <span class="visually-hidden">{% translate "Отобрать регион" %}</span>
           <input type="search" name="q" value="{{ query }}" autocomplete="off"
                  data-filter-input="#territory-groups" data-filter-empty="#territory-empty"
+                 data-filter-remote="#territory-matches"
+                 hx-get="{% url 'search:suggest' %}?territories=1"
+                 hx-trigger="input changed delay:200ms, search"
+                 hx-target="#territory-matches" hx-sync="this:replace"
                  placeholder="{% translate 'Отобрать: регион или его центр' %}">
         </label>
       </form>
+      <div id="territory-matches" hidden>
+        {% include "search/_territory_matches.html" with codes=matched_territory_codes %}
+      </div>
       <p class="field__hint filter-form__hint">
         {% if query or selected_district %}
           <a href="{% url 'catalog:territory-list' %}">
@@ -64,18 +71,20 @@
     {% if regions_map %}
       <figure class="regions-map">
         {% translate "Карта регионов России" as regions_map_caption %}
-        {% include "maps/partials/_geo_map.html" with geo_map=regions_map geo_caption=regions_map_caption plain=True %}
+        {% include "maps/partials/_geo_map.html" with geo_map=regions_map geo_caption=regions_map_caption plain=True expand_map=True %}
         <figcaption>{% translate "Нажмите на регион — откроется его паспорт. Малые регионы — во врезках под картой." %}</figcaption>
       </figure>
     {% endif %}
   </div>
 
   {% if grouped|length > 1 %}
-    <nav class="toc-pills" data-toc aria-label="{% translate 'Федеральные округа' %}">
+    <nav class="toc-pills" data-toc data-toc-picker="{% translate 'Выбрать округ' %}"
+         aria-label="{% translate 'Федеральные округа' %}">
       <ul>
         {% for group in grouped %}
           <li>
-            <a href="#district-{{ group.district.code|default:'none' }}">
+            <a href="#district-{{ group.district.code|default:'none' }}"
+               data-toc-name="{{ group.district.name|default:_('Без округа') }}">
               {{ group.short_title }}<span class="toc-pills__count numeric">{{ group.territories|length }}</span>
             </a>
           </li>

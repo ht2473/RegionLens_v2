@@ -19,27 +19,40 @@ function reset(panel) {
   panel.style.removeProperty("top");
   panel.style.removeProperty("left");
   panel.style.removeProperty("translate");
+  panel.style.removeProperty("max-height");
 }
 
 /** Поставить панель у кнопки в координатах окна; высота известна, когда панель открыта. */
 function position(panel, invoker) {
   const box = invoker.getBoundingClientRect();
-  const height = panel.matches(":popover-open") ? panel.offsetHeight : 0;
+  const height = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
   const below = box.bottom + GAP;
-  const above = box.top - GAP - height;
-  const fitsBelow = below + height <= window.innerHeight - EDGE;
-  const top = height && !fitsBelow && above >= EDGE ? above : below;
+  const roomBelow = window.innerHeight - EDGE - below;
+  const roomAbove = box.top - GAP - EDGE;
+  const up = height > roomBelow && roomAbove > roomBelow;
+  const available = up ? roomAbove : roomBelow;
+  const top = up ? box.top - GAP - Math.min(height, available) : below;
   panel.style.top = `${Math.max(top, EDGE)}px`;
-  // Выравнивание по краю кнопки со стороны середины окна; правый край — сдвигом
-  // на свою ширину: right промахивается на ширину полосы прокрутки.
-  const alignRight = box.left + box.width / 2 > document.documentElement.clientWidth / 2;
-  panel.style.left = `${alignRight ? box.right : box.left}px`;
-  panel.style.translate = alignRight ? "-100% 0" : "none";
+  panel.style.maxHeight = `${Math.max(0, available)}px`;
+  const viewport = document.documentElement.clientWidth;
+  const width = panel.offsetWidth;
+  const rightAligned = box.left + box.width / 2 > viewport / 2;
+  if (!width) {
+    panel.style.left = `${rightAligned ? box.right : box.left}px`;
+    panel.style.translate = rightAligned ? "-100% 0" : "none";
+    return;
+  }
+  const left = rightAligned ? box.right - width : box.left;
+  panel.style.left = `${Math.max(EDGE, Math.min(left, viewport - width - EDGE))}px`;
+  panel.style.removeProperty("translate");
 }
 
 function place(panel) {
   const invoker = invokerOf(panel);
-  if (!invoker || window.matchMedia(SHEET_MENU_QUERY).matches) {
+  if (
+    !invoker ||
+    (window.matchMedia(SHEET_MENU_QUERY).matches && !panel.hasAttribute("data-anchor-fixed"))
+  ) {
     reset(panel);
     return;
   }
@@ -61,6 +74,7 @@ function follow() {
 }
 
 export function init() {
+  trackTapTargets();
   // beforetoggle и toggle не всплывают — перехват на погружении покрывает и панели из HTMX.
   document.addEventListener(
     "beforetoggle",
@@ -78,7 +92,7 @@ export function init() {
     "toggle",
     (event) => {
       const panel = event.target;
-      if (event.newState === "open" && panel.dataset?.anchored !== undefined) {
+      if (event.newState === "open" && panel.classList?.contains("menu-popover")) {
         requestAnimationFrame(() => place(panel));
       }
     },
@@ -107,4 +121,58 @@ export function init() {
       .querySelectorAll(".menu-popover[data-anchored]:popover-open")
       .forEach((panel) => panel.hidePopover());
   });
+}
+
+/* Всплывающие элементы и карта открываются при касании фактической цели. */
+
+const TARGET = [
+  "select",
+  ".combobox__trigger",
+  "[popovertarget]:not([popovertargetaction='hide'])",
+  "[data-dialog-open]",
+  "[data-rail-open]",
+  "[data-rail-focus]",
+  "[data-map-open]",
+  "[data-map-step]",
+  "[data-map-reset]",
+  "[data-geo-map] a[data-region]",
+].join(", ");
+const CLICK_DELAY_LIMIT = 500;
+
+function targetAt(element) {
+  return element?.closest("label")?.control?.closest(TARGET) || element?.closest(TARGET);
+}
+
+function trackTapTargets() {
+  let contact = null;
+  document.addEventListener("pointerdown", () => {
+    contact = null;
+  }, true);
+
+  document.addEventListener("touchend", (event) => {
+    if (event.touches.length || event.changedTouches.length !== 1) {
+      return;
+    }
+    const touch = event.changedTouches[0];
+    const physical = targetAt(document.elementFromPoint(touch.clientX, touch.clientY));
+    const target = targetAt(touch.target);
+    contact = { target: physical, endedAt: performance.now() };
+    if (event.cancelable && target && target !== physical) {
+      event.preventDefault();
+    }
+  }, { capture: true, passive: false });
+
+  // WebKit может перенести только итоговый click, сохранив цель событий касания.
+  document.addEventListener("click", (event) => {
+    if (!contact || event.detail === 0 || performance.now() - contact.endedAt > CLICK_DELAY_LIMIT) {
+      return;
+    }
+    const target = targetAt(event.target);
+    const physical = contact.target;
+    contact = null;
+    if (target && target !== physical) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
 }

@@ -55,8 +55,10 @@
 
     {% if locator %}
       <figure class="page-head__aside passport-head__locator">
-        {% include "maps/partials/_geo_map.html" with geo_map=locator geo_caption=territory.name plain=True %}
-        <figcaption>{% translate "Соседние регионы — ссылки на их паспорта." %}</figcaption>
+        {% include "maps/partials/_geo_map.html" with geo_map=locator geo_caption=territory.name plain=True expand_map=True map_focus=territory.code %}
+        {% if neighbours %}
+          <figcaption><a href="#passport-facts">{% translate "Список соседних регионов" %}</a></figcaption>
+        {% endif %}
       </figure>
     {% endif %}
   </header>
@@ -82,7 +84,8 @@
   {% else %}
 
   {# --- Оглавление паспорта: закреплено под шапкой, текущий раздел отмечает ui/toc.js --- #}
-  <nav class="toc-pills passport__toc" data-toc aria-label="{% translate 'Разделы паспорта' %}">
+  <nav class="toc-pills passport__toc" data-toc data-toc-picker="{% translate 'Выбрать раздел' %}"
+       aria-label="{% translate 'Разделы паспорта' %}">
     <ul>
       {% if now %}<li><a href="#passport-now">{% translate "Текущее положение" %}</a></li>{% endif %}
       {% if metrics %}<li><a href="#passport-metrics">{% translate "Главные показатели" %}</a></li>{% endif %}
@@ -305,7 +308,7 @@
   {# --- Динамика ------------------------------------------------------------------------ #}
   <section class="page-section" aria-labelledby="passport-timeline">
     <div class="page-section__head">
-      <h2 class="page-section__title toc-target" id="passport-timeline">{% translate "Динамика на фоне округа и страны" %}</h2>
+        <h2 class="page-section__title toc-target" id="passport-timeline">{% translate "Динамика" %}</h2>
     </div>
 
     <form class="passport-timeline__picker" hx-get="{{ request.path }}" hx-target="#territory-timeline"

@@ -23,6 +23,7 @@ from apps.search.places import Place
 
 # Наименьшая длина запроса.
 MIN_QUERY_LENGTH = 2
+YEAR_DIGITS = 4
 # Сколько подсказок каждой группы в быстром переходе.
 SUGGEST_LIMIT = 4
 # Записей журнала промахов в час с адреса: перебор запросов журнал не засорит.
@@ -53,21 +54,44 @@ def refine(reading: parse.Reading, params: QueryDict) -> parse.Reading:
 
     changes: dict[str, Any] = {}
     if "series" in params:
-        known = featured_set().by_key()
-        changes["series"] = tuple(key for key in params.getlist("series") if key in known)
+        from apps.catalog.models import Series
+
+        wanted_series = tuple(dict.fromkeys(params.getlist("series")[: parse.PAIR]))
+        featured = featured_set().by_key()
+        known = set(Series.objects.filter(key__in=wanted_series).values_list("key", flat=True))
+        changes["series"] = tuple(key for key in wanted_series if key in known or key in featured)
+        changes["catalog"] = any(key not in featured for key in changes["series"])
+        changes["choices"] = ()
     if "region" in params:
-        wanted = [code for code in params.getlist("region") if code]
+        from apps.catalog.selectors import MAX_COMPARE
+
+        wanted = list(dict.fromkeys(code for code in params.getlist("region") if code))[
+            :MAX_COMPARE
+        ]
         valid = set(Territory.objects.filter(code__in=wanted).values_list("code", flat=True))
         changes["places"] = tuple(Place((code,), -1, -1) for code in wanted if code in valid)
+    elif "place" in params:
+        selected = dict(value.split(":", 1) for value in params.getlist("place") if ":" in value)
+        changes["places"] = tuple(
+            Place((code,), place.start, place.end)
+            if (code := selected.get(str(index))) in place.codes
+            else place
+            for index, place in enumerate(reading.places)
+        )
     if "year" in params:
         year = params.get("year", "")
-        changes["year"] = int(year) if year.isdigit() else None
+        changes["year"] = (
+            int(year) if year.isascii() and len(year) == YEAR_DIGITS and year.isdigit() else None
+        )
+        changes.update(first_year=None, duration=None, month=None, day=None)
     if not changes and "kind" not in params:
         return reading
     refined = replace(reading, **changes)
     kind = params.get("kind", "")
     if kind in KIND_LABELS and parse.feasible(refined, kind):
         return replace(refined, kind=kind)
+    if "places" not in changes and "series" not in changes:
+        return refined
     return replace(refined, kind=parse.reconsider(refined))
 
 
@@ -126,8 +150,19 @@ def chips(reading: parse.Reading, params: QueryDict, names: dict[str, str]) -> l
                 "remove": _link(params, region=[c for c in codes if c != code] or [""]),
             }
         )
-    if reading.year:
-        found.append({"role": "year", "label": str(reading.year), "remove": _link(params, year="")})
+    if reading.year or reading.duration:
+        label = str(reading.year or "")
+        if reading.first_year:
+            label = f"{reading.first_year}–{reading.year}"
+        elif reading.month:
+            label = (
+                f"{reading.day or 1:02d}.{reading.month:02d}.{reading.year}"
+                if reading.day
+                else f"{reading.month:02d}.{reading.year}"
+            )
+        elif reading.duration:
+            label = _("Число лет — %(count)d") % {"count": reading.duration}
+        found.append({"role": "year", "label": label, "remove": _link(params, year="")})
     return found
 
 
@@ -142,7 +177,7 @@ class SearchView(BreadcrumbMixin, TemplateView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Разобрать запрос, собрать ответ и группы результатов."""
-        from apps.catalog.models import Territory
+        from apps.catalog.models import Series, Territory
 
         context = super().get_context_data(**kwargs)
         query = _query(self.request)
@@ -151,18 +186,64 @@ class SearchView(BreadcrumbMixin, TemplateView):
         if len(query) < MIN_QUERY_LENGTH:
             context["examples"] = EXAMPLES
             return context
-        reading = refine(parse.parse(query), self.request.GET)
+        reading = refine(
+            parse.parse(query, use_correction=self.request.GET.get("original") != "1"),
+            self.request.GET,
+        )
         answer = answers.build(reading, _home_code(self.request))
+        missing = answer if answer and answer.get("missing") else None
+        invalid_date = bool(answer and answer.get("invalid_date"))
+        if missing or invalid_date:
+            answer = None
         groups = results.collect(reading)
         if answer is not None:
             # Места запроса уже в ответе и в строке «понято как»: группа их только повторила бы.
             groups["regions"] = []
         codes = [code for place in reading.places for code in place.codes]
         names = {row.code: row.name for row in Territory.objects.filter(code__in=codes)}
+        place_options = [
+            {
+                "label": names.get(code, code),
+                "href": _link(
+                    self.request.GET,
+                    region=None,
+                    place=[
+                        value
+                        for value in self.request.GET.getlist("place")
+                        if not value.startswith(f"{index}:")
+                    ]
+                    + [f"{index}:{code}"],
+                ),
+            }
+            for index, place in enumerate(reading.places)
+            if len(place.codes) > 1
+            for code in place.codes
+        ]
+        series_options = [
+            {
+                "label": row.full_title,
+                "href": _link(self.request.GET, series=row.key),
+            }
+            for row in Series.objects.filter(key__in=reading.choices).select_related("indicator")
+        ]
+        fallback = (
+            {
+                "year": missing["alternative"],
+                "href": _link(self.request.GET, year=missing["alternative"], kind=reading.kind),
+            }
+            if missing and missing["alternative"] is not None
+            else None
+        )
         found = answer is not None or any(groups.values())
         context.update(
             reading=reading,
             answer=answer,
+            missing=missing,
+            fallback=fallback,
+            place_options=place_options,
+            series_options=series_options,
+            invalid_date=invalid_date,
+            original_url=_link(self.request.GET, original="1") if reading.corrected else "",
             groups=groups,
             chips=chips(reading, self.request.GET, names) if answer else [],
             found=found,
@@ -172,6 +253,11 @@ class SearchView(BreadcrumbMixin, TemplateView):
         # не промах словаря.
         if (
             answer is None
+            and not missing
+            and not place_options
+            and not series_options
+            and not invalid_date
+            and not reading.unrelated
             and not reading.why
             and not reading.composite
             and "series" not in self.request.GET
@@ -184,9 +270,20 @@ class SearchView(BreadcrumbMixin, TemplateView):
 def suggest(request: HttpRequest) -> HttpResponse:
     """Подсказки быстрого перехода по мере ввода: первой — страница результатов."""
     query = _query(request)
+    if request.GET.get("territories") == "1":
+        from apps.search.correction import repair
+        from apps.search.places import find_places
+        from apps.search.text import words
+
+        places = find_places(words(repair(query))) if len(query) >= MIN_QUERY_LENGTH else []
+        return render(
+            request,
+            "search/_territory_matches.html",
+            {"query": query, "codes": [code for place in places for code in place.codes]},
+        )
     context: dict[str, Any] = {"query": query}
     if len(query) >= MIN_QUERY_LENGTH:
-        reading = parse.parse(query)
+        reading = parse.parse(query, autocomplete=True)
         groups = results.collect(reading)
         context.update(
             reading=reading,

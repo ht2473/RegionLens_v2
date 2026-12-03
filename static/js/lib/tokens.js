@@ -71,9 +71,9 @@ export function resolveTokens(value) {
   return value;
 }
 
-/** Высота закреплённой части экрана из маркеров — тех же, что у scroll-margin-top. */
+/** Высота шапки и строки пути с учётом переносов. */
 export function stickyOffset() {
   const styles = getComputedStyle(document.documentElement);
   const size = (name, fallback) => parseFloat(styles.getPropertyValue(name)) || fallback;
-  return size("--header-height", 64) + size("--breadcrumbs-height", 40);
+  return size("--table-head-top", size("--header-height", 64) + size("--breadcrumbs-height", 40));
 }

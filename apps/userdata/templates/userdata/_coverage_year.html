@@ -1,0 +1,35 @@
+{% load i18n formatting %}
+<rl-coverage class="coverage-view" hidden>
+  <div class="field">
+    <label class="field__label" for="coverage-year">{% translate "Год" %}</label>
+    <select class="select numeric" id="coverage-year">
+      {% for period in profile.coverage.years %}
+        <option value="{{ forloop.counter0 }}"{% if forloop.last %} selected{% endif %}>{{ period.year|year }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <ul class="quality-legend coverage-view__counts" aria-live="polite">
+    <li><span class="quality-legend__swatch is-present" aria-hidden="true"></span>{% translate "есть значение" %} <b class="numeric" data-coverage-count="present"></b></li>
+    <li><span class="quality-legend__swatch is-hidden" aria-hidden="true"></span>{% translate "скрыто: строка есть, числа нет" %} <b class="numeric" data-coverage-count="hidden"></b></li>
+    <li><span class="quality-legend__swatch is-absent" aria-hidden="true"></span>{% translate "нет строки" %} <b class="numeric" data-coverage-count="absent"></b></li>
+  </ul>
+  <details>
+    <summary>{% translate "Регионы за выбранный год" %}</summary>
+    <div class="field">
+      <label class="field__label" for="coverage-region">{% translate "Найти регион" %}</label>
+      <input class="input" type="search" id="coverage-region" autocomplete="off">
+    </div>
+    <div class="field">
+      <label class="field__label" for="coverage-state">{% translate "Состояние" %}</label>
+      <select class="select" id="coverage-state">
+        <option value="">{% translate "Все" %}</option>
+        <option value="present">{% translate "есть значение" %}</option>
+        <option value="hidden">{% translate "скрыто: строка есть, числа нет" %}</option>
+        <option value="absent">{% translate "нет строки" %}</option>
+      </select>
+    </div>
+    <p class="field__hint" role="status" data-coverage-empty hidden>{% translate "Ничего не найдено" %}</p>
+    <ul class="coverage-view__regions" data-coverage-regions></ul>
+  </details>
+  {{ profile.coverage|json_script:"quality-coverage-data" }}
+</rl-coverage>

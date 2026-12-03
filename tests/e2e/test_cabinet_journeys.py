@@ -199,6 +199,35 @@ class TestCabinetSections:
         page.goto(f"{site.url}/ru/cabinet/tickets/")
         expect(page.locator(".ticket-row")).to_have_count(1)
 
+    def test_recent_pages_do_not_show_private_titles_after_logout(
+        self, page: Page, site: Any, registered_user: Any
+    ) -> None:
+        """Общая история хранит публичные страницы и очищает прежние личные записи."""
+        from apps.feedback.models import Ticket
+
+        ticket = Ticket.objects.create(
+            author=registered_user,
+            subject="Личное обращение для проверки",
+            contact_name=registered_user.full_name,
+            contact_email=registered_user.email,
+        )
+        sign_in(page, site, registered_user.email)
+        page.goto(f"{site.url}/ru/regions/")
+        page.evaluate("""() => localStorage.setItem('regionlens:recent', JSON.stringify(
+            [{title:'Прежняя личная запись',url:'/ru/cabinet/',lang:'ru'}]
+        ))""")
+        page.goto(site.url + ticket.cabinet_url)
+        expect(page).to_have_title(re.compile(ticket.subject))
+        page.locator(".user-menu__trigger").click()
+        page.locator(".user-menu__form button").click()
+        expect(page.locator(".app-header__login")).to_be_visible()
+        page.goto(f"{site.url}/ru/about/")
+        page.locator(".palette-trigger").click()
+        results = page.locator("#palette-results")
+        expect(results).to_contain_text("Регионы")
+        expect(results).not_to_contain_text(ticket.subject)
+        expect(results).not_to_contain_text("Прежняя личная запись")
+
     def test_account_is_deleted(
         self, page: Page, site: Any, registered_user: Any, mailoutbox: list[Any]
     ) -> None:

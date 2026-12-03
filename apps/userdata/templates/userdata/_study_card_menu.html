@@ -6,11 +6,10 @@
   сценарием ширина и порядок меняются на месте (study.js), без него — формой.
 {% endcomment %}
 <div class="study-card-menu no-print">
-  <button type="button" class="icon-button study-card-menu__grip" data-grip hidden
-          aria-label="{% translate 'Перетащить; без мыши — «Выше» и «Ниже» в меню' %}"
-          title="{% translate 'Перетащить' %}">
+  <span class="icon-button study-card-menu__grip" data-grip hidden aria-hidden="true"
+        title="{% translate 'Перетащить' %}">
     <svg aria-hidden="true"><use href="#icon-grip"></use></svg>
-  </button>
+  </span>
   <button type="button" class="icon-button" popovertarget="card-menu-{{ block.id }}" aria-haspopup="dialog"
           aria-label="{% translate 'Действия с карточкой' %}" title="{% translate 'Действия с карточкой' %}">
     <svg aria-hidden="true"><use href="#icon-more"></use></svg>

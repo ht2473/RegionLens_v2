@@ -46,6 +46,55 @@
   border-radius: var(--radius-lg);
 }
 
+.methodology__toc-open {
+  display: none;
+}
+
+.methodology__toc-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(100% - 2 * var(--space-3), 36rem);
+  max-block-size: min(85dvh, 48rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.methodology__toc-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.methodology__toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.methodology__toc-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.methodology__toc-head button {
+  flex: none;
+  inline-size: var(--control-touch);
+  block-size: var(--control-touch);
+}
+
+.methodology__toc-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+}
+
 .methodology__toc-title {
   margin-bottom: var(--space-3);
   font-size: var(--text-sm);
@@ -93,6 +142,14 @@
 .methodology__toc-list a:hover {
   color: var(--text-accent);
   text-decoration: none;
+}
+
+.methodology__toc-scroll .methodology__toc-list a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-touch);
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
 }
 
 /* Отметка читаемого раздела — полосой поверх границы списка. */
@@ -187,10 +244,9 @@
 /* Прокрутка — только вбок, у длинной формулы на телефоне. overflow-x: auto делает
    прокручиваемой и вертикаль: дроби и знаки суммы выше строки на 4–6 точек, и каждая
    формула становилась маленькой областью прокрутки. Запас сверху и снизу её вмещает. */
-.methodology__formula > math,
-.methodology__formula > code {
+.methodology__formula-content {
   grid-column: 2;
-  max-width: 100%;
+  min-width: 0;
   padding-block: 0.35em;
   overflow-x: auto;
   overflow-y: hidden;
@@ -202,13 +258,13 @@
 }
 
 /* Формула — у левого края своей колонки, а не посередине, как блочная запись по умолчанию. */
-.methodology__formula > math {
-  justify-self: start;
+.methodology__formula-content > math {
+  width: max-content;
   font-family: math;
   font-size: 1.15em;
 }
 
-.methodology__formula > code {
+.methodology__formula-content > code {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   white-space: pre-wrap;
@@ -327,6 +383,31 @@
 
 /* --- Глоссарий ------------------------------------------------------------------------------------
    Словарь: термин слева, определение справа, записи разделены линейкой. */
+
+.reading-toc {
+  margin-block-end: var(--space-6);
+}
+
+.reading-toc :is(.choice-chip, .terms__toc-list a) {
+  white-space: normal;
+}
+
+.reading-toc a.is-current {
+  color: var(--text-accent);
+  text-decoration: underline;
+}
+
+.reading-layout {
+  grid-template-areas: "article contents";
+}
+
+.reading-layout > .about__main {
+  grid-area: article;
+}
+
+.reading-layout > .reading-toc {
+  grid-area: contents;
+}
 
 .glossary__categories {
   margin-top: var(--space-5);
@@ -1071,6 +1152,35 @@ a.glossary__letter:hover {
   .methodology__toc {
     position: static;
     max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+
+  .methodology__toc:has(> .methodology__toc-open:not([hidden])) {
+    padding: 0;
+    background: transparent;
+  }
+
+  .methodology__toc:has(> .methodology__toc-open:not([hidden])) > .fold {
+    display: none;
+  }
+
+  .methodology__toc-open:not([hidden]) {
+    display: inline-flex;
+    inline-size: 100%;
+    min-block-size: var(--control-touch);
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 639px) and (min-height: 560px) {
+  .methodology__toc-dialog {
+    max-inline-size: none;
+    inline-size: 100%;
+    margin: auto 0 0;
+    padding-block-end: env(safe-area-inset-bottom);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
 }
 
@@ -1124,8 +1234,7 @@ a.glossary__letter:hover {
     padding: var(--space-3);
   }
 
-  .methodology__formula > math,
-  .methodology__formula > code {
+  .methodology__formula-content {
     grid-column: 1;
   }
 
@@ -1153,9 +1262,44 @@ a.glossary__letter:hover {
     flex-flow: row wrap;
     gap: var(--space-5) var(--space-10);
   }
+
+  .reading-layout {
+    grid-template-areas: "contents" "article";
+  }
 }
 
 @media (max-width: 767px) {
+  .dataset-scope__figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-3);
+  }
+
+  .dataset-scope__figures .dataset-scope__period {
+    grid-column: 1 / -1;
+  }
+
+  .dataset-scope__figures dd {
+    font-size: var(--text-xl);
+  }
+
+  .reading-toc[data-toc-picker-ready] {
+    display: block;
+    padding-block: var(--space-2);
+    background: var(--surface-base);
+  }
+
+  .reading-toc[data-toc-picker-ready] > :not(.toc-pills__picker) {
+    display: none;
+  }
+
+  .reading-toc[data-toc-picker-ready] > .toc-pills__picker {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--control-touch);
+  }
+
   .form-sheet {
     padding: var(--space-5);
   }
@@ -1212,6 +1356,26 @@ a.glossary__letter:hover {
   .glossary__term {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@media (max-width: 767px) and (min-height: 560px) {
+  .reading-toc[data-toc-picker-ready],
+  .methodology__toc:has(> .methodology__toc-open:not([hidden])) {
+    position: sticky;
+    top: var(--table-head-top, calc(var(--header-height) + var(--breadcrumbs-height)));
+    z-index: var(--z-sticky);
+    background: var(--surface-base);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 559px) {
+  .passport__toc {
+    position: static;
+  }
+}
+
+:is(.reading-toc, .methodology__toc)[data-toc][data-toc-unpinned] {
+  position: static;
 }
 
 }

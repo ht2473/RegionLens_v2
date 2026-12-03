@@ -77,6 +77,9 @@
         </li>
       {% endif %}
     </ul>
+    {% if not compare_year and years|length > 1 %}
+      <p class="field__hint">{% translate "При смене года диапазоны цветов рассчитываются заново." %}</p>
+    {% endif %}
   </div>
 {% else %}
   <p class="text-muted text-small" style="margin-top: var(--space-3)">

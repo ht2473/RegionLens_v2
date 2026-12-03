@@ -12,7 +12,7 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import chart_layout as layout
-from apps.core.charts import extreme_codes, time_marks
+from apps.core.charts import extreme_codes, scatter_window, time_marks
 from apps.core.templatetags.formatting import ru_number
 
 # Цвет вспомогательных линий: равенства на кривой Лоренца и осей диаграммы Морана.
@@ -52,7 +52,9 @@ DIVERGING_SCALE = (
 # ---------------------------------------------------------------------------------------
 
 
-def lorenz_option(points: list[dict[str, float]], *, label: str = "") -> dict[str, Any]:
+def lorenz_option(
+    points: list[dict[str, float]], *, label: str = "", population_weighted: bool = False
+) -> dict[str, Any]:
     """Построить кривую Лоренца с диагональю равенства."""
     curve = [
         [round(point["population"] * 100, 3), round(point["value"] * 100, 3)] for point in points
@@ -61,12 +63,16 @@ def lorenz_option(points: list[dict[str, float]], *, label: str = "") -> dict[st
     return {
         "grid": layout.grid(legend=True, axis_name=True, bottom_name=True),
         "tooltip": {"trigger": "axis"},
-        "legend": layout.legend(scroll=False),
+        "legend": layout.legend(),
         "xAxis": {
             "type": "value",
             "min": 0,
             "max": 100,
-            **layout.bottom_axis_name(str(_("накопленная доля территорий, %"))),
+            **layout.bottom_axis_name(
+                str(_("накопленная доля населения, %"))
+                if population_weighted
+                else str(_("накопленная доля территорий, %"))
+            ),
         },
         "yAxis": layout.value_axis(str(_("накопленная доля величины, %")), min=0, max=100),
         "series": [
@@ -169,8 +175,7 @@ def matrix_option(
     """
     Матрица связей — нижний треугольник: по осям краткие названия показателей, в клетке —
     коэффициент. Незначимые с поправкой на множественность — серые без числа. Щелчок по
-    клетке открывает разбор пары (``pick`` — селекторы полей пары и блока, к которому
-    прокрутить после ответа, см. chart.js).
+    клетке меняет выбранную пару (``pick`` — селекторы её полей).
 
     Клетка — ``{"x", "y", "value", "significant"}`` в номерах показателей; ``value`` пусто —
     коэффициент не рассчитан.
@@ -182,6 +187,8 @@ def matrix_option(
             continue
         item = _matrix_cell(labels, cell)
         item["pick"] = [keys[cell["x"]], keys[cell["y"]]]
+        if cell.get("selected"):
+            item["itemStyle"] = {"borderColor": "var(--text-primary)", "borderWidth": 2}
         # Первая строка и последний столбец треугольника пусты — их на осях нет.
         item["value"] = [cell["x"], cell["y"] - 1, cell["value"]]
         (significant if cell["significant"] else quiet).append(item)
@@ -338,6 +345,7 @@ def scatter_fit_option(
 
     # Легенда из одного пункта «субъекты» ничего не объясняет — только вместе с линией.
     return {
+        "scatterWindow": scatter_window(shown),
         "grid": layout.grid(
             legend=bool(line), axis_name=bool(y_name), bottom_name=bool(x_name), right=24
         ),
@@ -349,11 +357,17 @@ def scatter_fit_option(
     }
 
 
-def lag_option(profile: list[dict[str, Any]]) -> dict[str, Any]:
+def lag_option(profile: list[dict[str, Any]], target_year: int) -> dict[str, Any]:
     """Построить профиль связи при разных сдвигах во времени."""
     return {
         "grid": layout.grid(axis_name=True, bottom_name=True),
-        "tooltip": {"trigger": "axis"},
+        "tooltip": {"trigger": "axis", "renderMode": "richText"},
+        "lagReadout": {
+            "years": [item["year"] for item in profile],
+            "targetYear": target_year,
+            "label": _("Год X: {x} · год Y: {y}"),
+            "missing": _("Коэффициент не рассчитан"),
+        },
         "xAxis": {
             "type": "category",
             "data": [str(item["lag"]) for item in profile],
@@ -364,9 +378,18 @@ def lag_option(profile: list[dict[str, Any]]) -> dict[str, Any]:
             {
                 "type": "bar",
                 "barMaxWidth": 26,
+                "valueLabelDigits": 3,
+                "label": {
+                    "show": True,
+                    "position": "top",
+                    "color": "var(--text-primary)",
+                    "textBorderWidth": 0,
+                },
+                "labelLayout": {"hideOverlap": True},
                 "data": [
                     round(item["correlation"].coefficient, 3)
-                    if item["correlation"].coefficient is not None
+                    if item["correlation"] is not None
+                    and item["correlation"].coefficient is not None
                     else None
                     for item in profile
                 ],
@@ -388,6 +411,9 @@ def moran_option(
 ) -> dict[str, Any]:
     """Построить диаграмму Морана: значение территории и среднее соседей, четверти по типам."""
     return {
+        "scatterWindow": scatter_window(
+            [point for group in quadrants for point in group["points"]]
+        ),
         "grid": layout.grid(legend=True, axis_name=True, bottom_name=True, right=24),
         "legend": layout.legend(),
         "tooltip": {"trigger": "item"},
@@ -403,6 +429,7 @@ def moran_option(
                     "name": group["name"],
                     "type": "scatter",
                     "symbolSize": 9,
+                    "itemStyle": {"color": group["colour"]},
                     "data": [
                         {"name": point["name"], "value": [point["x"], point["y"]]}
                         for point in group["points"]
@@ -416,6 +443,7 @@ def moran_option(
                 "type": "line",
                 "data": [[-limit, -limit * slope], [limit, limit * slope]],
                 "symbol": "none",
+                "itemStyle": {"color": FIT_COLOUR},
                 "lineStyle": {"color": FIT_COLOUR, "width": 2},
                 "silent": True,
                 "markLine": {
@@ -438,18 +466,28 @@ def moran_option(
 def contribution_option(
     names: list[str],
     components: list[dict[str, Any]],
+    *,
+    additive: bool = True,
 ) -> dict[str, Any]:
     """Построить состав итоговой оценки территорий по вкладам показателей."""
     return {
         "grid": layout.grid(legend=True, axis_name=True),
-        "legend": layout.legend(),
+        "legend": layout.legend(scroll=False),
         "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
-        "xAxis": {
+        "xAxis": {"type": "value", "position": "top"},
+        "yAxis": {
             "type": "category",
             "data": names,
-            "axisLabel": {"rotate": 40, "fontSize": 10, "width": 130, "overflow": "truncate"},
+            "inverse": True,
+            "axisLabel": {
+                "fontSize": 12,
+                "lineHeight": 16,
+                "interval": 0,
+                "width": 255,
+                "overflow": "break",
+            },
         },
-        "yAxis": layout.value_axis(str(_("вклад в оценку"))),
+        "aria": {"description": str(_("вклад в оценку") if additive else _("взвешенное значение"))},
         "series": [
             {
                 "name": component["label"],

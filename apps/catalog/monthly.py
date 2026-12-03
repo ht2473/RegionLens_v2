@@ -116,6 +116,8 @@ def monthly_spec(series_key: str) -> MonthlySpec | None:
     featured = featured_set().by_key().get(series_key)
     item = book.by_key.get(series_key)
     if item is not None:
+        if not item.has_months:
+            return None
         kind = "ytd" if item.flow else "level"
         return MonthlySpec(
             key=series_key,
@@ -161,6 +163,8 @@ def _style(item: SourceSeries) -> str:
         return "ytd"
     if base.annual == "december":
         return "stock"
+    if base.annual == "month_start":
+        return "month_start"
     return "month"
 
 
@@ -174,8 +178,24 @@ def annual_method_text(item: SourceSeries) -> str:
         "sum": gettext("сумма двенадцати месяцев"),
         "december": gettext("на конец года"),
         "january_next": gettext("на конец года — реестр на 10 января"),
+        "month_start": gettext("на конец года — срез на 1 января следующего года"),
+        "direct": gettext("годовой итог по форме 7-НДФЛ"),
+        "same_year_population": gettext(
+            "годовой итог, делённый на среднегодовую численность за тот же год"
+        ),
         "weighted_mean": gettext("среднее двенадцати месяцев, взвешенное по объёму выдачи"),
     }.get(item.annual, "")
+
+
+def source_series_note(series_key: str) -> str:
+    """Пояснение к показателю рядом со значением и графиком."""
+    if series_key == "RL_NDFL_WITHHELD:00":
+        return gettext("Годовая сумма по отчётам налоговых агентов по форме 7-НДФЛ.")
+    if series_key == "RL_NDFL_WITHHELD_PC:00":
+        return gettext("Удержанный НДФЛ, делённый на среднегодовую численность за тот же год.")
+    if series_key == "RL_REGION_DEBT:00":
+        return gettext("Без муниципального долга. Годовые значения — на 1 января следующего года.")
+    return ""
 
 
 def latest_period(series_key: str) -> str:
@@ -213,11 +233,12 @@ def period_text(style: str, year: int, month: int) -> str:  # noqa: PLR0911 - п
                 "previous": year - 1,
             }
         return span
-    if style == "stock":
-        following_year, following = (year + 1, 1) if month == 12 else (year, month + 1)  # noqa: PLR2004
+    if style in {"stock", "month_start"}:
+        if style == "stock":
+            year, month = (year + 1, 1) if month == 12 else (year, month + 1)  # noqa: PLR2004
         return gettext("на 1 %(month)s %(year)s") % {
-            "month": MONTHS_OF[following - 1],
-            "year": following_year,
+            "month": MONTHS_OF[month - 1],
+            "year": year,
         }
     if style == "register":
         return gettext("на 10 %(month)s %(year)s") % {"month": MONTHS_OF[month - 1], "year": year}
@@ -417,6 +438,24 @@ def _note(row: dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------------------
 
 
+def snapshot_timeline(
+    spec: MonthlySpec, points: list[dict[str, Any]], name: str, *, mark: str = ""
+) -> tuple[dict[str, Any], tuple[int, int]]:
+    """График срезов по месяцам с пропусками между выпусками."""
+    months = {row["year"] * 12 + row["month"] - 1: row["value"] for row in points}
+    first, last = min(months), max(months)
+    dates = [divmod(index, 12) for index in range(first, last + 1)]
+    labels = [period_text(spec.style, year, month + 1) for year, month in dates]
+    line = {
+        "name": name,
+        "values": [months.get(i) for i in range(first, last + 1)],
+        "primary": True,
+    }
+    return timeline_option(
+        labels, [line], unit=spec.chart_unit, year_mark=mark if mark in labels else None
+    ), (dates[0][0], dates[-1][0])
+
+
 def month_block(series_key: str) -> dict[str, Any] | None:
     """График по месяцам для России (год к году) и карта последнего периода по регионам."""
     spec = monthly_spec(series_key)
@@ -425,8 +464,17 @@ def month_block(series_key: str) -> dict[str, Any] | None:
     context: dict[str, Any] = {"spec": spec}
 
     timeline = month_timeline(series_key, COUNTRY_CODE, spec.chart_kind)
-    years = sorted({int(row["year"]) for row in timeline})[-CHART_YEARS:]
-    if years:
+    if timeline and spec.style == "month_start":
+        chart, years_span = snapshot_timeline(spec, timeline, gettext("Россия"))
+        context["chart"] = chart
+        context["chart_years"] = years_span
+        context["chart_note"] = _chart_note(spec)
+        context["history"] = [
+            (period_text(spec.style, row["year"], row["month"]), value_text(spec, row["value"]))
+            for row in reversed(timeline)
+        ]
+    elif timeline:
+        years = sorted({int(row["year"]) for row in timeline})[-CHART_YEARS:]
         by_year: dict[int, dict[int, float | None]] = defaultdict(dict)
         for row in timeline:
             by_year[int(row["year"])][int(row["month"])] = row["value"]
@@ -444,11 +492,16 @@ def month_block(series_key: str) -> dict[str, Any] | None:
         )
         context["chart_years"] = years
         context["chart_note"] = _chart_note(spec)
+        context["chart_period"] = str(MONTHS_SHORT[max(by_year[years[-1]]) - 1])
 
     latest = month_latest(series_key, spec.kind)
     if latest is not None:
         context.update(month_map(spec, latest))
-        country = month_timeline(series_key, COUNTRY_CODE, spec.kind)
+        country = (
+            timeline
+            if spec.kind == spec.chart_kind
+            else month_timeline(series_key, COUNTRY_CODE, spec.kind)
+        )
         points = {(int(row["year"]), int(row["month"])): row for row in country}
         now = points.get((latest["year"], latest["month"]))
         before = points.get((latest["year"] - 1, latest["month"]))
@@ -476,6 +529,8 @@ def _chart_note(spec: MonthlySpec) -> str:
         return gettext("Сведения реестра на 10-е число месяца.")
     if spec.style == "stock":
         return gettext("Значения на конец месяца.")
+    if spec.style == "month_start":
+        return gettext("На 1-е число месяца. Значение по России — сумма 85 субъектов справочника.")
     return ""
 
 

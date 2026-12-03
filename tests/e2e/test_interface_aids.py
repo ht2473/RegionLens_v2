@@ -499,9 +499,8 @@ class TestTakeAway:
         page.goto(f"{site.url}/ru/map/")
         page.wait_for_load_state("networkidle")
 
-        button = page.locator(".geo-map-wrapper .chart-save", has_text="SVG")
-        if button.count() == 0:
-            pytest.skip("Склад не собран: карта не построена")
+        button = page.locator("rl-choropleth .chart-save", has_text="SVG")
+        expect(button).to_be_visible()
 
         with page.expect_download() as download:
             button.click()
@@ -530,7 +529,7 @@ class TestTakeAway:
         markup = page.evaluate(
             """() => {
                 const map = document.querySelector('[data-geo-map]');
-                const button = document.querySelector('.geo-map-wrapper .chart-save');
+                const button = document.querySelector('rl-choropleth .chart-save');
                 if (!map || !button) return '';
                 // Разметка собирается тем же кодом, что и при нажатии: проверяется
                 // содержимое файла, а не то, что браузер согласился его отдать.

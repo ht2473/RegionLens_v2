@@ -156,13 +156,15 @@
     {% for group in quadrants %}
       {% if group.count %}
         <div class="card">
-          <div class="card__header">
+          <div class="card__header spatial-group__header">
             <h2 class="card__title">
-              <span class="map-legend__swatch"
+              <span class="map-legend__swatch" aria-hidden="true"
                     style="background: var({{ quadrant_colours|dict_value:group.code }})"></span>
               {{ group.label }}
             </h2>
-            <span class="card__meta numeric">{{ group.count }}</span>
+            <span class="card__meta">
+              {% translate "Субъектов" %}: <span class="numeric">{{ group.count }}</span>
+            </span>
           </div>
           <div class="data-table-wrapper">
             <table class="data-table">
@@ -172,9 +174,9 @@
                   <th scope="col">{% translate "Субъект" %}</th>
                   <th scope="col" class="is-numeric">{% translate "Значение" %}</th>
                   <th scope="col" class="is-numeric" title="{% translate 'Среднее у соседей в стандартных отклонениях' %}">
-                    {% translate "Соседи" %}
+                    {% translate "Среднее у соседей, σ" %}
                   </th>
-                  <th scope="col" class="is-numeric">{% translate "Соседей" %}</th>
+                  <th scope="col" class="is-numeric">{% translate "Число соседей" %}</th>
                   <th scope="col" class="is-numeric">{% if corrected %}{% translate "p с поправкой" %}{% else %}{% translate "p" %}{% endif %}</th>
                 </tr>
               </thead>

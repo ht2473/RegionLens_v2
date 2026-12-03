@@ -8,7 +8,7 @@ const PALETTE_ID = "palette";
 /* --- Недавно открытое: при пустом поле; хранится в браузере ------------------------
    Запись помнит язык страницы: в перечне — только страницы языка, на котором он открыт. */
 
-const RECENT_KEY = "regionlens:recent";
+const RECENT_KEY = "regionlens:recent-public";
 const RECENT_LIMIT = 6;
 
 const recent = {
@@ -31,12 +31,16 @@ const recent = {
 
   /** Запомнить открытую страницу. */
   remember() {
-    // Главная в перечень не идёт: до неё один щелчок по знаку в шапке.
-    const path = window.location.pathname + window.location.search;
-    const home = document.querySelector(".app-header__brand");
-    if (home && home.getAttribute("href") === window.location.pathname) {
+    try {
+      window.localStorage.removeItem("regionlens:recent");
+    } catch (error) {
       return;
     }
+    if (!document.getElementById(PALETTE_ID)?.hasAttribute("data-remember-public-page")
+        || window.location.search || window.location.hash) {
+      return;
+    }
+    const path = window.location.pathname;
 
     const title = document.title.split(" — ")[0];
     if (!title) {

@@ -203,6 +203,8 @@
   --filter-rail-width: 300px;
   /* Высота полосы вызова листа на телефоне; ею же — нижний отступ страницы. */
   --rail-dock-height: 56px;
+  --control-touch: 2.75rem;
+  --map-detail-width: 45rem;
   /* Высота органов управления шапки: поиск, язык, тема, вход. */
   --control-height: 40px;
   --content-max-width: 1440px;

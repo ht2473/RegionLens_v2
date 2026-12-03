@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import threading
+import unicodedata
 from functools import lru_cache
 from typing import Any
 
@@ -24,9 +25,9 @@ SWAPPED_LETTERS = 2
 # менялся») разбираются раньше, по полному тексту запроса.
 _STOP_TEXT = (
     # Предлоги, союзы, частицы.
-    "а в во на и или по с со за от до для из к ко о об у при про ли же бы не ни то это "
+    "а в во на и или по с со за от до для из к ко о об у при про ли же бы не ни то это между "
     # Вопросительные и местоимения.
-    "как где что кто какой какая какое какие каком каких который откуда куда "
+    "как где что кто какой какая какое какие каком каких который откуда куда насколько "
     # Степени без предмета: «самый», «больше всего».
     "самый самая самое самые самых самой самом самым самыми самого самому самую всего все весь "
     "всех больше меньше выше ниже очень "
@@ -38,9 +39,9 @@ _STOP_TEXT = (
     "россия россии рф году год года годах годам годы годов лет "
     # Обращения: «покажи», «подскажите», «хочу узнать» — о показателе не говорят.
     "покажи покажите показать подскажи подскажите скажи скажите хочу хотел хотела узнать "
-    "найди найдите найти нужно нужна нужен можно пожалуйста каков какова каково каковы "
+    "найди найдите найти нужно нужна нужен можно пожалуйста каков какова каково каковы перед "
     # По-английски.
-    "the a an of in on at to for by with and or is are was were be what which where who how "
+    "the a an of in on at to for by with and or is are was were be what which where who how from "
     "do does did most least more less much many highest lowest top region regions russia "
     "please show tell me find give want know"
 )
@@ -64,7 +65,7 @@ def _stemmer(language: str) -> Any:
 
 def normalize(text: str) -> str:
     """Строчные буквы, «ё» как «е»."""
-    return text.lower().replace("ё", "е")
+    return unicodedata.normalize("NFC", text).lower().replace("ё", "е")
 
 
 def words(text: str) -> list[str]:

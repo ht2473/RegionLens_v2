@@ -504,6 +504,18 @@ class TestPages:
         assert "Источники значений: Банк России" in paragraphs
         assert "2019–2025" in paragraphs
 
+    def test_monthly_csv_includes_each_month(
+        self, monthly_catalog: dict[str, Any], client: Client
+    ) -> None:
+        response = client.get(
+            reverse("exports:data-csv"), {"kind": "monthly", "series": MORTGAGE_KEY}
+        )
+        assert response.status_code == 200
+        rows = response.content.decode("utf-8-sig").splitlines()
+        assert len(rows) == len(region_codes()) + 1
+        assert "2019-01" in rows[0]
+        assert rows[0].endswith("2026-07")
+
 
 @pytest.mark.django_db
 class TestApiSources:

@@ -1,0 +1,15 @@
+{% load i18n formatting %}
+{% if pair.is_available %}
+  {{ methods|dict_value:method }}: {{ pair.coefficient|ru_number:2 }}
+  ({{ pair.strength }}) ·
+  {% translate "пар" %}: {{ pair.pairs }} ·
+  {{ pair.p_value|p_level:"p" }}{% if pair.p_adjusted is not None %},
+  {% translate "с поправкой" %} {{ pair.p_adjusted|p_level }}{% endif %}
+  {% if not pair.is_significant %}
+    · <span class="text-attention">{% translate "связь не подтверждена" %}</span>
+  {% endif %}
+{% elif not pair_enough_observations %}
+  {% translate "коэффициент не рассчитан: слишком мало пар наблюдений" %}
+{% else %}
+  {% translate "Коэффициент не рассчитан: значения одного из показателей не различаются." %}
+{% endif %}

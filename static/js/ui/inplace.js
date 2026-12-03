@@ -48,6 +48,9 @@ function save(target, value) {
         return;
       }
       show(target, data.value ?? value);
+      if (target.isConnected && target.hasAttribute("data-inplace-reload")) {
+        window.location.reload();
+      }
     })
     .catch(() => {
       show(target, before);

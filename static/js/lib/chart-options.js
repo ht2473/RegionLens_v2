@@ -22,6 +22,7 @@ function baseOptions() {
     grid: { left: 8, right: 16, top: 24, bottom: 8, containLabel: true },
     color: [1, 2, 3, 4, 5, 6, 7, 8].map((index) => token(`--series-${index}`)),
     tooltip: {
+      className: "chart-tooltip",
       backgroundColor: token("--surface-overlay", "#ffffff"),
       borderColor: token("--border-subtle", "#e1e7f0"),
       borderWidth: 1,
@@ -32,15 +33,14 @@ function baseOptions() {
       // клавишей Esc (elements/chart.js).
       enterable: true,
       // Длинные названия рядов переносятся.
-      extraCssText:
-        "max-width: 320px; white-space: normal;" +
-        " box-shadow: 0 4px 12px rgba(14, 23, 38, 0.1); border-radius: 6px;",
+      extraCssText: "white-space: normal; overflow-wrap: anywhere;",
       textStyle: {
         fontFamily: token("--font-sans", "Onest, sans-serif"),
         color: token("--text-primary", "#0e1726"),
         fontSize: 12,
       },
     },
+    animation: !matchMedia("(prefers-reduced-motion: reduce)").matches,
     animationDuration: 320,
     animationEasing: "cubicOut",
   };
@@ -140,6 +140,10 @@ function reflow(prepared, element) {
     });
 
   if (!named.length) {
+    return prepared;
+  }
+  if (element?.hasAttribute?.("data-inspect-timeline")) {
+    prepared.grid = { ...prepared.grid, right: 16 };
     return prepared;
   }
 
@@ -296,6 +300,75 @@ export function isNarrow(element) {
   return Boolean(element) && element.clientWidth > 0 && element.clientWidth < NARROW_CHART;
 }
 
+/** Разместить длинные подписи аналитических графиков на узком экране. */
+function compactAnalytics(prepared, element) {
+  const layout = element?.dataset.chartLayout;
+  if (!layout) {
+    return;
+  }
+  const narrow = isNarrow(element);
+  element.toggleAttribute("data-chart-compact", narrow);
+  if (layout === "waterfall") {
+    const width = element.clientWidth;
+    const labelWidth = Math.min(290, Math.floor(width * 0.34));
+    const longestValue = Math.max(0, ...prepared.series[1].data.map((bar) => bar.label.formatter.length));
+    Object.assign(prepared.grid, {
+      left: labelWidth + 12,
+      right: Math.min(Math.floor(width * 0.36), Math.max(72, longestValue * 7 + 12)),
+      containLabel: false,
+    });
+    Object.assign(prepared.yAxis.axisLabel, { width: labelWidth, overflow: "truncate", interval: 0 });
+    prepared.tooltip.formatter = ({ name, data }) => {
+      const readout = document.createElement("span");
+      readout.className = "chart-tooltip__readout";
+      readout.append(name, document.createElement("br"), data.label.formatter);
+      return readout;
+    };
+    return;
+  }
+  if (layout === "contributions") {
+    prepared.yAxis.axisLabel.width = Math.min(290, Math.floor(element.clientWidth * 0.42));
+    prepared.grid = { top: 8, left: 0, right: 12, bottom: 8, containLabel: true };
+    prepared.legend.show = false;
+    return;
+  }
+  if (!narrow) {
+    return;
+  }
+  if (layout === "districts") {
+    prepared.yAxis.inverse = true;
+    prepared.yAxis.axisLabel = {
+      fontSize: 12, lineHeight: 16, interval: 0, overflow: "break",
+      width: Math.floor(element.clientWidth * 0.43),
+    };
+    prepared.xAxis.splitNumber = 3;
+  } else if (layout === "matrix") {
+    [prepared.xAxis, prepared.yAxis].forEach((axis, offset) => {
+      axis.axisLabel = { fontSize: 12, interval: 0, formatter: (_value, index) => String(index + 1 + offset) };
+    });
+    const cellWidth = (element.clientWidth - 48) / prepared.xAxis.data.length;
+    prepared.series[0].label = { ...prepared.series[0].label, fontSize: 12, show: cellWidth >= 30 };
+  } else if (layout === "pair") {
+    prepared.xAxis.name = "X";
+    prepared.yAxis.name = "Y";
+    prepared.xAxis.axisLabel = { ...prepared.xAxis.axisLabel, hideOverlap: true };
+  }
+}
+
+function timeBreaks(options) {
+  if (options.xAxis?.type !== "category") {
+    return [];
+  }
+  return (options.series || []).flatMap((series) => (series?.markLine?.data || []).filter(
+    (mark) => /^\d{4}$/.test(mark?.xAxis) && mark.label?.show !== false,
+  ));
+}
+
+/** Годы подписанных разрывов, без метки выбранного года. */
+export function chartBreakYears(options) {
+  return [...new Set(timeBreaks(options).map((mark) => String(mark.xAxis)))].sort();
+}
+
 /**
  * Подготовить настройки к отрисовке: цвета темы и запись чисел по языку страницы.
  *
@@ -318,6 +391,23 @@ export function prepare(options, element) {
       return merge(template, own);
     });
     delete prepared.seriesTemplate;
+  }
+  for (const series of prepared.series || []) {
+    if (series && Object.hasOwn(series, "valueLabelDigits")) {
+      const digits = series.valueLabelDigits;
+      series.label.formatter = ({ value }) => value == null ? "" : format.number(value, digits);
+      delete series.valueLabelDigits;
+    }
+  }
+  if (prepared.lagReadout) {
+    const { years, targetYear, label, missing } = prepared.lagReadout;
+    prepared.tooltip.formatter = (points) => {
+      const point = points[0];
+      if (!point) return "";
+      const period = label.replace("{x}", years[point.dataIndex]).replace("{y}", targetYear);
+      return `${period}\n${point.value == null ? missing : format.number(point.value, 3)}`;
+    };
+    delete prepared.lagReadout;
   }
 
   // Оси — здесь: цвета из переменных темы, разряды — по языку страницы.
@@ -342,15 +432,47 @@ export function prepare(options, element) {
 
   if (prepared.tooltip && prepared.tooltip.valueFormatter === null) {
     prepared.tooltip.valueFormatter = (value) => format.auto(value);
+  } else if (prepared.tooltip && prepared.tooltip.valueFormatter === undefined) {
+    prepared.tooltip.valueFormatter = format.exact;
+  }
+  if (
+    prepared.tooltip && element?.matches?.("rl-chart") &&
+    matchMedia("(hover: none) and (pointer: coarse)").matches
+  ) {
+    prepared.tooltip.triggerOn ??= "click";
+    for (const series of prepared.series || []) {
+      if (series?.type === "scatter" && series.emphasis?.focus === "series") {
+        series.emphasis.focus = "none";
+      }
+    }
   }
 
   // Соответствие линий территориям и поля выбора щелчком библиотеке не передаются.
   delete prepared.territories;
   delete prepared.pick;
+  delete prepared.scatterWindow;
 
   unscroll(prepared, element);
   swarm(prepared, element);
-  return paintText(isNarrow(element) ? reflow(prepared, element) : prepared);
+  compactAnalytics(prepared, element);
+  if (isNarrow(element)) {
+    reflow(prepared, element);
+    if (element?.matches?.("rl-chart")) {
+      timeBreaks(prepared).forEach((mark) => { mark.label = { ...mark.label, show: false }; });
+    }
+    const axis = prepared.xAxis;
+    if (axis?.type === "value" || axis?.type === "log") {
+      axis.splitNumber ??= 4;
+      axis.axisLabel = { ...axis.axisLabel, hideOverlap: true };
+    }
+    if (axis?.type === "category" && prepared.yAxis?.type === "value") {
+      axis.axisLabel = { ...axis.axisLabel, hideOverlap: true };
+      if (axis.data?.some((period) => String(period).length > 13)) {
+        prepared.grid.right = Math.max(prepared.grid.right || 0, 54);
+      }
+    }
+  }
+  return paintText(prepared);
 }
 
 let measureFixed = false;

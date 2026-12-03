@@ -21,7 +21,7 @@ from apps.catalog.indicator import (
     unit_name,
 )
 from apps.catalog.models import Indicator, Series, Territory
-from apps.catalog.monthly import month_block
+from apps.catalog.monthly import month_block, source_series_note
 from apps.catalog.status import series_status
 from apps.core import showcase, structured_data
 from apps.core.charts import timeline_option
@@ -163,8 +163,10 @@ def _series_context(
         context["unit_name"] = unit_name(series)
     context["glossary_terms"] = list(series.indicator.glossary_terms.all()[:6])
     context["status"] = series_status(series.key)
-    # Ряд проекта из выпусков Банка России или ФНС, а не из сборника.
-    context["collected"] = series.key in registry().by_key
+    source_series = registry().by_key.get(series.key)
+    context["collected"] = source_series is not None
+    context["source_minimum_years"] = source_series.minimum_years if source_series else None
+    context["source_series_note"] = source_series_note(series.key)
 
     # Описание ряда для поиска по данным; адрес — с выбранным разрезом.
     context["structured_data"] = structured_data.series_dataset(

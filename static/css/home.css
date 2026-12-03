@@ -42,6 +42,10 @@
   grid-area: choices;
 }
 
+.live-map__pick {
+  display: none;
+}
+
 .live-map__card {
   grid-area: card;
 }
@@ -263,33 +267,58 @@
 
 @media (max-width: 720px) {
   .live-map {
+    grid-template-areas: "find" "head" "choices" "map" "card" "legend" "note";
     row-gap: var(--space-4);
     margin-bottom: var(--space-12);
   }
 
-  /* Выбор показателя — полоса с прокруткой вбок, чтобы карта осталась на первом экране. */
-  .live-map__choices .choice-list {
-    flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--page-gutter));
-    padding-inline: var(--page-gutter);
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: var(--page-gutter);
-    scrollbar-width: none;
+  .live-map__choices-label,
+  .live-map__choices .live-map__choice-links,
+  .home .live-map__range {
+    display: none;
   }
 
-  .live-map__choices .choice-list > li {
-    flex-shrink: 0;
-    scroll-snap-align: start;
+  .live-map__pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-2);
   }
 
-  .live-map__choices .choice-chip {
-    white-space: nowrap;
+  .live-map__pick .field {
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .live-map__pick .select {
+    min-block-size: var(--control-touch);
+    max-inline-size: 100%;
+  }
+
+  .live-map__pick [hidden] {
+    display: none;
   }
 
   .question-grid,
   .entry-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home :is(.question-card, .stat-tile, .own-data-strip__actions > *) {
+    min-inline-size: 0;
+  }
+
+  .home .stat-tile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home .stat-tile__foot {
+    flex-wrap: wrap;
+  }
+
+  .home :is(.question-card__value, .stat-tile__value .numeric, .own-data-strip__actions .button) {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

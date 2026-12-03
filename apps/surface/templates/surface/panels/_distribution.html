@@ -19,16 +19,18 @@
   {% if strip_option %}
     <div class="chart-frame">
       <div class="chart-frame__header">
-        <div>
-          <h2 class="chart-frame__title">{% translate "Значения по регионам" %}</h2>
+        <div class="chart-frame__heading">
+          <div class="field__head">
+            <h2 class="chart-frame__title">{% translate "Значения по регионам" %}</h2>
+            {% translate "Точка — регион, по горизонтали — значение; точки с близкими значениями сдвинуты по вертикали, чтобы не закрывать друг друга. Цвет — класс той же шкалы, что на карте. Пунктир — медиана и квартили: между соседними линиями — четверть регионов." as strip_hint %}
+            {% include "partials/_hint.html" with hint_id="hint-strip" hint_text=strip_hint hint_label=_("Как читать полосу точек") %}
+          </div>
           <div class="chart-frame__subtitle">
             {{ year|year }} ·
             {% blocktranslate trimmed with shown=valued_count %}
               значение известно по {{ shown }} регионам
             {% endblocktranslate %}
             {% if no_data_count %} · {% translate "без данных" %}: {{ no_data_count }}{% endif %}
-            {% translate "Точка — регион, по горизонтали — значение; точки с близкими значениями сдвинуты по вертикали, чтобы не закрывать друг друга. Цвет — класс той же шкалы, что на карте. Пунктир — медиана и квартили: между соседними линиями — четверть регионов." as strip_hint %}
-            {% include "partials/_hint.html" with hint_id="hint-strip" hint_text=strip_hint hint_label=_("Как читать полосу точек") %}
           </div>
         </div>
       </div>
@@ -84,13 +86,17 @@
     <section aria-labelledby="distribution-positions-title">
       <div class="surface-block__head">
         <h2 class="surface-block__title" id="distribution-positions-title">{% translate "Отмеченные регионы" %}</h2>
-        <span class="surface-block__note">
+        <span class="surface-block__note field__head">
           <span class="numeric">{{ year|year }}</span>
           {% translate "Доля регионов с меньшим значением точнее места: соседние места могут отличаться и на доли процента, и в разы." as share_hint %}
           {% include "partials/_hint.html" with hint_id="hint-positions" hint_text=share_hint hint_label=_("Почему доля, а не место") %}
         </span>
       </div>
 
+      <div class="map-mobile-actions no-print">
+        <button class="button button--secondary" type="button" aria-controls="surface-rail"
+                aria-expanded="false" data-rail-focus=".territory-search input">{% translate "Найти регион" %}</button>
+      </div>
       {% if positions %}
         <ul class="position-list">
           {% for item in positions %}

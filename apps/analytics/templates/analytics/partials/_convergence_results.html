@@ -97,8 +97,8 @@
           <dd class="numeric">
             {% if beta.speed %}{{ beta.speed|percent:2 }} {% translate "в год" %}{% else %}—{% endif %}
           </dd>
-          <dt>
-            {% translate "Период полусокращения разрыва" %}
+          <dt class="field__head">
+            <span>{% translate "Период полусокращения разрыва" %}</span>
             {% translate "За сколько лет исчезнет половина отставания, если темп сохранится. Это продолжение наблюдавшегося темпа, а не прогноз." as half_life_hint %}
             {% include "partials/_hint.html" with hint_id="hint-half-life" hint_text=half_life_hint hint_label=_("Что такое полупериод") %}
           </dt>

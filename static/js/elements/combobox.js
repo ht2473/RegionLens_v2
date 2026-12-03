@@ -40,7 +40,6 @@ const MAX_HEIGHT = 420;
 const WIDE_HEIGHT = 520;
 const MIN_HEIGHT = 220;
 
-// Ширина, с которой рейль — колонка; ниже он лист, и панель не выносится (как в layout.css).
 const floating = window.matchMedia("(min-width: 768px)");
 
 /** Привести строку к виду, удобному для поиска. */
@@ -100,6 +99,8 @@ class Combobox extends HTMLElement {
       found: data.found || "найдено",
       total: data.total || "всего",
       loading: data.loading || "Загрузка…",
+      loadError: data.loadError || "Не удалось загрузить перечень",
+      retry: data.retry || "Повторить",
       unnormalised: data.unnormalised || "абс.",
       unnormalisedHint: data.unnormalisedHint || "",
       recent: data.recent || "Недавние",
@@ -135,7 +136,8 @@ class Combobox extends HTMLElement {
     panel.hidden = true;
     panel.innerHTML =
       '<div class="combobox__search"><input type="search" autocomplete="off" spellcheck="false">' +
-      '<span class="combobox__count" aria-live="polite"></span></div>' +
+      '<span class="combobox__count" aria-live="polite"></span>' +
+      '<button class="button button--secondary button--sm combobox__retry" type="button" hidden></button></div>' +
       '<div class="combobox__body"><nav class="combobox__nav" hidden></nav>' +
       '<ul class="combobox__list" role="listbox" tabindex="-1"></ul></div>' +
       '<p class="combobox__empty" hidden></p>';
@@ -148,6 +150,8 @@ class Combobox extends HTMLElement {
     this.nav = panel.querySelector(".combobox__nav");
     this.empty = panel.querySelector(".combobox__empty");
     this.counter = panel.querySelector(".combobox__count");
+    this.retry = panel.querySelector(".combobox__retry");
+    this.retry.textContent = strings.retry;
     this.search.placeholder = strings.search;
     this.search.setAttribute("aria-label", strings.search);
     this.empty.textContent = strings.empty;
@@ -155,6 +159,7 @@ class Combobox extends HTMLElement {
     // В странице только выбранный ряд, перечень догружает load.
     this.loaded = !this.dataset.source;
     this.loading = null;
+    this.loadFailed = false;
     this.place = this.place.bind(this);
 
     this.collect();
@@ -299,8 +304,21 @@ class Combobox extends HTMLElement {
 
   /** Подключить обработчики кнопки, поиска, перечня и клавиатуры. */
   bind() {
-    this.trigger.addEventListener("click", () => (this.panel.hidden ? this.open() : this.close()));
+    this.trigger.addEventListener("click", (event) => {
+      if (this.panel.hidden) {
+        this.open({ focusSearch: event.pointerType !== "touch" });
+      } else {
+        this.close();
+      }
+    });
+    this.trigger.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !this.panel.hidden) {
+        event.preventDefault();
+        this.close();
+      }
+    });
     this.search.addEventListener("input", () => this.filter());
+    this.retry.addEventListener("click", () => this.load());
     // change поля поиска не выпускается наружу: иначе форма рейля отправила бы лишний запрос.
     this.search.addEventListener("change", (event) => event.stopPropagation());
 
@@ -315,6 +333,9 @@ class Combobox extends HTMLElement {
     this.list.addEventListener("scroll", () => this.markSection(), { passive: true });
 
     this.panel.addEventListener("keydown", (event) => {
+      if (event.target === this.retry && event.key !== "Escape") {
+        return;
+      }
       const rest = this.visible();
       const current = rest.findIndex((entry) => entry.element.classList.contains("is-active"));
 
@@ -328,7 +349,7 @@ class Combobox extends HTMLElement {
       } else if (event.key === "Escape") {
         event.preventDefault();
         this.close();
-      } else if (event.key === "Tab") {
+      } else if (event.key === "Tab" && (!this.loadFailed || event.shiftKey)) {
         this.close({ focus: false });
       }
     });
@@ -387,6 +408,11 @@ class Combobox extends HTMLElement {
       return Promise.resolve();
     }
     if (!this.loading) {
+      this.loadFailed = false;
+      if (document.activeElement === this.retry) {
+        this.trigger.focus({ preventScroll: true });
+      }
+      this.showLoadState();
       this.loading = fetch(this.dataset.source, { credentials: "same-origin" })
         .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
         .then((markup) => {
@@ -413,9 +439,18 @@ class Combobox extends HTMLElement {
         })
         .catch(() => {
           this.loading = null;
+          this.loadFailed = true;
+          this.showLoadState();
         });
     }
     return this.loading;
+  }
+
+  showLoadState(count = this.visible().length, filtering = Boolean(this.search.value.trim())) {
+    const strings = this.strings;
+    this.retry.hidden = !this.loadFailed;
+    this.counter.textContent = this.loaded ? `${filtering ? strings.found : strings.total}: ${count}`
+      : this.loadFailed ? strings.loadError : strings.loading;
   }
 
   showSelected() {
@@ -434,7 +469,14 @@ class Combobox extends HTMLElement {
       return;
     }
     entry.element.classList.add("is-active");
-    entry.element.scrollIntoView({ block: "nearest" });
+    const item = entry.element.getBoundingClientRect();
+    const list = this.list.getBoundingClientRect();
+    const offset = Number.parseFloat(getComputedStyle(entry.element).scrollMarginTop) || 0;
+    if (item.top < list.top + offset) {
+      this.list.scrollTop += item.top - list.top - offset;
+    } else if (item.bottom > list.bottom) {
+      this.list.scrollTop += item.bottom - list.bottom;
+    }
   }
 
   visible() {
@@ -487,11 +529,8 @@ class Combobox extends HTMLElement {
       entry.link.hidden = entry.section.hidden;
     });
     const rest = this.visible();
-    const strings = this.strings;
     this.empty.hidden = rest.length > 0 || !this.loaded;
-    this.counter.textContent = this.loaded
-      ? `${words.length ? strings.found : strings.total}: ${rest.length}`
-      : strings.loading;
+    this.showLoadState(rest.length, words.length > 0);
     this.highlight(rest[0]);
   }
 
@@ -499,7 +538,7 @@ class Combobox extends HTMLElement {
   place() {
     const panel = this.panel;
     // В листе с преобразованием position: fixed отсчитывается от листа — панель не выносится.
-    if (!floating.matches) {
+    if (!floating.matches || this.closest(".filter-rail.is-open")) {
       panel.classList.remove("is-floating");
       panel.removeAttribute("style");
       return;
@@ -528,7 +567,7 @@ class Combobox extends HTMLElement {
     }
   }
 
-  open() {
+  open({ focusSearch }) {
     // Место — до показа: иначе на кадр видна обрезанная панель внутри рейля.
     this.place();
     this.panel.hidden = false;
@@ -538,7 +577,11 @@ class Combobox extends HTMLElement {
     this.markSection();
     const chosen = this.options.find((entry) => entry.option.selected && !entry.recent);
     this.highlight(chosen || this.visible()[0]);
-    this.search.focus();
+    if (focusSearch) {
+      this.search.focus({ preventScroll: true });
+    } else {
+      this.trigger.focus({ preventScroll: true });
+    }
     this.load();
     // Прокрутка любого предка (перехват на погружении) и размер окна двигают панель.
     window.addEventListener("scroll", this.place, true);

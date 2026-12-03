@@ -55,9 +55,14 @@ def sync_catalog(target_path: Path) -> dict[str, int]:
     :param target_path: путь файла склада.
     :return: статистика синхронизации.
     """
+    from apps.warehouse.duckdb_client import temp_directory
     from apps.warehouse.etl import catalog_sync
 
-    connection = duckdb.connect(str(target_path), read_only=True)
+    connection = duckdb.connect(
+        str(target_path),
+        read_only=True,
+        config={"temp_directory": str(temp_directory(target_path))},
+    )
     try:
         statistics = catalog_sync.sync_all(connection)
     finally:

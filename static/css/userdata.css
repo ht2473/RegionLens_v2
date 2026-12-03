@@ -142,6 +142,35 @@
   cursor: pointer;
 }
 
+.upload-intro-compact {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .upload-intro-wide,
+  .file-drop__title,
+  .file-drop__icon {
+    display: none;
+  }
+
+  .upload-intro-compact {
+    display: block;
+  }
+
+  .file-drop {
+    border-style: solid;
+  }
+
+  .file-drop__choose {
+    order: -1;
+    flex: 1 0 100%;
+    min-block-size: var(--control-touch);
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--text-on-accent);
+  }
+}
+
 .textarea--table {
   min-height: 180px;
   font-family: var(--font-mono);
@@ -891,7 +920,6 @@ legend.question-card__title ~ * {
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-  scroll-margin-top: calc(var(--header-height) + var(--space-4));
 }
 
 .dataset-detail__back {
@@ -1009,7 +1037,7 @@ a.dataset-series__item:hover {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 24px;
+    min-height: var(--control-touch);
   }
 }
 
@@ -1036,237 +1064,23 @@ a.dataset-series__item:hover {
 }
 
 .months-form .field {
+  min-inline-size: 0;
   flex: 1 1 18rem;
   margin: 0;
+}
+
+.months-form .select {
+  max-inline-size: 100%;
 }
 
 .months-form__action {
   flex: none;
 }
 
-/* --- Формулы ------------------------------------------------------------------------------- */
-
-/* Форма слева, предпросмотр справа (на узком экране — под формой). */
-.formula-layout {
-  display: grid;
-  gap: var(--space-6);
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .formula-layout:has(> .formula-preview:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
-  }
-
-  .formula-preview {
-    position: sticky;
-    top: calc(var(--header-height) + var(--space-4));
-  }
-}
-
-.formula-form {
-  max-width: 48rem;
-}
-
-.formula-templates__options {
-  flex-wrap: wrap;
-}
-
-/* Шаблон или своя формула — по выбранной радиокнопке, без сценариев. */
-.formula-form:has(input[name="template"][value="free"]:checked) .formula-slots {
-  display: none;
-}
-
-.formula-form:not(:has(input[name="template"][value="free"]:checked)) .formula-free {
-  display: none;
-}
-
-.formula-slots {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.formula-slot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-2);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-}
-
-.formula-slot.is-active {
-  border-style: solid;
-  border-color: var(--accent);
-}
-
-.formula-slot.is-over,
-.formula-free.is-over .formula-form__expression {
-  border-color: var(--accent);
-  background-color: var(--surface-accent-soft);
-}
-
-.formula-slot__letter {
-  min-width: 1.25rem;
-  color: var(--text-accent);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  text-align: center;
-}
-
-.formula-slots__operator {
-  margin: 0;
-  color: var(--text-secondary);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-}
-
-.formula-slots__operator > span {
-  display: none;
-}
-
-.formula-form:has(input[name="template"][value="per1000"]:checked) [data-operator="per1000"],
-.formula-form:has(input[name="template"][value="diff"]:checked) [data-operator="diff"],
-.formula-form:has(input[name="template"][value="ratio"]:checked) [data-operator="ratio"],
-.formula-form:has(input[name="template"][value="share"]:checked) [data-operator="share"] {
-  display: inline;
-}
-
-@media (max-width: 639px) {
-  .formula-slots {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .formula-slots__operator {
-    padding-left: var(--space-3);
-  }
-}
-
-.formula-palette {
-  min-width: 0;
-}
-
-.formula-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  max-height: 16rem;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.formula-chip {
-  display: inline-flex;
-  align-items: center;
-  /* Длинное название — в две строки, а не во всю ширину формы. */
-  max-width: min(100%, 34rem);
-  min-height: 2rem;
-  padding: var(--space-1) var(--space-3);
-  background-color: var(--surface-raised);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  text-align: left;
-  overflow-wrap: anywhere;
-  /* По плашке щёлкают — показатель встаёт в формулу; перетаскивание — второй способ. */
-  cursor: pointer;
-}
-
-.formula-chip:hover {
-  border-color: var(--accent);
-}
-
-.formula-palette__group > summary {
-  min-height: 24px;
-  margin-block: var(--space-2);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.formula-palette__site {
-  margin-top: var(--space-3);
-}
-
-.formula-preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-4);
-  background-color: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-}
-
-.formula-preview__title {
-  margin: 0;
-  font-size: var(--text-base);
-}
-
-.formula-preview__count {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-.formula-preview__count b {
-  color: var(--text-primary);
-  font-size: var(--text-lg);
-}
-
-/* Со сценарием предпросмотр обновляется сам: кнопка проверки не нужна. */
-@media (scripting: enabled) {
-  .formula-form__check {
-    display: none;
-  }
-}
-
-.formula-form__expression {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-}
-
-.formula-form__meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: var(--space-4) var(--space-6);
-  align-items: start;
-}
-
-.formula-form__meta > .field + .field {
-  margin-top: 0;
-}
-
-.formula-form fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.formula-form__functions summary {
-  min-height: 24px;
-  cursor: pointer;
-  font-weight: var(--weight-semibold);
-}
-
-.formula-form__functions code,
 .own-formula {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
-}
-
-.formula-check__sources {
-  margin-top: var(--space-3);
-}
-
-.own-formula {
   display: block;
   margin-top: var(--space-1);
   color: var(--text-secondary);
@@ -1340,14 +1154,28 @@ a.dataset-series__item:hover {
 }
 
 .own-share-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3) var(--space-5);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
 }
 
 .own-share-form .field {
   margin: 0;
+}
+
+.own-share-form button {
+  min-block-size: var(--control-height);
+}
+
+@media (pointer: coarse), (max-width: 639px) {
+  .own-share-form :is(.checkbox, button) {
+    min-block-size: var(--control-touch);
+  }
+
+  .own-share-form .checkbox {
+    padding-block: var(--space-2);
+  }
 }
 
 /* --- Версии ------------------------------------------------------------------------------------ */
@@ -1582,25 +1410,9 @@ a.dataset-series__item:hover {
   background-color: var(--surface-sunken);
 }
 
-.desk-thumb {
-  width: 100%;
-  height: 100%;
-}
-
-.desk-thumb rect {
-  fill: var(--no-data-fill);
-}
-
-.desk-thumb rect[data-step="1"],
 .desk-task__pic [data-step="1"] { fill: var(--scale-seq-1); }
-.desk-thumb rect[data-step="2"] { fill: var(--scale-seq-2); }
-.desk-thumb rect[data-step="3"],
 .desk-task__pic [data-step="3"] { fill: var(--scale-seq-3); }
-.desk-thumb rect[data-step="4"] { fill: var(--scale-seq-4); }
-.desk-thumb rect[data-step="5"],
 .desk-task__pic [data-step="5"] { fill: var(--scale-seq-5); }
-.desk-thumb rect[data-step="6"] { fill: var(--scale-seq-6); }
-.desk-thumb rect[data-step="7"] { fill: var(--scale-seq-7); }
 
 .desk-card__body {
   display: flex;
@@ -1985,6 +1797,72 @@ a.dataset-series__item:hover {
 .quality-profile__notes p {
   margin: var(--space-3) 0 0;
   font-size: var(--text-sm);
+}
+
+.coverage-view,
+.quality-profile__total-title {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .coverage-view:not([hidden]) {
+    display: block;
+    padding: var(--space-4);
+    margin-block-end: var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+  }
+
+  .coverage-view:not([hidden]) + .quality-profile__figure :is(.quality-matrix, .quality-profile__matrix-hint) {
+    display: none;
+  }
+
+  .coverage-view:not([hidden]) + .quality-profile__figure .quality-profile__total-title {
+    display: block;
+    margin-block: 0 var(--space-2);
+  }
+
+  .coverage-view :is(.select, .input) {
+    min-block-size: var(--control-touch);
+  }
+
+  .quality-legend.coverage-view__counts li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .coverage-view details {
+    margin-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .coverage-view summary {
+    min-block-size: var(--control-touch);
+    padding-block: var(--space-3);
+    cursor: pointer;
+    color: var(--text-accent);
+  }
+
+  .coverage-view__regions {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .coverage-view__regions li {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .coverage-view__regions span {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
 }
 
 .quality-legend {

@@ -15,6 +15,12 @@
   <header class="page-head">
     <h1 class="page-head__title">{% translate "Поиск" %}</h1>
     {% include "search/_field.html" with query=query examples=examples %}
+    {% if reading.corrected %}
+      <p class="find-form__hint">
+        {% blocktranslate trimmed with corrected=reading.corrected %}Поиск по запросу «{{ corrected }}»{% endblocktranslate %}
+        <a href="{{ original_url }}">{% translate "Искать исходный запрос" %}</a>
+      </p>
+    {% endif %}
   </header>
 
   {% if query and reading %}
@@ -52,19 +58,44 @@
     {% else %}
       {# Ответа в данных нет: без придуманного текста — ближайшее найденное и методика. #}
       <section class="answer answer--none" aria-labelledby="answer-title">
-        <h2 class="answer__title" id="answer-title">{% translate "В данных ответа нет" %}</h2>
+        <h2 class="answer__title" id="answer-title">
+          {% if place_options %}{% translate "Уточните территорию." %}
+          {% elif series_options %}{% translate "Уточните показатель." %}
+          {% else %}{% translate "В данных ответа нет" %}{% endif %}
+        </h2>
         <p class="answer__note">
-          {% if reading.why %}
+          {% if invalid_date %}
+            {% translate "Проверьте дату в запросе." %}
+          {% elif missing and reading.month %}
+            {% translate "За указанный месяц данных нет." %}
+          {% elif missing and reading.year %}
+            {% blocktranslate trimmed with year=reading.year %}За {{ year }} год данных нет.{% endblocktranslate %}
+            {% if fallback %}<a href="{{ fallback.href }}">{% blocktranslate trimmed with year=fallback.year %}Посмотреть данные за {{ year }} год{% endblocktranslate %}</a>{% endif %}
+          {% elif reading.city %}
+            {% translate "Данные по запрошенному городу не найдены. Ниже можно открыть данные по региону." %}
+          {% elif reading.unknown_region %}
+            {% translate "Укажите название региона." %}
+          {% elif reading.departures %}
+            {% translate "Число выбывших не найдено. Миграционный прирост показывает разницу между прибывшими и выбывшими." %}
+          {% elif reading.unrelated %}
+            {% translate "Этот вопрос выходит за рамки региональной статистики RegionLens." %}
+          {% elif reading.why %}
             {% translate "Сайт показывает числа и их изменение, но не объясняет причины." %}
           {% elif reading.composite %}
             {% translate "Одним показателем на это не ответить: «где лучше» складывается из многих. Сравнить регионы по нескольким показателям сразу можно в интегральном индексе." %}
             <a href="{% url 'analytics:index-builder' %}">{% translate "Интегральные индексы" %}</a>.
-          {% else %}
+          {% elif not place_options and not series_options %}
             {% translate "Вопрос не похож ни на один из показателей и терминов сайта." %}
           {% endif %}
           {% if found %}{% translate "Ближе всего — ниже." %}{% endif %}
           <a href="{% url 'content:methodology' %}">{% translate "Как устроены данные" %}</a>
         </p>
+        {% if place_options or series_options %}
+          <ul class="result-list">
+            {% for option in place_options %}<li><a href="{{ option.href }}">{{ option.label }}</a></li>{% endfor %}
+            {% for option in series_options %}<li><a href="{{ option.href }}">{{ option.label }}</a></li>{% endfor %}
+          </ul>
+        {% endif %}
         {% if not found %}
           <p class="answer__note">
             {% translate "Назовите показатель, регион или год — примеры под полем." %}

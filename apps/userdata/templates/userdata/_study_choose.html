@@ -44,8 +44,8 @@
       {% with count=group.actions|available_count %}
         {% if count and group.code == "look" %}
           <section class="choose__section" aria-labelledby="choose-{{ group.code }}">
-            <h4 class="choose__label" id="choose-{{ group.code }}">
-              {{ group.title }}
+            <h4 class="choose__label field__head" id="choose-{{ group.code }}">
+              <span>{{ group.title }}</span>
               {% if group.hint %}{% include "partials/_hint.html" with hint_id="hint-choose-"|add:group.code hint_text=group.hint hint_label=_("Как это устроено") %}{% endif %}
             </h4>
             <ul class="choose__list">

@@ -230,7 +230,11 @@ def partial_correlation(columns: list[dict[str, Any]]) -> dict[str, Any] | None:
     return {
         "labels": labels,
         "rows": [
-            {"label": labels[index], "values": [float(value) for value in row]}
+            {
+                "label": labels[index],
+                "title": columns[index].get("title") or labels[index],
+                "values": [float(value) for value in row],
+            }
             for index, row in enumerate(partial)
         ],
         "observations": int(stacked.shape[1]),

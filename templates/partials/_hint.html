@@ -8,4 +8,4 @@
 <button type="button" class="hint" popovertarget="{{ hint_id }}"
         aria-label="{% if hint_label %}{{ hint_label }}{% else %}{% translate 'Пояснение' %}{% endif %}"
         title="{% if hint_label %}{{ hint_label }}{% else %}{% translate 'Пояснение' %}{% endif %}">?</button>
-<span class="menu-popover hint__panel" id="{{ hint_id }}" popover>{{ hint_text }}</span>
+<span class="menu-popover hint__panel" id="{{ hint_id }}" popover data-anchor-fixed>{{ hint_text }}</span>

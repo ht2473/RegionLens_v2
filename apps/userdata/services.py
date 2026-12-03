@@ -17,8 +17,9 @@ from django.core.exceptions import PermissionDenied
 from django.core.files import File
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
-from django.db.models import Max, Sum
+from django.db.models import Max, Q, Sum
 from django.http import HttpRequest
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core.throttle import allow_key
@@ -56,6 +57,22 @@ KNOWN_SUFFIXES = frozenset(
         ".pdf",
     }
 )
+
+
+def remember_opened(request: HttpRequest, item: Dataset | Study) -> None:
+    """Запомнить открытие личной работы владельцем."""
+    user = request.user
+    if (
+        request.method != "GET"
+        or request.headers.get("HX-Request")
+        or not user.is_authenticated
+        or item.owner_id != user.pk
+    ):
+        return
+    moment = timezone.now()
+    type(item).objects.filter(pk=item.pk, owner_id=user.pk).filter(
+        Q(last_opened_at__isnull=True) | Q(last_opened_at__lt=moment)
+    ).update(last_opened_at=moment)
 
 
 def create_from_upload(request: HttpRequest, uploaded: UploadedFile) -> Dataset:
@@ -488,6 +505,7 @@ def export_studies(user: Any) -> list[dict[str, Any]]:
             "title": study.title,
             "description": study.description,
             "created_at": study.created_at.isoformat(),
+            "last_opened_at": study.last_opened_at.isoformat() if study.last_opened_at else None,
             "blocks": blocks_of(study),
             "year": study.year,
             "territories": study.territories,
@@ -538,6 +556,9 @@ def export_datasets(user: Any) -> list[dict[str, Any]]:
                 "source": dataset.source_title,
                 "source_url": dataset.source_url,
                 "uploaded_at": dataset.created_at.isoformat(),
+                "last_opened_at": dataset.last_opened_at.isoformat()
+                if dataset.last_opened_at
+                else None,
                 "file_name": version.file_name if version else "",
                 "file_size": version.file_size if version else 0,
                 "size_on_disk": dataset.size_bytes,

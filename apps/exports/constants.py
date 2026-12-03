@@ -25,6 +25,7 @@ class ReportKind(models.TextChoices):
     """Вид отчёта."""
 
     SERIES = "series", _("Показатель по регионам и годам")
+    MONTHLY = "monthly", _("Показатель по регионам и месяцам")
     TERRITORY = "territory", _("Паспорт региона")
     RANKING = "ranking", _("Рейтинг регионов за год")
 
@@ -71,6 +72,14 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
         required=("territory",),
         formats=(ExportFormat.PDF, ExportFormat.XLSX),
         icon="map-pin",
+    ),
+    ReportDescriptor(
+        kind=ReportKind.MONTHLY,
+        title=ReportKind.MONTHLY.label,
+        summary=_("Значения выбранного ряда по субъектам и месяцам."),
+        required=("series",),
+        formats=(ExportFormat.XLSX,),
+        icon="table",
     ),
     ReportDescriptor(
         kind=ReportKind.RANKING,

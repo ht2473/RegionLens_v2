@@ -1,0 +1,12 @@
+<ol class="methodology__toc-list">
+  {% for block in blocks %}
+    <li>
+      <span class="methodology__toc-block">{{ block.title }}</span>
+      <ul>
+        {% for section in block.sections %}
+          <li><a href="#{{ section.anchor }}">{{ section.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </li>
+  {% endfor %}
+</ol>

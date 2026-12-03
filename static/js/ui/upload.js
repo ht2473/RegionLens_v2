@@ -45,7 +45,11 @@ function dropZone(zone, wholePage) {
     return;
   }
   const submit = zone.dataset.fileDrop === "submit";
-  if (submit) {
+  const selectedFile = input.files?.[0];
+  if (selectedFile) {
+    name.hidden = false;
+    name.textContent = selectedFile.name;
+  } else if (submit) {
     form.querySelectorAll("[data-file-drop-fallback]").forEach((item) => {
       item.hidden = true;
     });

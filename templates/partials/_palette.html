@@ -5,20 +5,27 @@
   Окно <dialog> на весь экран и прозрачно: нажатие мимо рамки закрывает его (data-dialog-light).
 {% endcomment %}
 <dialog class="palette-dialog" id="palette" data-dialog-light
+        {% if remember_public_page %}data-remember-public-page{% endif %}
         data-recent-title="{% translate 'Недавно открытое' %}"
         aria-label="{% translate 'Быстрый переход' %}">
   <div class="palette">
     {# Подпись — атрибутом aria-label: видимая отняла бы место. #}
-    <input type="search" class="palette__input" autofocus
-           name="q" autocomplete="off" spellcheck="false"
-           role="combobox" aria-autocomplete="list" aria-expanded="true"
-           aria-controls="palette-results"
-           aria-label="{% translate 'Регион, показатель или вопрос' %}"
-           placeholder="{% translate 'Регион, показатель или вопрос' %}"
-           hx-get="{% url 'search:suggest' %}"
-           hx-trigger="input changed delay:200ms, search"
-           hx-target="#palette-results"
-           hx-indicator="#palette-indicator">
+    <div class="palette__head">
+      <input type="search" class="palette__input" autofocus
+             name="q" autocomplete="off" spellcheck="false"
+             role="combobox" aria-autocomplete="list" aria-expanded="true"
+             aria-controls="palette-results"
+             aria-label="{% translate 'Регион, показатель или вопрос' %}"
+             placeholder="{% translate 'Регион, показатель или вопрос' %}"
+             hx-get="{% url 'search:suggest' %}"
+             hx-trigger="input changed delay:200ms, search"
+             hx-target="#palette-results"
+             hx-indicator="#palette-indicator">
+      <button type="button" class="icon-button palette__close" data-dialog-close
+              aria-label="{% translate 'Закрыть' %}">
+        <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
 
     <div id="palette-results" class="palette__results">
       <div class="palette__group-title">{% translate "Регион, показатель или вопрос" %}</div>
@@ -29,9 +36,11 @@
 
     <div class="palette__footer">
       <span id="palette-indicator" class="htmx-indicator">{% translate "Поиск…" %}</span>
-      <span><kbd>↑</kbd> <kbd>↓</kbd> {% translate "выбор" %}</span>
-      <span><kbd>Enter</kbd> {% translate "перейти" %}</span>
-      <span><kbd>Esc</kbd> {% translate "закрыть" %}</span>
+      <div class="palette__shortcuts keyboard-hint">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> {% translate "выбор" %}</span>
+        <span><kbd>Enter</kbd> {% translate "перейти" %}</span>
+        <span><kbd>Esc</kbd> {% translate "закрыть" %}</span>
+      </div>
     </div>
   </div>
 </dialog>

@@ -108,9 +108,11 @@
       <div class="chart-frame__header">
         <div>
           <div class="chart-frame__title">{% translate "Места отмеченных регионов по годам" %}</div>
-          <div class="chart-frame__subtitle">
-            {{ history_years.0|year }}–{{ history_years|last|year }} · {% translate "первое место вверху" %} ·
-            {% translate "серым — остальные регионы" %}
+          <div class="chart-frame__subtitle field__head">
+            <span>
+              {{ history_years.0|year }}–{{ history_years|last|year }} · {% translate "первое место вверху" %} ·
+              {% translate "серым — остальные регионы" %}
+            </span>
             {% translate "Наведите на серую линию, чтобы выделить её. Выберите округ — останутся только его регионы. Обрыв линии — в этом году региона нет в рейтинге." as bump_hint %}
             {% include "partials/_hint.html" with hint_id="hint-bump" hint_text=bump_hint hint_label=_("Как читать места по годам") %}
           </div>
@@ -128,10 +130,12 @@
         {% blocktranslate trimmed with total=ranked_total %}Все места · {{ total }}{% endblocktranslate %}
       </h2>
       {% if statistics %}
-        <span class="surface-block__note">
-          {% blocktranslate trimmed with cv=statistics.coef_variation|percent decile=statistics.decile_ratio|ru_number:1 %}
-            коэффициент вариации — {{ cv }}, децильный — {{ decile }}
-          {% endblocktranslate %}
+        <span class="surface-block__note field__head">
+          <span>
+            {% blocktranslate trimmed with cv=statistics.coef_variation|percent decile=statistics.decile_ratio|ru_number:1 %}
+              коэффициент вариации — {{ cv }}, децильный — {{ decile }}
+            {% endblocktranslate %}
+          </span>
           {% translate "Чем выше коэффициент вариации и децильный коэффициент, тем сильнее различаются регионы: между соседними местами может лежать и двукратная разница, и доли процента. Место меняется и тогда, когда сдвинулись соседи; при близких значениях сдвиг на несколько мест мало что значит." as spread_hint %}
           {% include "partials/_hint.html" with hint_id="hint-ranking-spread" hint_text=spread_hint hint_label=_("Как читать места") %}
         </span>
@@ -149,7 +153,7 @@
             <th scope="col" class="is-numeric">{% translate "Место" %}</th>
             <th scope="col">{% translate "Субъект" %}</th>
             {% if district %}
-              <th scope="col" class="is-numeric" title="{% translate 'Место среди регионов выбранного округа' %}">{% translate "В округе" %}</th>
+              <th scope="col" class="is-numeric rank-table__extra" title="{% translate 'Место среди регионов выбранного округа' %}">{% translate "В округе" %}</th>
             {% else %}
               <th scope="col" class="data-table__aside">{% translate "Округ" %}</th>
             {% endif %}
@@ -161,7 +165,7 @@
               <th scope="col" class="is-numeric rank-table__minor" title="{% translate 'Отношение к значению по Российской Федерации' %}">{% translate "К РФ" %}</th>
             {% endif %}
             {% if previous_year %}
-              <th scope="col" class="is-numeric" title="{% translate 'Изменение позиции за период' %}">
+              <th scope="col" class="is-numeric rank-table__extra" title="{% translate 'Изменение позиции за период' %}">
                 {{ period_start|year }}→<wbr>{{ period_end|year }}
               </th>
             {% endif %}
@@ -181,9 +185,31 @@
               <td>
                 <a href="{% url 'catalog:territory-detail' slug=row.slug %}">{{ row.name }}</a>
                 {% if row.mine %}<span class="mine-mark">{% translate "мой регион" %}</span>{% endif %}
+                <details class="rank-table-details">
+                  <summary>{% translate "Подробнее" %}</summary>
+                  <dl>
+                    {% if district %}
+                      <dt>{% translate "В округе" %}</dt><dd>{{ row.district_place }}</dd>
+                    {% else %}
+                      <dt>{% translate "Округ" %}</dt><dd>{{ row.district_name|default:"—" }}</dd>
+                    {% endif %}
+                    {% if additive %}
+                      <dt>{% translate "Доля" %}</dt><dd>{% if row.share_of_total %}{{ row.share_of_total|percent:1 }}{% else %}—{% endif %}</dd>
+                    {% else %}
+                      <dt>{% translate "К РФ" %}</dt><dd>{% if row.ratio_to_country %}×{{ row.ratio_to_country|ru_number:2 }}{% else %}—{% endif %}</dd>
+                    {% endif %}
+                    {% if previous_year %}
+                      <dt>{{ period_start|year }}–{{ period_end|year }}</dt>
+                      <dd>{% include "rankings/partials/_movement.html" with movement=row.movement movement_abs=row.movement_abs %}</dd>
+                    {% endif %}
+                    {% if row.spark %}
+                      <dt>{% translate "места по годам:" %}</dt><dd>{{ row.spark.text }}</dd>
+                    {% endif %}
+                  </dl>
+                </details>
               </td>
               {% if district %}
-                <td class="is-numeric">{{ row.district_place }}</td>
+                <td class="is-numeric rank-table__extra">{{ row.district_place }}</td>
               {% else %}
                 <td class="data-table__aside text-secondary text-small" title="{{ row.district_name|default:'' }}">{{ row.district_short|default:"—" }}</td>
               {% endif %}
@@ -198,7 +224,7 @@
                 {% endif %}
               </td>
               {% if previous_year %}
-                <td class="is-numeric">
+                <td class="is-numeric rank-table__extra">
                   {% include "rankings/partials/_movement.html" with movement=row.movement movement_abs=row.movement_abs %}
                 </td>
               {% endif %}

@@ -17,6 +17,8 @@
   <rl-combobox class="combobox"
                data-source="{% series_options_url %}"
                data-loading="{% translate 'Загрузка перечня…' %}"
+               data-load-error="{% translate 'Не удалось загрузить перечень' %}"
+               data-retry="{% translate 'Повторить' %}"
                data-search="{% translate 'Отобрать: название, тема или слово' %}"
                data-recent="{% translate 'Недавние' %}"
                data-rest="{% translate 'Остальные показатели' %}"
@@ -51,8 +53,8 @@
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
       <div>
         <div class="callout__title">{% translate "Величина не приведена к численности" %}</div>
-        <p style="margin: 0">
-          {% translate "Для сравнения регионов лучше душевой или относительный показатель." %}
+        <p class="field__head" style="margin: 0">
+          <span>{% translate "Для сравнения регионов лучше душевой или относительный показатель." %}</span>
           {% translate "Сравнение субъектов по этому ряду показывает, где больше населения и крупнее экономика, а не где лучше положение дел." as unnormalised_hint %}
           {% include "partials/_hint.html" with hint_id="hint-unnormalised" hint_text=unnormalised_hint hint_label=_("Почему") %}
         </p>

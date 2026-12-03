@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import re
+from http import HTTPStatus
 from typing import Any
 from urllib.parse import quote, urlencode
 from uuid import UUID
@@ -37,7 +38,7 @@ from apps.core.views import BreadcrumbMixin
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import year_counts
 
-from . import jobs, lab, shares, studies, study_cards
+from . import jobs, lab, services, shares, studies, study_cards
 from .models import Study
 
 # Окно предела правок поля, секунд.
@@ -120,7 +121,10 @@ class StudyView(BreadcrumbMixin, TemplateView):
 
     def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         self.study, self.owner = readable_study(request, kwargs["public_id"])
-        return super().dispatch(request, *args, **kwargs)
+        response = super().dispatch(request, *args, **kwargs)
+        if self.owner and response.status_code == HTTPStatus.OK:
+            services.remember_opened(request, self.study)
+        return response
 
     def get_crumbs(self) -> tuple[Crumb, ...]:
         if not self.owner:
@@ -292,7 +296,12 @@ class StudyCardView(View):
         elif owner and card["template"] not in study_cards.EMPTY_TEMPLATES:
             card["next"] = lab.next_steps(study, block)
         if owner and card["template"] != "userdata/cards/_building.html":
-            card["settings"] = study_cards.settings_of(block, card, common_year=common_year)
+            card["settings"] = study_cards.settings_of(
+                block, card, common_year=common_year, common_territories=common_territories
+            )
+        if owner:
+            keys = studies.series_keys(block)
+            block["primary_key"] = keys[0] if keys else ""
         # Имена вида — и на верхнем уровне: карта и легенда холста включаются как есть.
         response = render(
             request,

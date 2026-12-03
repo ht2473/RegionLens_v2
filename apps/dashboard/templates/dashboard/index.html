@@ -14,7 +14,7 @@
 {% block admin_content %}
 
   {% if attention %}
-    <section class="admin-attention" aria-label="{% translate 'Требует внимания' %}">
+    <section class="admin-attention" id="panel-attention" aria-label="{% translate 'Требует внимания' %}">
       {% for item in attention %}
         <div class="admin-attention__item admin-attention__item--{{ item.level }}">
           <span class="admin-attention__title">{{ item.title }}</span>
@@ -26,7 +26,7 @@
       {% endfor %}
     </section>
   {% else %}
-    <div class="callout callout--info">
+    <div class="callout callout--info" id="panel-attention">
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-check"></use></svg>
       <div>
         <div class="callout__title">{% translate "Вмешательства не требуется" %}</div>

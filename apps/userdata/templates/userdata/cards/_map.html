@@ -7,13 +7,17 @@
                  data-image-title="{{ card.title }}"
                  data-image-subtitle="{% if year %}{{ year|stringformat:'d' }}{% endif %}{% if unit %} · {{ unit }}{% endif %}"
                  data-image-source="{{ card.source }}">
+    {% include "maps/partials/_map_regions.html" %}
     {% if geo_map %}
-      {% include "maps/partials/_geo_map.html" %}
+      {% include "maps/partials/_geo_map.html" with expand_map=True %}
     {% else %}
       {% with tile_pattern=card.prefix|add:"-tile" %}
         {% include "partials/_tile_map.html" with tile_rows=rows %}
       {% endwith %}
     {% endif %}
     {% include "maps/partials/_legend.html" %}
+    <details class="disclosure map-download no-print" data-map-download hidden>
+      <summary>{% translate "Скачать карту" %}</summary>
+    </details>
   </rl-choropleth>
 {% endif %}

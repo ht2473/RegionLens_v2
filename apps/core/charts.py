@@ -23,6 +23,7 @@ MARK_COLOUR = "var(--text-muted)"
 
 # Облако точек: сколько крайних точек подписывать по каждой оси с каждой стороны.
 EXTREME_LABELS = 3
+FOCUS_MIN_POINTS = 12
 
 # Полоса точек: размер точки и выбранной, поле сверху под подписи отметок, цвет точки
 # без класса шкалы.
@@ -61,7 +62,7 @@ def timeline_option(
     unit: str = "",
     breaks: list[dict[str, Any]] | None = None,
     corridor: dict[str, list[Any]] | None = None,
-    year_mark: int | None = None,
+    year_mark: int | str | None = None,
     end_labels: bool = True,
 ) -> dict[str, Any]:
     """
@@ -160,7 +161,7 @@ def timeline_option(
     }
 
 
-def time_marks(breaks: list[dict[str, Any]], year_mark: int | None = None) -> dict[str, Any]:
+def time_marks(breaks: list[dict[str, Any]], year_mark: int | str | None = None) -> dict[str, Any]:
     """
     Собрать вертикальные отметки на оси времени: разрывы и выбранный год.
 
@@ -220,13 +221,18 @@ SPARK_HEIGHT = 32
 SPARK_YEARS = 12
 
 
-def sparkline_path(values: list[float | None]) -> dict[str, Any] | None:
+def sparkline_path(
+    values: list[float | None],
+    *,
+    extent: tuple[float, float] | None = None,
+    max_points: int | None = SPARK_YEARS,
+) -> dict[str, Any] | None:
     """Миниатюрный график хода величины — путь SVG без осей; пропуск разрывает линию."""
-    points = values[-SPARK_YEARS:]
+    points = values[-max_points:] if max_points is not None else values
     known = [value for value in points if value is not None]
     if len(known) < 2:  # noqa: PLR2004 - по одной точке линии нет
         return None
-    low, high = min(known), max(known)
+    low, high = extent if extent is not None else (min(known), max(known))
     spread = (high - low) or 1.0
     step = SPARK_WIDTH / (len(points) - 1)
     pad = 3.0
@@ -454,6 +460,25 @@ def extreme_codes(points: list[dict[str, Any]], count: int = EXTREME_LABELS) -> 
     return chosen
 
 
+def scatter_window(points: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Окно просмотра между крайними децилями каждой оси."""
+    if len(points) < FOCUS_MIN_POINTS:
+        return None
+    trim = len(points) // 10
+    bounds = {}
+    for axis in ("x", "y"):
+        values = sorted(point[axis] for point in points)
+        low, high = values[trim], values[-trim - 1]
+        if low == high:
+            return None
+        bounds[axis] = {"min": low, "max": high}
+    count = sum(
+        all(bounds[axis]["min"] <= point[axis] <= bounds[axis]["max"] for axis in bounds)
+        for point in points
+    )
+    return {**bounds, "count": count, "total": len(points)} if count else None
+
+
 def scatter_option(
     points: list[dict[str, Any]],
     *,
@@ -478,6 +503,7 @@ def scatter_option(
         return entry
 
     return {
+        "scatterWindow": scatter_window(points),
         "grid": layout.grid(axis_name=bool(y_name), bottom_name=bool(x_name), right=24),
         "tooltip": {"trigger": "item"},
         "xAxis": horizontal_axis,
@@ -572,8 +598,7 @@ def waterfall_option(steps: list[dict[str, Any]], *, low: float | None = None) -
         axis["min"] = low
     return {
         "grid": {"left": 8, "right": 72, "top": 8, "bottom": 8, "containLabel": True},
-        # Подсказка показала бы длину столбца без знака; вклад со знаком — в подписи.
-        "tooltip": {"show": False},
+        "tooltip": {"trigger": "item"},
         "xAxis": axis,
         "yAxis": {
             "type": "category",
@@ -593,6 +618,7 @@ def waterfall_option(steps: list[dict[str, Any]], *, low: float | None = None) -
             {
                 "type": "bar",
                 "stack": "fall",
+                "stackStrategy": "all",
                 "data": bars,
                 "barCategoryGap": "30%",
                 "label": {

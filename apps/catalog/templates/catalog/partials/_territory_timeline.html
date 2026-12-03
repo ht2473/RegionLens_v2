@@ -7,7 +7,9 @@
       <div>
         <div class="chart-frame__title">{{ timeline_series.full_title }}</div>
         <div class="chart-frame__subtitle">
-          {{ timeline_years.0|year }}–{{ timeline_years|last|year }}
+          {% if timeline_period %}{{ timeline_period }}{% else %}
+            {{ timeline_years.0|year }}–{{ timeline_years|last|year }}
+          {% endif %}
           {% if timeline_series.unit %}
             · {{ timeline_series.unit.short_name }}
           {% endif %}
@@ -16,8 +18,10 @@
       <span id="timeline-indicator" class="htmx-indicator text-muted text-small">{% translate "Обновление…" %}</span>
     </div>
 
-    <rl-chart class="chart" data-options="territory-timeline-option"></rl-chart>
+    {% include "partials/_timeline_period.html" %}
+    <rl-chart class="chart" data-options="territory-timeline-option" data-inspect-timeline></rl-chart>
     {{ timeline_option|json_script:"territory-timeline-option" }}
+    {% include "partials/_timeline_values.html" with selected_period=timeline_selected_period digits=timeline_precision %}
 
     <div class="chart-frame__footer">
       {% if timeline_corridor %}

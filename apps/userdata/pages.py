@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from datetime import date
+from http import HTTPStatus
 from typing import Any
 from urllib.parse import urlencode
 
@@ -195,6 +196,13 @@ class DatasetView(ReadableDatasetMixin, BreadcrumbMixin, TemplateView):
     """
 
     template_name = "userdata/dataset.html"
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        """Запомнить успешное открытие таблицы владельцем."""
+        response = super().dispatch(request, *args, **kwargs)
+        if self.owner and response.status_code == HTTPStatus.OK:
+            services.remember_opened(request, self.dataset)
+        return response
 
     def get_crumbs(self) -> tuple[Crumb, ...]:
         if not self.owner:

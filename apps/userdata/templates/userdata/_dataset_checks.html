@@ -19,6 +19,7 @@
           <button class="button button--secondary button--sm" type="submit" data-autosubmit-button>{% translate "Показать" %}</button>
         </form>
       {% endif %}
+      {% include "userdata/_coverage_year.html" %}
       <div class="quality-profile__figure">
         <svg class="quality-matrix" viewBox="0 0 {{ profile.width }} {{ profile.height }}"
              width="{{ profile.shown_width }}" height="{{ profile.shown_height }}" role="img"
@@ -30,6 +31,7 @@
           {% for district in profile.districts %}<g><title>{{ district.name }}</title><text x="{{ district.x }}" y="{{ district.y }}" text-anchor="middle">{{ district.text }}</text></g>{% endfor %}
         </svg>
         <div class="quality-profile__notes">
+          <p class="quality-profile__total-title"><strong>{% translate "За весь период" %}</strong></p>
           <ul class="quality-legend">
             <li><span class="quality-legend__swatch is-present" aria-hidden="true"></span>{% translate "есть значение" %} — <span class="numeric">{{ profile.counts.present }}</span></li>
             <li><span class="quality-legend__swatch is-hidden" aria-hidden="true"></span>{% translate "скрыто: строка есть, числа нет" %} — <span class="numeric">{{ profile.counts.hidden }}</span></li>
@@ -38,7 +40,7 @@
           <p>{% blocktranslate trimmed with share=profile.share %}Значения есть в {{ share }} % клеток «субъект × год».{% endblocktranslate %}</p>
           {% if profile.look.composition_text %}<p>{{ profile.look.composition_text }}</p>{% endif %}
           {% if profile.look.kind_note %}<p>{{ profile.look.kind_note }}</p>{% endif %}
-          <p class="field__hint">{% translate "Столбцы — субъекты по федеральным округам, строки — годы. Название субъекта — при наведении на столбец." %}</p>
+          <p class="field__hint quality-profile__matrix-hint">{% translate "Столбцы — субъекты по федеральным округам, строки — годы. Название субъекта — при наведении на столбец." %}</p>
         </div>
       </div>
     </section>

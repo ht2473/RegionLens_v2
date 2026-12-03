@@ -5,12 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 
 from apps.catalog.indicator import series_descriptor
-from apps.catalog.models import Series
-from apps.catalog.monthly import annual_method_text, latest_period
+from apps.catalog.models import DatasetVersion, Series
+from apps.catalog.monthly import annual_method_text, latest_period, period_text
 from apps.catalog.provenance import SourceLink, source_title
 from apps.catalog.status import all_statuses
 from apps.core.navigation import Crumb
@@ -37,9 +38,10 @@ class DataSourcesView(BreadcrumbMixin, TemplateView):
         """Собрать издания, связи рядов и прекращённые ряды."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("Источники данных")
-        context["sources"] = [
-            {"source": source, "latest": source.latest_release()} for source in Source.objects.all()
-        ]
+        context["dataset_version"] = (
+            DatasetVersion.objects.filter(is_current=True).values_list("code", flat=True).first()
+        )
+        context["sources"] = _source_cards()
         try:
             rows = source_links()
         except WarehouseNotBuiltError:
@@ -73,8 +75,33 @@ class DataSourcesView(BreadcrumbMixin, TemplateView):
             for status in stopped
         ]
         context["collected"] = _collected_groups()
-        context["release_count"] = Release.objects.filter(status=Release.Status.PARSED).count()
         return context
+
+
+def _source_cards() -> list[dict[str, Any]]:
+    """Последние разобранные выпуски и ссылки на дополнения."""
+    city_report = (
+        Release.objects.filter(
+            source__code="fns_ndfl", code="spb-2025", status=Release.Status.PARSED
+        )
+        .values_list("url", flat=True)
+        .first()
+    )
+    cards = []
+    for source in Source.objects.all():
+        latest = source.latest_release()
+        title = latest.display_title if latest else ""
+        day = latest.published_on if latest else None
+        if source.code == "minfin_debt" and day:
+            title = period_text("month_start", day.year, day.month)
+        cards.append(
+            {
+                "source": source,
+                "latest_title": title,
+                "city_report": city_report if source.code == "fns_ndfl" else "",
+            }
+        )
+    return cards
 
 
 def _collected_groups() -> list[dict[str, Any]]:
@@ -90,7 +117,14 @@ def _collected_groups() -> list[dict[str, Any]]:
         if series is None:
             continue
         try:
-            period = latest_period(item.key)
+            if item.has_months:
+                period = latest_period(item.key)
+            else:
+                period = (
+                    gettext("за %(year)s год") % {"year": series.last_year}
+                    if series.last_year
+                    else ""
+                )
         except WarehouseNotBuiltError:
             period = ""
         group = groups.setdefault(item.source, {"title": source_title(item.source), "rows": []})

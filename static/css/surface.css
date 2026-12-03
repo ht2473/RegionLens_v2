@@ -245,6 +245,12 @@
   font-weight: var(--weight-bold);
 }
 
+.map-leaders-note {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
 /* Пометка — под заголовком блока. */
 .surface-block__note {
   flex-basis: 100%;
@@ -796,6 +802,17 @@
     font-size: var(--text-2xl);
   }
 
+  .view-field .segmented {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+
+  .view-field .segmented__option {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .surface-columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -814,6 +831,127 @@
 
   .view-settings__now {
     display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .leader-list--ranked .leader-list__item:has(.leader-list__ratio) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .leader-list__item:has(.leader-list__ratio) .leader-list__name {
+    grid-column: 2 / -1;
+  }
+
+  .leader-list__item:has(.leader-list__ratio) .leader-list__value {
+    grid-column: 2;
+    white-space: normal;
+  }
+}
+
+.break-detail {
+  min-inline-size: 0;
+}
+
+.break-detail summary {
+  cursor: pointer;
+}
+
+.break-detail p {
+  margin-block: var(--space-2);
+}
+
+.mobile-profile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mobile-profile {
+    display: block;
+    margin-block-end: var(--space-4);
+  }
+
+  .mobile-profile details {
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .mobile-profile summary {
+    min-block-size: var(--control-touch);
+    align-content: center;
+    padding-block: var(--space-2);
+    cursor: pointer;
+  }
+
+  .mobile-profile dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
+  }
+
+  .mobile-profile dd {
+    margin: 0;
+    color: var(--text-secondary);
+    text-align: end;
+  }
+}
+
+.rank-table-details {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .rank-table .rank-table__extra {
+    display: none;
+  }
+
+  .rank-table-details {
+    display: block;
+    margin-block-start: var(--space-1);
+    color: var(--text-secondary);
+  }
+
+  .rank-table-details summary {
+    cursor: pointer;
+    padding-block: var(--space-1);
+  }
+
+  .rank-table-details dl {
+    margin-block: var(--space-2);
+  }
+
+  .rank-table-details dt {
+    font-weight: var(--weight-semibold);
+  }
+
+  .rank-table-details dd {
+    margin: 0 0 var(--space-1);
+  }
+}
+
+/* Обзор и быстрый переход к списку регионов на телефоне. */
+.map-mobile-actions {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .surface-bar .tabs__tab,
+  .surface-bar .button,
+  [data-year-mode] {
+    min-block-size: var(--control-touch);
+  }
+
+  html[data-rail="sheet"] .map-mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-end: var(--space-3);
+  }
+
+  .map-mobile-actions .button {
+    min-block-size: var(--control-touch);
+    max-inline-size: 100%;
+    white-space: normal;
   }
 }
 
@@ -858,6 +996,137 @@
 .year-table tfoot th {
   background-color: var(--surface-sunken);
   font-weight: var(--weight-semibold);
+}
+
+/* На телефоне сразу виден выбранный год; полная сетка раскрывается по кнопке. */
+.year-table-tools,
+.year-table-current,
+.year-table-history {
+  display: none;
+}
+
+.timeline-multiples > summary {
+  min-block-size: var(--control-touch);
+  padding-block: var(--space-2);
+}
+
+.year-cell-note {
+  display: inline;
+  white-space: normal;
+}
+
+.year-cell-note > summary {
+  display: inline-block;
+  color: var(--text-accent);
+  cursor: pointer;
+  min-inline-size: var(--space-6);
+  text-align: center;
+}
+
+.year-cell-note[open] > span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+@media screen {
+  [data-year-ready] .year-table-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-3);
+  }
+
+  @media (min-width: 768px) {
+    [data-year-ready] .year-table-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+    }
+
+    .year-table-tools .filter-field {
+      flex: 1 1 16rem;
+      max-inline-size: 24rem;
+    }
+
+    .year-table-tools .year-table-periods {
+      flex: 0 1 16rem;
+    }
+
+    .year-table-tools > .checkbox {
+      align-self: end;
+      padding-block: var(--space-3);
+    }
+  }
+
+  [data-year-ready] .year-table-tools :is(.filter-field, .year-table-periods) {
+    grid-column: 1 / -1;
+  }
+
+  .year-table-periods {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .year-table-periods .field {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .year-table-periods .select {
+    min-block-size: var(--control-touch);
+    max-inline-size: 100%;
+  }
+
+  .year-table-tools :is(.filter-field, .checkbox, [data-year-mode]) {
+    min-block-size: var(--control-touch);
+  }
+
+  .year-table-tools [data-year-mode] {
+    white-space: normal;
+  }
+
+  .year-table-tools:not(:has(.checkbox:not([hidden]))) [data-year-mode] {
+    grid-column: 1 / -1;
+  }
+
+  [data-year-ready]:not([data-all-years]) .year-table-current,
+  [data-year-ready]:not([data-all-years]) .year-table-history {
+    display: block;
+  }
+
+  [data-year-ready]:not([data-all-years]) .year-table-period,
+  [data-year-ready]:not([data-all-years]) .year-table tr > :not(:first-child, .is-current, .is-comparison) {
+    display: none;
+  }
+
+  [data-year-ready]:not([data-all-years]) .year-table tbody th {
+    min-width: 0;
+  }
+
+  [data-year-ready]:not([data-all-years]) .year-table td.is-numeric {
+    white-space: normal;
+  }
+
+  .year-table-history > summary {
+    padding-block: var(--space-1);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .year-table-history dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    margin: 0;
+  }
+
+  .year-table-history dd {
+    margin: 0;
+    text-align: end;
+  }
 }
 
 /* Год из рейла — заливкой столбца. */

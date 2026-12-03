@@ -111,10 +111,10 @@ def month_observations(
     kind: str | None = None,
     first_year: int | None = None,
     last_year: int | None = None,
-    limit: int = 500,
+    limit: int | None = 500,
     offset: int = 0,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Месячные значения ряда порциями вместе с их общим числом — для API."""
+    """Месячные значения и их общее число. Без предела выбираются все строки."""
     conditions = ["f.series_key = ?"]
     params: list[Any] = [series_key]
     if territory_code:

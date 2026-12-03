@@ -14,7 +14,7 @@ def source_reference() -> str:
     return (
         f"«{settings.DATA_SOURCE_TITLE}» // {gettext(settings.DATA_SOURCE_ORIGIN)}; "
         f"{gettext('обработка')}: «{settings.DATA_SOURCE_PROCESSOR}». "
-        f"URL: {settings.DATA_SOURCE_URL}"
+        f"DOI: {settings.DATA_SOURCE_DOI}"
     )
 
 

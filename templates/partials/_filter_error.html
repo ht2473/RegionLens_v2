@@ -1,0 +1,8 @@
+{% load i18n %}
+<p class="field__hint no-print" data-filter-loading hidden>{% translate "Применяем настройки…" %}</p>
+<div class="filter-error callout callout--warning no-print" data-filter-error hidden>
+  <p data-filter-error-text>{% translate "Не удалось применить настройки. Результат показан по предыдущему выбору." %}</p>
+  <button type="button" class="button button--sm button--secondary" data-filter-retry>
+    {% translate "Повторить" %}
+  </button>
+</div>

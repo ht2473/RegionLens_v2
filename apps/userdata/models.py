@@ -41,6 +41,7 @@ class Dataset(PublicIdentifierModel, TimeStampedModel):
         related_name="datasets",
     )
     title = models.CharField("название", max_length=200)
+    last_opened_at = models.DateTimeField("последнее открытие владельцем", null=True, blank=True)
     description = models.TextField("описание", blank=True)
     source_title = models.CharField("источник", max_length=300, blank=True)
     source_url = models.URLField("адрес источника", max_length=500, blank=True)
@@ -252,6 +253,7 @@ class Study(PublicIdentifierModel, TimeStampedModel):
         related_name="studies",
     )
     title = models.CharField("название", max_length=200)
+    last_opened_at = models.DateTimeField("последнее открытие владельцем", null=True, blank=True)
     description = models.TextField("описание", blank=True)
     # Блоки по порядку: заметка, вид или ответ, см. studies.py.
     blocks = models.JSONField("блоки", default=list, blank=True)

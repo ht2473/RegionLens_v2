@@ -18,11 +18,45 @@ TRANSLATABLE_SETTINGS = (
     _("Росстат"),
 )
 
+# Общедоступные страницы с заголовком, не зависящим от учётной записи.
+PUBLIC_RECENT_VIEWS = frozenset(
+    {
+        "analytics:convergence",
+        "analytics:correlation",
+        "analytics:index",
+        "analytics:index-builder",
+        "analytics:inequality",
+        "analytics:revisions",
+        "analytics:spatial",
+        "catalog:indicator-list",
+        "catalog:series-detail",
+        "catalog:sources",
+        "catalog:territory-detail",
+        "catalog:territory-list",
+        "compare:index",
+        "content:glossary",
+        "content:methodology",
+        "core:about",
+        "core:privacy",
+        "core:terms",
+        "maps:choropleth",
+        "rankings:index",
+        "surface:distribution",
+        "surface:table",
+    }
+)
 
-def project_metadata(request: HttpRequest) -> dict[str, Any]:  # noqa: ARG001
+
+def project_metadata(request: HttpRequest) -> dict[str, Any]:
     """Добавить в контекст шаблона сведения о проекте, авторе и источнике данных."""
     english = get_language() == "en"
     return {
+        "remember_public_page": (
+            request.resolver_match is not None
+            and request.resolver_match.view_name in PUBLIC_RECENT_VIEWS
+            and request.method == "GET"
+            and not request.GET
+        ),
         "project": {
             "name": settings.PROJECT_NAME,
             "tagline": gettext(settings.PROJECT_TAGLINE),
@@ -45,6 +79,7 @@ def project_metadata(request: HttpRequest) -> dict[str, Any]:  # noqa: ARG001
             "origin": gettext(settings.DATA_SOURCE_ORIGIN),
             "processor": settings.DATA_SOURCE_PROCESSOR,
             "url": settings.DATA_SOURCE_URL,
+            "doi": settings.DATA_SOURCE_DOI,
             "license": settings.DATA_SOURCE_LICENSE,
             "version": SimpleLazyObject(_dataset_version),
         },

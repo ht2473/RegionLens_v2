@@ -103,13 +103,11 @@ html {
   text-size-adjust: 100%;
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
-  /* Шапка и строка пути прилипают к верху: и якорь раздела, и элемент, до которого дошли
-     клавишей Tab, прокручиваются под них, а не за них (WCAG 2.4.11). Высоту полос измеряет
-     static/js/ui/scroll.js; без сценариев — расчётная. Свои scroll-margin-top у якорей
-     складываются с этим отступом, поэтому добавляют только сверх него. */
-  scroll-padding-top: calc(
-    var(--table-head-top, calc(var(--header-height) + var(--breadcrumbs-height))) + var(--space-4)
+  --page-sticky-top: var(
+    --toc-bottom,
+    var(--table-head-top, calc(var(--header-height) + var(--breadcrumbs-height)))
   );
+  scroll-padding-top: calc(var(--page-sticky-top) + var(--space-4));
 }
 
 body {
@@ -313,11 +311,7 @@ abbr[title] {
 /* --- Раскрытая панель поверх страницы ------------------------------------------------------ */
 
 /* Страница под модальным окном и нижним листом не прокручивается. */
-:root:has(dialog:modal) {
-  overflow: hidden;
-}
-
-body.is-rail-open {
+:root:has(dialog:modal, body.is-rail-open) {
   overflow: hidden;
 }
 
@@ -326,18 +320,20 @@ body.is-rail-open {
 .skip-link {
   position: absolute;
   left: var(--space-4);
-  top: calc(-1 * var(--header-height) - var(--space-4));
+  top: 0;
+  transform: translateY(-100%);
+  max-inline-size: calc(100% - var(--space-8));
   z-index: var(--z-toast);
   padding: var(--space-2) var(--space-4);
   background-color: var(--accent);
   color: var(--text-on-accent);
   border-radius: var(--radius-sm);
   font-weight: var(--weight-medium);
-  transition: top var(--duration-normal) var(--ease-out);
 }
 
 .skip-link:focus-visible {
   top: var(--space-3);
+  transform: none;
   text-decoration: none;
 }
 

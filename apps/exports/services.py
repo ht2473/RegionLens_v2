@@ -71,7 +71,7 @@ def download_name(kind: str, export_format: str, parameters: dict[str, Any]) -> 
 def default_parameters(kind: str, source: Any) -> dict[str, Any]:
     """Собрать параметры документа из строки запроса страницы, где стоит кнопка."""
     parameters: dict[str, Any] = {}
-    if kind in {ReportKind.SERIES, ReportKind.RANKING}:
+    if kind in {ReportKind.SERIES, ReportKind.MONTHLY, ReportKind.RANKING}:
         parameters["series"] = source.get("series", "")
     if kind == ReportKind.SERIES:
         for name in ("first_year", "last_year"):

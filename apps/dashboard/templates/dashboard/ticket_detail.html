@@ -30,6 +30,13 @@
 
         <div class="thread__body">{{ ticket.body }}</div>
 
+        {% if ticket.previous_ticket %}
+          <div class="card__footer">
+            {% translate "Предыдущее обращение" %}
+            <a href="{{ ticket.previous_ticket.manage_url }}">№ {{ ticket.previous_ticket_id }} · {{ ticket.previous_ticket.subject }}</a>
+          </div>
+        {% endif %}
+
         {% if ticket.page_url %}
           <div class="card__footer">
             <p class="text-muted text-small">
@@ -96,8 +103,8 @@
             </button>
             <p class="text-muted text-small" style="margin-top: var(--space-2)">
               {% blocktranslate trimmed %}
-                Ответ один: он уходит письмом, а обращению из учётной записи виден и в кабинете
-                автора. Если вопрос не исчерпан, автор напишет новое обращение.
+                На обращение можно ответить один раз. Ответ уйдёт письмом. Если автор отправил обращение
+                из учётной записи, он увидит ответ в кабинете и сможет отправить уточнение.
               {% endblocktranslate %}
             </p>
           </form>

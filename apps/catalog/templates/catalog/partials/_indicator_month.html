@@ -23,8 +23,10 @@
             Россия по месяцам, {{ first }}–{{ last }}
           {% endblocktranslate %}
         </p>
-        <rl-chart class="chart chart--tall" data-options="indicator-month-option"></rl-chart>
+        {% include "partials/_timeline_period.html" %}
+        <rl-chart class="chart chart--tall" data-options="indicator-month-option" data-inspect-timeline></rl-chart>
         {{ month.chart|json_script:"indicator-month-option" }}
+        {% include "partials/_timeline_values.html" with digits=month.spec.precision selected_period=month.chart_period %}
         {% if month.chart_note %}
           <figcaption class="indicator-chart__caption">
             <span class="indicator-chart__hint">{{ month.chart_note }}</span>
@@ -38,7 +40,7 @@
         <p class="month-block__title">
           {% blocktranslate trimmed with period=month.period %}Регионы, {{ period }}{% endblocktranslate %}
         </p>
-        {% include "maps/partials/_geo_map.html" with geo_map=month.geo_map geo_caption=month.spec.title plain=True %}
+        {% include "maps/partials/_geo_map.html" with geo_map=month.geo_map geo_caption=month.spec.title plain=True expand_map=True %}
         {% if month.legend %}
           <ol class="live-legend month-block__legend">
             {% for item in month.legend %}
@@ -73,6 +75,35 @@
       </figure>
     {% endif %}
   </div>
+
+  {% if month.history %}
+    <p class="page-section__footnote">
+      <a href="{% url 'exports:data-csv' %}?kind=monthly&amp;series={{ month.spec.key|urlencode }}">
+        {% translate "Скачать значения по регионам и месяцам (CSV)" %}
+      </a>
+      ·
+      <a href="{% url 'exports:document' %}?kind=monthly&amp;format=xlsx&amp;series={{ month.spec.key|urlencode }}">
+        {% translate "Скачать в Excel" %}
+      </a>
+    </p>
+    <details class="source-block">
+      <summary class="source-block__summary">{% translate "Значения по России за все месяцы" %}</summary>
+      <div class="source-block__body">
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th scope="col">{% translate "Дата" %}</th><th scope="col" class="is-numeric">{{ month.spec.unit }}</th></tr>
+            </thead>
+            <tbody>
+              {% for date, value in month.history %}
+                <tr><th scope="row">{{ date }}</th><td class="is-numeric">{{ value }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  {% endif %}
 
   {% if month.country.source %}
     <p class="page-section__footnote">
