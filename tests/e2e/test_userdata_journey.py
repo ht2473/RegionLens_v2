@@ -42,6 +42,10 @@ def _walk(page: Page, base: str, language: str = "ru") -> list[str]:
 
     def audit() -> None:
         page.evaluate("async () => { await document.fonts.ready; }")
+        # Графики добавляют текстовую замену после подключения своего модуля.
+        expect(page.locator("p.visually-hidden + rl-chart")).to_have_count(
+            page.locator("rl-chart").count()
+        )
         problems.extend(f"{page.url}: {item}" for item in page.evaluate(AUDIT_SCRIPT))
         problems.extend(f"{page.url}: {item}" for item in page.evaluate(TARGET_SCRIPT))
         overflow = page.evaluate(OVERFLOW_SCRIPT)
@@ -51,7 +55,9 @@ def _walk(page: Page, base: str, language: str = "ru") -> list[str]:
     page.goto(f"{base}/{language}/own-data/new/")
     audit()
     # Выбранный файл уходит сам; одна таблица без вопросов — сразу проверка.
-    page.set_input_files("input[type=file]", str(FIXTURE))
+    page.locator('[data-file-drop][data-drop-ready="true"] input[type=file]').set_input_files(
+        str(FIXTURE)
+    )
     page.wait_for_url("**/series/")
     expect(page.locator(".series-form")).to_be_visible()
     audit()
@@ -93,6 +99,28 @@ def _open_card(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def test_upload_selected_before_script_loads(
+    page: Page, own_data: Any, registered_user: Any
+) -> None:
+    """Выбранный до загрузки сценария файл можно отправить вручную."""
+    open_session(page.context, own_data, registered_user)
+    paused: list[Route] = []
+    module = "**/js/ui/upload.js"
+
+    def hold_module(route: Route) -> None:
+        paused.append(route)
+
+    page.route(module, hold_module)
+    with page.expect_request(module):
+        page.goto(f"{own_data.url}/ru/own-data/new/", wait_until="domcontentloaded")
+    page.locator("[data-file-drop] input[type=file]").set_input_files(str(FIXTURE))
+    assert len(paused) == 1
+    paused[0].continue_()
+    expect(page.locator("[data-file-name]")).to_have_text(FIXTURE.name)
+    page.locator("[data-file-drop-fallback] button").click()
+    expect(page.locator(".series-form")).to_be_visible()
+
+
 def test_journey_desktop(page: Page, own_data: Any, registered_user: Any) -> None:
     open_session(page.context, own_data, registered_user)
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -116,9 +144,13 @@ def test_journey_desktop(page: Page, own_data: Any, registered_user: Any) -> Non
     expect(settings.locator("[data-card-error]")).to_have_text("Сохранение не подтверждено")
     expect(apply).to_be_enabled()
     page.unroute(f"**{edit}")
-    apply.click()
+    refresh = card.locator(".study-card__slot").get_attribute("hx-get")
+    assert refresh is not None
+    with page.expect_response(f"**{refresh}") as updated:
+        apply.click()
+        expect(page.locator("[data-study-status]")).to_have_text("Сохранено")
+    assert updated.value.ok
     expect(card.locator("[data-card-feedback]")).to_have_text("Карточка обновлена")
-    expect(page.locator("[data-study-status]")).to_have_text("Сохранено")
     expect(card.locator(".geo-map__symbol").first).to_be_visible()
 
     _inspect_study_map(page, card)
