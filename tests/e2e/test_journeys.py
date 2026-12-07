@@ -466,7 +466,7 @@ class TestResponsiveLayout:
 
     def test_navigation_switches_to_drawer(self, page: Page, site: Any) -> None:
         """Горизонтальное меню и кнопка выдвижного меню не показываются одновременно."""
-        for width in (390, 759, 760, 896, 1179, 1180, 1440):
+        for width in (390, 639, 640, 700, 896, 1179, 1180, 1440):
             page.set_viewport_size({"width": width, "height": 900})
             page.goto(site.url)
             state = page.evaluate(
@@ -481,7 +481,7 @@ class TestResponsiveLayout:
                     };
                 }"""
             )
-            assert state == {"nav": width >= 760, "burger": width < 760}, f"ширина {width}: {state}"
+            assert state == {"nav": width >= 640, "burger": width < 640}, f"ширина {width}: {state}"
 
     def test_menu_labels_are_not_truncated(self, page: Page, site: Any) -> None:
         """
@@ -490,7 +490,7 @@ class TestResponsiveLayout:
         Пункт с усечённым названием бесполезен: по нему нельзя понять, куда он ведёт.
         Проверка выполняется на ширинах, где показывается горизонтальное меню.
         """
-        for width in (760, 896, 1179, 1180, 1280, 1366, 1440, 1600, 1920):
+        for width in (640, 700, 896, 1179, 1180, 1280, 1366, 1440, 1600, 1920):
             page.set_viewport_size({"width": width, "height": 900})
             page.goto(site.url)
             cut = page.evaluate(

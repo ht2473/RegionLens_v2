@@ -30,9 +30,12 @@ def test_closed_showcase_login(
     page.locator('form button[type="submit"].button--primary').click()
     expect(page).to_have_url(requested)
     expect(page.locator(".app-header__burger")).to_be_visible()
-    page.set_viewport_size({"width": 896, "height": 900})
+    page.set_viewport_size({"width": 700, "height": 900})
     expect(page.locator(".app-header__nav")).to_be_visible()
     expect(page.locator(".app-header__burger")).to_be_hidden()
+    assert page.locator(".main-nav__label").evaluate_all(
+        "labels => labels.every(label => label.scrollWidth <= label.clientWidth + 2)"
+    )
     assert page.locator(".app-header__nav").evaluate(
         """nav => nav.getBoundingClientRect().top >=
             document.querySelector('.app-header__actions').getBoundingClientRect().bottom"""

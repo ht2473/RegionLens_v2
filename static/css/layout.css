@@ -759,7 +759,7 @@ button.main-nav__link {
   }
 }
 
-@media (min-width: 760px) and (max-width: 1179px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (max-width: 1179px) and (hover: hover) and (pointer: fine) {
   :root:has(.app-header__nav) {
     --header-height: var(--header-two-row-height);
   }
