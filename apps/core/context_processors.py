@@ -65,7 +65,6 @@ def project_metadata(request: HttpRequest) -> dict[str, Any]:
             "author": settings.PROJECT_AUTHOR_EN if english else settings.PROJECT_AUTHOR,
             "author_lang": "en" if english else "ru",
             "author_short": settings.PROJECT_AUTHOR_SHORT,
-            "student_id": settings.PROJECT_AUTHOR_STUDENT_ID,
             "author_email": settings.PROJECT_AUTHOR_EMAIL,
             "thesis_title": gettext(settings.PROJECT_THESIS_TITLE),
             "repository_url": settings.PROJECT_REPOSITORY_URL,

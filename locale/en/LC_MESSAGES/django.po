@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:37+0000\n"
+"POT-Creation-Date: 2026-12-06 19:45+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -345,7 +345,7 @@ msgstr "— your questions and the answers in one place."
 #: apps/accounts/templates/accounts/login.html:60
 #: apps/accounts/templates/accounts/login_code.html:36
 #: apps/accounts/templates/accounts/password_reset_complete.html:17
-#: apps/userdata/templates/userdata/index.html:36
+#: apps/userdata/templates/userdata/index.html:35
 #: templates/partials/_header.html:184
 msgid "Войти"
 msgstr "Sign in"
@@ -519,8 +519,8 @@ msgstr "This is my region"
 #: apps/accounts/templates/accounts/overview.html:48
 #: apps/userdata/templates/userdata/_versions.html:21
 #: apps/userdata/templates/userdata/dataset.html:75
-#: apps/userdata/templates/userdata/index.html:140
-#: apps/userdata/templates/userdata/index.html:69
+#: apps/userdata/templates/userdata/index.html:135
+#: apps/userdata/templates/userdata/index.html:68
 msgid "Продолжить"
 msgstr "Continue"
 
@@ -533,7 +533,7 @@ msgid "Исследования"
 msgstr "Studies"
 
 #: apps/accounts/templates/accounts/overview.html:59
-#: apps/userdata/templates/userdata/index.html:102
+#: apps/userdata/templates/userdata/index.html:97
 #: apps/workspace/templates/workspace/partials/_save_menu.html:79
 msgid "Новое исследование"
 msgstr "New study"
@@ -546,7 +546,7 @@ msgstr "My tables"
 #: apps/accounts/templates/accounts/overview.html:67
 #: apps/core/navigation.py:152
 #: apps/core/templates/core/home.html:149
-#: apps/userdata/templates/userdata/index.html:43
+#: apps/userdata/templates/userdata/index.html:42
 #: apps/userdata/templates/userdata/study.html:59
 msgid "Загрузить таблицу"
 msgstr "Upload a table"
@@ -707,7 +707,7 @@ msgid "Регистрация"
 msgstr "Registration"
 
 #: apps/accounts/templates/accounts/register.html:61
-#: apps/userdata/templates/userdata/index.html:37
+#: apps/userdata/templates/userdata/index.html:36
 #: templates/partials/_mobile_nav.html:112
 msgid "Зарегистрироваться"
 msgstr "Register"
@@ -783,7 +783,7 @@ msgstr "Personal data"
 #: apps/dashboard/templates/dashboard/dataset_version_form.html:51
 #: apps/dashboard/templates/dashboard/user_detail.html:97
 #: apps/userdata/templates/userdata/_study_card_menu.html:76
-#: apps/userdata/templates/userdata/formula.html:184
+#: apps/userdata/templates/userdata/formula.html:185
 msgid "Сохранить"
 msgstr "Save"
 
@@ -945,7 +945,7 @@ msgstr "This is the last administrator account: make someone else an administrat
 #: apps/dashboard/templates/dashboard/content.html:117
 #: apps/dashboard/templates/dashboard/content_confirm_delete.html:35
 #: apps/userdata/templates/userdata/groups.html:39
-#: apps/userdata/templates/userdata/index.html:141
+#: apps/userdata/templates/userdata/index.html:136
 msgid "Удалить"
 msgstr "Delete"
 
@@ -1199,7 +1199,7 @@ msgstr "contribution to the index"
 #: apps/search/templates/search/answers/_relation.html:8
 #: apps/userdata/templates/userdata/_related_table.html:20
 #: apps/userdata/templates/userdata/cards/_comparison.html:21
-#: apps/userdata/templates/userdata/cards/_related.html:9
+#: apps/userdata/templates/userdata/cards/_related.html:10
 msgid "прямая"
 msgstr "direct"
 
@@ -1207,7 +1207,7 @@ msgstr "direct"
 #: apps/search/templates/search/answers/_relation.html:8
 #: apps/userdata/templates/userdata/_related_table.html:20
 #: apps/userdata/templates/userdata/cards/_comparison.html:21
-#: apps/userdata/templates/userdata/cards/_related.html:9
+#: apps/userdata/templates/userdata/cards/_related.html:10
 msgid "обратная"
 msgstr "inverse"
 
@@ -2151,7 +2151,7 @@ msgstr "Indicators in the calculation"
 #: apps/analytics/templates/analytics/partials/_index_results.html:260
 #: apps/catalog/templates/catalog/partials/_series_results.html:35
 #: apps/userdata/export.py:59
-#: apps/userdata/report.py:491
+#: apps/userdata/report.py:522
 msgid "Единица"
 msgstr "Unit"
 
@@ -2901,6 +2901,11 @@ msgid "Пространственный анализ не выполнен"
 msgstr "Spatial analysis was not performed"
 
 #: apps/analytics/templates/analytics/partials/_spatial_results.html:11
+#: apps/userdata/answers.py:1193
+msgid "Среди регионов со значениями нет ни одной соседней пары."
+msgstr "No two regions with observations are neighbours."
+
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:11
 msgid "Нужны значения не менее чем по двадцати субъектам, связанным соседством."
 msgstr "Values for at least twenty regions connected by adjacency are required."
 
@@ -2969,7 +2974,7 @@ msgid "раскрашены субъекты со значимым локаль�
 msgstr "regions whose local index is significant without the multiple-comparison correction are coloured"
 
 #: apps/analytics/templates/analytics/partials/_spatial_results.html:119
-#: apps/analytics/views/spatial.py:205
+#: apps/analytics/views/spatial.py:204
 msgid "окружение неотличимо от случайного"
 msgstr "the surroundings are indistinguishable from random"
 
@@ -3321,11 +3326,11 @@ msgstr "revisions below 5%"
 msgid "крупные (от 5 %)"
 msgstr "large revisions (5% or more)"
 
-#: apps/analytics/views/spatial.py:118
+#: apps/analytics/views/spatial.py:117
 msgid "Карта локальных пространственных кластеров"
 msgstr "Map of local spatial clusters"
 
-#: apps/analytics/views/spatial.py:207
+#: apps/analytics/views/spatial.py:206
 msgid "не участвует в расчёте"
 msgstr "not taking part in the calculation"
 
@@ -3358,7 +3363,7 @@ msgid "%(count)s обращений %(period)s"
 msgstr "%(count)s requests %(period)s"
 
 #: apps/api/docs.py:38
-#: apps/userdata/templates/userdata/_dataset_checks.html:142
+#: apps/userdata/templates/userdata/_dataset_checks.html:147
 msgid "Территории"
 msgstr "Territories"
 
@@ -3646,7 +3651,7 @@ msgstr "Not determined"
 #: apps/catalog/indicator.py:232
 #: apps/catalog/passport.py:201
 #: apps/core/showcase.py:571
-#: apps/userdata/answers.py:387
+#: apps/userdata/answers.py:407
 msgid "%(points)s п. п."
 msgstr "%(points)s pp"
 
@@ -4271,7 +4276,7 @@ msgid "Основные показатели"
 msgstr "Key indicators"
 
 #: apps/catalog/selectors.py:60
-#: apps/userdata/series.py:291
+#: apps/userdata/series.py:300
 msgid "Мои таблицы: %(title)s"
 msgstr "My tables: %(title)s"
 
@@ -4354,7 +4359,7 @@ msgid "выпусков в складе"
 msgstr "releases in the warehouse"
 
 #: apps/catalog/templates/catalog/dataset.html:69
-#: apps/userdata/views.py:632
+#: apps/userdata/views.py:658
 msgid "период"
 msgstr "period"
 
@@ -4683,13 +4688,13 @@ msgstr "No data for %(count)s regions."
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:12
 #: apps/surface/templates/surface/partials/_subject.html:8
-#: apps/userdata/models.py:154
+#: apps/userdata/models.py:155
 msgid "рост — к лучшему"
 msgstr "higher is better"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:13
 #: apps/surface/templates/surface/partials/_subject.html:8
-#: apps/userdata/models.py:155
+#: apps/userdata/models.py:156
 msgid "рост — к худшему"
 msgstr "higher is worse"
 
@@ -4737,8 +4742,8 @@ msgstr "Breakdown of the indicator"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:169
 #: apps/dashboard/templates/dashboard/index.html:22
-#: apps/userdata/study_views.py:529
-#: apps/userdata/templates/userdata/index.html:136
+#: apps/userdata/study_views.py:530
+#: apps/userdata/templates/userdata/index.html:131
 #: apps/workspace/templates/workspace/query_form.html:39
 msgid "Открыть"
 msgstr "Open"
@@ -5476,7 +5481,7 @@ msgid "Показатели, по которым регион в числе 15 %
 msgstr "Indicators on which the region is among the best or worst 15%%"
 
 #: apps/catalog/templates/catalog/territory_detail.html:199
-#: apps/userdata/templates/userdata/_dataset_checks.html:135
+#: apps/userdata/templates/userdata/_dataset_checks.html:140
 msgid "Свернуть"
 msgstr "Collapse"
 
@@ -5563,7 +5568,7 @@ msgid "(по России — %(country)s)"
 msgstr "(Russia: %(country)s)"
 
 #: apps/catalog/templates/catalog/territory_detail.html:193
-#: apps/userdata/templates/userdata/_dataset_checks.html:135
+#: apps/userdata/templates/userdata/_dataset_checks.html:140
 msgid "Ещё %(count)s"
 msgstr "%(count)s more"
 
@@ -5598,8 +5603,8 @@ msgstr "All 85 regions of Russia by federal district: the administrative centre,
 #: apps/catalog/templates/catalog/territory_list.html:32
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:36
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:38
-#: apps/userdata/templates/userdata/_study_toolbar.html:55
 #: apps/userdata/templates/userdata/_study_toolbar.html:57
+#: apps/userdata/templates/userdata/_study_toolbar.html:59
 msgid "Отобрать регион"
 msgstr "Filter regions"
 
@@ -5735,8 +5740,8 @@ msgstr "The course of the value in selected regions next to the country"
 #: apps/catalog/views/series.py:272
 #: apps/core/navigation.py:63
 #: apps/surface/panels.py:98
-#: apps/userdata/lab.py:1084
-#: apps/userdata/lab.py:556
+#: apps/userdata/lab.py:1096
+#: apps/userdata/lab.py:559
 msgid "Рейтинг"
 msgstr "Ranking"
 
@@ -5747,7 +5752,7 @@ msgstr "All regions by rank and who moved up or down"
 #: apps/catalog/views/series.py:278
 #: apps/core/navigation.py:68
 #: apps/surface/panels.py:113
-#: apps/userdata/lab.py:563
+#: apps/userdata/lab.py:566
 #: apps/userdata/pages.py:50
 msgid "Распределение"
 msgstr "Distribution"
@@ -5760,7 +5765,7 @@ msgstr "How the regions' values lie on the scale"
 #: apps/core/navigation.py:73
 #: apps/surface/panels.py:127
 #: apps/userdata/export.py:209
-#: apps/userdata/ingest.py:490
+#: apps/userdata/ingest.py:492
 msgid "Таблица"
 msgstr "Table"
 
@@ -5816,7 +5821,7 @@ msgid "к базовому году"
 msgstr "rebased"
 
 #: apps/compare/panel.py:238
-#: apps/userdata/answers.py:1382
+#: apps/userdata/answers.py:1468
 msgid "%(year)s = 100"
 msgstr "%(year)s = 100"
 
@@ -5928,7 +5933,7 @@ msgid "РФ"
 msgstr "RF"
 
 #: apps/compare/templates/compare/partials/_compare_results.html:281
-#: apps/core/charts.py:436
+#: apps/core/charts.py:457
 msgid "место"
 msgstr "place"
 
@@ -6261,10 +6266,10 @@ msgid "Открыть инструмент"
 msgstr "Open the tool"
 
 #: apps/content/templates/content/methodology.html:92
-#: apps/userdata/report.py:212
+#: apps/userdata/report.py:218
 #: apps/userdata/templates/userdata/_calc_panel.html:118
 #: apps/userdata/templates/userdata/_calc_panel.html:195
-#: apps/userdata/templates/userdata/formula.html:85
+#: apps/userdata/templates/userdata/formula.html:86
 msgid "Формула"
 msgstr "Formula"
 
@@ -6273,7 +6278,7 @@ msgid "Раздел приведён на языке оригинала (рус.
 msgstr "The section is given in the language of the original (Russian): a translation is being prepared."
 
 #: apps/content/templates/content/methodology.html:113
-#: apps/userdata/templates/userdata/index.html:59
+#: apps/userdata/templates/userdata/index.html:58
 msgid "Пример"
 msgstr "Example"
 
@@ -6314,7 +6319,7 @@ msgstr "The list of publications is on the <a href=\"%(url)s\">“Data sources�
 #: apps/core/navigation.py:159
 #: apps/dashboard/templates/dashboard/content.html:50
 #: apps/search/constants.py:24
-#: apps/userdata/templates/userdata/index.html:289
+#: apps/userdata/templates/userdata/index.html:284
 msgid "Методика"
 msgstr "Methodology"
 
@@ -6380,7 +6385,7 @@ msgid "Кабинет и API"
 msgstr "Account and API"
 
 #: apps/core/navigation.py:237
-#: apps/userdata/templates/userdata/index.html:202
+#: apps/userdata/templates/userdata/index.html:197
 msgid "Справка"
 msgstr "Help"
 
@@ -6858,10 +6863,10 @@ msgid "Квантили · в каждом классе поровну реги�
 msgstr "Quantiles · an equal number of regions in each class"
 
 #: apps/core/templates/core/partials/_live_legend.html:38
-#: apps/maps/panel.py:360
+#: apps/maps/panel.py:371
 #: apps/maps/panel.py:98
-#: apps/maps/templates/maps/partials/_legend.html:21
-#: apps/maps/templates/maps/partials/_legend.html:74
+#: apps/maps/templates/maps/partials/_legend.html:22
+#: apps/maps/templates/maps/partials/_legend.html:75
 msgid "нет данных"
 msgstr "no data"
 
@@ -7909,7 +7914,7 @@ msgid "Терминов опубликовано"
 msgstr "Terms published"
 
 #: apps/dashboard/templates/dashboard/content.html:30
-#: apps/userdata/templates/userdata/formula.html:151
+#: apps/userdata/templates/userdata/formula.html:152
 #: templates/partials/_series_select.html:28
 msgid "всего"
 msgstr "in total"
@@ -7943,7 +7948,7 @@ msgstr "Glossary terms"
 #: apps/userdata/templates/userdata/_calc_panel.html:138
 #: apps/userdata/templates/userdata/_indicator_field.html:9
 #: apps/userdata/templates/userdata/_study_card_menu.html:67
-#: apps/userdata/templates/userdata/formula.html:39
+#: apps/userdata/templates/userdata/formula.html:40
 msgid "Название"
 msgstr "Title"
 
@@ -8003,8 +8008,8 @@ msgid "Запись «%(title)s» будет удалена вместе со в
 msgstr "The record “%(title)s” will be deleted together with all its language versions. The action cannot be undone."
 
 #: apps/dashboard/templates/dashboard/content_form.html:14
-#: apps/userdata/templates/userdata/_dataset_data.html:137
-#: apps/userdata/templates/userdata/_dataset_data.html:139
+#: apps/userdata/templates/userdata/_dataset_data.html:151
+#: apps/userdata/templates/userdata/_dataset_data.html:153
 msgid "Посмотреть на сайте"
 msgstr "View on the site"
 
@@ -9644,23 +9649,23 @@ msgstr "geography"
 msgid "плитки"
 msgstr "tiles"
 
-#: apps/maps/panel.py:118
+#: apps/maps/panel.py:121
 msgid "Плиточная картограмма: %(title)s"
 msgstr "Tile choropleth map: %(title)s"
 
-#: apps/maps/panel.py:124
+#: apps/maps/panel.py:127
 msgid "Картограмма: %(title)s"
 msgstr "Choropleth map: %(title)s"
 
-#: apps/maps/panel.py:328
+#: apps/maps/panel.py:339
 msgid "изменение с %(start)s по %(end)s год"
 msgstr "change from %(start)s to %(end)s"
 
-#: apps/maps/panel.py:331
+#: apps/maps/panel.py:342
 msgid "классов: %(count)s"
 msgstr "classes: %(count)s"
 
-#: apps/maps/panel.py:366
+#: apps/maps/panel.py:377
 msgid "изменение"
 msgstr "change"
 
@@ -9717,35 +9722,39 @@ msgstr "Ratio to the value for the Russian Federation"
 msgid "Площадь круга — значение"
 msgstr "Circle area shows the value"
 
-#: apps/maps/templates/maps/partials/_legend.html:31
+#: apps/maps/templates/maps/partials/_legend.html:9
+msgid "Радиус самых малых кругов ограничен снизу. При нуле круг отсутствует."
+msgstr "Small circles have a minimum radius. Zero values have no circle."
+
+#: apps/maps/templates/maps/partials/_legend.html:32
 #: apps/maps/templates/maps/partials/_map_regions.html:14
 #: apps/maps/templates/maps/partials/_map_surface.html:26
 msgid "Изменение значения"
 msgstr "Change of the value"
 
-#: apps/maps/templates/maps/partials/_legend.html:33
+#: apps/maps/templates/maps/partials/_legend.html:34
 #: apps/surface/templates/surface/partials/_scale.html:8
 #: apps/userdata/templates/userdata/cards/_settings.html:98
 msgid "Способ разбиения"
 msgstr "Classification method"
 
-#: apps/maps/templates/maps/partials/_legend.html:44
+#: apps/maps/templates/maps/partials/_legend.html:45
 msgid "Распределение значений по шкале"
 msgstr "Distribution of the values along the scale"
 
-#: apps/maps/templates/maps/partials/_legend.html:57
+#: apps/maps/templates/maps/partials/_legend.html:58
 msgid "Показать только этот класс"
 msgstr "Show this class only"
 
-#: apps/maps/templates/maps/partials/_legend.html:63
+#: apps/maps/templates/maps/partials/_legend.html:64
 msgid "субъектов в классе"
 msgstr "regions in the class"
 
-#: apps/maps/templates/maps/partials/_legend.html:81
+#: apps/maps/templates/maps/partials/_legend.html:82
 msgid "При смене года диапазоны цветов рассчитываются заново."
 msgstr "Colour ranges are recalculated when the year changes."
 
-#: apps/maps/templates/maps/partials/_legend.html:86
+#: apps/maps/templates/maps/partials/_legend.html:87
 msgid "Значений слишком мало, чтобы построить шкалу."
 msgstr "There are too few values to build a scale."
 
@@ -10141,8 +10150,8 @@ msgid "изменение — с оговоркой."
 msgstr "the change comes with a caveat."
 
 #: apps/search/templates/search/answers/_trend.html:13
-#: apps/userdata/templates/userdata/cards/_change.html:16
-#: apps/userdata/templates/userdata/cards/_mine.html:21
+#: apps/userdata/templates/userdata/cards/_change.html:19
+#: apps/userdata/templates/userdata/cards/_mine.html:24
 msgid "С %(since)s года — %(change)s"
 msgstr "Since %(since)s: %(change)s"
 
@@ -10231,7 +10240,7 @@ msgid "Поиск по запросу «%(corrected)s»"
 msgstr "Showing results for “%(corrected)s”"
 
 #: apps/search/templates/search/results.html:37
-#: apps/userdata/templates/userdata/_study_toolbar.html:28
+#: apps/userdata/templates/userdata/_study_toolbar.html:29
 msgid "Убрать: %(name)s"
 msgstr "Remove: %(name)s"
 
@@ -10755,7 +10764,7 @@ msgstr "Full list"
 
 #: apps/surface/templates/surface/partials/_territories.html:83
 #: apps/userdata/templates/userdata/_dataset_exclusions.html:43
-#: apps/userdata/templates/userdata/_study_toolbar.html:62
+#: apps/userdata/templates/userdata/_study_toolbar.html:64
 #: apps/userdata/templates/userdata/cards/_settings.html:65
 #: apps/userdata/templates/userdata/groups.html:69
 msgid "вне округов"
@@ -10838,7 +10847,7 @@ msgstr "Spatial autocorrelation"
 #: apps/userdata/answers.py:65
 #: apps/userdata/related_views.py:33
 #: apps/userdata/related_views.py:47
-#: apps/userdata/templates/userdata/_dataset_data.html:144
+#: apps/userdata/templates/userdata/_dataset_data.html:158
 #: apps/userdata/templates/userdata/related.html:18
 msgid "Связь с другими показателями"
 msgstr "Correlation with other indicators"
@@ -10854,7 +10863,7 @@ msgid "Вклад в изменение"
 msgstr "Contribution to change"
 
 #: apps/userdata/answers.py:68
-#: apps/userdata/lab.py:697
+#: apps/userdata/lab.py:700
 #: apps/userdata/templates/userdata/study.html:315
 #: apps/userdata/templates/userdata/study_group.html:17
 msgid "Группа регионов"
@@ -10868,26 +10877,22 @@ msgstr "Two indicators together"
 msgid "Сравнение двух показателей"
 msgstr "Two indicators compared"
 
-#: apps/userdata/answers.py:348
+#: apps/userdata/answers.py:368
 msgid "в процентных пунктах"
 msgstr "in percentage points"
 
-#: apps/userdata/answers.py:349
+#: apps/userdata/answers.py:369
 #: apps/userdata/operations.py:104
 msgid "в процентах"
 msgstr "in per cent"
 
-#: apps/userdata/answers.py:350
+#: apps/userdata/answers.py:370
 msgid "разностью значений"
 msgstr "as a difference of values"
 
-#: apps/userdata/answers.py:532
-msgid "Россия (сумма регионов)"
-msgstr "Russia (sum of regions)"
-
 #: apps/userdata/answers.py:125
-#: apps/userdata/answers.py:845
-#: apps/userdata/answers.py:939
+#: apps/userdata/answers.py:898
+#: apps/userdata/answers.py:992
 msgid "За этот год значений по регионам нет."
 msgstr "There are no regional values for this year."
 
@@ -10896,94 +10901,102 @@ msgstr "There are no regional values for this year."
 msgid "Рейтинг за этот год не рассчитан."
 msgstr "No ranking has been calculated for this year."
 
-#: apps/userdata/answers.py:211
+#: apps/userdata/answers.py:249
 msgid "Значений по годам нет."
 msgstr "There are no values by year."
 
-#: apps/userdata/answers.py:289
+#: apps/userdata/answers.py:318
 msgid "Мой регион не выбран: его выбирают в шапке сайта."
 msgstr "My region is not chosen: choose it in the site header."
 
-#: apps/userdata/answers.py:293
+#: apps/userdata/answers.py:322
 msgid "За этот год значения по моему региону нет."
 msgstr "There is no value for my region in this year."
 
-#: apps/userdata/answers.py:405
-#: apps/userdata/answers.py:590
+#: apps/userdata/answers.py:425
+#: apps/userdata/answers.py:626
 msgid "Для изменения нужны хотя бы два года."
 msgstr "A change needs at least two years."
 
-#: apps/userdata/answers.py:413
-#: apps/userdata/answers.py:678
+#: apps/userdata/answers.py:442
+#: apps/userdata/answers.py:714
 msgid "Значений в обоих годах слишком мало для сравнения."
 msgstr "Too few values in both years to compare."
 
-#: apps/userdata/answers.py:476
+#: apps/userdata/answers.py:509
 msgid "Часть структуры удалена из таблицы."
 msgstr "A part of the structure was removed from the table."
 
-#: apps/userdata/answers.py:513
-#: apps/userdata/studies.py:259
+#: apps/userdata/answers.py:546
+#: apps/userdata/studies.py:267
 msgid "Для структуры нужны хотя бы две части."
 msgstr "A structure needs at least two parts."
 
-#: apps/userdata/answers.py:520
+#: apps/userdata/answers.py:553
 msgid "У частей есть отрицательные значения — долей у них нет."
 msgstr "Some parts have negative values, so they have no shares."
 
-#: apps/userdata/answers.py:522
+#: apps/userdata/answers.py:555
 msgid "За этот год значений всех частей по регионам слишком мало."
 msgstr "Too few regions have values of all parts for this year."
 
-#: apps/userdata/answers.py:582
+#: apps/userdata/answers.py:566
+msgid "Сумма по регионам (%(count)s)"
+msgstr "Total across regions (%(count)s)"
+
+#: apps/userdata/answers.py:618
 msgid "Вклады регионов складываются только у сумм. У относительной величины смотрите «Темпы роста по регионам»."
 msgstr "Regional contributions add up only for totals. For a relative value, see “Growth rates by region”."
 
-#: apps/userdata/answers.py:685
+#: apps/userdata/answers.py:721
 msgid "остальные регионы (%(count)s)"
 msgstr "other regions (%(count)s)"
 
-#: apps/userdata/answers.py:701
+#: apps/userdata/answers.py:737
 msgid "Значений всех частей в обоих годах слишком мало для сравнения."
 msgstr "Too few regions have values of all parts in both years to compare."
 
-#: apps/userdata/answers.py:714
+#: apps/userdata/answers.py:750
 msgid "остальные части (%(count)s)"
 msgstr "other parts (%(count)s)"
 
-#: apps/userdata/answers.py:739
+#: apps/userdata/answers.py:775
 msgid "Группа регионов удалена."
 msgstr "The region group was deleted."
 
-#: apps/userdata/answers.py:750
+#: apps/userdata/answers.py:783
+msgid "Выбранный знаменатель недоступен."
+msgstr "The selected denominator is unavailable."
+
+#: apps/userdata/answers.py:788
 msgid "У регионов группы нет значений этого показателя."
 msgstr "The regions of the group have no values of this indicator."
 
-#: apps/userdata/answers.py:885
+#: apps/userdata/answers.py:938
 msgid "За этот год значений по округам нет."
 msgstr "There are no values by federal district in this year."
 
-#: apps/userdata/answers.py:993
+#: apps/userdata/answers.py:1046
 msgid "Для малых графиков нужны хотя бы два года."
 msgstr "Small multiples need at least two years."
 
-#: apps/userdata/answers.py:1002
+#: apps/userdata/answers.py:1059
 msgid "За эти годы значений по регионам нет."
 msgstr "There are no regional values for these years."
 
-#: apps/userdata/answers.py:1111
+#: apps/userdata/answers.py:1177
 msgid "Индекс не рассчитать: значения регионов одинаковы."
 msgstr "The index cannot be calculated: the regions’ values are equal."
 
-#: apps/userdata/answers.py:1308
+#: apps/userdata/answers.py:1377
 msgid "У показателей нет общего года."
 msgstr "The indicators have no year in common."
 
-#: apps/userdata/answers.py:1320
+#: apps/userdata/answers.py:1389
 msgid "Пар значений слишком мало для оценки связи."
 msgstr "There are too few pairs of values to estimate a relationship."
 
-#: apps/userdata/answers.py:1325
+#: apps/userdata/answers.py:1394
 msgid "Связь не рассчитать: у одного из показателей значения одинаковы."
 msgstr "The relationship cannot be calculated: one of the indicators has equal values."
 
@@ -10991,101 +11004,130 @@ msgstr "The relationship cannot be calculated: one of the indicators has equal v
 msgid "Нужны значения хотя бы по %(count)s регионам, есть по %(found)s."
 msgstr "Values for at least %(count)s regions are needed; there are %(found)s."
 
-#: apps/userdata/answers.py:489
+#: apps/userdata/answers.py:434
+#: apps/userdata/build.py:1045
+#: apps/userdata/calc_views.py:474
+msgid "Период пересекает смену методики в %(year)s году."
+msgstr "The period crosses a methodology change in %(year)s."
+
+#: apps/userdata/answers.py:522
 msgid "%(first)s и %(second)s"
 msgstr "%(first)s and %(second)s"
 
-#: apps/userdata/answers.py:491
+#: apps/userdata/answers.py:524
 msgid "%(first)s и другие (%(count)s)"
 msgstr "%(first)s and others (%(count)s)"
 
-#: apps/userdata/answers.py:537
+#: apps/userdata/answers.py:573
 msgid "прочие"
 msgstr "other"
 
-#: apps/userdata/answers.py:1159
-msgid "Нужно не меньше %(count)s лет между первым и последним годом."
-msgstr "At least %(count)s years are needed between the first and the last year."
+#: apps/userdata/answers.py:792
+msgid "Нет данных за выбранный год."
+msgstr "No data for the selected year."
 
-#: apps/userdata/answers.py:1183
-msgid "Нужны положительные значения хотя бы по %(count)s регионам каждый год."
-msgstr "Positive values for at least %(count)s regions are needed in every year."
-
-#: apps/userdata/answers.py:1253
-msgid "%(title)s — своя таблица"
-msgstr "%(title)s — own table"
-
-#: apps/userdata/answers.py:1255
-msgid "%(title)s — данные сайта"
-msgstr "%(title)s — site data"
-
-#: apps/userdata/answers.py:764
+#: apps/userdata/answers.py:817
 msgid "доля группы в сумме регионов"
 msgstr "group share of the regional total"
 
-#: apps/userdata/answers.py:777
+#: apps/userdata/answers.py:821
 msgid "остальные регионы"
 msgstr "other regions"
 
-#: apps/userdata/build.py:600
+#: apps/userdata/answers.py:1227
+msgid "Нужно не меньше %(count)s лет между первым и последним годом."
+msgstr "At least %(count)s years are needed between the first and the last year."
+
+#: apps/userdata/answers.py:1251
+msgid "Нужны положительные значения хотя бы по %(count)s регионам каждый год."
+msgstr "Positive values for at least %(count)s regions are needed in every year."
+
+#: apps/userdata/answers.py:1322
+msgid "%(title)s — своя таблица"
+msgstr "%(title)s — own table"
+
+#: apps/userdata/answers.py:1324
+msgid "%(title)s — данные сайта"
+msgstr "%(title)s — site data"
+
+#: apps/userdata/build.py:1048
+#: apps/userdata/calc_views.py:468
+msgid "Выберите отрасли за один и тот же период года."
+msgstr "Select industries with the same reporting period."
+
+#: apps/userdata/build.py:1050
+#: apps/userdata/calc_views.py:466
+msgid "Выберите отрасль и итог за один и тот же период года."
+msgstr "Choose an industry and a total for the same reporting period."
+
+#: apps/userdata/build.py:612
 msgid "Пересчётов и свёрток получается %(count)s — больше %(limit)s. Отметьте их только у нужных показателей."
 msgstr "This gives %(count)s recalculations and folds — more than %(limit)s. Select them only for the indicators you need."
 
-#: apps/userdata/build.py:917
+#: apps/userdata/build.py:993
 msgid "Нет значений показателей: %(names)s."
 msgstr "No values for indicators: %(names)s."
 
-#: apps/userdata/calc_views.py:176
+#: apps/userdata/calc_views.py:178
 #: apps/userdata/templates/userdata/calc.html:17
 #: apps/userdata/templates/userdata/study.html:293
 msgid "Расчёт показателя"
 msgstr "Indicator calculation"
 
-#: apps/userdata/calc_views.py:439
+#: apps/userdata/calc_views.py:455
+#: apps/userdata/formulas.py:785
 msgid "Первый год периода должен быть раньше последнего."
 msgstr "The first year of the period must be earlier than the last."
 
-#: apps/userdata/calc_views.py:181
+#: apps/userdata/calc_views.py:183
 msgid "Этот расчёт не подходит показателю: %(reason)s."
 msgstr "This calculation does not suit the indicator: %(reason)s."
 
-#: apps/userdata/calc_views.py:190
+#: apps/userdata/calc_views.py:192
 msgid "Проверок слишком много подряд — подождите минуту."
 msgstr "Too many checks in a row — wait a minute."
 
-#: apps/userdata/calc_views.py:220
+#: apps/userdata/calc_views.py:222
 msgid "Покрытие итога"
 msgstr "Coverage of the total"
 
-#: apps/userdata/calc_views.py:235
+#: apps/userdata/calc_views.py:239
 msgid "Отмеченные части покрывают около %(share)s %% итога. Доли считаются от итога, поэтому индекс выйдет неточным. Отметьте все части итога."
 msgstr "The selected parts cover about %(share)s %% of the total. Shares are taken of the total, so the index will be inaccurate. Select all parts of the total."
 
-#: apps/userdata/calc_views.py:240
+#: apps/userdata/calc_views.py:244
 msgid "Отмеченные части в сумме больше итога: около %(share)s %%. Похоже, среди них есть части частей, строки «в том числе»."
 msgstr "The selected parts add up to more than the total: about %(share)s %%. Some of them seem to be parts of parts, “of which” rows."
 
-#: apps/userdata/calc_views.py:287
+#: apps/userdata/calc_views.py:291
 msgid "Новый показатель сохраняется в свою таблицу — загрузите её."
 msgstr "A new indicator is saved to your own table — upload a table first."
 
-#: apps/userdata/calc_views.py:299
+#: apps/userdata/calc_views.py:303
 msgid "Новый показатель"
 msgstr "New indicator"
 
-#: apps/userdata/calc_views.py:272
+#: apps/userdata/calc_views.py:276
 msgid "Показатели сайта на поле"
 msgstr "Site indicators on the board"
 
-#: apps/userdata/calc_views.py:420
+#: apps/userdata/calc_views.py:430
 msgid "Выберите показатель «%(label)s»."
 msgstr "Choose an indicator for “%(label)s”."
 
-#: apps/userdata/calc_views.py:430
+#: apps/userdata/calc_views.py:439
+msgid "Для разложения выберите от двух до шести отраслей."
+msgstr "Select two to six industries for the decomposition."
+
+#: apps/userdata/calc_views.py:442
 msgid "Отметьте хотя бы две составляющие."
 msgstr "Select at least two components."
 
-#: apps/userdata/calc_views.py:434
+#: apps/userdata/calc_views.py:451
+msgid "Выберите группу населения, к которой относится исходное число."
+msgstr "Select the population group covered by the numerator."
+
+#: apps/userdata/calc_views.py:446
 msgid "Выберите «%(label)s»."
 msgstr "Choose “%(label)s”."
 
@@ -11121,49 +11163,49 @@ msgstr "from the sheet name “%(text)s”"
 msgid "из имени файла «%(text)s»"
 msgstr "from the file name “%(text)s”"
 
-#: apps/userdata/documents.py:131
-#: apps/userdata/documents.py:134
-#: apps/userdata/documents.py:139
+#: apps/userdata/documents.py:133
+#: apps/userdata/documents.py:136
+#: apps/userdata/documents.py:141
 msgid "Документ «%(name)s» повреждён."
 msgstr "The document “%(name)s” is damaged."
 
-#: apps/userdata/documents.py:366
+#: apps/userdata/documents.py:368
 msgid "Это скан: в PDF нет текстового слоя, таблицу из него не прочитать. Нужен PDF, сохранённый из Word или Excel, или сама таблица."
 msgstr "This is a scan: the PDF has no text layer, so the table cannot be read from it. Use a PDF saved from Word or Excel, or the table itself."
 
-#: apps/userdata/documents.py:310
+#: apps/userdata/documents.py:312
 msgid "PDF защищён паролем. Снимите защиту и загрузите снова."
 msgstr "The PDF is password-protected. Remove the protection and upload it again."
 
-#: apps/userdata/documents.py:312
+#: apps/userdata/documents.py:314
 msgid "PDF «%(name)s» повреждён."
 msgstr "The PDF “%(name)s” is damaged."
 
-#: apps/userdata/documents.py:316
+#: apps/userdata/documents.py:318
 msgid "В PDF больше %(limit)s страниц. Сохраните страницы с нужной таблицей отдельным файлом и загрузите его."
 msgstr "The PDF has more than %(limit)s pages. Save the pages with the table you need as a separate file and upload it."
 
-#: apps/userdata/documents.py:332
+#: apps/userdata/documents.py:334
 msgid "PDF читается слишком долго. Сохраните страницы с нужной таблицей отдельным файлом и загрузите его."
 msgstr "The PDF takes too long to read. Save the pages with the table you need as a separate file and upload it."
 
-#: apps/userdata/documents.py:119
+#: apps/userdata/documents.py:121
 msgid "Документ «%(name)s» слишком большой."
 msgstr "The document “%(name)s” is too large."
 
-#: apps/userdata/documents.py:124
+#: apps/userdata/documents.py:126
 msgid "Документ «%(name)s» сжат слишком сильно. Такой файл не принимается."
 msgstr "The document “%(name)s” is compressed too strongly. Such a file is not accepted."
 
-#: apps/userdata/documents.py:355
+#: apps/userdata/documents.py:357
 msgid "Таблица %(number)s, стр. %(page)s"
 msgstr "Table %(number)s, p. %(page)s"
 
-#: apps/userdata/documents.py:155
+#: apps/userdata/documents.py:157
 msgid "Таблица %(number)s"
 msgstr "Table %(number)s"
 
-#: apps/userdata/documents.py:283
+#: apps/userdata/documents.py:285
 msgid "На странице %(page)s PDF слишком много линий и знаков, чтобы разобрать её как таблицу. Сохраните таблицу в Excel или CSV и загрузите этот файл."
 msgstr "Page %(page)s of the PDF has too many lines and characters to read it as a table. Save the table to Excel or CSV and upload that file."
 
@@ -11206,7 +11248,7 @@ msgstr "Group"
 
 #: apps/userdata/export.py:237
 #: apps/userdata/templates/userdata/_shares.html:66
-#: apps/userdata/templates/userdata/index.html:217
+#: apps/userdata/templates/userdata/index.html:212
 msgid "год"
 msgstr "year"
 
@@ -11234,52 +11276,61 @@ msgstr "not in the reference list"
 msgid "исключено из расчётов"
 msgstr "excluded from calculations"
 
-#: apps/userdata/extract.py:901
+#: apps/userdata/extract.py:399
+msgid "На шаге «Что в таблице» укажите для каждой области, включены ли автономные округа."
+msgstr "In the table description, specify whether each oblast includes its autonomous okrugs."
+
+#: apps/userdata/extract.py:953
 msgid "Разобрать таблицу не удалось. Мы получили сообщение об ошибке; сам файл не пересылался."
 msgstr "The table could not be parsed. We have received an error report; the file itself was not sent."
 
-#: apps/userdata/extract.py:766
+#: apps/userdata/extract.py:804
 msgid "Получается временных рядов: %(count)s, больше %(limit)s. Отметьте лишние столбцы как «пропустить» на шаге «Что в таблице»."
 msgstr "Time series to be created: %(count)s, more than %(limit)s. Mark the columns you do not need as “skip” at the “What is in the table” step."
 
-#: apps/userdata/extract.py:229
+#: apps/userdata/extract.py:233
 msgid "В таблице федеральные округа, а не субъекты. Карта и анализ работают по субъектам РФ."
 msgstr "The table lists federal districts, not regions. The map and analysis work with the regions of Russia."
 
-#: apps/userdata/extract.py:236
+#: apps/userdata/extract.py:240
 msgid "Столбец с регионами не найден. Отметьте его на шаге «Что в таблице»."
 msgstr "No column with regions was found. Mark it at the “What is in the table” step."
 
-#: apps/userdata/extract.py:241
+#: apps/userdata/extract.py:244
+#: apps/userdata/templates/userdata/table_step.html:67
+msgid "Регионы найдены. Для карты нужен столбец с числовыми значениями. Проверьте роли столбцов или выберите другую таблицу."
+msgstr "Regions were found. The map needs a column with numeric values. Check the column roles or choose another table."
+
+#: apps/userdata/extract.py:252
 msgid "Годы в таблице не найдены. Укажите год на шаге «Что в таблице»."
 msgstr "No years were found in the table. Enter the year at the “What is in the table” step."
 
-#: apps/userdata/extract.py:244
+#: apps/userdata/extract.py:255
 msgid "Регионы повторяются в нескольких строках. Ответьте на шаге «Что в таблице», что в этих строках."
 msgstr "Regions repeat in several rows. Say what these rows are at the “What is in the table” step."
 
-#: apps/userdata/extract.py:251
+#: apps/userdata/extract.py:262
 msgid "На карте сайта только субъекты РФ. Нужна таблица, где у каждого региона одна строка."
 msgstr "The site map shows only constituent entities of Russia. You need a table with one row per region."
 
-#: apps/userdata/extract.py:263
+#: apps/userdata/extract.py:276
 msgid "В таблице не нашлось ни одного значения по территориям."
 msgstr "The table contains no values by territory."
 
-#: apps/userdata/extract.py:759
-#: apps/userdata/templates/userdata/table_step.html:227
+#: apps/userdata/extract.py:797
+#: apps/userdata/templates/userdata/table_step.html:247
 msgid "Получается временных рядов: %(count)s, больше %(limit)s. Выберите значения разрезов."
 msgstr "Time series to be created: %(count)s, more than %(limit)s. Choose breakdown values."
 
-#: apps/userdata/extract.py:508
+#: apps/userdata/extract.py:524
 msgid "Столбец значений не найден. Отметьте его на шаге «Что в таблице»."
 msgstr "No value column was found. Mark it at the “What is in the table” step."
 
-#: apps/userdata/extract.py:512
+#: apps/userdata/extract.py:528
 msgid "Столбец с годами не найден. Отметьте его на шаге «Что в таблице»."
 msgstr "No column with years was found. Mark it at the “What is in the table” step."
 
-#: apps/userdata/extract.py:605
+#: apps/userdata/extract.py:621
 msgid "Столбцы значений не найдены. Отметьте их на шаге «Что в таблице»."
 msgstr "No value columns were found. Mark them at the “What is in the table” step."
 
@@ -11329,7 +11380,7 @@ msgstr "Who published the data: Rosstat, the Ministry of Internal Affairs, your 
 
 #: apps/userdata/forms.py:133
 #: apps/userdata/templates/userdata/_study_choose.html:12
-#: apps/workspace/tiles.py:215
+#: apps/workspace/tiles.py:208
 msgid "Своя таблица"
 msgstr "Own table"
 
@@ -11341,32 +11392,68 @@ msgstr "The pasted text is larger than %(limit)s MB. Upload the table as a file.
 msgid "определить по тексту"
 msgstr "detect from the text"
 
-#: apps/userdata/formula_store.py:258
+#: apps/userdata/formula_store.py:61
+msgid "Для каждого ряда отдельно бралась строка России или сумма доступных регионов."
+msgstr "The Russia row or the sum of available regions was taken independently for each series."
+
+#: apps/userdata/formula_store.py:65
+msgid "Сохранённая формула рассчитывает темпы отраслей отдельно по региону и базе сравнения."
+msgstr "The saved formula calculates industry growth rates separately for the region and the reference area."
+
+#: apps/userdata/formula_store.py:70
+msgid "Сохранённая формула использует отношение крайних значений без проверки их знака."
+msgstr "The saved formula uses the ratio of the endpoints without checking their signs."
+
+#: apps/userdata/formula_store.py:278
 msgid "Назовите показатель."
 msgstr "Give the indicator a name."
 
-#: apps/userdata/formula_store.py:282
+#: apps/userdata/formula_store.py:319
 msgid "По этой формуле не получилось ни одного значения: у показателей нет общих лет и регионов."
 msgstr "This formula produced no values: the indicators have no years and regions in common."
 
-#: apps/userdata/formula_store.py:309
-#: apps/userdata/lab.py:986
+#: apps/userdata/formula_store.py:389
+#: apps/userdata/lab.py:998
 msgid "Таблица ещё не собрана."
 msgstr "The table has not been built yet."
 
-#: apps/userdata/formula_store.py:387
+#: apps/userdata/formula_store.py:302
+msgid "Для разложения нужны полные значения отраслей в обоих годах и положительная начальная база каждой отрасли."
+msgstr "The decomposition needs complete industry values in both years and a positive starting reference value for every industry."
+
+#: apps/userdata/formula_store.py:309
+msgid "Нет базы с положительной долей: нужны значения России или пары отрасли и итога хотя бы по двум регионам."
+msgstr "No positive reference share is available. Provide both national values or industry and total values for at least two regions."
+
+#: apps/userdata/formula_store.py:316
+msgid "Нет территории с положительными значениями в обоих крайних годах."
+msgstr "No territory has positive values in both endpoint years."
+
+#: apps/userdata/formula_store.py:372
+msgid "%(year)s — сумма по регионам с парой значений (%(count)s)."
+msgstr "%(year)s — total across regions with both values (%(count)s)."
+
+#: apps/userdata/formula_store.py:374
+msgid "%(year)s — сумма по регионам (%(count)s)."
+msgstr "%(year)s — total across regions (%(count)s)."
+
+#: apps/userdata/formula_store.py:471
 msgid "Таблица, на показатель которой ссылается формула, сама считается по этой таблице. Такой круг не посчитать."
 msgstr "The table whose indicator the formula refers to is itself calculated from this table. Such a loop cannot be calculated."
 
-#: apps/userdata/formula_store.py:290
+#: apps/userdata/formula_store.py:369
+msgid "%(year)s — строка России."
+msgstr "%(year)s — Russia row."
+
+#: apps/userdata/formula_store.py:327
 msgid "эта таблица"
 msgstr "this table"
 
-#: apps/userdata/formula_store.py:290
+#: apps/userdata/formula_store.py:327
 msgid "показатель сайта"
 msgstr "site indicator"
 
-#: apps/userdata/formula_store.py:316
+#: apps/userdata/formula_store.py:398
 msgid "Формул уже %(count)s — это предел."
 msgstr "There are already %(count)s formulas — that is the limit."
 
@@ -11375,7 +11462,8 @@ msgid "%(a)s на 1 000 (%(b)s)"
 msgstr "%(a)s per 1,000 (%(b)s)"
 
 #: apps/userdata/formula_views.py:42
-#: apps/userdata/templates/userdata/formula.html:74
+#: apps/userdata/operations.py:532
+#: apps/userdata/templates/userdata/formula.html:75
 msgid "на 1 000"
 msgstr "per 1,000"
 
@@ -11416,7 +11504,7 @@ msgstr "Own formula"
 #: apps/userdata/formula_views.py:118
 #: apps/userdata/formula_views.py:145
 #: apps/userdata/templates/userdata/_dataset_data.html:66
-#: apps/userdata/templates/userdata/formula.html:24
+#: apps/userdata/templates/userdata/formula.html:25
 msgid "Показатель по формуле"
 msgstr "Indicator from a formula"
 
@@ -11432,111 +11520,111 @@ msgstr "Choose both indicators: A and B."
 msgid "A и B — один и тот же показатель."
 msgstr "A and B are the same indicator."
 
-#: apps/userdata/formulas.py:445
+#: apps/userdata/formulas.py:455
 msgid "Сравнение «%(text)s» у знака %(position)s — только в условии ЕСЛИ: ЕСЛИ([X] > 0; [X]; 0)."
 msgstr "The comparison “%(text)s” at character %(position)s is allowed only in an IF condition: IF([X] > 0; [X]; 0)."
 
-#: apps/userdata/formulas.py:584
+#: apps/userdata/formulas.py:594
 msgid "В формуле нет ни одного показателя: их пишут в квадратных скобках."
 msgstr "The formula has no indicators: they are written in square brackets."
 
-#: apps/userdata/formulas.py:200
+#: apps/userdata/formulas.py:210
 msgid "Формула длиннее %(limit)s знаков."
 msgstr "The formula is longer than %(limit)s characters."
 
-#: apps/userdata/formulas.py:249
+#: apps/userdata/formulas.py:259
 msgid "Нет закрывающей скобки «%(bracket)s» после знака %(position)s."
 msgstr "No closing bracket “%(bracket)s” after character %(position)s."
 
-#: apps/userdata/formulas.py:255
+#: apps/userdata/formulas.py:265
 msgid "Пустая ссылка на показатель у знака %(position)s."
 msgstr "Empty indicator reference at character %(position)s."
 
-#: apps/userdata/formulas.py:286
+#: apps/userdata/formulas.py:296
 msgid "Формула пустая."
 msgstr "The formula is empty."
 
-#: apps/userdata/formulas.py:295
+#: apps/userdata/formulas.py:305
 msgid "Формула обрывается: не хватает числа, показателя или скобки."
 msgstr "The formula ends abruptly: a number, indicator or bracket is missing."
 
-#: apps/userdata/formulas.py:299
+#: apps/userdata/formulas.py:309
 msgid "Неожиданное «%(text)s» у знака %(position)s."
 msgstr "Unexpected “%(text)s” at character %(position)s."
 
-#: apps/userdata/formulas.py:461
+#: apps/userdata/formulas.py:471
 msgid "Второй аргумент %(name)s — целое число от %(low)s до %(high)s."
 msgstr "The second argument of %(name)s is a whole number from %(low)s to %(high)s."
 
-#: apps/userdata/formulas.py:587
+#: apps/userdata/formulas.py:597
 msgid "В формуле больше %(limit)s разных показателей."
 msgstr "The formula has more than %(limit)s different indicators."
 
-#: apps/userdata/formulas.py:872
+#: apps/userdata/formulas.py:950
 msgid "Формулу не удалось посчитать по этим данным."
 msgstr "The formula could not be calculated on this data."
 
-#: apps/userdata/formulas.py:234
+#: apps/userdata/formulas.py:244
 msgid "Непонятный знак «%(char)s» у знака %(position)s."
 msgstr "Unrecognised character “%(char)s” at position %(position)s."
 
-#: apps/userdata/formulas.py:281
+#: apps/userdata/formulas.py:291
 msgid "Слишком глубокая вложенность: больше %(limit)s уровней."
 msgstr "Nesting is too deep: more than %(limit)s levels."
 
-#: apps/userdata/formulas.py:375
+#: apps/userdata/formulas.py:385
 msgid "У знака %(position)s нужно условие — сравнение, например «[X] > 0», или И, ИЛИ, НЕ, ЕПУСТО."
 msgstr "A condition is needed at character %(position)s — a comparison such as “[X] > 0”, or AND, OR, NOT, ISNA."
 
-#: apps/userdata/formulas.py:389
+#: apps/userdata/formulas.py:399
 msgid "«%(name)s» — условие: оно ставится первым аргументом ЕСЛИ."
 msgstr "“%(name)s” is a condition: it goes first in IF."
 
-#: apps/userdata/formulas.py:394
+#: apps/userdata/formulas.py:404
 msgid "Нет функции «%(name)s». Можно: %(names)s. Показатель пишется в квадратных скобках: [ДТП]."
 msgstr "There is no function “%(name)s”. Available: %(names)s. An indicator is written in square brackets: [Accidents]."
 
-#: apps/userdata/formulas.py:402
+#: apps/userdata/formulas.py:412
 msgid "После «%(name)s» нужна скобка с аргументами."
 msgstr "“%(name)s” must be followed by brackets with arguments."
 
-#: apps/userdata/formulas.py:549
+#: apps/userdata/formulas.py:559
 msgid "Нет показателя «%(name)s»."
 msgstr "There is no indicator “%(name)s”."
 
-#: apps/userdata/formulas.py:556
+#: apps/userdata/formulas.py:566
 msgid "«%(name)s» подходит к нескольким рядам (%(places)s). Уточните название или таблицу: [Таблица: показатель]."
 msgstr "“%(name)s” matches several series (%(places)s). Specify the name or the table: [Table: indicator]."
 
-#: apps/userdata/formulas.py:637
+#: apps/userdata/formulas.py:647
 msgid "Субъектов с делением на ноль: %(count)s — их значения пусты."
 msgstr "Federal subjects with division by zero: %(count)s — their values are empty."
 
-#: apps/userdata/formulas.py:216
+#: apps/userdata/formulas.py:226
 msgid "Слишком длинное число у знака %(position)s."
 msgstr "Number too long at character %(position)s."
 
-#: apps/userdata/formulas.py:354
+#: apps/userdata/formulas.py:364
 msgid "Не закрыта скобка, открытая у знака %(position)s."
 msgstr "The bracket opened at character %(position)s is not closed."
 
-#: apps/userdata/formulas.py:425
+#: apps/userdata/formulas.py:435
 msgid "У %(name)s аргументов должно быть от %(low)s до %(high)s, а их %(count)s."
 msgstr "%(name)s takes from %(low)s to %(high)s arguments, but there are %(count)s."
 
-#: apps/userdata/formulas.py:428
+#: apps/userdata/formulas.py:438
 msgid "У %(name)s аргументов должно быть %(low)s, а их %(count)s."
 msgstr "%(name)s takes %(low)s arguments, but there are %(count)s."
 
-#: apps/userdata/formulas.py:536
+#: apps/userdata/formulas.py:546
 msgid "Нет показателя с ключом «%(key)s»."
 msgstr "There is no indicator with the key “%(key)s”."
 
-#: apps/userdata/formulas.py:554
+#: apps/userdata/formulas.py:564
 msgid "показатели сайта"
 msgstr "site indicators"
 
-#: apps/userdata/glance.py:265
+#: apps/userdata/glance.py:267
 msgid "Значения регионов в сумме дают значение России (или большую его часть): величина складывается по регионам, как сумма."
 msgstr "The regions’ values add up to the value for Russia (or most of it): the quantity adds up across regions, as a sum does."
 
@@ -11544,24 +11632,24 @@ msgstr "The regions’ values add up to the value for Russia (or most of it): th
 msgid "Состав субъектов меняется: %(parts)s. Неравенство и сближение по умолчанию считаются на постоянном составе."
 msgstr "The set of federal subjects changes: %(parts)s. Inequality and convergence are calculated on a constant set by default."
 
-#: apps/userdata/glance.py:250
+#: apps/userdata/glance.py:252
 msgid "Значения растут вместе с численностью населения: похоже на сумму. Если это так, отметьте «сумма» в описании — появится пересчёт на жителей."
 msgstr "Values grow with population: this looks like a sum. If so, mark it as “sum” in the description — a per-capita recalculation will appear."
 
-#: apps/userdata/glance.py:256
+#: apps/userdata/glance.py:258
 msgid "Значение России в таблице — в единицах в %(scale)s раз крупнее, чем у регионов: сумма регионов больше его ровно во столько раз. Пересчёт «Россия = 100» по такой строке неверен."
 msgstr "The value for Russia in the table is in units %(scale)s times larger than the regions’ units: the sum of regions exceeds it exactly that many times. A “Russia = 100” recalculation from this row is wrong."
 
-#: apps/userdata/glance.py:270
+#: apps/userdata/glance.py:272
 msgid "Значение России лежит между значениями регионов и не равно их сумме: похоже на долю или среднее, а не на сумму."
 msgstr "The value for Russia lies between the regions’ values and is not their sum: this looks like a share or an average rather than a sum."
 
 #: apps/userdata/glance.py:105
-#: apps/userdata/templates/userdata/series_step.html:271
+#: apps/userdata/templates/userdata/series_step.html:276
 msgid "и ещё %(count)s"
 msgstr "and %(count)s more"
 
-#: apps/userdata/glance.py:262
+#: apps/userdata/glance.py:264
 msgid "Величина складывается по регионам, как сумма."
 msgstr "The quantity adds up across regions, as a sum does."
 
@@ -11580,14 +11668,14 @@ msgstr "with missing years — %(count)s"
 #: apps/userdata/group_views.py:39
 #: apps/userdata/group_views.py:51
 #: apps/userdata/templates/userdata/groups.html:20
-#: apps/userdata/templates/userdata/index.html:177
+#: apps/userdata/templates/userdata/index.html:172
 msgid "Группы регионов"
 msgstr "Region groups"
 
 #: apps/userdata/group_views.py:71
 #: apps/userdata/study_views.py:104
 #: apps/userdata/study_views.py:349
-#: apps/userdata/study_views.py:504
+#: apps/userdata/study_views.py:505
 #: apps/workspace/views.py:133
 msgid "Слишком много изменений подряд. Повторите позже."
 msgstr "Too many changes in a row. Try again later."
@@ -11600,103 +11688,104 @@ msgstr "Group “%(title)s” saved."
 msgid "Группа «%(title)s» удалена."
 msgstr "Group “%(title)s” deleted."
 
-#: apps/userdata/groups.py:60
+#: apps/userdata/groups.py:58
 msgid "Назовите группу."
 msgstr "Name the group."
 
-#: apps/userdata/groups.py:62
+#: apps/userdata/groups.py:60
 msgid "Отметьте регионы группы."
 msgstr "Tick the regions of the group."
 
-#: apps/userdata/groups.py:64
+#: apps/userdata/groups.py:62
 msgid "В группе все регионы — сравнивать её не с чем."
 msgstr "The group contains all regions, so there is nothing to compare it with."
 
-#: apps/userdata/groups.py:68
+#: apps/userdata/groups.py:66
 msgid "Групп уже %(count)s — это предел. Удалите ненужные."
 msgstr "You already have %(count)s groups, which is the limit. Delete the ones you no longer need."
 
-#: apps/userdata/ingest.py:772
+#: apps/userdata/ingest.py:857
 msgid "Файл защищён паролем. Снимите защиту в Excel и загрузите снова."
 msgstr "The file is password-protected. Remove the protection in Excel and upload it again."
 
-#: apps/userdata/ingest.py:783
+#: apps/userdata/ingest.py:868
 msgid "Подходят CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, PDF и ZIP с ними."
 msgstr "CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, PDF and ZIP archives with them are accepted."
 
-#: apps/userdata/ingest.py:776
+#: apps/userdata/ingest.py:861
 msgid "Таблица «%(name)s» в распакованном виде больше %(limit)s МБ. Оставьте в ней только нужные показатели или годы."
 msgstr "Unpacked, the table “%(name)s” is larger than %(limit)s MB. Keep only the indicators or years you need."
 
-#: apps/userdata/ingest.py:785
+#: apps/userdata/ingest.py:870
 msgid "Документ этого вида не читается. Сохраните его в Word как DOCX или скопируйте таблицу и вставьте её в поле «Вставить таблицу»."
 msgstr "A document of this kind cannot be read. Save it in Word as DOCX, or copy the table and paste it into the “Paste a table” field."
 
-#: apps/userdata/ingest.py:790
+#: apps/userdata/ingest.py:875
 msgid "Архивы RAR и 7z не принимаются. Распакуйте архив и загрузите таблицу или ZIP."
 msgstr "RAR and 7z archives are not accepted. Unpack the archive and upload the table or a ZIP."
 
-#: apps/userdata/ingest.py:791
+#: apps/userdata/ingest.py:876
 msgid "Сжатые файлы GZIP не принимаются. Распакуйте файл или загрузите архив ZIP."
 msgstr "GZIP files are not accepted. Unpack the file or upload a ZIP archive."
 
-#: apps/userdata/ingest.py:336
+#: apps/userdata/ingest.py:338
 msgid "В файле нет таблиц."
 msgstr "The file contains no tables."
 
-#: apps/userdata/ingest.py:402
+#: apps/userdata/ingest.py:404
 msgid "В архиве нет таблиц, только описание в PDF."
 msgstr "The archive contains no tables, only a description in PDF."
 
-#: apps/userdata/ingest.py:418
+#: apps/userdata/ingest.py:420
 msgid "В архиве есть файлы с путями вне архива. Такой архив не принимается."
 msgstr "The archive contains files with paths outside the archive. Such an archive is not accepted."
 
-#: apps/userdata/ingest.py:425
+#: apps/userdata/ingest.py:427
 msgid "В архиве больше %(count)s файлов. Загрузите архив только с нужными таблицами."
 msgstr "The archive has more than %(count)s files. Upload an archive with only the tables you need."
 
-#: apps/userdata/ingest.py:581
+#: apps/userdata/ingest.py:662
 msgid "Листы книги «%(name)s» сжаты слишком сильно. Такой файл не принимается."
 msgstr "The sheets of the workbook “%(name)s” are compressed too strongly. Such a file is not accepted."
 
-#: apps/userdata/ingest.py:593
+#: apps/userdata/ingest.py:674
 msgid "Файл Parquet повреждён."
 msgstr "The Parquet file is damaged."
 
-#: apps/userdata/ingest.py:789
+#: apps/userdata/ingest.py:874
 msgid "Это изображение, а не таблица."
 msgstr "This is an image, not a table."
 
-#: apps/userdata/ingest.py:792
+#: apps/userdata/ingest.py:877
 msgid "Это не таблица."
 msgstr "This is not a table."
 
-#: apps/userdata/ingest.py:793
+#: apps/userdata/ingest.py:878
 msgid "В архиве нет таблиц."
 msgstr "The archive contains no tables."
 
-#: apps/userdata/ingest.py:322
+#: apps/userdata/ingest.py:324
 msgid "Архив повреждён."
 msgstr "The archive is damaged."
 
-#: apps/userdata/ingest.py:435
+#: apps/userdata/ingest.py:437
 msgid "Файл «%(name)s» в архиве сжат слишком сильно. Такой архив не принимается."
 msgstr "The file “%(name)s” in the archive is compressed too strongly. Such an archive is not accepted."
 
-#: apps/userdata/ingest.py:448
+#: apps/userdata/ingest.py:450
 msgid "В архиве нет файла «%(name)s»."
 msgstr "The archive has no file “%(name)s”."
 
-#: apps/userdata/ingest.py:533
+#: apps/userdata/ingest.py:571
+#: apps/userdata/ingest.py:608
 msgid "Файл «%(name)s» не читается как таблица Excel."
 msgstr "The file “%(name)s” cannot be read as an Excel table."
 
-#: apps/userdata/ingest.py:570
+#: apps/userdata/ingest.py:651
 msgid "Файл «%(name)s» повреждён."
 msgstr "The file “%(name)s” is damaged."
 
-#: apps/userdata/ingest.py:737
+#: apps/userdata/ingest.py:822
 msgid "Строку таблицы не прочитать: похоже, в файле не закрыта кавычка. Проверьте файл и загрузите его снова."
 msgstr "A row of the table cannot be read: the file probably has an unclosed quote. Check the file and upload it again."
 
@@ -11725,256 +11814,264 @@ msgstr "What part of the total each region has"
 msgid "Насколько значение выросло за год"
 msgstr "How much the value grew over the year"
 
-#: apps/userdata/lab.py:805
-#: apps/userdata/templates/userdata/index.html:166
+#: apps/userdata/lab.py:808
+#: apps/userdata/templates/userdata/index.html:161
 msgid "Расчёты"
 msgstr "Calculations"
 
-#: apps/userdata/lab.py:807
+#: apps/userdata/lab.py:810
 msgid "Все расчёты и формула"
 msgstr "All calculations and a formula"
 
-#: apps/userdata/lab.py:883
-#: apps/userdata/studies.py:269
+#: apps/userdata/lab.py:890
+#: apps/userdata/studies.py:279
 msgid "Такой карточки нет."
 msgstr "There is no such card."
 
-#: apps/userdata/lab.py:929
+#: apps/userdata/lab.py:941
 msgid "Такого набора нет."
 msgstr "There is no such set."
 
-#: apps/userdata/lab.py:1116
-#: apps/userdata/lab.py:1120
+#: apps/userdata/lab.py:1128
+#: apps/userdata/lab.py:1132
 #: apps/userdata/operations.py:30
-#: apps/userdata/operations.py:480
+#: apps/userdata/operations.py:475
 msgid "На жителя"
 msgstr "Per resident"
 
-#: apps/userdata/lab.py:1257
+#: apps/userdata/lab.py:1277
 msgid "Таблица «%(table)s» собрана: карта, рейтинг и первые выводы — в новом исследовании."
 msgstr "The table “%(table)s” is built: its map, ranking and first findings are in a new study."
 
-#: apps/userdata/lab.py:1259
+#: apps/userdata/lab.py:1279
 msgid "Таблица «%(table)s» собрана, её карта добавлена в исследование «%(study)s»."
 msgstr "The table “%(table)s” is built, its map has been added to the study “%(study)s”."
 
-#: apps/userdata/lab.py:505
+#: apps/userdata/lab.py:508
 msgid "Визуализация"
 msgstr "Visualisation"
 
-#: apps/userdata/lab.py:507
+#: apps/userdata/lab.py:510
 #: apps/userdata/operations.py:33
 msgid "Сравнение"
 msgstr "Comparison"
 
-#: apps/userdata/lab.py:525
+#: apps/userdata/lab.py:528
 msgid "считается по значению на км²"
 msgstr "calculated from the value per km²"
 
-#: apps/userdata/lab.py:525
+#: apps/userdata/lab.py:528
 msgid "считается по значению на жителя"
 msgstr "calculated from the value per resident"
 
-#: apps/userdata/lab.py:528
+#: apps/userdata/lab.py:531
 msgid "сначала посчитает значение на км² — оно встанет в таблицу"
 msgstr "first calculates the value per km² — it is added to the table"
 
-#: apps/userdata/lab.py:530
+#: apps/userdata/lab.py:533
 msgid "сначала посчитает значение на жителя — оно встанет в таблицу"
 msgstr "first calculates the value per resident — it is added to the table"
 
-#: apps/userdata/lab.py:593
+#: apps/userdata/lab.py:596
 msgid "Профиль показателя"
 msgstr "Indicator profile"
 
-#: apps/userdata/lab.py:702
+#: apps/userdata/lab.py:705
 msgid "Итог вашей группы и остальных регионов по годам"
 msgstr "Total of your group and of the other regions by year"
 
-#: apps/userdata/lab.py:749
+#: apps/userdata/lab.py:752
 msgid "Выбрать второй показатель"
 msgstr "Choose a second indicator"
 
-#: apps/userdata/lab.py:811
+#: apps/userdata/lab.py:814
 msgid "Доля, темп роста, базовый год, Россия = 100 и своя формула"
 msgstr "Share, growth rate, base year, Russia = 100 and your own formula"
 
-#: apps/userdata/lab.py:924
+#: apps/userdata/lab.py:936
 #: apps/userdata/templates/userdata/_calc_series.html:52
 msgid "Такого показателя нет."
 msgstr "There is no such indicator."
 
-#: apps/userdata/lab.py:981
+#: apps/userdata/lab.py:993
 msgid "Такого пересчёта нет."
 msgstr "There is no such calculation."
 
-#: apps/userdata/lab.py:989
+#: apps/userdata/lab.py:1001
 msgid "Пересчитывается исходный показатель таблицы."
 msgstr "The original indicator of the table is recalculated."
 
-#: apps/userdata/lab.py:994
+#: apps/userdata/lab.py:1006
 msgid "Таблицу нужно разобрать заново: откройте её шаг «Показатели»."
 msgstr "The table has to be parsed again: open its “Indicators” step."
 
-#: apps/userdata/lab.py:997
+#: apps/userdata/lab.py:1009
 msgid "Таблица не пересобрана. Причина — на её шаге «Показатели»."
 msgstr "The table was not rebuilt. The reason is on its “Indicators” step."
 
-#: apps/userdata/lab.py:1014
+#: apps/userdata/lab.py:1026
 msgid "Этот пересчёт показателю не подходит."
 msgstr "This calculation does not suit the indicator."
 
-#: apps/userdata/lab.py:1032
+#: apps/userdata/lab.py:1044
 msgid "Показателя нет в описании таблицы."
 msgstr "The indicator is not in the table description."
 
-#: apps/userdata/lab.py:1085
+#: apps/userdata/lab.py:1097
 msgid "Сравнить с официальным"
 msgstr "Compare with official"
 
-#: apps/userdata/lab.py:1145
+#: apps/userdata/lab.py:1157
 msgid "Почему изменилась сумма"
 msgstr "Why the total changed"
 
-#: apps/userdata/lab.py:553
+#: apps/userdata/lab.py:556
 msgid "Как менялось значение у отмеченных регионов и по России"
 msgstr "How the value changed in the marked regions and across Russia"
 
-#: apps/userdata/lab.py:560
+#: apps/userdata/lab.py:563
 msgid "Все регионы по порядку: место и значение"
 msgstr "All regions in order: place and value"
 
-#: apps/userdata/lab.py:567
+#: apps/userdata/lab.py:570
 msgid "Как разбросаны значения и где большинство регионов"
 msgstr "How the values spread and where most regions are"
 
-#: apps/userdata/lab.py:574
+#: apps/userdata/lab.py:577
 msgid "Значения регионов по годам числами"
 msgstr "Region values by year as numbers"
 
-#: apps/userdata/lab.py:581
+#: apps/userdata/lab.py:584
 msgid "Ход по годам у каждого региона, по федеральным округам"
 msgstr "The course by year for each region, by federal district"
 
-#: apps/userdata/lab.py:589
+#: apps/userdata/lab.py:592
 msgid "Доли частей в каждом регионе — столбцы по 100 %"
 msgstr "Shares of the parts in each region, 100% bars"
 
-#: apps/userdata/lab.py:597
+#: apps/userdata/lab.py:600
 msgid "Набор: карта, сводка, рейтинг, динамика, распределение, округа"
 msgstr "A set: map, summary, ranking, trend, distribution, districts"
 
-#: apps/userdata/lab.py:609
+#: apps/userdata/lab.py:612
 msgid "Наибольшее и наименьшее значение и сколько регионов выросло"
 msgstr "The highest and lowest values and how many regions grew"
 
-#: apps/userdata/lab.py:616
+#: apps/userdata/lab.py:619
 msgid "Три первых и три последних региона"
 msgstr "The top three and bottom three regions"
 
-#: apps/userdata/lab.py:623
+#: apps/userdata/lab.py:626
 msgid "Место вашего региона среди всех и в своём округе"
 msgstr "Your region’s place among all and within its district"
 
-#: apps/userdata/lab.py:630
+#: apps/userdata/lab.py:633
 msgid "Значение по России и изменение за последние годы"
 msgstr "The value for Russia and its change in recent years"
 
-#: apps/userdata/lab.py:637
+#: apps/userdata/lab.py:640
 msgid "Регионы с наибольшим и наименьшим изменением"
 msgstr "Regions with the largest and smallest change"
 
-#: apps/userdata/lab.py:644
+#: apps/userdata/lab.py:647
 msgid "Сколько добавил или убавил каждый регион"
 msgstr "How much each region added or took away"
 
-#: apps/userdata/lab.py:652
+#: apps/userdata/lab.py:655
 msgid "Значение каждого федерального округа и его доля"
 msgstr "The value of each federal district and its share"
 
-#: apps/userdata/lab.py:659
+#: apps/userdata/lab.py:662
 msgid "Во сколько раз верхние регионы опережают нижние и как менялся разрыв"
 msgstr "How many times the top regions exceed the bottom ones and how the gap changed"
 
-#: apps/userdata/lab.py:667
+#: apps/userdata/lab.py:670
 msgid "Сокращается ли разброс и растут ли быстрее отстающие регионы"
 msgstr "Whether the spread narrows and lagging regions grow faster"
 
-#: apps/userdata/lab.py:675
+#: apps/userdata/lab.py:678
 msgid "Есть ли на карте сгущения высоких и низких значений"
 msgstr "Whether high and low values cluster on the map"
 
-#: apps/userdata/lab.py:683
+#: apps/userdata/lab.py:686
 msgid "Показатели сайта, сильнее всего связанные с вашим"
 msgstr "Site indicators most closely related to yours"
 
-#: apps/userdata/lab.py:719
+#: apps/userdata/lab.py:722
 msgid "Связь и облако точек"
 msgstr "Relationship and scatter plot"
 
-#: apps/userdata/lab.py:727
+#: apps/userdata/lab.py:730
 msgid "Сравнить два показателя — несколько карточек"
 msgstr "Compare two indicators: several cards"
 
-#: apps/userdata/lab.py:737
+#: apps/userdata/lab.py:740
 msgid "Сравнить с «%(title)s»"
 msgstr "Compare with “%(title)s”"
 
-#: apps/userdata/lab.py:752
+#: apps/userdata/lab.py:755
 msgid "Свой или сайта — из панели «Данные»"
 msgstr "Your own or the site’s, from the “Data” panel"
 
-#: apps/userdata/lab.py:814
+#: apps/userdata/lab.py:817
 msgid "расчёты делаются из своих таблиц"
 msgstr "calculations are made from your own tables"
 
-#: apps/userdata/lab.py:905
-#: apps/userdata/studies.py:266
+#: apps/userdata/lab.py:913
+#: apps/userdata/studies.py:274
 msgid "Выберите группу регионов."
 msgstr "Choose a region group."
 
-#: apps/userdata/lab.py:912
-#: apps/userdata/studies.py:261
+#: apps/userdata/lab.py:915
+msgid "Выберите знаменатель из этой таблицы."
+msgstr "Choose a denominator from this table."
+
+#: apps/userdata/lab.py:924
+#: apps/userdata/studies.py:269
 msgid "Для вкладов составляющих нужны хотя бы две части."
 msgstr "Contributions of components need at least two parts."
 
-#: apps/userdata/lab.py:543
+#: apps/userdata/lab.py:1244
+msgid "У выбранного ряда после сборки нет доступных значений. Откройте другой ряд на странице таблицы."
+msgstr "The selected series has no available values after the build. Open another series on the dataset page."
+
+#: apps/userdata/lab.py:546
 msgid "Значения регионов на карте; у сумм — кругами по величине"
 msgstr "Region values on the map, with sums as circles by size"
 
-#: apps/userdata/lab.py:545
+#: apps/userdata/lab.py:548
 msgid "Значения регионов на карте цветом"
 msgstr "Region values on the map in colour"
 
-#: apps/userdata/lab.py:700
+#: apps/userdata/lab.py:703
 msgid "группы — в исследовании"
 msgstr "groups are available in a study"
 
-#: apps/userdata/lab.py:712
+#: apps/userdata/lab.py:715
 msgid "Сравнение с «%(title)s»"
 msgstr "Comparison with “%(title)s”"
 
-#: apps/userdata/lab.py:716
+#: apps/userdata/lab.py:719
 msgid "Оба показателя по годам и где места регионов расходятся"
 msgstr "Both indicators by year and where the regions’ places differ"
 
-#: apps/userdata/lab.py:723
+#: apps/userdata/lab.py:726
 msgid "Насколько регионы с высоким одним показателем высоки и по другому"
 msgstr "How far regions high on one indicator are high on the other"
 
-#: apps/userdata/lab.py:731
+#: apps/userdata/lab.py:734
 msgid "Сравнение, связь и карта каждого показателя"
 msgstr "Comparison, relationship and a map of each indicator"
 
-#: apps/userdata/lab.py:740
+#: apps/userdata/lab.py:743
 msgid "Официальный показатель сайта"
 msgstr "Official site indicator"
 
-#: apps/userdata/lab.py:742
+#: apps/userdata/lab.py:745
 msgid "Показатель с этого поля"
 msgstr "Indicator from this board"
 
-#: apps/userdata/lab.py:837
+#: apps/userdata/lab.py:841
 msgid "Уже посчитано — карта встанет на поле"
 msgstr "Already computed: the map will be placed on the board"
 
@@ -11983,7 +12080,7 @@ msgid "Разбор занял слишком много времени. Ост�
 msgstr "Parsing took too long. Keep only the indicators or years you need in the table and upload it again."
 
 #: apps/userdata/models.py:30
-#: apps/userdata/templates/userdata/index.html:138
+#: apps/userdata/templates/userdata/index.html:133
 msgid "черновик"
 msgstr "draft"
 
@@ -12031,61 +12128,65 @@ msgstr "share, average or per resident"
 msgid "изменение к другому периоду"
 msgstr "change against another period"
 
-#: apps/userdata/models.py:156
+#: apps/userdata/models.py:152
+msgid "место в рейтинге"
+msgstr "rank"
+
+#: apps/userdata/models.py:157
 msgid "без оценки"
 msgstr "not assessed"
 
-#: apps/userdata/models.py:159
+#: apps/userdata/models.py:160
 msgid "из таблицы"
 msgstr "from the table"
 
-#: apps/userdata/models.py:160
+#: apps/userdata/models.py:161
 msgid "на жителя"
 msgstr "per resident"
 
-#: apps/userdata/models.py:161
+#: apps/userdata/models.py:162
 msgid "на 1 000 жителей"
 msgstr "per 1,000 inhabitants"
 
-#: apps/userdata/models.py:162
+#: apps/userdata/models.py:163
 msgid "на 10 000 жителей"
 msgstr "per 10,000 inhabitants"
 
-#: apps/userdata/models.py:163
+#: apps/userdata/models.py:164
 msgid "на 100 000 жителей"
 msgstr "per 100,000 inhabitants"
 
-#: apps/userdata/models.py:164
+#: apps/userdata/models.py:165
 msgid "на км²"
 msgstr "per km²"
 
-#: apps/userdata/models.py:165
+#: apps/userdata/models.py:166
 msgid "в ценах последнего года"
 msgstr "in prices of the last year"
 
-#: apps/userdata/models.py:166
-#: apps/userdata/operations.py:634
+#: apps/userdata/models.py:167
+#: apps/userdata/operations.py:643
 msgid "Россия = 100"
 msgstr "Russia = 100"
 
-#: apps/userdata/models.py:167
-#: apps/userdata/operations.py:586
+#: apps/userdata/models.py:168
+#: apps/userdata/operations.py:593
 msgid "% к предыдущему году"
 msgstr "% of the previous year"
 
-#: apps/userdata/models.py:168
+#: apps/userdata/models.py:169
 msgid "доля в сумме по субъектам"
 msgstr "share of the sum over subjects"
 
-#: apps/userdata/models.py:169
+#: apps/userdata/models.py:170
 msgid "сумма по разрезу"
 msgstr "sum over a breakdown"
 
-#: apps/userdata/models.py:170
+#: apps/userdata/models.py:171
 msgid "месяцы, свёрнутые в год"
 msgstr "months folded into a year"
 
-#: apps/userdata/models.py:171
+#: apps/userdata/models.py:172
 #: apps/userdata/templates/userdata/_dataset_data.html:49
 msgid "формула"
 msgstr "formula"
@@ -12111,12 +12212,12 @@ msgid "по полугодиям"
 msgstr "by half-year"
 
 #: apps/userdata/monthly.py:143
-#: apps/userdata/views.py:647
+#: apps/userdata/views.py:673
 msgid "с начала года"
 msgstr "year to date"
 
 #: apps/userdata/monthly.py:145
-#: apps/userdata/views.py:649
+#: apps/userdata/views.py:675
 msgid "на начало месяца"
 msgstr "at the start of the month"
 
@@ -12188,11 +12289,11 @@ msgstr "Average yearly growth over the period"
 msgid "Доля части в итоге региона"
 msgstr "A part’s share of the region’s total"
 
-#: apps/userdata/operations.py:472
+#: apps/userdata/operations.py:467
 msgid "Составляющие"
 msgstr "Components"
 
-#: apps/userdata/operations.py:473
+#: apps/userdata/operations.py:468
 msgid "Итог"
 msgstr "Total"
 
@@ -12228,237 +12329,245 @@ msgstr "employed"
 msgid "в единицах показателя"
 msgstr "in the indicator’s units"
 
-#: apps/userdata/operations.py:471
+#: apps/userdata/operations.py:466
 msgid "С года"
 msgstr "From year"
 
-#: apps/userdata/operations.py:471
+#: apps/userdata/operations.py:466
 msgid "По год"
 msgstr "To year"
 
-#: apps/userdata/operations.py:481
+#: apps/userdata/operations.py:476
 msgid "Сумма делится на среднегодовую численность населения года. Разряд единицы подбирается по значениям: тыс. руб. на жителя, а не дробь с нулями."
 msgstr "The sum is divided by the average annual population of the year. The unit’s order is chosen from the values: thousand roubles per resident, not a fraction with zeros."
 
-#: apps/userdata/operations.py:490
+#: apps/userdata/operations.py:485
 msgid "На 1 000 жителей"
 msgstr "Per 1,000 inhabitants"
 
-#: apps/userdata/operations.py:491
+#: apps/userdata/operations.py:486
 msgid "Сумма делится на среднегодовую численность населения и умножается на 1 000."
 msgstr "The sum is divided by the average annual population and multiplied by 1,000."
 
-#: apps/userdata/operations.py:497
+#: apps/userdata/operations.py:492
 msgid "На 10 000 жителей"
 msgstr "Per 10,000 inhabitants"
 
-#: apps/userdata/operations.py:498
+#: apps/userdata/operations.py:493
 msgid "Сумма делится на среднегодовую численность населения и умножается на 10 000."
 msgstr "The sum is divided by the average annual population and multiplied by 10,000."
 
-#: apps/userdata/operations.py:504
+#: apps/userdata/operations.py:499
 msgid "На 100 000 жителей"
 msgstr "Per 100,000 inhabitants"
 
-#: apps/userdata/operations.py:505
-msgid "Сумма делится на среднегодовую численность населения и умножается на 100 000. Так считают преступность и заболеваемость."
-msgstr "The sum is divided by the average annual population and multiplied by 100,000. Crime and morbidity are counted this way."
+#: apps/userdata/operations.py:500
+msgid "Знаменатель — всё население региона в год наблюдения. Для запаса на начало года используется численность на 1 января, при её отсутствии — среднегодовая. Для остальных показателей используется среднегодовая численность. Частное умножается на 100 000. Для расчёта внутри возрастной или социальной группы выберите «На численность группы»."
+msgstr "The denominator is the entire regional population in the observation year. For stocks at the start of the year, the calculation uses the population on January 1, falling back to the annual average if needed. Other indicators use the annual average. The quotient is multiplied by 100,000. For rates within an age or social group, choose “Per population group”."
 
-#: apps/userdata/operations.py:514
+#: apps/userdata/operations.py:512
 msgid "На км²"
 msgstr "Per km²"
 
-#: apps/userdata/operations.py:515
+#: apps/userdata/operations.py:513
 msgid "Сумма делится на площадь территории региона."
 msgstr "The sum is divided by the area of the region."
 
-#: apps/userdata/operations.py:521
-msgid "На 1 000 человек группы"
-msgstr "Per 1,000 people in a group"
+#: apps/userdata/operations.py:519
+msgid "На численность группы"
+msgstr "Per population group"
 
-#: apps/userdata/operations.py:522
-msgid "Сумма делится на численность группы — детей, жителей трудоспособного возраста, пенсионеров или занятых — по официальным рядам. Значения — за годы, где есть численность группы."
-msgstr "The sum is divided by the size of a group — children, working-age residents, pensioners or the employed — from official series. Values are for the years with the group size."
+#: apps/userdata/operations.py:520
+msgid "Выберите группу, к которой относится исходное число. Численность детей до 15 лет и пенсионеров берётся на 1 января, трудоспособных — на конец года, занятых — в среднем за год. Для результата нужны данные группы по тому же региону и году."
+msgstr "Choose the group covered by the numerator. The population aged under 15 and the number of pensioners are measured on January 1, the working-age population at year-end and employment as an annual average. The calculation requires group data for the same region and year."
 
-#: apps/userdata/operations.py:534
+#: apps/userdata/operations.py:541
 msgid "С поправкой на уровень цен"
 msgstr "Adjusted for the price level"
 
-#: apps/userdata/operations.py:535
+#: apps/userdata/operations.py:542
 msgid "Значение делится на стоимость фиксированного набора товаров и услуг региона в процентах к средней по России. Получаются рубли в ценах России."
 msgstr "The value is divided by the cost of the region’s fixed basket of goods and services as a percentage of the Russian average. The result is in roubles at Russian prices."
 
-#: apps/userdata/operations.py:546
+#: apps/userdata/operations.py:553
 msgid "В прожиточных минимумах"
 msgstr "In subsistence minimums"
 
-#: apps/userdata/operations.py:547
+#: apps/userdata/operations.py:554
 msgid "Значение в рублях в месяц на человека делится на прожиточный минимум региона на душу населения."
 msgstr "A value in roubles per person per month is divided by the region’s per-capita subsistence minimum."
 
-#: apps/userdata/operations.py:559
+#: apps/userdata/operations.py:566
 msgid "Доля в сумме по субъектам"
 msgstr "Share of the regions’ sum"
 
-#: apps/userdata/operations.py:560
+#: apps/userdata/operations.py:567
 msgid "Значение региона делится на сумму значений субъектов за тот же год."
 msgstr "The region’s value is divided by the sum of the regions’ values for the same year."
 
-#: apps/userdata/operations.py:566
+#: apps/userdata/operations.py:573
 msgid "Доля составляющей в итоге"
 msgstr "Component’s share of the total"
 
-#: apps/userdata/operations.py:567
+#: apps/userdata/operations.py:574
 msgid "Составляющая делится на итог того же региона и года, в процентах."
 msgstr "The component is divided by the total of the same region and year, as a percentage."
 
-#: apps/userdata/operations.py:574
+#: apps/userdata/operations.py:581
 msgid "Индекс Херфиндаля — Хиршмана"
 msgstr "Herfindahl–Hirschman index"
 
-#: apps/userdata/operations.py:575
+#: apps/userdata/operations.py:582
 msgid "Сумма квадратов долей составляющих в итоге, умноженная на 10 000. Чем ближе к 10 000, тем сильнее итог сосредоточен в одной составляющей."
 msgstr "The sum of the squared shares of the components in the total, multiplied by 10,000. The closer to 10,000, the more the total is concentrated in one component."
 
-#: apps/userdata/operations.py:587
+#: apps/userdata/operations.py:594
 msgid "Значение делится на значение того же периода прошлого года, только у положительных."
 msgstr "The value is divided by the value of the same period of the previous year, for positive values only."
 
-#: apps/userdata/operations.py:593
+#: apps/userdata/operations.py:600
 msgid "Базовый год = 100"
 msgstr "Base year = 100"
 
-#: apps/userdata/operations.py:594
+#: apps/userdata/operations.py:601
 msgid "Значение каждого года делится на значение базового года того же региона."
 msgstr "Each year’s value is divided by the base-year value of the same region."
 
-#: apps/userdata/operations.py:601
+#: apps/userdata/operations.py:608
 msgid "Изменение между двумя годами"
 msgstr "Change between two years"
 
-#: apps/userdata/operations.py:602
+#: apps/userdata/operations.py:609
 msgid "Разность значений или их отношение в процентах. Результат — одно значение у региона за последний год периода."
 msgstr "The difference of the values or their ratio as a percentage. The result is one value per region, for the last year of the period."
 
-#: apps/userdata/operations.py:612
-msgid "Среднегодовой темп за период"
-msgstr "Average annual rate over the period"
+#: apps/userdata/operations.py:619
+msgid "Среднегодовой темп прироста"
+msgstr "Compound annual growth rate"
 
-#: apps/userdata/operations.py:613
-msgid "Корень из отношения последнего года к первому, степень — число лет между ними. Только у положительных значений."
-msgstr "The root of the ratio of the last year to the first, of the degree equal to the number of years between them. For positive values only."
+#: apps/userdata/operations.py:620
+msgid "100 × [(конечное значение / начальное значение)^(1 / число лет) − 1]. Только у положительных значений."
+msgstr "100 × [(ending value / starting value)^(1 / years elapsed) − 1]. Both endpoints must be positive."
 
-#: apps/userdata/operations.py:623
+#: apps/userdata/operations.py:630
 msgid "В ценах последнего года"
 msgstr "In prices of the last year"
 
-#: apps/userdata/operations.py:624
-msgid "Значение умножается на индексы потребительских цен региона за следующие годы. При пропуске индекса не считается."
-msgstr "The value is multiplied by the region’s consumer price indices for the following years. With a missing index it is not computed."
+#: apps/userdata/operations.py:631
+msgid "Сумма в рублях умножается на произведение годовых ИПЦ региона от следующего за наблюдением года до базового включительно. Каждый ИПЦ в процентах делится на 100. В базовом году сумма сохраняется. При пропуске нужного индекса результат отсутствует. Пересчёт учитывает изменение потребительских цен."
+msgstr "Multiply the amount in rubles by the regional annual CPI factors from the year after the observation through the base year. Divide each CPI percentage by 100. The base-year amount is kept as reported. A missing required index produces a missing result. This adjustment reflects changes in consumer prices."
 
-#: apps/userdata/operations.py:635
+#: apps/userdata/operations.py:644
 msgid "Значение региона делится на значение России за тот же год и умножается на 100."
 msgstr "The region’s value is divided by the Russia value for the same year and multiplied by 100."
 
-#: apps/userdata/operations.py:641
+#: apps/userdata/operations.py:650
 msgid "Отклонение от России"
 msgstr "Deviation from Russia"
 
-#: apps/userdata/operations.py:642
+#: apps/userdata/operations.py:651
 msgid "Из значения региона вычитается значение России за тот же год."
 msgstr "The Russia value for the same year is subtracted from the region’s value."
 
-#: apps/userdata/operations.py:649
+#: apps/userdata/operations.py:658
 msgid "Отклонение от среднего по округу"
 msgstr "Deviation from the district mean"
 
-#: apps/userdata/operations.py:650
+#: apps/userdata/operations.py:659
 msgid "Из значения региона вычитается простое среднее субъектов его федерального округа за тот же год."
 msgstr "The simple mean of the regions of its federal district for the same year is subtracted from the region’s value."
 
-#: apps/userdata/operations.py:661
+#: apps/userdata/operations.py:670
 msgid "Сумма показателей"
 msgstr "Sum of indicators"
 
-#: apps/userdata/operations.py:662
+#: apps/userdata/operations.py:671
 msgid "Значения складываются по региону и году. Пропуск у любого слагаемого — пропуск суммы."
 msgstr "Values are added by region and year. A gap in any term makes the sum a gap."
 
-#: apps/userdata/operations.py:670
+#: apps/userdata/operations.py:679
 msgid "Коэффициент локализации"
 msgstr "Location quotient"
 
-#: apps/userdata/operations.py:671
-msgid "Доля отрасли в итоге региона, деленная на ту же долю по России. Больше 1 — отрасль в регионе представлена сильнее, чем в стране."
-msgstr "The industry’s share in the region’s total divided by the same share for Russia. Above 1, the industry is more strongly represented in the region than in the country."
+#: apps/userdata/operations.py:680
+msgid "Доля отрасли в регионе делится на долю по строке России за тот же период. Если пары по России нет, обе суммы берутся по одним и тем же регионам (минимум два) с неотрицательной отраслью и положительным итогом."
+msgstr "The regional industry share is divided by the share in the Russia row for the same period. If the national pair is incomplete, sum both series over the same regions (at least two) with a nonnegative industry value and a positive total."
 
-#: apps/userdata/operations.py:681
+#: apps/userdata/operations.py:691
 msgid "Индекс структурных сдвигов"
 msgstr "Structural shift index"
 
-#: apps/userdata/operations.py:682
+#: apps/userdata/operations.py:692
 msgid "Квадратичное среднее изменений долей составляющих в итоге между двумя годами, в процентных пунктах."
 msgstr "The root mean square of the changes in the components’ shares of the total between two years, in percentage points."
 
-#: apps/userdata/operations.py:692
+#: apps/userdata/operations.py:702
 msgid "Разложение «сдвиг-доля»"
 msgstr "Shift-share decomposition"
 
-#: apps/userdata/operations.py:693
-msgid "Изменение суммы отраслей за период раскладывается на три части. Общероссийский рост, отраслевая структура региона и региональный сдвиг. Значение России — из таблицы, нет его — сумма субъектов."
-msgstr "The change in the sum of industries over the period is split into three parts. National growth, the region’s industry mix and the regional shift. The Russia value comes from the table, or the sum of regions if it is missing."
+#: apps/userdata/operations.py:703
+msgid "Изменение суммы отраслей за период раскладывается на рост базы сравнения, влияние отраслевой структуры и региональный сдвиг. Если строка России неполна, база — минимум два региона со всеми отраслями в обоих годах. Начальное значение каждой отрасли в базе должно быть положительным."
+msgstr "The change in total industry activity is decomposed into reference growth, industry mix and regional shift. If the national row is incomplete, the reference covers at least two regions with all industries in both years. Every industry must have a positive initial reference value."
 
-#: apps/userdata/operations.py:730
+#: apps/userdata/operations.py:744
 msgid "нужных показателей нет на сайте"
 msgstr "the required indicators are not on the site"
 
-#: apps/userdata/operations.py:1029
+#: apps/userdata/operations.py:1049
 msgid "У числителя и знаменателя нет общих лет: значений не будет."
 msgstr "The numerator and the denominator have no years in common: there will be no values."
 
-#: apps/userdata/operations.py:1031
+#: apps/userdata/operations.py:1051
 msgid "Числитель и знаменатель — за разные годы. Значения будут только за общие годы: %(first)s–%(last)s."
 msgstr "The numerator and the denominator cover different years. Values will be only for the common years: %(first)s–%(last)s."
 
-#: apps/userdata/operations.py:973
+#: apps/userdata/operations.py:993
 msgid "Складываются значения за период и на дату: выдано за год и остаток на 1 января не складываются."
 msgstr "Values for a period and at a date are added together: the amount issued in a year and the balance on 1 January cannot be added."
 
-#: apps/userdata/operations.py:980
+#: apps/userdata/operations.py:1000
 msgid "Среди слагаемых — индексы: темпы роста не складываются."
 msgstr "Some terms are indices: growth rates cannot be added."
 
-#: apps/userdata/operations.py:984
+#: apps/userdata/operations.py:1004
 msgid "Среди слагаемых — относительные величины: доли и средние не складываются. Сумма имеет смысл для численности, денег и объёмов целиком."
 msgstr "Some terms are relative quantities: shares and means do not add up. A sum makes sense for whole counts, money and volumes."
 
-#: apps/userdata/operations.py:1003
+#: apps/userdata/operations.py:1023
 msgid "Сумма добавленной стоимости по видам деятельности — не ВРП: в ВРП входят ещё чистые налоги на продукты."
 msgstr "The sum of value added by activity is not GRP: GRP also includes net taxes on products."
 
-#: apps/userdata/operations.py:568
+#: apps/userdata/operations.py:531
+msgid "Основание пересчёта"
+msgstr "Rate denominator"
+
+#: apps/userdata/operations.py:575
 msgid "Составляющая"
 msgstr "Component"
 
-#: apps/userdata/operations.py:595
+#: apps/userdata/operations.py:602
 msgid "Базовый год"
 msgstr "Base year"
 
-#: apps/userdata/operations.py:606
+#: apps/userdata/operations.py:613
 msgid "Как"
 msgstr "How"
 
-#: apps/userdata/operations.py:675
+#: apps/userdata/operations.py:685
 msgid "Отрасль"
 msgstr "Industry"
 
-#: apps/userdata/operations.py:966
+#: apps/userdata/operations.py:986
 msgid "Складываются показатели в разных единицах: %(units)s. Приведите их к одной."
 msgstr "Indicators in different units are being added: %(units)s. Bring them to one unit."
 
-#: apps/userdata/operations.py:997
+#: apps/userdata/operations.py:1017
 msgid "Среди слагаемых — итог «%(total)s» и его части: значения посчитаются дважды."
 msgstr "The terms include the total “%(total)s” and its parts: values will be counted twice."
+
+#: apps/userdata/operations.py:532
+msgid "на 100 000"
+msgstr "per 100,000"
 
 #: apps/userdata/pages.py:64
 msgid "прежний субъект, объединённый с другим"
@@ -12501,55 +12610,55 @@ msgstr "a federal territory, not a federal subject"
 msgid "Версии"
 msgstr "Versions"
 
-#: apps/userdata/pages.py:630
+#: apps/userdata/pages.py:640
 msgid "Отметьте, что таблицу нужно удалить."
 msgstr "Tick the box to confirm that the table should be deleted."
 
-#: apps/userdata/pages.py:634
+#: apps/userdata/pages.py:644
 msgid "Таблица «%(title)s» удалена."
 msgstr "The table “%(title)s” has been deleted."
 
-#: apps/userdata/pages.py:612
+#: apps/userdata/pages.py:622
 msgid "Исключения сохранены, таблица пересобирается."
 msgstr "Exclusions saved; the table is being rebuilt."
 
-#: apps/userdata/pages.py:614
+#: apps/userdata/pages.py:624
 msgid "Исключения сохранены, таблица пересобрана."
 msgstr "Exclusions saved; the table has been rebuilt."
 
-#: apps/userdata/renew.py:190
+#: apps/userdata/renew.py:211
 msgid "столбец с регионами не найден"
 msgstr "the column with regions was not found"
 
-#: apps/userdata/renew.py:193
+#: apps/userdata/renew.py:214
 msgid "столбцы со значениями не найдены"
 msgstr "the columns with values were not found"
 
-#: apps/userdata/renew.py:205
-msgid "область с автономными округами, о которой ещё не спрашивали"
-msgstr "an oblast with autonomous okrugs not asked about before"
+#: apps/userdata/renew.py:223
+msgid "состав области с автономными округами"
+msgstr "whether the oblast includes its autonomous okrugs"
 
-#: apps/userdata/renew.py:207
+#: apps/userdata/renew.py:225
 msgid "год значений"
 msgstr "the year of the values"
 
-#: apps/userdata/renew.py:209
+#: apps/userdata/renew.py:227
 msgid "регионы повторяются в нескольких строках"
 msgstr "regions repeat in several rows"
 
-#: apps/userdata/renew.py:317
+#: apps/userdata/renew.py:335
 msgid "Эта версия не собрана."
 msgstr "This version has not been built."
 
-#: apps/userdata/renew.py:319
+#: apps/userdata/renew.py:337
 msgid "Файл этой версии больше не хранится."
 msgstr "The file of this version is no longer kept."
 
-#: apps/userdata/renew.py:199
+#: apps/userdata/renew.py:220
 msgid "новые подписи территорий без сопоставления: %(count)s"
 msgstr "new territory labels without a match: %(count)s"
 
-#: apps/userdata/renew.py:212
+#: apps/userdata/renew.py:230
 msgid "показателей получается %(count)s — больше %(limit)s"
 msgstr "%(count)s indicators would be created, more than %(limit)s"
 
@@ -12561,11 +12670,16 @@ msgstr "How the indicators were computed"
 msgid "Исследование RegionLens, %(date)s"
 msgstr "RegionLens study, %(date)s"
 
-#: apps/userdata/report.py:469
+#: apps/userdata/report.py:480
 msgid "Значения — как на складе в момент выгрузки; пустая клетка — значения нет."
 msgstr "Values as stored at the time of export; an empty cell means no value."
 
-#: apps/userdata/report.py:489
+#: apps/userdata/report.py:501
+#: apps/userdata/templates/userdata/cards/_related.html:24
+msgid "Значимых связей с показателями основного набора нет."
+msgstr "There are no significant relationships with indicators of the main set."
+
+#: apps/userdata/report.py:520
 msgid "Код"
 msgstr "Code"
 
@@ -12573,11 +12687,15 @@ msgstr "Code"
 msgid "общий год — %(year)s"
 msgstr "common year: %(year)s"
 
+#: apps/userdata/report.py:198
+msgid "База — значение России за год или сумма полного состава регионов ряда."
+msgstr "The reference is the national value for the year or the sum across the full set of regions in the series."
+
 #: apps/userdata/report.py:126
 msgid "Первые и последние %(count)s регионов"
 msgstr "The top and bottom %(count)s regions"
 
-#: apps/userdata/report.py:465
+#: apps/userdata/report.py:476
 msgid "Карточек с данными"
 msgstr "Cards with data"
 
@@ -12621,165 +12739,181 @@ msgstr "Between ordinary years: %(count)s, for example %(region)s: %(before)s �
 msgid "Ноль у всех регионов: %(years)s."
 msgstr "Zero in every region: %(years)s."
 
-#: apps/userdata/semantics.py:418
+#: apps/userdata/semantics.py:448
 msgid "только для сумм по регионам"
 msgstr "only for sums across regions"
 
-#: apps/userdata/semantics.py:419
+#: apps/userdata/semantics.py:449
 msgid "только для относительных величин"
 msgstr "relative quantities only"
 
-#: apps/userdata/semantics.py:420
+#: apps/userdata/semantics.py:450
 msgid "у индекса не считается: он уже показывает изменение к другому периоду"
 msgstr "not calculated for an index: it already shows change against another period"
 
-#: apps/userdata/semantics.py:421
+#: apps/userdata/semantics.py:451
 msgid "разрыв и сближение меряют по уровням, а не по темпам"
 msgstr "gaps and convergence are measured on levels, not on growth rates"
 
-#: apps/userdata/semantics.py:422
+#: apps/userdata/semantics.py:452
 msgid "вклады регионов складываются только у сумм: у относительной величины смотрите «Темпы роста по регионам»"
 msgstr "regional contributions add up only for totals: for a relative value see “Growth rates by region”"
 
-#: apps/userdata/semantics.py:426
+#: apps/userdata/semantics.py:456
 msgid "доли считаются у сумм"
 msgstr "shares are computed for totals"
 
-#: apps/userdata/semantics.py:427
+#: apps/userdata/semantics.py:457
 msgid "темп от темпа не считается"
 msgstr "a rate of a rate is not calculated"
 
-#: apps/userdata/semantics.py:428
+#: apps/userdata/semantics.py:458
 msgid "у суммы это доля в значении по России: смотрите «Долю»"
 msgstr "for a total this is the share of the Russia value: see “Share”"
 
-#: apps/userdata/semantics.py:44
+#: apps/userdata/semantics.py:46
 msgid "Складывается по регионам и по месяцам: выдано, произведено, зарегистрировано"
 msgstr "Adds up across regions and months: issued, produced, registered"
 
-#: apps/userdata/semantics.py:45
+#: apps/userdata/semantics.py:47
 msgid "Складывается по регионам, но не по месяцам: остаток, численность, задолженность"
 msgstr "Adds up across regions but not across months: balance, population, debt"
 
-#: apps/userdata/semantics.py:46
+#: apps/userdata/semantics.py:48
 msgid "Складывается по регионам; за период или на дату — не указано"
 msgstr "Adds up across regions; whether for a period or at a date is not stated"
 
-#: apps/userdata/semantics.py:47
+#: apps/userdata/semantics.py:49
 msgid "Не складывается: %, средняя зарплата, на 100 000 жителей"
 msgstr "Does not add up: %, average wage, per 100,000 residents"
 
-#: apps/userdata/semantics.py:48
+#: apps/userdata/semantics.py:50
 msgid "% к прошлому году, к декабрю, «2020 = 100»"
 msgstr "% of the previous year, of December, “2020 = 100”"
 
-#: apps/userdata/semantics.py:540
+#: apps/userdata/semantics.py:51
+msgid "Порядковый номер в рейтинге. Первое место имеет номер 1."
+msgstr "Position in a ranking. First place has rank 1."
+
+#: apps/userdata/semantics.py:574
 msgid "значения не зависят от числа жителей: на жителей не пересчитываются"
 msgstr "the values do not depend on the number of residents: they are not recalculated per resident"
 
-#: apps/userdata/semantics.py:38
+#: apps/userdata/semantics.py:40
 msgid "жителей"
 msgstr "residents"
 
-#: apps/userdata/semantics.py:39
+#: apps/userdata/semantics.py:41
 msgid "площадь"
 msgstr "area"
 
-#: apps/userdata/semantics.py:40
+#: apps/userdata/semantics.py:42
 msgid "не делить"
 msgstr "do not divide"
 
-#: apps/userdata/semantics.py:539
+#: apps/userdata/semantics.py:563
+msgid "место в рейтинге задаёт порядок и не служит величиной для этого расчёта"
+msgstr "a rank expresses order and cannot be used as a quantity in this calculation"
+
+#: apps/userdata/semantics.py:573
 msgid "основа сравнения — площадь: пересчитайте на км²"
 msgstr "the comparison base is area: recalculate per km²"
 
-#: apps/userdata/semantics.py:562
+#: apps/userdata/semantics.py:596
 msgid "для суммы считается по значению на жителя: сначала пересчитайте на жителя"
 msgstr "for a total this is calculated on the per-resident value: recalculate per resident first"
 
-#: apps/userdata/semantics.py:576
+#: apps/userdata/semantics.py:610
 msgid "мой регион не выбран — выберите его в шапке сайта"
 msgstr "my region is not chosen: choose it in the site header"
 
-#: apps/userdata/semantics.py:578
+#: apps/userdata/semantics.py:612
 msgid "нужны две суммы в одной единице: части показателя или показатели таблицы"
 msgstr "two sums in one unit are needed: parts of an indicator or indicators of the table"
 
-#: apps/userdata/semantics.py:608
+#: apps/userdata/semantics.py:642
 msgid "Части и слагаемые — только суммы: доли, средние и индексы не складываются."
 msgstr "Parts and terms must be totals: shares, averages and indices cannot be added."
 
-#: apps/userdata/semantics.py:611
+#: apps/userdata/semantics.py:645
 msgid "Среди частей — значения за период и на дату: их нельзя складывать."
 msgstr "The parts include values for a period and at a date: they cannot be added."
 
-#: apps/userdata/semantics.py:613
+#: apps/userdata/semantics.py:647
 msgid "Части и слагаемые — в одной единице: приведите их к одной."
 msgstr "Parts and terms must be in one unit: bring them to the same unit."
 
-#: apps/userdata/semantics.py:510
+#: apps/userdata/semantics.py:540
 msgid "в таблице только значение по России, регионов нет"
 msgstr "the table has only the value for Russia, no regions"
 
-#: apps/userdata/semantics.py:512
+#: apps/userdata/semantics.py:542
 msgid "структура — для своих таблиц"
 msgstr "structure is for your own tables"
 
-#: apps/userdata/semantics.py:520
+#: apps/userdata/semantics.py:550
 msgid "только для показателей в рублях"
 msgstr "indicators in roubles only"
 
-#: apps/userdata/semantics.py:522
+#: apps/userdata/semantics.py:552
+msgid "показатель уже выражен в сопоставимых ценах"
+msgstr "the indicator is already expressed in comparable prices"
+
+#: apps/userdata/semantics.py:554
 msgid "только для рублей в месяц на человека"
 msgstr "only for roubles per month per person"
 
-#: apps/userdata/semantics.py:547
+#: apps/userdata/semantics.py:581
 msgid "у показателя нет основы для сравнения регионов: значения показывают размер"
 msgstr "the indicator has no base for comparing regions: the values show size"
 
-#: apps/userdata/semantics.py:553
+#: apps/userdata/semantics.py:587
 msgid "для суммы считается по значению на км²: сначала пересчитайте на км²"
 msgstr "for a total this is calculated on the per-km² value: recalculate per km² first"
 
-#: apps/userdata/semantics.py:558
+#: apps/userdata/semantics.py:592
 msgid "для суммы считается по значению на жителя: выберите такой показатель сайта"
 msgstr "for a total this is calculated on the per-resident value: choose such an indicator on the site"
 
-#: apps/userdata/semantics.py:571
+#: apps/userdata/semantics.py:605
 msgid "у показателя один год"
 msgstr "the indicator has a single year"
 
-#: apps/userdata/semantics.py:572
+#: apps/userdata/semantics.py:606
 msgid "нужно лет не меньше: %(count)s"
 msgstr "needs at least %(count)s years"
 
-#: apps/userdata/semantics.py:574
+#: apps/userdata/semantics.py:608
 msgid "нужны значения хотя бы по %(count)s регионам"
 msgstr "values for at least %(count)s regions are needed"
 
-#: apps/userdata/semantics.py:551
+#: apps/userdata/semantics.py:585
 msgid "для суммы считается по значению на км²"
 msgstr "for a total this is calculated on the per-km² value"
 
-#: apps/userdata/series.py:218
-#: apps/userdata/series.py:390
+#: apps/userdata/series.py:227
+#: apps/userdata/series.py:399
 msgid "таблица пользователя"
 msgstr "user’s table"
 
-#: apps/userdata/series.py:391
+#: apps/userdata/series.py:400
 msgid "Данные: %(source)s, загружены пользователем."
 msgstr "Data: %(source)s, uploaded by the user."
 
-#: apps/userdata/series.py:333
+#: apps/userdata/series.py:342
 msgid "загружена %(date)s"
 msgstr "uploaded %(date)s"
+
+#: apps/userdata/series.py:193
+msgid "Смена базы сравнения или методики исходного ряда."
+msgstr "The reference area or the source series methodology changed."
 
 #: apps/userdata/series.py:78
 msgid "Свои данные · %(title)s"
 msgstr "Your own data · %(title)s"
 
 #: apps/userdata/services.py:382
-#: apps/userdata/templates/userdata/index.html:190
+#: apps/userdata/templates/userdata/index.html:185
 msgid "Вклады населения по регионам"
 msgstr "Household deposits by region"
 
@@ -12853,11 +12987,11 @@ msgstr "The link has been revoked."
 msgid "Действующих ссылок уже %(count)s — это предел. Отзовите ненужные."
 msgstr "There are already %(count)s active links — that is the limit. Revoke the ones you do not need."
 
-#: apps/userdata/studies.py:199
+#: apps/userdata/studies.py:203
 msgid "Этот вид в исследование не ставится."
 msgstr "This view cannot be added to a study."
 
-#: apps/userdata/studies.py:503
+#: apps/userdata/studies.py:513
 msgid "Такого региона нет."
 msgstr "There is no such region."
 
@@ -12865,21 +12999,21 @@ msgstr "There is no such region."
 msgid "Исследований уже %(count)s — это предел. Удалите ненужные."
 msgstr "There are already %(count)s studies — that is the limit. Delete the ones you no longer need."
 
-#: apps/userdata/studies.py:253
+#: apps/userdata/studies.py:261
 msgid "Нужен второй показатель."
 msgstr "A second indicator is needed."
 
-#: apps/userdata/studies.py:287
+#: apps/userdata/studies.py:297
 msgid "В исследовании уже %(count)s карточек и заметок — это предел."
 msgstr "The study already has %(count)s cards and notes — that is the limit."
 
 #: apps/userdata/studies.py:108
 #: apps/userdata/templates/userdata/study.html:30
-#: apps/workspace/tiles.py:177
+#: apps/workspace/tiles.py:170
 msgid "Исследование"
 msgstr "Study"
 
-#: apps/userdata/studies.py:508
+#: apps/userdata/studies.py:518
 msgid "В исследовании уже %(count)s регионов — это предел."
 msgstr "The study already has %(count)s regions, which is the limit."
 
@@ -12891,11 +13025,11 @@ msgstr "Calculated from the value per km²."
 msgid "Посчитано по значению на жителя."
 msgstr "Calculated from the value per resident."
 
-#: apps/userdata/study_views.py:438
+#: apps/userdata/study_views.py:439
 msgid "Отметьте, что исследование нужно удалить."
 msgstr "Tick the box to confirm that the study should be deleted."
 
-#: apps/userdata/study_views.py:441
+#: apps/userdata/study_views.py:442
 msgid "Исследование «%(title)s» удалено."
 msgstr "The study “%(title)s” has been deleted."
 
@@ -12903,7 +13037,7 @@ msgstr "The study “%(title)s” has been deleted."
 msgid "Такого действия нет."
 msgstr "There is no such action."
 
-#: apps/userdata/study_views.py:563
+#: apps/userdata/study_views.py:564
 msgid "Слишком много отчётов подряд. Повторите позже."
 msgstr "Too many reports in a row. Try again later."
 
@@ -12915,11 +13049,11 @@ msgstr "“%(table)s”, %(source)s"
 msgid "«%(table)s» — ваша таблица"
 msgstr "“%(table)s”, your table"
 
-#: apps/userdata/study_views.py:513
+#: apps/userdata/study_views.py:514
 msgid "Регион «%(name)s» добавлен в исследование «%(title)s»."
 msgstr "Region “%(name)s” added to the study “%(title)s”."
 
-#: apps/userdata/study_views.py:519
+#: apps/userdata/study_views.py:520
 msgid "Вид добавлен в исследование «%(title)s»."
 msgstr "The view has been added to the study “%(title)s”."
 
@@ -12944,7 +13078,7 @@ msgid "Показатель — в квадратных скобках: начн
 msgstr "An indicator goes in square brackets: type “[” and matching names appear. A condition is IF([X] > 0; [X]; 0), a year is AT([X]; 2015), Russia is RUSSIA([X])."
 
 #: apps/userdata/templates/userdata/_calc_panel.html:129
-#: apps/userdata/templates/userdata/formula.html:167
+#: apps/userdata/templates/userdata/formula.html:168
 msgid "Вид величины"
 msgstr "Kind of value"
 
@@ -12954,7 +13088,7 @@ msgid "Сохранить в таблицу"
 msgstr "Save to the table"
 
 #: apps/userdata/templates/userdata/_calc_panel.html:156
-#: apps/userdata/templates/userdata/formula.html:196
+#: apps/userdata/templates/userdata/formula.html:197
 msgid "Предпросмотр"
 msgstr "Preview"
 
@@ -12983,7 +13117,7 @@ msgid "Сохранить и поставить на поле"
 msgstr "Save and add to the study"
 
 #: apps/userdata/templates/userdata/_calc_panel.html:203
-#: apps/userdata/templates/userdata/formula.html:186
+#: apps/userdata/templates/userdata/formula.html:187
 msgid "Проверить"
 msgstr "Check"
 
@@ -12992,13 +13126,13 @@ msgid "Недоступно: %(count)s. Почему"
 msgstr "Unavailable: %(count)s. Why"
 
 #: apps/userdata/templates/userdata/_calc_panel.html:166
-#: apps/userdata/templates/userdata/formula.html:207
+#: apps/userdata/templates/userdata/formula.html:208
 msgid "Посчитано для <b class=\"numeric\">%(count)s</b> из %(total)s"
 msgstr "Calculated for <b class=\"numeric\">%(count)s</b> of %(total)s"
 
 #: apps/userdata/templates/userdata/_calc_series.html:17
-#: apps/userdata/templates/userdata/formula.html:149
-#: apps/userdata/templates/userdata/formula.html:155
+#: apps/userdata/templates/userdata/formula.html:150
+#: apps/userdata/templates/userdata/formula.html:156
 msgid "Выберите показатель"
 msgstr "Choose an indicator"
 
@@ -13015,8 +13149,8 @@ msgid "Найти показатель во всех таблицах"
 msgstr "Find an indicator in all tables"
 
 #: apps/userdata/templates/userdata/_column_role.html:5
-#: apps/userdata/templates/userdata/table_step.html:284
-#: apps/userdata/views.py:729
+#: apps/userdata/templates/userdata/table_step.html:304
+#: apps/userdata/views.py:755
 msgid "столбец %(number)s"
 msgstr "column %(number)s"
 
@@ -13067,7 +13201,7 @@ msgid "Покрытие по годам"
 msgstr "Coverage by year"
 
 #: apps/userdata/templates/userdata/_dataset_checks.html:19
-#: apps/userdata/templates/userdata/_study_toolbar.html:39
+#: apps/userdata/templates/userdata/_study_toolbar.html:41
 #: apps/userdata/templates/userdata/months.html:46
 #: apps/userdata/templates/userdata/related.html:38
 #: apps/workspace/templates/workspace/saved.html:42
@@ -13114,31 +13248,42 @@ msgstr "Incomplete last year"
 msgid "Значения последнего года есть не у всех регионов; карта и рейтинг по умолчанию открываются за последний полный год."
 msgstr "Not all regions have values for the last year; the map and ranking open for the last complete year by default."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:98
+#: apps/userdata/templates/userdata/_dataset_checks.html:95
+#: apps/userdata/templates/userdata/series_step.html:159
+msgid "Пропущены строки с неуточнённым составом территории"
+msgstr "Rows omitted because their territorial coverage is unknown"
+
+#: apps/userdata/templates/userdata/_dataset_checks.html:96
+#: apps/userdata/templates/userdata/series_step.html:160
+#: apps/userdata/templates/userdata/table_step.html:82
+msgid "Изменить состав областей"
+msgstr "Change oblast coverage"
+
+#: apps/userdata/templates/userdata/_dataset_checks.html:103
 msgid "Область, похоже, уже без автономных округов"
 msgstr "The oblast already seems to exclude its autonomous okrugs"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:100
+#: apps/userdata/templates/userdata/_dataset_checks.html:105
 msgid "Значение области в таблице меньше суммы её автономных округов, поэтому это не итог вместе с ними, и вычитать округа нельзя. Область без округов не вычислена:"
 msgstr "The oblast’s value in the table is smaller than the sum of its autonomous okrugs, so it is not a total including them, and the okrugs cannot be subtracted. The oblast without okrugs was not calculated:"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:102
+#: apps/userdata/templates/userdata/_dataset_checks.html:107
 msgid "Ответить на вопрос о вложенных областях"
 msgstr "Answer the question about nested oblasts"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:112
+#: apps/userdata/templates/userdata/_dataset_checks.html:117
 msgid "Область в таблице — вместе с автономными округами. Для долей и средних область без округов не вычислить, и на карте она пустая:"
 msgstr "The oblast in the table includes its autonomous okrugs. For shares and averages the oblast without the okrugs cannot be calculated, so it is empty on the map:"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:121
+#: apps/userdata/templates/userdata/_dataset_checks.html:126
 msgid "Сводка по показателям"
 msgstr "Indicator summary"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:147
+#: apps/userdata/templates/userdata/_dataset_checks.html:152
 msgid "Область с автономными округами в таблице дана итогом вместе с ними. Для сумм область без округов вычислена, у таких значений пометка «вычислено»:"
 msgstr "A region with autonomous okrugs is given in the table as a total including them. For sums the region without the okrugs has been computed, and such values are marked “computed”:"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:157
+#: apps/userdata/templates/userdata/_dataset_checks.html:162
 msgid "Эти строки сохранены в таблице и в выгрузке, но на карту и в рейтинг не попадают: таких территорий нет в справочнике сайта."
 msgstr "These rows are kept in the table and in the download, but do not appear on the map or in the ranking: these territories are not in the site’s reference list."
 
@@ -13150,20 +13295,20 @@ msgstr "Regions by year, %(first)s–%(last)s: values in %(share)s %% of cells"
 msgid "Значения есть в %(share)s %% клеток «субъект × год»."
 msgstr "Values are present in %(share)s %% of region × year cells."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:129
+#: apps/userdata/templates/userdata/_dataset_checks.html:134
 msgid "Регионов без значений в %(year)s году: %(count)s"
 msgstr "Regions without values in %(year)s: %(count)s"
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:145
+#: apps/userdata/templates/userdata/_dataset_checks.html:150
 msgid "Субъектов со значениями: %(count)s из 85."
 msgstr "Federal subjects with values: %(count)s of 85."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:151
+#: apps/userdata/templates/userdata/_dataset_checks.html:156
 msgid "Повторов территории и года с разными числами: %(count)s; оставлено первое значение."
 msgstr "Repeated territory and year with different numbers: %(count)s; the first value was kept."
 
-#: apps/userdata/templates/userdata/_dataset_checks.html:156
-#: apps/userdata/templates/userdata/table_step.html:213
+#: apps/userdata/templates/userdata/_dataset_checks.html:161
+#: apps/userdata/templates/userdata/table_step.html:223
 msgid "Строк вне справочника: %(count)s"
 msgstr "Rows outside the reference list: %(count)s"
 
@@ -13175,7 +13320,7 @@ msgstr "Indicators of the table"
 #: apps/userdata/templates/userdata/_dataset_data.html:15
 #: apps/userdata/templates/userdata/_study_panel.html:17
 #: apps/userdata/templates/userdata/_study_panel.html:19
-#: apps/userdata/templates/userdata/formula.html:113
+#: apps/userdata/templates/userdata/formula.html:114
 msgid "Отобрать показатель"
 msgstr "Filter indicators"
 
@@ -13191,38 +13336,58 @@ msgstr "Calculate"
 msgid "без значений"
 msgstr "no values"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:87
+#: apps/userdata/templates/userdata/_dataset_data.html:89
+msgid "Как получено значение на 100 000 жителей"
+msgstr "How the rate per 100,000 residents was calculated"
+
+#: apps/userdata/templates/userdata/_dataset_data.html:93
+msgid "Знаменатель — численность на 1 января по данным на конец предыдущего года."
+msgstr "The denominator is the population on 1 January, based on the previous year-end estimate."
+
+#: apps/userdata/templates/userdata/_dataset_data.html:93
+msgid "Знаменатель — среднегодовая численность, рассчитанная по ВРП и ВРП на душу населения."
+msgstr "The denominator is average annual population derived from GRP and GRP per capita."
+
+#: apps/userdata/templates/userdata/_dataset_data.html:93
+msgid "Год знаменателя"
+msgstr "Population reference year"
+
+#: apps/userdata/templates/userdata/_dataset_data.html:95
+msgid "Версия склада при сборке"
+msgstr "Warehouse version used for this calculation"
+
+#: apps/userdata/templates/userdata/_dataset_data.html:101
 #: apps/userdata/templates/userdata/_indicator_field.html:95
 msgid "Смена методики"
 msgstr "Change of methodology"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:93
+#: apps/userdata/templates/userdata/_dataset_data.html:107
 msgid "Части показателя"
 msgstr "Parts of the indicator"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:103
+#: apps/userdata/templates/userdata/_dataset_data.html:117
 #: apps/userdata/templates/userdata/_indicator_field.html:28
 msgid "как в таблице"
 msgstr "as in the table"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:108
+#: apps/userdata/templates/userdata/_dataset_data.html:122
 msgid "нет значений"
 msgstr "no values"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:131
+#: apps/userdata/templates/userdata/_dataset_data.html:145
 msgid "Открыть в исследовании"
 msgstr "Open in a study"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:151
-#: apps/userdata/templates/userdata/_dataset_data.html:155
+#: apps/userdata/templates/userdata/_dataset_data.html:165
+#: apps/userdata/templates/userdata/_dataset_data.html:169
 msgid "Изменить формулу"
 msgstr "Edit the formula"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:157
+#: apps/userdata/templates/userdata/_dataset_data.html:171
 msgid "У этого показателя нет значений: в таблице одни пропуски."
 msgstr "This indicator has no values: the table has only gaps."
 
-#: apps/userdata/templates/userdata/_dataset_data.html:159
+#: apps/userdata/templates/userdata/_dataset_data.html:173
 msgid "Показателей со значениями в таблице нет."
 msgstr "The table has no indicators with values."
 
@@ -13238,15 +13403,19 @@ msgstr "Calculation “%(title)s”"
 msgid "создан %(moment)s"
 msgstr "created %(moment)s"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:106
+#: apps/userdata/templates/userdata/_dataset_data.html:90
+msgid "Основание найдено для %(matched)s из %(total)s числовых наблюдений по субъектам."
+msgstr "Population was available for %(matched)s of %(total)s numeric regional observations."
+
 #: apps/userdata/templates/userdata/_dataset_data.html:120
+#: apps/userdata/templates/userdata/_dataset_data.html:134
 #: apps/userdata/templates/userdata/_group_pick.html:18
 #: apps/userdata/templates/userdata/_indicator.html:19
 #: apps/userdata/templates/userdata/_study_choose.html:17
 msgid "регионов: %(count)s"
 msgstr "regions: %(count)s"
 
-#: apps/userdata/templates/userdata/_dataset_data.html:122
+#: apps/userdata/templates/userdata/_dataset_data.html:136
 #: apps/userdata/templates/userdata/dataset.html:31
 #: apps/userdata/templates/userdata/series_step.html:46
 msgid "чисел: %(count)s"
@@ -13328,24 +13497,32 @@ msgstr "Drop a file here"
 msgid "Выбрать файл"
 msgstr "Choose a file"
 
-#: apps/userdata/templates/userdata/_group_pick.html:23
-msgid "У суммы — доля группы в сумме регионов по годам, у относительной величины — среднее группы и остальных, взвешенное по численности населения."
-msgstr "For a total, the group share of the regional total by year; for a relative value, the population-weighted average of the group and of the rest."
-
 #: apps/userdata/templates/userdata/_group_pick.html:25
+msgid "Вес региона при расчёте среднего"
+msgstr "Regional weight for the mean"
+
+#: apps/userdata/templates/userdata/_group_pick.html:27
+msgid "Среднегодовая численность населения"
+msgstr "Average annual population"
+
+#: apps/userdata/templates/userdata/_group_pick.html:30
+msgid "Для общего уровня выберите знаменатель показателя. Например, для уровня безработицы — численность рабочей силы."
+msgstr "For a pooled rate, choose its denominator. For example, use the labour force for the unemployment rate."
+
+#: apps/userdata/templates/userdata/_group_pick.html:34
 #: apps/userdata/templates/userdata/_structure_pick.html:26
 msgid "Поставить на поле"
 msgstr "Add to the canvas"
 
-#: apps/userdata/templates/userdata/_group_pick.html:26
+#: apps/userdata/templates/userdata/_group_pick.html:35
 msgid "Создать или изменить группы"
 msgstr "Create or edit groups"
 
-#: apps/userdata/templates/userdata/_group_pick.html:30
+#: apps/userdata/templates/userdata/_group_pick.html:39
 msgid "Своих групп пока нет. Группа — набор регионов, например регионы проекта; её итог сравнивается с остальными регионами."
 msgstr "You have no groups yet. A group is a set of regions, for example the regions of a project; its total is compared with the other regions."
 
-#: apps/userdata/templates/userdata/_group_pick.html:31
+#: apps/userdata/templates/userdata/_group_pick.html:40
 msgid "Создать группу"
 msgstr "Create a group"
 
@@ -13460,7 +13637,7 @@ msgid "Значения за месяц складываются, на коне�
 msgstr "Monthly values are added up; for end-of-month values December is taken; for shares and averages, the monthly average. A year without all months stays empty."
 
 #: apps/userdata/templates/userdata/_indicator_field.html:86
-#: apps/userdata/templates/userdata/formula.html:173
+#: apps/userdata/templates/userdata/formula.html:174
 msgid "Как оценивать рост"
 msgstr "How to judge growth"
 
@@ -13511,14 +13688,14 @@ msgid "Облако точек"
 msgstr "Scatter plot"
 
 #: apps/userdata/templates/userdata/_related_table.html:18
-#: apps/userdata/templates/userdata/formula.html:153
+#: apps/userdata/templates/userdata/formula.html:154
 #: templates/partials/_series_picker_item.html:9
 #: templates/partials/_series_select.html:30
 msgid "Величина не приведена к численности населения или иной основе"
 msgstr "Value is not adjusted for population or any other base"
 
 #: apps/userdata/templates/userdata/_related_table.html:18
-#: apps/userdata/templates/userdata/formula.html:152
+#: apps/userdata/templates/userdata/formula.html:153
 #: templates/partials/_series_picker_item.html:9
 #: templates/partials/_series_select.html:29
 msgid "абс."
@@ -13691,13 +13868,13 @@ msgid "Данные исследования"
 msgstr "Study data"
 
 #: apps/userdata/templates/userdata/_study_panel.html:36
-#: apps/userdata/templates/userdata/index.html:50
+#: apps/userdata/templates/userdata/index.html:49
 #: apps/userdata/templates/userdata/upload.html:66
 msgid "Загрузить"
 msgstr "Upload"
 
 #: apps/userdata/templates/userdata/_study_panel.html:45
-#: apps/userdata/templates/userdata/series_step.html:285
+#: apps/userdata/templates/userdata/series_step.html:302
 msgid "Страница таблицы"
 msgstr "Table page"
 
@@ -13737,24 +13914,24 @@ msgstr "each card’s latest"
 msgid "Регионы на всех карточках"
 msgstr "Regions on all cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:31
+#: apps/userdata/templates/userdata/_study_toolbar.html:32
 msgid "у каждой карточки свои"
 msgstr "each card’s own"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:43
+#: apps/userdata/templates/userdata/_study_toolbar.html:45
 msgid "Регионы карточек"
 msgstr "Regions of the cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:76
+#: apps/userdata/templates/userdata/_study_toolbar.html:78
 #: apps/userdata/templates/userdata/cards/_settings.html:78
 msgid "Выбрано {count} из {limit}"
 msgstr "{count} of {limit} selected"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:77
+#: apps/userdata/templates/userdata/_study_toolbar.html:79
 msgid "Показать на карточках"
 msgstr "Show on the cards"
 
-#: apps/userdata/templates/userdata/_study_toolbar.html:50
+#: apps/userdata/templates/userdata/_study_toolbar.html:52
 msgid "Регионы карточек — не больше %(count)s"
 msgstr "Regions of the cards — no more than %(count)s"
 
@@ -13763,7 +13940,7 @@ msgid "Пока она не собрана, таблица на карте и п
 msgstr "Until it is built, the map and the links show the current version of the table."
 
 #: apps/userdata/templates/userdata/_versions.html:18
-#: apps/userdata/templates/userdata/table_step.html:42
+#: apps/userdata/templates/userdata/table_step.html:46
 msgid "Нужно ответить"
 msgstr "To answer"
 
@@ -13874,7 +14051,7 @@ msgid "Готовый расчёт или своя формула. Резуль�
 msgstr "A ready calculation or your own formula. The result is a new indicator in your table, and its map will be placed on the study board."
 
 #: apps/userdata/templates/userdata/calc.html:20
-#: apps/userdata/templates/userdata/formula.html:188
+#: apps/userdata/templates/userdata/formula.html:189
 #: apps/userdata/templates/userdata/groups.html:85
 #: apps/userdata/templates/userdata/structure.html:19
 #: apps/userdata/templates/userdata/study_group.html:18
@@ -13886,7 +14063,7 @@ msgid "Готовый расчёт или своя формула. Резуль�
 msgstr "A ready calculation or your own formula. The result is a new indicator in this table."
 
 #: apps/userdata/templates/userdata/calc.html:23
-#: apps/userdata/templates/userdata/formula.html:190
+#: apps/userdata/templates/userdata/formula.html:191
 #: apps/userdata/templates/userdata/months.html:120
 #: apps/userdata/templates/userdata/related.html:85
 #: apps/userdata/templates/userdata/version.html:35
@@ -13920,13 +14097,22 @@ msgstr "On a separate page"
 msgid "Название карточки «%(title)s» — изменить"
 msgstr "Card title “%(title)s” — edit"
 
+#: apps/userdata/templates/userdata/cards/_change.html:6
+msgid "Сумма по регионам"
+msgstr "Total across regions"
+
 #: apps/userdata/templates/userdata/cards/_change.html:12
 msgid "Сумма по регионам: строки России в таблице нет"
 msgstr "Sum of the regions: the table has no row for Russia"
 
-#: apps/userdata/templates/userdata/cards/_change.html:19
+#: apps/userdata/templates/userdata/cards/_change.html:22
 msgid "Пять лет назад значения нет"
 msgstr "There is no value five years earlier"
+
+#: apps/userdata/templates/userdata/cards/_change.html:15
+#: apps/userdata/templates/userdata/cards/_mine.html:21
+msgid "Смена методики в %(year)s году. Пятилетнее изменение не рассчитано."
+msgstr "Methodology changed in %(year)s. The five-year change is unavailable."
 
 #: apps/userdata/templates/userdata/cards/_compare.html:11
 msgid "Для динамики нет значений у отмеченных территорий."
@@ -14052,6 +14238,14 @@ msgstr "For an index, the median of the group's regions and of the others is sho
 msgid "Среднее группы и остальных взвешено по среднегодовой численности населения."
 msgstr "The averages of the group and of the rest are weighted by the average annual population."
 
+#: apps/userdata/templates/userdata/cards/_group.html:58
+msgid "В среднее входят регионы со значением и положительным весом за выбранный год."
+msgstr "The mean includes regions with a value and a positive weight for the selected year."
+
+#: apps/userdata/templates/userdata/cards/_group.html:59
+msgid "Доля не определена: сумма значений регионов равна нулю."
+msgstr "The share is undefined because the regional values sum to zero."
+
 #: apps/userdata/templates/userdata/cards/_group.html:12
 msgid "доля группы в сумме регионов, %(year)s"
 msgstr "group share of the regional total, %(year)s"
@@ -14079,6 +14273,10 @@ msgstr "regions of the group with a value: %(count)s of %(size)s"
 #: apps/userdata/templates/userdata/cards/_group.html:35
 msgid "%(title)s — по годам"
 msgstr "%(title)s — by year"
+
+#: apps/userdata/templates/userdata/cards/_group.html:57
+msgid "Вес региона — «%(weight)s» за тот же год."
+msgstr "Regional weight: %(weight)s for the same year."
 
 #: apps/userdata/templates/userdata/cards/_growth.html:5
 msgid "Наибольший рост"
@@ -14112,7 +14310,7 @@ msgstr "to Russia"
 msgid "доля в сумме регионов"
 msgstr "share of the regions’ sum"
 
-#: apps/userdata/templates/userdata/cards/_mine.html:25
+#: apps/userdata/templates/userdata/cards/_mine.html:28
 msgid "Рядом в рейтинге"
 msgstr "Next in the ranking"
 
@@ -14168,20 +14366,20 @@ msgstr "Regions without a value for the year: <span class=\"numeric\">%(missing)
 msgid "Всего в рейтинге субъектов: %(count)s"
 msgstr "Federal subjects in the ranking: %(count)s"
 
-#: apps/userdata/templates/userdata/cards/_related.html:16
+#: apps/userdata/templates/userdata/cards/_related.html:17
 #: apps/userdata/templates/userdata/cards/_relation.html:12
 msgid "коэффициент Спирмена"
 msgstr "Spearman coefficient"
 
-#: apps/userdata/templates/userdata/cards/_related.html:19
+#: apps/userdata/templates/userdata/cards/_related.html:18
+msgid "q — уровень значимости после поправки Бенджамини — Хохберга"
+msgstr "q is the p-value adjusted by the Benjamini–Hochberg procedure"
+
+#: apps/userdata/templates/userdata/cards/_related.html:21
 msgid "У показателя сайта без значений за этот год взят ближайший полный год — он в скобках."
 msgstr "For a site indicator without values for this year the nearest complete year is taken — it is in brackets."
 
-#: apps/userdata/templates/userdata/cards/_related.html:22
-msgid "Значимых связей с показателями основного набора нет."
-msgstr "There are no significant relationships with indicators of the main set."
-
-#: apps/userdata/templates/userdata/cards/_related.html:14
+#: apps/userdata/templates/userdata/cards/_related.html:15
 msgid "значимых связей: %(count)s"
 msgstr "significant relationships: %(count)s"
 
@@ -14312,7 +14510,7 @@ msgid "%(title)s — доли частей, %%"
 msgstr "%(title)s — shares of parts, %%"
 
 #: apps/userdata/templates/userdata/cards/_table.html:31
-#: apps/userdata/templates/userdata/formula.html:213
+#: apps/userdata/templates/userdata/formula.html:214
 msgid "Шкала цвета"
 msgstr "Colour scale"
 
@@ -14435,8 +14633,8 @@ msgid "Прочитать заново"
 msgstr "Read again"
 
 #: apps/userdata/templates/userdata/file_step.html:85
-msgid "подходит лучше"
-msgstr "best fit"
+msgid "наибольший охват регионов в файле"
+msgstr "most regions recognised in this file"
 
 #: apps/userdata/templates/userdata/file_step.html:92
 msgid "Регионы в этой таблице не узнаны."
@@ -14451,6 +14649,7 @@ msgid "Дальше: что в таблице"
 msgstr "Next: what is in the table"
 
 #: apps/userdata/templates/userdata/file_step.html:105
+#: apps/userdata/templates/userdata/table_step.html:35
 msgid "Загрузить другой файл"
 msgstr "Upload another file"
 
@@ -14479,100 +14678,100 @@ msgstr "Regions recognised: %(count)s of 85."
 msgid "Таблица в документе разбита на части? Вставьте следующую часть — строки добавятся в конец, повторённая шапка отбросится."
 msgstr "Is the table split into parts in the document? Paste the next part — the rows are added at the end, a repeated header is dropped."
 
-#: apps/userdata/templates/userdata/formula.html:26
+#: apps/userdata/templates/userdata/formula.html:27
 msgid "Из показателей ваших таблиц и показателей сайта. Считается заново, когда таблица обновляется."
 msgstr "From indicators of your tables and of the site. It is recomputed when the table is updated."
 
-#: apps/userdata/templates/userdata/formula.html:41
+#: apps/userdata/templates/userdata/formula.html:42
 msgid "по шаблону, если не задать"
 msgstr "from the template if left empty"
 
-#: apps/userdata/templates/userdata/formula.html:45
+#: apps/userdata/templates/userdata/formula.html:46
 msgid "Как считать"
 msgstr "How to calculate"
 
-#: apps/userdata/templates/userdata/formula.html:61
+#: apps/userdata/templates/userdata/formula.html:62
 msgid "выберите или перетащите показатель"
 msgstr "choose or drag an indicator"
 
-#: apps/userdata/templates/userdata/formula.html:77
+#: apps/userdata/templates/userdata/formula.html:78
 msgid "доля в"
 msgstr "share in"
 
-#: apps/userdata/templates/userdata/formula.html:88
+#: apps/userdata/templates/userdata/formula.html:89
 msgid "Показатели — в квадратных скобках. Действия: + − * / ^ и скобки, дробная часть — через точку."
 msgstr "Indicators go in square brackets. Operations: + − * / ^ and brackets; the decimal separator is a point."
 
-#: apps/userdata/templates/userdata/formula.html:92
+#: apps/userdata/templates/userdata/formula.html:93
 msgid "Функции"
 msgstr "Functions"
 
-#: apps/userdata/templates/userdata/formula.html:95
+#: apps/userdata/templates/userdata/formula.html:96
 msgid "значение того же региона годом раньше; вторым аргументом — на сколько лет"
 msgstr "the value of the same region a year earlier; the second argument sets how many years"
 
-#: apps/userdata/templates/userdata/formula.html:97
+#: apps/userdata/templates/userdata/formula.html:98
 msgid "место среди субъектов за год, 1 — наибольшее значение"
 msgstr "place among the subjects in the year, 1 is the highest value"
 
-#: apps/userdata/templates/userdata/formula.html:99
+#: apps/userdata/templates/userdata/formula.html:100
 msgid "округление до числа знаков после запятой"
 msgstr "rounding to the number of decimal places"
 
-#: apps/userdata/templates/userdata/formula.html:101
+#: apps/userdata/templates/userdata/formula.html:102
 msgid "наименьшее и наибольшее из значений"
 msgstr "the smallest and the largest of the values"
 
-#: apps/userdata/templates/userdata/formula.html:103
+#: apps/userdata/templates/userdata/formula.html:104
 msgid "модуль, натуральный и десятичный логарифм, корень, экспонента"
 msgstr "absolute value, natural and decimal logarithm, square root, exponent"
 
-#: apps/userdata/templates/userdata/formula.html:105
+#: apps/userdata/templates/userdata/formula.html:106
 msgid "Аргументы — через точку с запятой или запятую. Русские имена тоже понимаются: ОКРУГЛ, МИН, МАКС, РАНГ, НАЗАД, КОРЕНЬ. Значение считается для каждой пары «территория × год», где есть все слагаемые. Деление на ноль и логарифм неположительного числа дают пустое значение."
 msgstr "Arguments are separated by a semicolon or a comma. Russian names are understood too: ОКРУГЛ, МИН, МАКС, РАНГ, НАЗАД, КОРЕНЬ. The value is computed for each “territory × year” pair where all the terms exist. Division by zero and the logarithm of a non-positive number give an empty value."
 
-#: apps/userdata/templates/userdata/formula.html:144
+#: apps/userdata/templates/userdata/formula.html:145
 #: templates/partials/_series_select.html:20
 msgid "Не удалось загрузить перечень"
 msgstr "Could not load the list"
 
-#: apps/userdata/templates/userdata/formula.html:145
+#: apps/userdata/templates/userdata/formula.html:146
 #: templates/partials/_filter_error.html:6
 #: templates/partials/_series_select.html:21
 msgid "Повторить"
 msgstr "Try again"
 
-#: apps/userdata/templates/userdata/formula.html:146
+#: apps/userdata/templates/userdata/formula.html:147
 #: templates/partials/_series_select.html:19
 msgid "Загрузка перечня…"
 msgstr "Loading the list…"
 
-#: apps/userdata/templates/userdata/formula.html:147
+#: apps/userdata/templates/userdata/formula.html:148
 msgid "Поиск по названию или разделу"
 msgstr "Search by name or section"
 
-#: apps/userdata/templates/userdata/formula.html:150
+#: apps/userdata/templates/userdata/formula.html:151
 #: templates/partials/_series_select.html:27
 msgid "найдено"
 msgstr "found"
 
-#: apps/userdata/templates/userdata/formula.html:184
+#: apps/userdata/templates/userdata/formula.html:185
 msgid "Сохранить и показать в исследовании"
 msgstr "Save and show in the study"
 
-#: apps/userdata/templates/userdata/formula.html:201
+#: apps/userdata/templates/userdata/formula.html:202
 msgid "Формулу не посчитать"
 msgstr "The formula cannot be calculated"
 
-#: apps/userdata/templates/userdata/formula.html:210
+#: apps/userdata/templates/userdata/formula.html:211
 msgid "Предпросмотр формулы"
 msgstr "Formula preview"
 
-#: apps/userdata/templates/userdata/formula.html:238
+#: apps/userdata/templates/userdata/formula.html:239
 msgid "Удалить показатель"
 msgstr "Delete the indicator"
 
-#: apps/userdata/templates/userdata/formula.html:207
+#: apps/userdata/templates/userdata/formula.html:208
 msgid "годы %(first)s–%(last)s"
 msgstr "years %(first)s–%(last)s"
 
@@ -14605,216 +14804,216 @@ msgstr "Delete group “%(title)s”"
 msgid "Группа «%(title)s»"
 msgstr "Group “%(title)s”"
 
-#: apps/userdata/templates/userdata/index.html:33
+#: apps/userdata/templates/userdata/index.html:32
 msgid "Свои таблицы — после входа"
 msgstr "Your tables — after signing in"
 
-#: apps/userdata/templates/userdata/index.html:34
+#: apps/userdata/templates/userdata/index.html:33
 msgid "Таблицы и исследования хранятся в учётной записи. Видите их только вы."
 msgstr "Tables and studies are kept in your account. Only you can see them."
 
-#: apps/userdata/templates/userdata/index.html:54
+#: apps/userdata/templates/userdata/index.html:53
 msgid "Вставить таблицу из буфера"
 msgstr "Paste a table"
 
-#: apps/userdata/templates/userdata/index.html:73
-#: apps/userdata/templates/userdata/index.html:75
+#: apps/userdata/templates/userdata/index.html:72
+#: apps/userdata/templates/userdata/index.html:74
 msgid "Найти исследование"
 msgstr "Find a study"
 
-#: apps/userdata/templates/userdata/index.html:103
+#: apps/userdata/templates/userdata/index.html:98
 msgid "из своих таблиц и показателей сайта"
 msgstr "from your tables and site indicators"
 
-#: apps/userdata/templates/userdata/index.html:115
+#: apps/userdata/templates/userdata/index.html:110
 msgid "Таблицы"
 msgstr "Tables"
 
-#: apps/userdata/templates/userdata/index.html:152
+#: apps/userdata/templates/userdata/index.html:147
 msgid "Что получится"
 msgstr "What you get"
 
-#: apps/userdata/templates/userdata/index.html:152
+#: apps/userdata/templates/userdata/index.html:147
 msgid "Что можно сделать со своей таблицей"
 msgstr "What you can do with your table"
 
-#: apps/userdata/templates/userdata/index.html:156
+#: apps/userdata/templates/userdata/index.html:151
 msgid "Карта и рейтинг"
 msgstr "Map and ranking"
 
-#: apps/userdata/templates/userdata/index.html:157
+#: apps/userdata/templates/userdata/index.html:152
 msgid "Где больше, где меньше и кто вырос — сразу после проверки таблицы."
 msgstr "Where it is higher, lower and who grew — right after the table is checked."
 
-#: apps/userdata/templates/userdata/index.html:161
+#: apps/userdata/templates/userdata/index.html:156
 msgid "Сравнение с официальными данными"
 msgstr "Comparison with official data"
 
-#: apps/userdata/templates/userdata/index.html:162
+#: apps/userdata/templates/userdata/index.html:157
 msgid "Сравнить с показателями Росстата и найти связь."
 msgstr "Compare with Rosstat indicators and find a relationship."
 
-#: apps/userdata/templates/userdata/index.html:167
+#: apps/userdata/templates/userdata/index.html:162
 msgid "На жителя, доля в сумме, темп роста, Россия = 100."
 msgstr "Per resident, share of total, growth rate, Russia = 100."
 
-#: apps/userdata/templates/userdata/index.html:171
+#: apps/userdata/templates/userdata/index.html:166
 #: apps/userdata/templates/userdata/study.html:76
 #: apps/userdata/templates/userdata/study.html:97
 msgid "Отчёт"
 msgstr "Report"
 
-#: apps/userdata/templates/userdata/index.html:172
+#: apps/userdata/templates/userdata/index.html:167
 msgid "Карточки и заметки исследования — в Word, Excel, печать или по закрытой ссылке."
 msgstr "Study cards and notes go to Word, Excel, print or a private link."
 
-#: apps/userdata/templates/userdata/index.html:178
+#: apps/userdata/templates/userdata/index.html:173
 msgid "свой набор регионов, итог которого сравнивается с остальными."
 msgstr "your own set of regions whose total is compared with the rest."
 
-#: apps/userdata/templates/userdata/index.html:186
+#: apps/userdata/templates/userdata/index.html:181
 msgid "Нет своей таблицы под рукой? Начните с примера"
 msgstr "No table at hand? Start with an example"
 
-#: apps/userdata/templates/userdata/index.html:191
+#: apps/userdata/templates/userdata/index.html:186
 msgid "Банк России, 2020–2026 годы: вклады в рублях и в валюте. Откроется сразу в исследовании."
 msgstr "Bank of Russia, 2020–2026: deposits in roubles and in foreign currency. Opens directly in a study."
 
-#: apps/userdata/templates/userdata/index.html:194
+#: apps/userdata/templates/userdata/index.html:189
 msgid "Открыть пример"
 msgstr "Open the example"
 
-#: apps/userdata/templates/userdata/index.html:204
+#: apps/userdata/templates/userdata/index.html:199
 #: apps/userdata/templates/userdata/upload.html:91
 msgid "Какие таблицы подходят"
 msgstr "Which tables fit"
 
-#: apps/userdata/templates/userdata/index.html:215
+#: apps/userdata/templates/userdata/index.html:210
 #: apps/userdata/templates/userdata/upload.html:94
 msgid "Длинный формат"
 msgstr "Long format"
 
-#: apps/userdata/templates/userdata/index.html:216
-#: apps/userdata/templates/userdata/index.html:225
-#: apps/userdata/templates/userdata/index.html:234
-#: apps/userdata/templates/userdata/index.html:243
+#: apps/userdata/templates/userdata/index.html:211
+#: apps/userdata/templates/userdata/index.html:220
+#: apps/userdata/templates/userdata/index.html:229
+#: apps/userdata/templates/userdata/index.html:238
 msgid "Схема таблицы"
 msgstr "Table layout"
 
-#: apps/userdata/templates/userdata/index.html:217
-#: apps/userdata/templates/userdata/index.html:226
-#: apps/userdata/templates/userdata/index.html:235
-#: apps/userdata/templates/userdata/index.html:244
-#: apps/userdata/views.py:629
+#: apps/userdata/templates/userdata/index.html:212
+#: apps/userdata/templates/userdata/index.html:221
+#: apps/userdata/templates/userdata/index.html:230
+#: apps/userdata/templates/userdata/index.html:239
+#: apps/userdata/views.py:655
 msgid "регион"
 msgstr "region"
 
-#: apps/userdata/templates/userdata/index.html:217
-#: apps/userdata/templates/userdata/table_step.html:278
-#: apps/userdata/views.py:637
+#: apps/userdata/templates/userdata/index.html:212
+#: apps/userdata/templates/userdata/table_step.html:298
+#: apps/userdata/views.py:663
 msgid "значение"
 msgstr "value"
 
-#: apps/userdata/templates/userdata/index.html:221
+#: apps/userdata/templates/userdata/index.html:216
 msgid "Регион, год, показатель, разрезы и значение — в своих столбцах. Так выгружают открытые наборы."
 msgstr "Region, year, indicator, breakdowns and value are each in their own column. This is how open datasets are published."
 
-#: apps/userdata/templates/userdata/index.html:224
+#: apps/userdata/templates/userdata/index.html:219
 #: apps/userdata/templates/userdata/upload.html:98
 msgid "Годы в столбцах"
 msgstr "Years in columns"
 
-#: apps/userdata/templates/userdata/index.html:230
+#: apps/userdata/templates/userdata/index.html:225
 msgid "Как в статистических сборниках. Шапка может быть в несколько строк."
 msgstr "As in statistical yearbooks. The header may span several rows."
 
-#: apps/userdata/templates/userdata/index.html:233
+#: apps/userdata/templates/userdata/index.html:228
 #: apps/userdata/templates/userdata/upload.html:102
 msgid "Периоды в столбцах"
 msgstr "Periods in columns"
 
-#: apps/userdata/templates/userdata/index.html:235
+#: apps/userdata/templates/userdata/index.html:230
 msgid "январь–июль"
 msgstr "January–July"
 
-#: apps/userdata/templates/userdata/index.html:239
+#: apps/userdata/templates/userdata/index.html:234
 msgid "Месяцы, кварталы, «с начала года»: каждый месяц или квартал станет отдельным показателем по годам."
 msgstr "Months, quarters, “year to date”: each month or quarter becomes a separate indicator by year."
 
-#: apps/userdata/templates/userdata/index.html:242
+#: apps/userdata/templates/userdata/index.html:237
 #: apps/userdata/templates/userdata/upload.html:106
 msgid "Показатели в столбцах"
 msgstr "Indicators in columns"
 
-#: apps/userdata/templates/userdata/index.html:244
+#: apps/userdata/templates/userdata/index.html:239
 msgid "ДТП"
 msgstr "accidents"
 
-#: apps/userdata/templates/userdata/index.html:244
+#: apps/userdata/templates/userdata/index.html:239
 msgid "погибло"
 msgstr "killed"
 
-#: apps/userdata/templates/userdata/index.html:248
+#: apps/userdata/templates/userdata/index.html:243
 msgid "Несколько показателей за один год; год, если его нет в таблице, сайт спросит."
 msgstr "Several indicators for one year; if the year is not in the table, the site will ask for it."
 
-#: apps/userdata/templates/userdata/index.html:269
+#: apps/userdata/templates/userdata/index.html:264
 msgid "Кто видит таблицу и сколько она хранится"
 msgstr "Who sees the table and how long it is kept"
 
-#: apps/userdata/templates/userdata/index.html:271
+#: apps/userdata/templates/userdata/index.html:266
 msgid "Таблицу и исследования с ней видите только вы, пока не дадите закрытую ссылку. Поисковики их не индексируют. В панели управления видно только число таблиц и занятое место."
 msgstr "Only you can see the table and its studies until you share a private link. Search engines do not index them. The control panel shows only the number of tables and the space used."
 
-#: apps/userdata/templates/userdata/index.html:273
+#: apps/userdata/templates/userdata/index.html:268
 msgid "Таблицы хранятся в учётной записи, пока вы их не удалите."
 msgstr "Tables are kept in your account until you delete them."
 
-#: apps/userdata/templates/userdata/index.html:281
+#: apps/userdata/templates/userdata/index.html:276
 msgid "Удалённая таблица сразу исчезает с сайта."
 msgstr "A deleted table disappears from the site at once."
 
-#: apps/userdata/templates/userdata/index.html:284
+#: apps/userdata/templates/userdata/index.html:279
 msgid "Не загружайте таблицы со сведениями о конкретных людях: сайт рассчитан на значения по регионам."
 msgstr "Do not upload tables with information about specific people: the site is designed for values by region."
 
-#: apps/userdata/templates/userdata/index.html:22
-msgid "Своя таблица по регионам — на карте и рядом с официальными данными. Регионы, годы и показатели сайт узнаёт сам. Таблицу видите только вы."
-msgstr "Your own regional table — on the map and next to official data. The site recognises regions, years and indicators itself. Only you can see the table."
+#: apps/userdata/templates/userdata/index.html:21
+msgid "Загрузите таблицу по регионам и проверьте, как распознаны показатели и годы. Выбранный показатель можно показать на карте и сравнить с официальными данными."
+msgstr "Upload a table by region and check the indicators and years. Choose an indicator to view it on the map and compare it with official data."
 
-#: apps/userdata/templates/userdata/index.html:92
+#: apps/userdata/templates/userdata/index.html:87
 msgid "карточек: %(count)s · изменено %(moment)s"
 msgstr "cards: %(count)s · changed %(moment)s"
 
-#: apps/userdata/templates/userdata/index.html:117
+#: apps/userdata/templates/userdata/index.html:112
 msgid "Занято %(used)s из %(quota)s · таблиц %(count)s из %(limit)s"
 msgstr "%(used)s of %(quota)s used · tables %(count)s of %(limit)s"
 
-#: apps/userdata/templates/userdata/index.html:128
+#: apps/userdata/templates/userdata/index.html:123
 msgid "регионов: %(regions)s"
 msgstr "regions: %(regions)s"
 
-#: apps/userdata/templates/userdata/index.html:129
+#: apps/userdata/templates/userdata/index.html:124
 msgid "исследований: %(count)s"
 msgstr "studies: %(count)s"
 
-#: apps/userdata/templates/userdata/index.html:131
+#: apps/userdata/templates/userdata/index.html:126
 msgid "не собрана · начата %(moment)s"
 msgstr "not built · started %(moment)s"
 
-#: apps/userdata/templates/userdata/index.html:206
+#: apps/userdata/templates/userdata/index.html:201
 msgid "CSV, TXT, XLSX, XLS, ODS, Parquet, документы Word (DOCX) и PDF с текстом до %(pages)s страниц, архив ZIP с таблицами. Таблицу можно и скопировать и вставить из буфера. Нужен столбец или строка с названиями субъектов РФ. Значения по районам, городам и федеральным округам на карту сайта не попадут. Скан PDF без текста не читается."
 msgstr "CSV, TXT, XLSX, XLS, ODS, Parquet, Word documents (DOCX) and PDF with text up to %(pages)s pages, a ZIP archive of tables. A table can also be copied and pasted from the clipboard. A column or row with names of Russian regions is needed. Values for municipal districts, cities and federal districts will not reach the site’s map. A scanned PDF without text cannot be read."
 
-#: apps/userdata/templates/userdata/index.html:255
+#: apps/userdata/templates/userdata/index.html:250
 msgid "Примеры таблиц ведомств — %(count)s"
 msgstr "Agency table examples — %(count)s"
 
-#: apps/userdata/templates/userdata/index.html:257
+#: apps/userdata/templates/userdata/index.html:252
 msgid "Файлы как их публикуют ведомства. Пример открывается в мастере как своя таблица: видно, что сайт узнал сам и о чём спросит."
 msgstr "Files as the agencies publish them. A sample opens in the wizard like your own table: you see what the site recognised and what it asks."
 
-#: apps/userdata/templates/userdata/index.html:277
+#: apps/userdata/templates/userdata/index.html:272
 msgid "Удалённая таблица сразу исчезает с сайта, а из резервных копий — через %(days)s сут."
 msgstr "A deleted table disappears from the site at once, and from backups after %(days)s days."
 
@@ -14871,8 +15070,8 @@ msgid "Незначимые после поправки: %(count)s"
 msgstr "Not significant after adjustment: %(count)s"
 
 #: apps/userdata/templates/userdata/series_step.html:20
-#: apps/userdata/views.py:419
 #: apps/userdata/views.py:434
+#: apps/userdata/views.py:449
 msgid "Проверка таблицы"
 msgstr "Table check"
 
@@ -14912,79 +15111,91 @@ msgstr "Save the choice of codes"
 msgid "Сборке это не мешает. Если в таблице ошибка, исправьте файл и загрузите его новой версией."
 msgstr "This does not stop the build. If the table has an error, fix the file and upload it as a new version."
 
-#: apps/userdata/templates/userdata/series_step.html:164
-#: apps/userdata/templates/userdata/series_step.html:276
-#: apps/userdata/templates/userdata/series_step.html:287
+#: apps/userdata/templates/userdata/series_step.html:169
+#: apps/userdata/templates/userdata/series_step.html:281
+#: apps/userdata/templates/userdata/series_step.html:304
 msgid "Изменить разметку"
 msgstr "Change the markup"
 
-#: apps/userdata/templates/userdata/series_step.html:172
+#: apps/userdata/templates/userdata/series_step.html:177
 msgid "В таблице есть область вместе с автономными округами. Для сумм область без округов вычислена, у таких значений пометка «вычислено». Для долей и средних её не вычислить, на карте она остаётся пустой:"
 msgstr "The table has a region together with its autonomous okrugs. For sums the region without the okrugs has been computed, and such values are marked “computed”. For shares and averages it cannot be computed and stays empty on the map:"
 
-#: apps/userdata/templates/userdata/series_step.html:185
+#: apps/userdata/templates/userdata/series_step.html:190
 msgid "Проверьте поля"
 msgstr "Check the fields"
 
-#: apps/userdata/templates/userdata/series_step.html:195
-#: apps/userdata/templates/userdata/series_step.html:198
+#: apps/userdata/templates/userdata/series_step.html:200
+#: apps/userdata/templates/userdata/series_step.html:203
 msgid "Что значит прочерк «–» в этой таблице?"
 msgstr "What does the dash “–” mean in this table?"
 
-#: apps/userdata/templates/userdata/series_step.html:199
+#: apps/userdata/templates/userdata/series_step.html:204
 msgid "Явления нет"
 msgstr "The phenomenon is absent"
 
-#: apps/userdata/templates/userdata/series_step.html:199
+#: apps/userdata/templates/userdata/series_step.html:204
 msgid "У сумм это ноль. У долей, средних и индексов значения нет."
 msgstr "For sums it is zero. Shares, averages and indices have no value."
 
-#: apps/userdata/templates/userdata/series_step.html:200
+#: apps/userdata/templates/userdata/series_step.html:205
 msgid "Данных нет"
 msgstr "No data"
 
-#: apps/userdata/templates/userdata/series_step.html:200
+#: apps/userdata/templates/userdata/series_step.html:205
 msgid "Прочерк — пропуск, как «…»."
 msgstr "The dash is a gap, like “…”."
 
-#: apps/userdata/templates/userdata/series_step.html:207
-#: apps/userdata/templates/userdata/series_step.html:211
+#: apps/userdata/templates/userdata/series_step.html:212
+#: apps/userdata/templates/userdata/series_step.html:216
 msgid "Нули, похожие на пропуски"
 msgstr "Zeros that look like gaps"
 
-#: apps/userdata/templates/userdata/series_step.html:209
+#: apps/userdata/templates/userdata/series_step.html:214
 msgid "Так иногда пишут «нет данных». Отметьте показатели, у которых ноль значит пропуск: такие нули не попадут на карту, в рейтинг и в расчёты."
 msgstr "Tables sometimes write “no data” this way. Tick the indicators where zero means a gap: such zeros will not appear on the map, in the ranking or in calculations."
 
-#: apps/userdata/templates/userdata/series_step.html:232
+#: apps/userdata/templates/userdata/series_step.html:237
 msgid "Этого не понять из таблицы. Ответ подсказан, проверьте его."
 msgstr "This cannot be told from the table. An answer is suggested, check it."
 
-#: apps/userdata/templates/userdata/series_step.html:257
+#: apps/userdata/templates/userdata/series_step.html:262
 msgid "Название таблицы и источник"
 msgstr "Table title and source"
 
-#: apps/userdata/templates/userdata/series_step.html:257
+#: apps/userdata/templates/userdata/series_step.html:262
 msgid "необязательно"
 msgstr "optional"
 
-#: apps/userdata/templates/userdata/series_step.html:267
+#: apps/userdata/templates/userdata/series_step.html:272
 msgid "Как прочитаны столбцы"
 msgstr "How the columns were read"
 
-#: apps/userdata/templates/userdata/series_step.html:282
+#: apps/userdata/templates/userdata/series_step.html:287
+msgid "Какой ряд открыть первым"
+msgstr "Which series to open first"
+
+#: apps/userdata/templates/userdata/series_step.html:289
+msgid "Первый ряд по умолчанию"
+msgstr "Default first series"
+
+#: apps/userdata/templates/userdata/series_step.html:294
+msgid "Остальные ряды тоже сохранятся. Их можно открыть со страницы таблицы."
+msgstr "The other series will also be saved. You can open them from the dataset page."
+
+#: apps/userdata/templates/userdata/series_step.html:299
 msgid "Собрать заново и открыть"
 msgstr "Rebuild and open"
 
-#: apps/userdata/templates/userdata/series_step.html:282
+#: apps/userdata/templates/userdata/series_step.html:299
 msgid "Собрать и открыть"
 msgstr "Build and open"
 
-#: apps/userdata/templates/userdata/series_step.html:291
+#: apps/userdata/templates/userdata/series_step.html:308
 msgid "Вставили не всю таблицу? Добавить строки"
 msgstr "Pasted only part of the table? Add rows"
 
-#: apps/userdata/templates/userdata/series_step.html:299
+#: apps/userdata/templates/userdata/series_step.html:316
 msgid "Откроется исследование: карта, главное в цифрах, рейтинг и изменения по годам."
 msgstr "A study will open: map, key figures, ranking and changes by year."
 
@@ -15024,27 +15235,27 @@ msgstr "Values “0.0”: %(count)s. This is less than the unit of measurement: 
 msgid "Проверьте данные: %(count)s"
 msgstr "Check the data: %(count)s"
 
-#: apps/userdata/templates/userdata/series_step.html:160
+#: apps/userdata/templates/userdata/series_step.html:165
 msgid "Строк вне справочника: %(count)s — на карту и в рейтинг они не попадут"
 msgstr "Rows outside the reference: %(count)s — they do not reach the map or ranking"
 
-#: apps/userdata/templates/userdata/series_step.html:196
+#: apps/userdata/templates/userdata/series_step.html:201
 msgid "Прочерков: %(count)s. Ответ подсказан: так прочерк пишут Росстат и большинство ведомств."
 msgstr "Dashes: %(count)s. The answer is suggested: this is how Rosstat and most agencies use the dash."
 
-#: apps/userdata/templates/userdata/series_step.html:229
+#: apps/userdata/templates/userdata/series_step.html:234
 msgid "Показателей с вопросами: %(count)s"
 msgstr "Indicators with questions: %(count)s"
 
-#: apps/userdata/templates/userdata/series_step.html:244
+#: apps/userdata/templates/userdata/series_step.html:249
 msgid "Остальные показатели: %(count)s"
 msgstr "Other indicators: %(count)s"
 
-#: apps/userdata/templates/userdata/series_step.html:246
+#: apps/userdata/templates/userdata/series_step.html:251
 msgid "Показатели: %(count)s"
 msgstr "Indicators: %(count)s"
 
-#: apps/userdata/templates/userdata/series_step.html:297
+#: apps/userdata/templates/userdata/series_step.html:314
 msgid "Карта собранной таблицы добавится в исследование «%(study)s»."
 msgstr "The map of the built table will be added to the study “%(study)s”."
 
@@ -15093,17 +15304,17 @@ msgid "Сохранение не подтверждено"
 msgstr "Saving could not be confirmed"
 
 #: apps/userdata/templates/userdata/study.html:31
-#: apps/userdata/templatetags/userdata.py:122
+#: apps/userdata/templatetags/userdata.py:125
 msgid "открыто по закрытой ссылке"
 msgstr "opened by a private link"
 
 #: apps/userdata/templates/userdata/study.html:31
-#: apps/userdata/templatetags/userdata.py:124
+#: apps/userdata/templatetags/userdata.py:127
 msgid "видно вам и по закрытой ссылке"
 msgstr "visible to you and by a private link"
 
 #: apps/userdata/templates/userdata/study.html:31
-#: apps/userdata/templatetags/userdata.py:125
+#: apps/userdata/templatetags/userdata.py:128
 msgid "видно только вам"
 msgstr "visible only to you"
 
@@ -15250,152 +15461,173 @@ msgstr "changed %(moment)s"
 
 #: apps/userdata/templates/userdata/table_step.html:17
 #: apps/userdata/views.py:307
-#: apps/userdata/views.py:332
+#: apps/userdata/views.py:336
 #: apps/userdata/views.py:49
 msgid "Что в таблице"
 msgstr "What is in the table"
 
-#: apps/userdata/templates/userdata/table_step.html:41
-msgid "Ответы прежней версии уже перенесены. Пока новая версия не собрана, таблица на карте и по ссылкам — в текущей."
-msgstr "The answers of the previous version have been carried over. Until the new version is built, the map and the links show the current one."
-
-#: apps/userdata/templates/userdata/table_step.html:61
-msgid "В таблице федеральные округа, а не субъекты. Карта и анализ на сайте работают по субъектам РФ. Нужна таблица, где строки — субъекты."
-msgstr "The table lists federal districts, not regions. The site map and analysis work with the regions of Russia. Upload a table whose rows are regions."
-
-#: apps/userdata/templates/userdata/table_step.html:63
-msgid "Столбец с регионами не найден. Отметьте его в перечне столбцов ниже."
-msgstr "No column with regions was found. Mark it in the list of columns below."
-
-#: apps/userdata/templates/userdata/table_step.html:71
-msgid "Похоже, в таблице районы или города. На карте сайта — только субъекты РФ."
-msgstr "The table seems to contain districts or cities. The site map shows only the regions of Russia."
-
-#: apps/userdata/templates/userdata/table_step.html:83
-msgid "вместе с округами"
-msgstr "with the okrugs"
-
-#: apps/userdata/templates/userdata/table_step.html:84
-msgid "без округов"
-msgstr "without the okrugs"
-
-#: apps/userdata/templates/userdata/table_step.html:91
-msgid "вместе с округом"
-msgstr "with the okrug"
-
-#: apps/userdata/templates/userdata/table_step.html:92
-msgid "без округа"
-msgstr "without the okrug"
-
-#: apps/userdata/templates/userdata/table_step.html:100
-msgid "Годы в таблице не найдены. Укажите год значений:"
-msgstr "No years were found in the table. Enter the year of the values:"
-
-#: apps/userdata/templates/userdata/table_step.html:105
-msgid "Если неверно — исправьте год:"
-msgstr "If it is wrong, correct the year:"
-
-#: apps/userdata/templates/userdata/table_step.html:115
-msgid "Регионы повторяются в нескольких строках"
-msgstr "Regions repeat in several rows"
-
-#: apps/userdata/templates/userdata/table_step.html:128
-msgid "Что в этих строках?"
-msgstr "What is in these rows?"
-
-#: apps/userdata/templates/userdata/table_step.html:129
-msgid "Города, районы или другие части регионов"
-msgstr "Cities, districts or other parts of regions"
-
-#: apps/userdata/templates/userdata/table_step.html:130
-msgid "Разные части таблицы одна под другой — взять первую"
-msgstr "Separate parts of the table, one under another: take the first"
-
-#: apps/userdata/templates/userdata/table_step.html:138
-msgid "Подпись сравнивается со справочником сайта. Сокращения, латинские буквы в русских словах и слипшиеся слова исправляются. Узнаются разговорные и английские названия, коды ISO 3166-2 и ОКАТО. Подпись с опечаткой принимается, если почти совпадает с одним названием. Иначе сайт спрашивает, как здесь."
-msgstr "A label is compared with the site’s directory. Abbreviations, Latin letters inside Russian words and words run together are corrected. Colloquial and English names, ISO 3166-2 and OKATO codes are recognised. A label with a typo is accepted if it almost matches one name. Otherwise the site asks, as here."
-
-#: apps/userdata/templates/userdata/table_step.html:147
-msgid "не территория — пропустить строку"
-msgstr "not a territory — skip the row"
-
-#: apps/userdata/templates/userdata/table_step.html:148
-msgid "территории нет в справочнике"
-msgstr "the territory is not in the reference list"
-
-#: apps/userdata/templates/userdata/table_step.html:150
-msgid "Похоже на"
-msgstr "Looks like"
-
-#: apps/userdata/templates/userdata/table_step.html:164
-msgid "Запомнить выбор для следующих таблиц"
-msgstr "Remember the choice for the next tables"
-
-#: apps/userdata/templates/userdata/table_step.html:173
-msgid "Одна территория дважды с разными числами"
-msgstr "One territory twice with different numbers"
-
-#: apps/userdata/templates/userdata/table_step.html:179
-msgid "При сборке остаётся первое значение."
-msgstr "The first value is kept when building."
-
-#: apps/userdata/templates/userdata/table_step.html:188
-msgid "Одинаковые подписи у разных столбцов"
-msgstr "Identical headings on different columns"
-
-#: apps/userdata/templates/userdata/table_step.html:194
-msgid "Числа из них попадут в один период. Проверьте подписи в файле или выберите «пропустить» у лишнего столбца в списке ниже."
-msgstr "Their numbers will fall into one period. Check the headings in the file or choose “skip” for the extra column in the list below."
-
-#: apps/userdata/templates/userdata/table_step.html:214
-msgid "Эти строки сохранены в наборе, но на карту и в рейтинг не попадут: таких территорий нет в справочнике сайта."
-msgstr "These rows are kept in the dataset but will not appear on the map or in the ranking: the site reference list has no such territories."
-
-#: apps/userdata/templates/userdata/table_step.html:224
-msgid "Разрезы: показателей слишком много"
-msgstr "Breakdowns: too many indicators"
-
-#: apps/userdata/templates/userdata/table_step.html:224
-msgid "Разрезы: отбор значений"
-msgstr "Breakdowns: choice of values"
-
-#: apps/userdata/templates/userdata/table_step.html:243
-msgid "Показателей слишком много"
-msgstr "Too many indicators"
-
-#: apps/userdata/templates/userdata/table_step.html:250
-msgid "Разрез строками под регионом"
-msgstr "Breakdown in rows under each region"
-
-#: apps/userdata/templates/userdata/table_step.html:251
-msgid "Под каждым регионом идут строки с числами. Каждая такая строка станет отдельным показателем."
-msgstr "Under each region there are rows with numbers. Each such row becomes a separate indicator."
-
-#: apps/userdata/templates/userdata/table_step.html:263
-msgid "Таблица с ролями столбцов — прокрутка"
-msgstr "Table with column roles, scrollable"
-
-#: apps/userdata/templates/userdata/table_step.html:265
-msgid "Первые строки таблицы и роли столбцов"
-msgstr "First rows of the table and column roles"
-
-#: apps/userdata/templates/userdata/table_step.html:325
-msgid "Дальше: показатели"
-msgstr "Next: indicators"
-
-#: apps/userdata/templates/userdata/table_step.html:326
-msgid "Сохранить описание"
-msgstr "Save the description"
-
-#: apps/userdata/templates/userdata/table_step.html:327
+#: apps/userdata/templates/userdata/table_step.html:34
+#: apps/userdata/templates/userdata/table_step.html:350
 msgid "Назад к файлу"
 msgstr "Back to the file"
 
+#: apps/userdata/templates/userdata/table_step.html:45
+msgid "Ответы прежней версии уже перенесены. Пока новая версия не собрана, таблица на карте и по ссылкам — в текущей."
+msgstr "The answers of the previous version have been carried over. Until the new version is built, the map and the links show the current one."
+
+#: apps/userdata/templates/userdata/table_step.html:65
+msgid "В таблице федеральные округа, а не субъекты. Карта и анализ на сайте работают по субъектам РФ. Нужна таблица, где строки — субъекты."
+msgstr "The table lists federal districts, not regions. The site map and analysis work with the regions of Russia. Upload a table whose rows are regions."
+
+#: apps/userdata/templates/userdata/table_step.html:69
+msgid "Столбец с регионами не найден. Отметьте его в перечне столбцов ниже."
+msgstr "No column with regions was found. Mark it in the list of columns below."
+
+#: apps/userdata/templates/userdata/table_step.html:77
+msgid "Похоже, в таблице районы или города. На карте сайта — только субъекты РФ."
+msgstr "The table seems to contain districts or cities. The site map shows only the regions of Russia."
+
+#: apps/userdata/templates/userdata/table_step.html:92
+msgid "вместе с округами"
+msgstr "with the okrugs"
+
+#: apps/userdata/templates/userdata/table_step.html:93
+msgid "без округов"
+msgstr "without the okrugs"
+
+#: apps/userdata/templates/userdata/table_step.html:100
+msgid "вместе с округом"
+msgstr "with the okrug"
+
+#: apps/userdata/templates/userdata/table_step.html:101
+msgid "без округа"
+msgstr "without the okrug"
+
+#: apps/userdata/templates/userdata/table_step.html:103
+msgid "Пропустить эту подпись: состав территории неизвестен"
+msgstr "Skip this label: the territorial coverage is unknown"
+
+#: apps/userdata/templates/userdata/table_step.html:110
+msgid "Годы в таблице не найдены. Укажите год значений:"
+msgstr "No years were found in the table. Enter the year of the values:"
+
+#: apps/userdata/templates/userdata/table_step.html:115
+msgid "Если неверно — исправьте год:"
+msgstr "If it is wrong, correct the year:"
+
+#: apps/userdata/templates/userdata/table_step.html:125
+msgid "Регионы повторяются в нескольких строках"
+msgstr "Regions repeat in several rows"
+
+#: apps/userdata/templates/userdata/table_step.html:138
+msgid "Что в этих строках?"
+msgstr "What is in these rows?"
+
 #: apps/userdata/templates/userdata/table_step.html:139
+msgid "Города, районы или другие части регионов"
+msgstr "Cities, districts or other parts of regions"
+
+#: apps/userdata/templates/userdata/table_step.html:140
+msgid "Разные части таблицы одна под другой — взять первую"
+msgstr "Separate parts of the table, one under another: take the first"
+
+#: apps/userdata/templates/userdata/table_step.html:148
+msgid "Подпись сравнивается со справочником сайта. Сокращения, латинские буквы в русских словах и слипшиеся слова исправляются. Узнаются разговорные и английские названия, коды ISO 3166-2 и ОКАТО. Подпись с опечаткой принимается, если почти совпадает с одним названием. Иначе сайт спрашивает, как здесь."
+msgstr "A label is compared with the site’s directory. Abbreviations, Latin letters inside Russian words and words run together are corrected. Colloquial and English names, ISO 3166-2 and OKATO codes are recognised. A label with a typo is accepted if it almost matches one name. Otherwise the site asks, as here."
+
+#: apps/userdata/templates/userdata/table_step.html:157
+msgid "не территория — пропустить строку"
+msgstr "not a territory — skip the row"
+
+#: apps/userdata/templates/userdata/table_step.html:158
+msgid "территории нет в справочнике"
+msgstr "the territory is not in the reference list"
+
+#: apps/userdata/templates/userdata/table_step.html:160
+msgid "Похоже на"
+msgstr "Looks like"
+
+#: apps/userdata/templates/userdata/table_step.html:174
+msgid "Запомнить выбор для следующих таблиц"
+msgstr "Remember the choice for the next tables"
+
+#: apps/userdata/templates/userdata/table_step.html:183
+msgid "Одна территория дважды с разными числами"
+msgstr "One territory twice with different numbers"
+
+#: apps/userdata/templates/userdata/table_step.html:189
+msgid "При сборке остаётся первое значение."
+msgstr "The first value is kept when building."
+
+#: apps/userdata/templates/userdata/table_step.html:198
+msgid "Одинаковые подписи у разных столбцов"
+msgstr "Identical headings on different columns"
+
+#: apps/userdata/templates/userdata/table_step.html:204
+msgid "Числа из них попадут в один период. Проверьте подписи в файле или выберите «пропустить» у лишнего столбца в списке ниже."
+msgstr "Their numbers will fall into one period. Check the headings in the file or choose “skip” for the extra column in the list below."
+
+#: apps/userdata/templates/userdata/table_step.html:224
+msgid "Эти строки сохранены в наборе, но на карту и в рейтинг не попадут: таких территорий нет в справочнике сайта."
+msgstr "These rows are kept in the dataset but will not appear on the map or in the ranking: the site reference list has no such territories."
+
+#: apps/userdata/templates/userdata/table_step.html:233
+msgid "Какой столбец перенести на карту"
+msgstr "Which column to map"
+
+#: apps/userdata/templates/userdata/table_step.html:235
+msgid "Сохранить текущую разметку"
+msgstr "Keep the current column settings"
+
+#: apps/userdata/templates/userdata/table_step.html:238
+msgid "У каждого региона одна строка. При выборе столбца в набор войдут его значения по регионам без разбивки по другим столбцам."
+msgstr "Each region has one row. Selecting a column imports its regional values without subdividing them by other columns."
+
+#: apps/userdata/templates/userdata/table_step.html:244
+msgid "Разрезы: показателей слишком много"
+msgstr "Breakdowns: too many indicators"
+
+#: apps/userdata/templates/userdata/table_step.html:244
+msgid "Разрезы: отбор значений"
+msgstr "Breakdowns: choice of values"
+
+#: apps/userdata/templates/userdata/table_step.html:263
+msgid "Показателей слишком много"
+msgstr "Too many indicators"
+
+#: apps/userdata/templates/userdata/table_step.html:270
+msgid "Разрез строками под регионом"
+msgstr "Breakdown in rows under each region"
+
+#: apps/userdata/templates/userdata/table_step.html:271
+msgid "Под каждым регионом идут строки с числами. Каждая такая строка станет отдельным показателем."
+msgstr "Under each region there are rows with numbers. Each such row becomes a separate indicator."
+
+#: apps/userdata/templates/userdata/table_step.html:283
+msgid "Таблица с ролями столбцов — прокрутка"
+msgstr "Table with column roles, scrollable"
+
+#: apps/userdata/templates/userdata/table_step.html:285
+msgid "Первые строки таблицы и роли столбцов"
+msgstr "First rows of the table and column roles"
+
+#: apps/userdata/templates/userdata/table_step.html:345
+msgid "Дальше: показатели"
+msgstr "Next: indicators"
+
+#: apps/userdata/templates/userdata/table_step.html:347
+msgid "Дальше без областей, для которых нет ответа"
+msgstr "Continue without the oblasts whose coverage is unknown"
+
+#: apps/userdata/templates/userdata/table_step.html:349
+msgid "Сохранить описание"
+msgstr "Save the description"
+
+#: apps/userdata/templates/userdata/table_step.html:149
 msgid "Как узнаются регионы"
 msgstr "How regions are recognised"
 
-#: apps/userdata/templates/userdata/table_step.html:271
+#: apps/userdata/templates/userdata/table_step.html:291
 msgid "без названия"
 msgstr "untitled"
 
@@ -15411,59 +15643,59 @@ msgstr "federal subjects recognised: %(count)s of 85"
 msgid "временных рядов получится: %(count)s"
 msgstr "time series to be created: %(count)s"
 
-#: apps/userdata/templates/userdata/table_step.html:39
+#: apps/userdata/templates/userdata/table_step.html:43
 msgid "Новая версия %(number)s"
 msgstr "New version %(number)s"
 
-#: apps/userdata/templates/userdata/table_step.html:53
+#: apps/userdata/templates/userdata/table_step.html:57
 msgid "Нужно ответить: %(count)s"
 msgstr "Questions to answer: %(count)s"
 
-#: apps/userdata/templates/userdata/table_step.html:79
-msgid "«%(label)s» в таблице — вместе с автономными округами (так считает Росстат) или без них?"
-msgstr "Is “%(label)s” in the table with its autonomous okrugs (as Rosstat counts it) or without them?"
+#: apps/userdata/templates/userdata/table_step.html:88
+msgid "«%(label)s» в таблице — вместе с автономными округами или без них?"
+msgstr "Is “%(label)s” in the table with its autonomous okrugs or without them?"
 
-#: apps/userdata/templates/userdata/table_step.html:87
-msgid "«%(label)s» в таблице — вместе с автономным округом (так считает Росстат) или без него?"
-msgstr "Is “%(label)s” in the table with its autonomous okrug (as Rosstat counts it) or without it?"
+#: apps/userdata/templates/userdata/table_step.html:96
+msgid "«%(label)s» в таблице — вместе с автономным округом или без него?"
+msgstr "Is “%(label)s” in the table with its autonomous okrug or without it?"
 
-#: apps/userdata/templates/userdata/table_step.html:117
+#: apps/userdata/templates/userdata/table_step.html:127
 msgid "Регионов с повторами: %(regions)s из %(total)s. Числа в повторах разные. На карте у региона одно значение."
 msgstr "Regions with repeats: %(regions)s of %(total)s. The numbers in the repeats differ. A region has one value on the map."
 
-#: apps/userdata/templates/userdata/table_step.html:123
+#: apps/userdata/templates/userdata/table_step.html:133
 msgid "Рядом есть столбец «%(header)s». Похоже, в строках города или районы."
 msgstr "There is a column “%(header)s” next to it. The rows look like cities or districts."
 
-#: apps/userdata/templates/userdata/table_step.html:137
+#: apps/userdata/templates/userdata/table_step.html:147
 msgid "Подписи без территории: %(count)s. Выберите территорию для каждой."
 msgstr "Labels without a territory: %(count)s. Choose a territory for each."
 
-#: apps/userdata/templates/userdata/table_step.html:176
+#: apps/userdata/templates/userdata/table_step.html:186
 msgid "%(name)s, «%(column)s»: строки %(first)s и %(second)s."
 msgstr "%(name)s, “%(column)s”: rows %(first)s and %(second)s."
 
-#: apps/userdata/templates/userdata/table_step.html:191
+#: apps/userdata/templates/userdata/table_step.html:201
 msgid "«%(header)s»: столбцы %(columns)s."
 msgstr "“%(header)s”: columns %(columns)s."
 
-#: apps/userdata/templates/userdata/table_step.html:203
+#: apps/userdata/templates/userdata/table_step.html:213
 msgid "Ячеек не с числами: %(count)s. Они сохранятся как пропуски:"
 msgstr "Cells without numbers: %(count)s. They will be kept as missing values:"
 
-#: apps/userdata/templates/userdata/table_step.html:244
+#: apps/userdata/templates/userdata/table_step.html:264
 msgid "Получается временных рядов: %(count)s, больше %(limit)s. Отметьте лишние столбцы как «пропустить» в таблице выше."
 msgstr "Time series to be created: %(count)s, more than %(limit)s. Mark the columns you do not need as “skip” in the table above."
 
-#: apps/userdata/templates/userdata/table_step.html:271
+#: apps/userdata/templates/userdata/table_step.html:291
 msgid "Роль столбца «%(header)s»"
 msgstr "Role of the column “%(header)s”"
 
-#: apps/userdata/templates/userdata/table_step.html:289
+#: apps/userdata/templates/userdata/table_step.html:309
 msgid "ещё столбцов с периодами: %(count)s"
 msgstr "more columns with periods: %(count)s"
 
-#: apps/userdata/templates/userdata/table_step.html:311
+#: apps/userdata/templates/userdata/table_step.html:331
 msgid "Ещё столбцы с периодами: %(count)s (от «%(first)s» до «%(last)s»)"
 msgstr "More columns with periods: %(count)s (from “%(first)s” to “%(last)s”)"
 
@@ -15621,43 +15853,43 @@ msgstr "The file has several tables: choose the one used in the previous version
 msgid "Таблица снова в версии %(number)s."
 msgstr "The table is back at version %(number)s."
 
-#: apps/userdata/views.py:643
+#: apps/userdata/views.py:669
 msgid "годы"
 msgstr "years"
 
-#: apps/userdata/views.py:644
+#: apps/userdata/views.py:670
 msgid "месяцы"
 msgstr "months"
 
-#: apps/userdata/views.py:645
+#: apps/userdata/views.py:671
 msgid "кварталы"
 msgstr "quarters"
 
-#: apps/userdata/views.py:646
+#: apps/userdata/views.py:672
 msgid "полугодия"
 msgstr "half-years"
 
-#: apps/userdata/views.py:648
+#: apps/userdata/views.py:674
 msgid "скользящие месяцы"
 msgstr "rolling months"
 
-#: apps/userdata/views.py:652
+#: apps/userdata/views.py:678
 msgid "Длинная таблица: регион, период и значение — в своих столбцах."
 msgstr "A long table: region, period and value in their own columns."
 
-#: apps/userdata/views.py:653
+#: apps/userdata/views.py:679
 msgid "Годы или периоды — в столбцах, регионы — в строках."
 msgstr "Years or periods in columns, regions in rows."
 
-#: apps/userdata/views.py:654
-msgid "Показатели — в столбцах, регионы — в строках; года в таблице нет."
-msgstr "Indicators in columns, regions in rows; the table has no year."
+#: apps/userdata/views.py:680
+msgid "Показатели — в столбцах, регионы — в строках."
+msgstr "Indicators in columns, regions in rows."
 
-#: apps/userdata/views.py:655
+#: apps/userdata/views.py:681
 msgid "Регионы — в столбцах, годы — в строках."
 msgstr "Regions in columns, years in rows."
 
-#: apps/userdata/views.py:656
+#: apps/userdata/views.py:682
 msgid "Регионы в таблице не найдены."
 msgstr "No regions were found in the table."
 
@@ -15665,47 +15897,47 @@ msgstr "No regions were found in the table."
 msgid "Проверка"
 msgstr "Check"
 
-#: apps/userdata/views.py:630
+#: apps/userdata/views.py:656
 msgid "код региона"
 msgstr "region code"
 
-#: apps/userdata/views.py:631
+#: apps/userdata/views.py:657
 msgid "уровень территории"
 msgstr "territory level"
 
-#: apps/userdata/views.py:633
+#: apps/userdata/views.py:659
 msgid "показатель"
 msgstr "indicator"
 
-#: apps/userdata/views.py:634
+#: apps/userdata/views.py:660
 msgid "код показателя"
 msgstr "indicator code"
 
-#: apps/userdata/views.py:635
+#: apps/userdata/views.py:661
 msgid "единица"
 msgstr "unit"
 
-#: apps/userdata/views.py:636
+#: apps/userdata/views.py:662
 msgid "разрез"
 msgstr "breakdown"
 
-#: apps/userdata/views.py:638
+#: apps/userdata/views.py:664
 msgid "причина пропуска"
 msgstr "reason for a missing value"
 
-#: apps/userdata/views.py:639
+#: apps/userdata/views.py:665
 msgid "примечание"
 msgstr "note"
 
-#: apps/userdata/views.py:640
+#: apps/userdata/views.py:666
 msgid "пропустить"
 msgstr "skip"
 
-#: apps/userdata/views.py:374
+#: apps/userdata/views.py:389
 msgid "Описание таблицы сохранено."
 msgstr "The table description has been saved."
 
-#: apps/userdata/views.py:409
+#: apps/userdata/views.py:424
 msgid "Сначала сохраните описание таблицы."
 msgstr "Save the table description first."
 
@@ -16094,44 +16326,44 @@ msgstr "The first %(limit)s saved regions are compared."
 msgid "Кнопка «Сохранить» есть в паспорте региона, на странице показателя, на карте, в рейтинге и в инструментах анализа. Сохранённый вид вернёт вас к тому же расчёту, но выполненному на актуальных данных."
 msgstr "The “Save” button is on the region profile, the indicator page, the map, the ranking and the analysis tools. A saved view brings you back to the same calculation, run on current data."
 
-#: apps/workspace/tiles.py:211
+#: apps/workspace/tiles.py:204
 msgid "не собрана"
 msgstr "not built"
 
-#: apps/workspace/tiles.py:72
+#: apps/workspace/tiles.py:74
 msgid "открыт %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:103
-#: apps/workspace/tiles.py:74
+#: apps/workspace/tiles.py:105
+#: apps/workspace/tiles.py:76
 msgid "сохранён %(date)s"
 msgstr "saved %(date)s"
 
-#: apps/workspace/tiles.py:209
+#: apps/workspace/tiles.py:202
 msgid "рядов: %(count)s"
 msgstr "series: %(count)s"
 
-#: apps/workspace/tiles.py:128
+#: apps/workspace/tiles.py:130
 msgid "Динамика по России · %(first)s–%(last)s"
 msgstr "Trend for Russia · %(first)s–%(last)s"
 
-#: apps/workspace/tiles.py:183
+#: apps/workspace/tiles.py:176
 msgid "карточек и заметок: %(count)s"
 msgstr "cards and notes: %(count)s"
 
-#: apps/workspace/tiles.py:185
+#: apps/workspace/tiles.py:178
 msgid "открыто %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:187
+#: apps/workspace/tiles.py:180
 msgid "изменено %(date)s"
 msgstr "changed %(date)s"
 
-#: apps/workspace/tiles.py:223
+#: apps/workspace/tiles.py:216
 msgid "открыта %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:225
+#: apps/workspace/tiles.py:218
 msgid "изменена %(date)s"
 msgstr "changed %(date)s"
 
@@ -16570,3 +16802,128 @@ msgstr "Chart series and values"
 #: templates/partials/_timeline_values.html:5
 msgid "Показать все линии"
 msgstr "Show all lines"
+
+# --- Устаревшие переводы: строк с такими идентификаторами в коде нет ---
+
+#~ msgid "Значение умножается на индексы потребительских цен региона за следующие годы. При пропуске индекса не считается."
+#~ msgstr "The value is multiplied by the region’s consumer price indices for the following years. With a missing index it is not computed."
+
+msgid "на конец %(month)s"
+msgstr "at the end of %(month)s"
+
+msgid "на конец месяца"
+msgstr "at month-end"
+
+msgid "на конец %(month)s %(year)s"
+msgstr "at the end of %(month)s %(year)s"
+
+msgid "учебный год (по году окончания)"
+msgstr "academic year (ending year)"
+
+msgid "учебные годы"
+msgstr "academic years"
+
+msgid "без автономных округов"
+msgstr "excluding autonomous districts"
+
+msgid "с автономными округами"
+msgstr "including autonomous districts"
+
+msgid "Состав проверен по опубликованному итогу федерального округа."
+msgstr "Coverage was checked against the published federal district total."
+
+msgid "Проект готовится к публичному запуску. Страна размещения рабочей базы и резервных копий, почтовый оператор и страны получателей будут указаны здесь до открытия регистрации. При сборе персональных данных граждан Российской Федерации оператор учитывает требования части 5 статьи 18 закона № 152-ФЗ, а при передаче за рубеж — статьи 12."
+msgstr "The project is preparing for public release. The location of the production database and backups, the mail provider and recipient countries will be listed here before registration opens. When collecting Russian citizens’ personal data, the operator must observe Article 18(5) of Federal Law No. 152-FZ. Article 12 governs cross-border transfers."
+
+msgid "Когда сайт отправляет письмо, почтовые службы обрабатывают адрес получателя и содержимое сообщения. Это относится к письмам об учётной записи и уведомлениям по обращениям. Если вы пишете оператору напрямую, письмо также проходит через почтовую службу указанного адреса."
+msgstr "When the site sends email, mail providers process the recipient address and message content. This applies to account messages and feedback notifications. If you email the operator directly, the provider of the listed mailbox also handles your message."
+
+msgid "По умолчанию сохранённые материалы доступны владельцу. Любой, кто получил действующую закрытую ссылку, может просмотреть соответствующую таблицу или исследование без входа. Скачивание зависит от разрешения владельца. Ссылку можно отозвать. В панели управления администратор видит реквизиты учётной записи и число материалов. Обращения доступны сотрудникам с правом ответа."
+msgstr "Saved material is private by default. Anyone holding a valid sharing link can view the corresponding table or study without signing in. The owner controls downloads and can revoke the link. The administration panel shows account details and material counts to administrators. Staff assigned to feedback can read submissions."
+
+msgid "Загружайте только статистику по территориям. Персональные данные в таблицах запрещены. Сайт обрабатывает значения для расчётов, показа и выгрузки владельцу, а также для доступа по ссылке, если её создал владелец."
+msgstr "Upload territorial statistics only. Tables containing personal data are prohibited. The site processes values for calculations, display and download by the owner, and for access via a sharing link if the owner creates one."
+
+msgid "Доступ в панели управления зависит от роли и выданных разрешений."
+msgstr "Access to the administration panel depends on the assigned role and permissions."
+
+msgid "Срок хранения резервных копий зависит от настроек хранилища."
+msgstr "Backup retention depends on the storage configuration."
+
+msgid "Для публичного сайта предусмотрено шифрование соединения по HTTPS."
+msgstr "The public site is configured to use HTTPS for encrypted connections."
+
+msgid "При отправке писем почтовые службы обрабатывают адрес получателя и содержимое сообщения. Категории получателей и условия доступа к материалам указаны в политике обработки персональных данных."
+msgstr "When email is sent, mail providers process the recipient address and message content. The privacy policy describes categories of recipients and access to shared material."
+
+msgid "Имя и адрес нужны для ответа. При отправке письма почтовые службы обрабатывают адрес и его содержимое. IP-адрес и сведения о браузере хранятся %(days)s суток для защиты формы от автоматических сообщений."
+msgstr "Your name and address are used to reply. When email is sent, mail providers process the address and message content. Your IP address and browser details are retained for %(days)s days to protect the form from automated submissions."
+
+msgid "CSV содержит строки данных. Для табличных выгрузок раздела экспорта заголовок HTTP Link указывает на XLSX с реквизитами. При передаче файла отдельно сохраните источник и условия использования. В XLSX и PDF реквизиты приведены в самом документе."
+msgstr "CSV contains data rows. For tabular exports in the export section, the HTTP Link header points to an XLSX workbook with source details. Keep the source and terms of use with the file when sharing it separately. XLSX and PDF documents include source details."
+
+msgid "В разделе «Свои данные» владелец загружает территориальную статистику. По умолчанию таблица закрыта. Владелец может предоставить доступ по ссылке на таблицу или исследование."
+msgstr "In My Data the owner uploads territorial statistics. Tables are private by default. The owner can grant access through a table or study sharing link."
+
+msgid "К исходному коду RegionLens применяется лицензия MIT. Адрес проекта указан в <a href=\"%(url)s\" rel=\"noopener noreferrer\">репозитории</a>."
+msgstr "RegionLens source code is licensed under the MIT licence. See the <a href=\"%(url)s\" rel=\"noopener noreferrer\">project repository</a>."
+
+msgid "исключены нулевые и отрицательные значения"
+msgstr "zero and negative values excluded"
+
+msgid "За выбранный год нужны значение показателя и численность населения как минимум для пяти субъектов."
+msgstr "For the selected year, at least five regions must have both an indicator value and a population count."
+
+msgid "Период пересекает смену методики. Выберите сопоставимые годы."
+msgstr "The period crosses a methodology break. Select comparable years."
+
+msgid "В текущей конфигурации внешние резервные копии хранятся без срока."
+msgstr "In the current configuration external backups are retained indefinitely."
+
+msgid "Настройки предусматривают ежедневное резервное копирование. Настроенный срок хранения копий составляет %(days)s суток."
+msgstr "The configuration specifies daily backups and a retention period of %(days)s days."
+
+msgid "Для копий загруженных таблиц настроен тот же срок хранения — %(days)s суток."
+msgstr "The same retention period of %(days)s days is configured for backups of uploaded tables."
+
+msgid "Сайт использует cookie для сеанса после входа (%(days)s суток), защиты форм, выбора языка и региона. Отметка знакомого браузера хранится %(device_days)s суток и помогает сохранить доступ при чужих попытках входа. Тема оформления и недавние переходы быстрого поиска сохраняются в браузере. Статистика посещений строится по журналу веб-сервера. Внешние счётчики и рекламные cookie не используются."
+msgstr "The site uses cookies for the signed-in session (%(days)s days), form protection, language and region. A recognised browser marker lasts %(device_days)s days and helps preserve access when others attempt to sign in. The browser stores your theme and recent quick-search selections. Visit statistics use web server logs. The site uses no external trackers or advertising cookies."
+
+msgid "Почтовые службы обрабатывают адрес получателя и содержимое отправленного письма. Сайт отправляет ссылки для подтверждения регистрации и восстановления доступа. Уведомление сотруднику по обращению может содержать тему и текст обращения. Если вы пишете оператору напрямую, письмо также проходит через службу указанного почтового ящика."
+msgstr "Mail providers process the recipient address and message content. The site emails registration confirmation and password reset links. A staff notification may include the subject and text of a feedback request. If you email the operator directly, the provider of the listed mailbox also handles your message."
+
+msgid "Для просмотра официальной статистики и её выгрузки регистрация не требуется. При посещении веб-сервер может записать IP-адрес, страницу и технические сведения о запросе. Сайт не запрашивает биометрические данные и специальные категории персональных данных."
+msgstr "Viewing or downloading official statistics does not require registration. The web server may log the IP address, requested page and technical request details. The site does not request biometric or special categories of personal data."
+
+msgid "Для сравнения проверьте охват в каждом году. В число лет, необходимых для допуска ряда к анализу, входят годы с данными не менее чем по 80 %% субъектов."
+msgstr "Check coverage separately for each year. Only years with data for at least 80 %% of regions count towards a series’ eligibility for analysis."
+
+msgid "Страница набора указывает версию, загруженную в RegionLens. Сопоставимые ряды Росстата продолжаются по бюллетеню и таблицам ВРП. Для кредитов, малого бизнеса и госдолга используются выпуски Банка России, ФНС и Минфина соответственно."
+msgstr "The dataset page identifies the version loaded in RegionLens. Comparable Rosstat series are extended using the bulletin and GRP tables. Lending, small business and public debt series use releases from the Bank of Russia, the Federal Tax Service and the Ministry of Finance respectively."
+
+msgid "Год засчитывается при наличии данных минимум по 80 %% субъектов. Ряду основного набора нужно не менее десяти таких лет, ряду внешнего источника — пяти, а ряду госдолга субъектов — трёх."
+msgstr "A year counts if at least 80 %% of regions have an observation. A core dataset series requires ten such years, an external source series requires five and a regional public debt series requires three."
+
+msgid "пригоден для анализа. Требуемое число лет с охватом не менее 80 %% субъектов в каждом — %(years)s."
+msgstr "Eligible for analysis. The required number of years with at least 80 %% regional coverage in each is %(years)s."
+
+msgid "пригоден для анализа. Не менее пяти лет с охватом не ниже 80 %% субъектов в каждом."
+msgstr "Eligible for analysis. At least five years each cover 80 %% or more of the regions."
+
+msgid "пригоден для анализа. Не менее десяти лет с охватом не ниже 80 %% субъектов в каждом."
+msgstr "Eligible for analysis. At least ten years each cover 80 %% or more of the regions."
+
+msgid "недостаточно лет, в каждом из которых есть значения не менее чем по 80 %% субъектов."
+msgstr "Too few years have observations for at least 80 %% of the regions."
+
+msgid "Для сравнения проверьте охват в каждом году. В число лет, необходимых для допуска ряда к анализу, входят годы с данными не менее чем по 80 % субъектов."
+msgstr "Check coverage separately for each year. Only years with data for at least 80 % of regions count towards a series’ eligibility for analysis."
+
+msgid "пригоден для анализа. Не менее пяти лет с охватом не ниже 80 % субъектов в каждом."
+msgstr "Eligible for analysis. At least five years each cover 80 % or more of the regions."
+
+msgid "пригоден для анализа. Не менее десяти лет с охватом не ниже 80 % субъектов в каждом."
+msgstr "Eligible for analysis. At least ten years each cover 80 % or more of the regions."
+
+msgid "недостаточно лет, в каждом из которых есть значения не менее чем по 80 % субъектов."
+msgstr "Too few years have observations for at least 80 % of the regions."

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django.http import Http404, HttpRequest, HttpResponse
+from django.urls import reverse
 from django.views.generic import View
 
 from apps.core.throttle import allow
@@ -59,9 +60,14 @@ class DocumentView(View):
 
         response = HttpResponse(document.payload, content_type=document.content_type)
         response["Content-Disposition"] = document.disposition
-        # Происхождение — заголовком ``Link`` на исходную страницу, не строкой в файле.
+        # С CSV передаём ссылку на книгу с реквизитами того же запроса.
         back = request.META.get("HTTP_REFERER", "")
-        if back:
+        if export_format == ExportFormat.CSV:
+            query = request.GET.copy()
+            query["format"] = ExportFormat.XLSX
+            metadata = request.build_absolute_uri(reverse("exports:document", query=query))
+            response["Link"] = f'<{metadata}>; rel="describedby"'
+        elif back:
             response["Link"] = f'<{back}>; rel="describedby"'
         return response
 

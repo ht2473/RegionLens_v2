@@ -123,14 +123,14 @@
         <p class="about__cite">
           «<span lang="ru">{{ data_source.title }}</span>» // {{ data_source.origin }};
           {% translate "обработка" %}: «<span lang="ru">{{ data_source.processor }}</span>».
-          URL: {{ data_source.url }}
+          2023. DOI: <a href="{{ data_source.doi }}">{{ data_source.doi }}</a>. {{ data_source.license }}.
         </p>
         <div class="prose">
           <p>
             {% blocktranslate trimmed %}
-              Документы CSV, XLSX и PDF, выгруженные с сайта, называют источник значений
-              в реквизитах. Готовую ссылку на вид экрана с датой обращения даёт кнопка
-              «Ссылка» над картой, рейтингом и таблицей.
+              CSV содержит строки данных. Для табличных выгрузок раздела экспорта заголовок HTTP Link указывает на
+              XLSX с реквизитами. При передаче файла отдельно сохраните источник и условия использования. В XLSX и
+              PDF реквизиты приведены в самом документе.
             {% endblocktranslate %}
           </p>
         </div>
@@ -214,9 +214,8 @@
         <ul class="terms-list">
           <li>
             {% blocktranslate trimmed %}
-              В разделе «Свои данные» можно загрузить таблицу со значениями по территориям
-              России и смотреть её в тех же видах, что и данные сайта. Таблицу видит только
-              загрузивший её; сайт её не публикует и никому не передаёт.
+              В разделе «Свои данные» владелец загружает территориальную статистику. По умолчанию таблица закрыта.
+              Владелец может предоставить доступ по ссылке на таблицу или исследование.
             {% endblocktranslate %}
           </li>
           <li>
@@ -326,7 +325,8 @@
         <div class="prose">
           <p>
             {% blocktranslate trimmed with url=project.repository_url %}
-              Исходный код сайта открыт по лицензии MIT: <a href="{{ url }}" rel="noopener noreferrer">репозиторий</a>.
+              К исходному коду RegionLens применяется лицензия MIT. Адрес проекта указан в <a href="{{ url }}"
+              rel="noopener noreferrer">репозитории</a>.
             {% endblocktranslate %}
           </p>
           <p>{% translate "Тексты методики и глоссария можно цитировать со ссылкой на сайт." %}</p>

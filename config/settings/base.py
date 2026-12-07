@@ -42,8 +42,7 @@ PROJECT_VERSION = "0.9.6"
 PROJECT_AUTHOR = "Кузьмин Евгений Олегович"
 PROJECT_AUTHOR_SHORT = "Кузьмин Е. О."
 PROJECT_AUTHOR_EN = "Evgeny Kuzmin"
-PROJECT_AUTHOR_STUDENT_ID = "ГМФИТД0401/25-вос"
-PROJECT_AUTHOR_EMAIL = "lord10000297@gmail.com"
+PROJECT_AUTHOR_EMAIL = env.str("PROJECT_AUTHOR_EMAIL", default="lord10000297@gmail.com")
 PROJECT_THESIS_TITLE = (
     "Веб-приложение для анализа и визуализации социально-экономических показателей регионов РФ"
 )
