@@ -110,8 +110,13 @@ services:
       - archive:/app/data/archive
       - sources:/app/data/sources
       - static:/app/staticfiles
-      # Журнал Caddy — только на чтение; статистика посещений, накопленная GoAccess.
-      - caddy_logs:/app/logs/caddy:ro
+      # Журнал создаёт Caddy. Пустой том не наследует владельца каталога из образа web.
+      - type: volume
+        source: caddy_logs
+        target: /app/logs/caddy
+        read_only: true
+        volume:
+          nocopy: true
       - visits:/app/data/visits
       # Таблицы пользователей («Свои данные»): исходные файлы и их разбор.
       - userdata:/app/data/userdata

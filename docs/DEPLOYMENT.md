@@ -197,6 +197,7 @@ cd /srv/regionlens && cp .env.example .env && chmod 600 .env
 | Переменная | Значение |
 |---|---|
 | `DJANGO_SETTINGS_MODULE` | `config.settings.production` |
+| `PRIVATE_SHOWCASE` | `True`, вход по выданным учётным записям. В настройках рабочего стенда действует по умолчанию |
 | `DJANGO_SECRET_KEY` | случайная строка не короче 50 знаков |
 | `DJANGO_DEBUG` | `False` |
 | `DJANGO_ALLOWED_HOSTS` | доменное имя стенда |
@@ -356,6 +357,35 @@ ssh ПОЛЬЗОВАТЕЛЬ@СЕРВЕР 'docker exec regionlens-web sh -c "for
 отвечают не всем зарубежным адресам — доступ к каждому проверяется с сервера до включения
 таймера.
 
+#### Наполнение из локального архива
+
+Если VDS не получает выпуски напрямую, скачивайте, разбирайте и проверяйте их на
+машине разработчика. В архив для переноса входят исходные выпуски и результаты
+их разбора. База учётных записей, обращения и пользовательские таблицы хранятся отдельно.
+
+```bash
+uv run python -X utf8 manage.py collect --all --no-build
+uv run python manage.py etl_build --full
+tar -czf regionlens-sources.tar.gz -C data archive sources
+sha256sum regionlens-sources.tar.gz > regionlens-sources.tar.gz.sha256
+scp regionlens-sources.tar.gz regionlens-sources.tar.gz.sha256 regionlens@HOST:/srv/regionlens/
+```
+
+На VDS проверьте контрольную сумму и соберите склад из переданных файлов.
+Команда локально пересчитает витрины и синхронизирует справочники PostgreSQL
+без скачивания выпусков. Действующий файл склада заменяется после успешной сборки.
+
+```bash
+cd /srv/regionlens
+sha256sum -c regionlens-sources.tar.gz.sha256
+./scripts/compose.sh exec -T web tar xzf - --no-same-owner -C /app/data < regionlens-sources.tar.gz
+./scripts/compose.sh exec -T web python manage.py collect --restore
+./scripts/compose.sh exec -T web python manage.py etl_build --full
+```
+
+На таком стенде оставьте `regionlens-collect.timer` выключенным. Таймеры
+резервного копирования, посещений и очистки данных работают отдельно.
+
 ### Таймеры
 
 Сбор источников (ежедневно, 07:00 по Москве), статистика посещений (ежечасно),
@@ -417,6 +447,13 @@ sudo systemctl enable --now regionlens-collect.timer regionlens-visits.timer reg
 ---
 
 ## 7. Проверка
+
+После входа под первой учётной записью включите второй фактор для панели управления.
+В разделе «Пользователи и роли»
+можно пригласить пользователя по почте. Получатель задаёт пароль по одноразовой ссылке.
+Роль администратора назначается отдельно в карточке пользователя. Проверьте доставку приглашения
+и ссылки «Забыли пароль?». Без входа карта, поиск, ссылки на исследования, API и выгрузки
+должны требовать сеанс. Политика, условия и согласие доступны до входа.
 
 ```bash
 ./scripts/compose.sh exec web curl -s http://127.0.0.1:8000/readyz

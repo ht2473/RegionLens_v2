@@ -4,7 +4,7 @@
 Новый разобранный выпуск пересобирает склад (кроме ``--no-build``). ``--file`` и ``--url``
 кладут в архив названный файл; ``--reparse`` разбирает архив заново после правки разбора;
 ``--restore`` заводит журнал по разобранным выпускам из репозитория на свежей установке.
-С ``--due`` и ``--all`` заодно проверяется, не вышла ли новая версия набора; новая
+При сетевом сборе с ``--due`` и ``--all`` проверяется, не вышла ли новая версия набора; новая
 скачивается и проверяется сборкой рядом с рабочим складом.
 """
 
@@ -72,7 +72,9 @@ class Command(BaseCommand):
         except collect.CollectBusyError as error:
             raise CommandError(str(error)) from error
 
-        if options["all"] or (options["due"] and dataset_watch.is_due()):
+        if not options["reparse"] and (
+            options["all"] or (options["due"] and dataset_watch.is_due())
+        ):
             self._check_dataset()
 
         if not outcomes:
