@@ -360,8 +360,7 @@ def build_observations(connection: duckdb.DuckDBPyConnection) -> int:
                 v.flags,
                 row_number() OVER (
                     PARTITION BY v.series_key, v.territory_code, v.year
-                    -- Приоритет: сначала непропущенные значения, затем более поздние выпуски.
-                    ORDER BY (v.value IS NULL) ASC, e.edition_rank DESC
+                    ORDER BY e.edition_rank DESC
                 ) AS priority,
                 -- Число различных значений среди версий: показывает факт пересмотра.
                 count(DISTINCT v.value) OVER (

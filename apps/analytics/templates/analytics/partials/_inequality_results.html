@@ -8,7 +8,11 @@
     <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-empty"></use></svg>
     <p class="empty-state__title">{% translate "Меры неравенства по этому ряду не рассчитаны" %}</p>
     <p class="empty-state__hint">
-      {% translate "Для расчёта нужны значения не менее чем по пяти субъектам за выбранный год." %}
+      {% if weighting == "population" %}
+        {% translate "За выбранный год нужны значение показателя и численность населения как минимум для пяти субъектов." %}
+      {% else %}
+        {% translate "Для расчёта нужны значения не менее чем по пяти субъектам за выбранный год." %}
+      {% endif %}
     </p>
   </div>
 {% else %}

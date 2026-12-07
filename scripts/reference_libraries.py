@@ -10,7 +10,7 @@
     refenv/Scripts/python.exe -X utf8 scripts/reference_libraries.py
 
 Проверка ``tests/unit/test_reference_libraries.py`` сверяет с этими ответами функции сайта.
-Пересобирать — только если сменились данные эталона.
+Пересобирать при изменении данных или правил отбора наблюдений.
 """
 
 from __future__ import annotations
@@ -40,7 +40,11 @@ def rounded(values: object) -> list[float]:
 def spatial_answers(codes: list[str], values: np.ndarray) -> dict[str, object]:
     """Индекс Морана и локальные индексы на тех же соседях со строчной нормировкой весов."""
     neighbours = {code: [n for n in DATA["neighbours"][code] if n in codes] for code in codes}
-    weights = libpysal.weights.W(neighbours, id_order=codes, silence_warnings=True)
+    islands = [code for code in codes if not neighbours[code]]
+    active = [bool(neighbours[code]) for code in codes]
+    values = values[active]
+    codes = [code for code in codes if neighbours[code]]
+    weights = libpysal.weights.W({code: neighbours[code] for code in codes}, id_order=codes)
     weights.transform = "R"
     np.random.seed(SEED)
     overall = esda.Moran(values, weights, permutations=PERMUTATIONS, two_tailed=True)
@@ -48,11 +52,15 @@ def spatial_answers(codes: list[str], values: np.ndarray) -> dict[str, object]:
         values, weights, permutations=PERMUTATIONS, keep_simulations=True, seed=SEED, n_jobs=1
     )
     extreme = np.sum(np.abs(local.sim) >= np.abs(local.Is), axis=0)
+    global_extreme = np.count_nonzero(
+        np.abs(overall.sim - overall.EI) >= abs(overall.I - overall.EI)
+    )
     return {
         "moran": float(overall.I),
         "expected": float(overall.EI),
-        "p_two_sided": float(overall.p_sim),
-        "islands": list(weights.islands),
+        "p_two_sided": float((global_extreme + 1) / (PERMUTATIONS + 1)),
+        "islands": islands,
+        "codes": codes,
         # esda делит на n − 1, Анселин (1995) и сайт — на n; здесь — как у esda.
         "local": rounded(local.Is),
         "quadrant": [int(value) for value in local.q],
@@ -135,4 +143,5 @@ def main() -> None:
     print("записано:", OUT)
 
 
-main()
+if __name__ == "__main__":
+    main()

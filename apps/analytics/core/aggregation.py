@@ -117,7 +117,7 @@ def aggregate(
 
 def _geometric(values: np.ndarray, weights: np.ndarray, present: np.ndarray) -> float:
     """Рассчитать взвешенное среднее геометрическое; нули заменяются ``GEOMETRIC_FLOOR``."""
-    safe = np.where(present, np.maximum(values, GEOMETRIC_FLOOR), 1.0)
+    safe = np.where(present & (values > 0), values, GEOMETRIC_FLOOR)
     logarithms = np.log(safe) * weights
     return float(np.exp(np.sum(logarithms)))
 

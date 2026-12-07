@@ -12,7 +12,7 @@
     </h1>
     <p class="page-head__meta">
       {% if subject.unit %}<span>{{ subject.unit }}</span>{% endif %}
-      {% if subject.item.is_money %}
+      {% if subject.item.is_money and not series.is_user %}
         <span title="{% translate 'Значения не пересчитаны на рост цен' %}">
           {% if panel.code == "compare" %}
             {% translate "в ценах каждого года" %}

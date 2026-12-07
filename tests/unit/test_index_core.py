@@ -66,8 +66,10 @@ class TestNormalization:
 
     def test_logarithmic_scale_requires_positive_values(self) -> None:
         """Логарифмическая шкала неприменима к неположительным значениям."""
-        result = normalization.normalize([0.0, 1.0, 2.0, 3.0], method="log")
+        result = normalization.normalize([0.0, 1.0, 1.0, 2.0, None], method="log")
         assert result.note
+        assert result.values == [None, 0.0, 0.0, 100.0, None]
+        assert result.covered == 3
 
     def test_missing_values_stay_missing(self) -> None:
         """Территория без значения остаётся без оценки."""
@@ -177,6 +179,11 @@ class TestAggregation:
         )
         assert additive[0].code == "R00"
         assert geometric[0].code == "R01"
+
+    def test_geometric_preserves_positive_scores_below_one(self) -> None:
+        matrix = np.array([[0.25, 4], [0, 4]])
+        scores = aggregation.aggregate(matrix, [0.5, 0.5], self.territories(2), method="geometric")
+        assert {score.code: score.value for score in scores} == pytest.approx({"R00": 1, "R01": 2})
 
     def test_topsis_returns_scale_bounded_values(self) -> None:
         """Оценки TOPSIS остаются в границах общей шкалы."""

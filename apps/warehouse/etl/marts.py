@@ -81,7 +81,9 @@ def build_coverage(connection: duckdb.DuckDBPyConnection) -> int:
             GROUP BY 1, 2
         ),
         year_peak AS (
-            SELECT series_key, max(filled) AS peak
+            SELECT series_key, max(filled) AS peak,
+                   count(*) FILTER (WHERE filled >=
+                       {total_regions} * {settings.SERIES_MIN_REGION_COVERAGE}) AS qualifying_years
             FROM year_coverage
             GROUP BY 1
         ),
@@ -126,9 +128,7 @@ def build_coverage(connection: duckdb.DuckDBPyConnection) -> int:
             END                                                          AS completeness,
             CAST(coalesce(l.longest_span, 0) AS SMALLINT)                AS longest_gap_free_span,
             (
-                b.region_count::DOUBLE / {total_regions} >= {settings.SERIES_MIN_REGION_COVERAGE}
-                -- Ряды источников начинаются с первого года источника: им хватает меньшего.
-                AND b.year_count >= coalesce(
+                yp.qualifying_years >= coalesce(
                     map_extract_value(map(?::VARCHAR[], ?::INTEGER[]), b.series_key),
                     CASE WHEN s.source_code IS NULL THEN {settings.SERIES_MIN_YEARS}
                          ELSE {settings.SERIES_MIN_YEARS_SOURCE} END
@@ -136,6 +136,7 @@ def build_coverage(connection: duckdb.DuckDBPyConnection) -> int:
             )                                                            AS is_analysis_ready
         FROM base    AS b
         JOIN dim_series AS s USING (series_key)
+        JOIN year_peak AS yp USING (series_key)
         LEFT JOIN longest AS l USING (series_key)
         -- Упорядочивание задаёт физическое размещение строк: DuckDB пишет группы строк
         -- в порядке вставки, и зонные карты групп начинают отсекать заведомо ненужные.

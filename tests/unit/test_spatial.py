@@ -158,6 +158,9 @@ class TestLocalMoran:
         values = np.arange(CHAIN_SIZE, dtype=float)
         entries = spatial.local_moran(values, matrix, codes, {})
         assert codes[0] not in {entry.code for entry in entries}
+        connected = matrix[1:, 1:]
+        assert entries == spatial.local_moran(values[1:], connected, codes[1:], {})
+        assert spatial.global_moran(values, matrix) == spatial.global_moran(values[1:], connected)
 
     def test_quadrant_matches_signs(self) -> None:
         """Тип окружения определяется знаками значения и среднего у соседей."""
@@ -240,3 +243,8 @@ class TestNearestNeighbours:
         coordinates = {"A": (55.0, 37.0), "B": (56.0, 37.0)}
         result = spatial.nearest_neighbours(["A", "B", "C"], coordinates, count=1)
         assert "C" not in result
+
+
+def test_no_neighbour_pairs_has_no_global_statistic() -> None:
+    values = np.arange(30, dtype=float)
+    assert spatial.global_moran(values, np.zeros((30, 30))) is None
