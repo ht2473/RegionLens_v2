@@ -107,7 +107,7 @@
           {% translate "Выйти" %}
         </button>
       </form>
-    {% else %}
+    {% elif not private_showcase %}
       <a class="mobile-nav__link" href="{% url 'accounts:register' %}">
         {% translate "Зарегистрироваться" %}
       </a>

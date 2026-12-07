@@ -8,23 +8,25 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.conf import settings
 from django.contrib import messages
 from django.db.models import QuerySet
 from django.forms import ModelForm
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, ListView, UpdateView, View
 
 from apps.accounts.constants import ASSIGNABLE_ROLES
+from apps.accounts.invitations import InvitationError, send_invitation
 from apps.accounts.models import User
 from apps.accounts.roles import LastAdministratorError, is_last_administrator, set_roles
 from apps.accounts.security import disable_two_factor
 from apps.core.navigation import Crumb
 
 from .. import selectors
-from ..forms import UserProfileForm, UserRolesForm
+from ..forms import UserInvitationForm, UserProfileForm, UserRolesForm
 from ..navigation import AdminViewMixin
 
 
@@ -53,6 +55,30 @@ class UserListView(AdminViewMixin, ListView):
         context["selected_role"] = self.request.GET.get("role", "")
         context["selected_state"] = self.request.GET.get("state", "")
         return context
+
+
+class UserInviteView(AdminViewMixin, View):
+    """Отправить приглашение из раздела «Пользователи и роли»."""
+
+    section_code = "users"
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        if not settings.PRIVATE_SHOWCASE:
+            raise Http404
+        form = UserInvitationForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, _("Укажите действительный адрес электронной почты."))
+        else:
+            try:
+                reason = send_invitation(request, form.cleaned_data["email"])
+            except InvitationError as error:
+                messages.error(request, str(error))
+            else:
+                if reason:
+                    messages.error(request, _("Письмо не отправлено. Проверьте почту и повторите."))
+                else:
+                    messages.success(request, _("Приглашение отправлено."))
+        return redirect("dashboard:user-list")
 
 
 class UserDetailView(AdminViewMixin, DetailView):

@@ -12,10 +12,14 @@
     <header class="page-head auth-layout__intro">
       <h1 class="page-head__title">{% translate "Вход" %}</h1>
       <p class="page-head__lead">
+        {% if private_showcase %}
+          {% translate "Войдите в учётную запись, чтобы открыть RegionLens." %}
+        {% else %}
         {% blocktranslate trimmed %}
           Каталог показателей, карта, рейтинги, анализ и выгрузка открыты без входа.
           Учётная запись нужна, чтобы сохранять.
         {% endblocktranslate %}
+        {% endif %}
       </p>
       <ul class="auth-benefits">
         <li>
@@ -63,7 +67,11 @@
 
       <div class="auth-card__links">
         <a href="{% url 'accounts:password-reset' %}">{% translate "Забыли пароль?" %}</a>
-        <a href="{% url 'accounts:register' %}">{% translate "Создать учётную запись" %}</a>
+        {% if private_showcase %}
+          <a href="{% url 'core:privacy' %}">{% translate "Политика обработки персональных данных" %}</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}">{% translate "Создать учётную запись" %}</a>
+        {% endif %}
       </div>
     </div>
   </div>

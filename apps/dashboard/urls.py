@@ -13,6 +13,7 @@ urlpatterns = [
     path("manage/", views.IndexView.as_view(), name="index"),
     # --- Пользователи и роли ------------------------------------------------------------
     path("manage/users/", views.UserListView.as_view(), name="user-list"),
+    path("manage/users/invite/", views.UserInviteView.as_view(), name="user-invite"),
     path(
         "manage/users/<uuid:public_id>/",
         views.UserDetailView.as_view(),

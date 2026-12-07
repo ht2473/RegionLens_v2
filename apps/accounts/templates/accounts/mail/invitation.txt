@@ -1,0 +1,5 @@
+{% load i18n %}{% blocktranslate trimmed with name=project_name %}Вам предоставили доступ к {{ name }}. Откройте ссылку, чтобы задать пароль:{% endblocktranslate %}
+
+{{ link }}
+
+{% translate "Если вы не ожидали приглашение, можете проигнорировать письмо." %}

@@ -62,7 +62,11 @@
 
       <div class="auth-card__links">
         <a href="{% url 'accounts:login' %}">{% translate "Войти заново" %}</a>
-        <a href="{% url 'feedback:create' %}?topic=access">{% translate "Нет телефона и резервных кодов" %}</a>
+        {% if private_showcase %}
+          <a href="mailto:{{ project.author_email }}">{% translate "Нет телефона и резервных кодов" %}</a>
+        {% else %}
+          <a href="{% url 'feedback:create' %}?topic=access">{% translate "Нет телефона и резервных кодов" %}</a>
+        {% endif %}
       </div>
     </div>
   </div>

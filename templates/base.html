@@ -97,10 +97,12 @@
       {% block content %}{% endblock %}
     </main>
 
-    {% include "partials/_footer.html" %}
+    {% if can_view_showcase %}
+      {% include "partials/_footer.html" %}
+    {% endif %}
   </div>
 
-  {% include "partials/_palette.html" %}
+  {% if can_view_showcase %}{% include "partials/_palette.html" %}{% endif %}
 
   {% if messages %}
     <div class="toast-region" role="status" aria-live="polite" data-close-label="{% translate 'Закрыть уведомление' %}">

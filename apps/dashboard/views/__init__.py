@@ -23,6 +23,7 @@ from .sources import CollectNowView, ReleaseDetailView, SourcesView
 from .tickets import TicketDetailView, TicketListView
 from .users import (
     UserDetailView,
+    UserInviteView,
     UserListView,
     UserProfileUpdateView,
     UserRoleUpdateView,
@@ -51,6 +52,7 @@ __all__ = [
     "TicketDetailView",
     "TicketListView",
     "UserDetailView",
+    "UserInviteView",
     "UserListView",
     "UserProfileUpdateView",
     "UserRoleUpdateView",

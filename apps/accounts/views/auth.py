@@ -10,12 +10,15 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.signals import user_login_failed
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.http.response import HttpResponseBase
 from django.shortcuts import redirect, resolve_url
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.decorators import method_decorator
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import FormView, TemplateView
 
 from apps.core.mail import public_mail_allowed
@@ -44,6 +47,7 @@ from ..forms import (
     StyledPasswordResetForm,
     StyledSetPasswordForm,
 )
+from ..invitations import InvitationError, accept_invitation, invited_user
 from ..models import User
 from ..security import mark_second_factor, passed_second_factor, verify_code
 from ..services import RegistrationError, confirm_registration, request_registration
@@ -229,6 +233,51 @@ class LoginCodeView(BreadcrumbMixin, FormView):
 
 class LogoutView(auth_views.LogoutView):
     """Выход из системы."""
+
+
+@method_decorator(sensitive_post_parameters("password1", "password2"), name="dispatch")
+class AcceptInvitationView(BreadcrumbMixin, FormView):
+    """Задать пароль для учётной записи, выданной администратором."""
+
+    template_name = "accounts/register.html"
+    form_class = RegistrationForm
+    success_url = reverse_lazy("accounts:login")
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+        if not settings.PRIVATE_SHOWCASE:
+            raise Http404
+        token = kwargs["token"]
+        try:
+            self.invited_account = invited_user(token)
+        except InvitationError as error:
+            return self.render_to_response({"invitation_error": str(error)}, status=400)
+        response = super().dispatch(request, *args, **kwargs)
+        response["Referrer-Policy"] = "no-referrer"
+        return response
+
+    def get_form(self, form_class: Any = None) -> RegistrationForm:
+        form: RegistrationForm = super().get_form(form_class)
+        form.fields["email"].disabled = True
+        form.initial["email"] = self.invited_account.email
+        return form
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        return super().get_context_data(
+            invitation=True, page_title=_("Принять приглашение"), **kwargs
+        )
+
+    def form_valid(self, form: RegistrationForm) -> HttpResponse:
+        try:
+            accept_invitation(
+                self.kwargs["token"],
+                password=form.cleaned_data["password1"],
+                full_name=form.cleaned_data["full_name"],
+            )
+        except InvitationError as error:
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        messages.success(self.request, gettext("Учётная запись готова. Войдите со своим паролем."))
+        return super().form_valid(form)
 
 
 class RegisterView(BreadcrumbMixin, FormView):

@@ -63,11 +63,19 @@
             {% endblocktranslate %}
           </li>
           <li>
+            {% if private_showcase %}
+              {% blocktranslate trimmed %}
+                Для просмотра, расчётов и выгрузок нужна учётная запись. Администратор выдаёт доступ
+                по приглашению. При принятии приглашения пользователь отдельно принимает условия
+                и даёт согласие на обработку персональных данных.
+              {% endblocktranslate %}
+            {% else %}
             {% blocktranslate trimmed %}
               Смотреть, считать и выгружать данные можно без регистрации; пользуясь сайтом,
               вы принимаете эти условия. Учётная запись создаётся после отдельного согласия
               с условиями и отдельного согласия на обработку персональных данных.
             {% endblocktranslate %}
+            {% endif %}
           </li>
           <li>
             {% url 'core:privacy' as privacy_url %}
@@ -163,7 +171,13 @@
       <section class="about__section toc-target" id="api" aria-labelledby="terms-api">
         <h2 class="about__title" id="terms-api"><span class="terms__number">4.</span> {% translate "Программный интерфейс" %}</h2>
         <ul class="terms-list">
-          <li>{% translate "Интерфейс открыт без ключа и без входа и работает только на чтение." %}</li>
+          <li>
+            {% if private_showcase %}
+              {% translate "Интерфейс работает только на чтение и доступен после входа в RegionLens." %}
+            {% else %}
+              {% translate "Интерфейс открыт без ключа и без входа и работает только на чтение." %}
+            {% endif %}
+          </li>
           <li>
             {% blocktranslate trimmed with rate=api_rate %}
               Предел — {{ rate }} с одного адреса. При превышении возвращается ответ 429
@@ -232,11 +246,18 @@
             {% endblocktranslate %}
           </li>
           <li>
+            {% if private_showcase %}
+              {% blocktranslate trimmed %}
+                Вошедшему пользователю можно показать таблицу или исследование по закрытой ссылке.
+                Ссылку создаёт и отзывает владелец, у неё есть срок действия.
+              {% endblocktranslate %}
+            {% else %}
             {% blocktranslate trimmed %}
               Таблицу или исследование можно показать другому человеку закрытой ссылкой: по ней смотрят
               без входа и ничего не меняют. Ссылку создаёт и отзывает владелец, у неё есть срок;
               владелец сам решает, кому её передать, и отвечает за это.
             {% endblocktranslate %}
+            {% endif %}
           </li>
           <li>
             {% blocktranslate trimmed %}

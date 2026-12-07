@@ -16927,3 +16927,78 @@ msgstr "Eligible for analysis. At least ten years each cover 80 % or more of the
 
 msgid "недостаточно лет, в каждом из которых есть значения не менее чем по 80 % субъектов."
 msgstr "Too few years have observations for at least 80 % of the regions."
+
+msgid "Приглашение недействительно или истекло."
+msgstr "This invitation is invalid or has expired."
+
+msgid "Доступ к RegionLens"
+msgstr "Access to RegionLens"
+
+msgid "Для этого адреса уже создаётся учётная запись."
+msgstr "An account is already being created for this email address."
+
+msgid "Этот адрес уже связан с учётной записью."
+msgstr "This email address is already associated with an account."
+
+msgid "Войдите в учётную запись, чтобы открыть RegionLens."
+msgstr "Sign in to access RegionLens."
+
+msgid "Если вы не ожидали приглашение, можете проигнорировать письмо."
+msgstr "If you were not expecting this invitation, you can ignore this email."
+
+msgid "Вам предоставили доступ к %(name)s. Откройте ссылку, чтобы задать пароль:"
+msgstr "You have been invited to %(name)s. Follow the link to set your password:"
+
+msgid "Приглашение"
+msgstr "Invitation"
+
+msgid "Принять приглашение"
+msgstr "Accept invitation"
+
+msgid "Укажите имя и задайте пароль для входа в RegionLens."
+msgstr "Enter your name and set a password for RegionLens."
+
+msgid "Учётная запись готова. Войдите со своим паролем."
+msgstr "Your account is ready. Sign in with your password."
+
+msgid "Откройте интерфейс в браузере после входа в RegionLens."
+msgstr "Sign in to RegionLens, then open the API in your browser."
+
+msgid "Получатели приглашений и пользователи, отправившие обращение через форму сайта."
+msgstr "Invitation recipients and users who have submitted a support request on the site."
+
+msgid "Просмотр статистики, выгрузки и форма обратной связи доступны после входа."
+msgstr "Sign in to view statistics, download data, or use the support form."
+
+msgid "Веб-сервер может записывать IP-адрес, страницу и технические сведения о запросах, в том числе до входа."
+msgstr "The web server may log IP addresses, requested pages, and technical details of requests, including before sign-in."
+
+msgid "Сохранённые материалы доступны владельцу. Таблицу или исследование по действующей закрытой ссылке может открыть вошедший пользователь. Скачивание зависит от разрешения владельца. Ссылку можно отозвать. В панели управления администратор видит реквизиты учётной записи и число материалов. Обращения доступны сотрудникам с правом ответа."
+msgstr "Saved materials are available to their owner. Signed-in users can open a table or study using a valid private link. Downloads depend on the owner's settings. Links can be revoked. Administrators can see account details and counts of saved materials in the control panel. Support requests are available to staff authorized to respond."
+
+msgid "Интерфейс работает только на чтение и доступен после входа в RegionLens."
+msgstr "The API is read-only and requires a RegionLens session."
+
+msgid "Для просмотра, расчётов и выгрузок нужна учётная запись. Администратор выдаёт доступ по приглашению. При принятии приглашения пользователь отдельно принимает условия и даёт согласие на обработку персональных данных."
+msgstr "An account is required to browse, calculate, and download data. An administrator grants access by invitation. When accepting an invitation, users separately accept the terms and consent to the processing of their personal data."
+
+msgid "Вошедшему пользователю можно показать таблицу или исследование по закрытой ссылке. Ссылку создаёт и отзывает владелец, у неё есть срок действия."
+msgstr "A table or study can be shared with a signed-in user through a private link. The owner creates and revokes the link, which expires after a set period."
+
+msgid "Почта для приглашения"
+msgstr "Email address for invitation"
+
+msgid "Пригласить пользователя"
+msgstr "Invite user"
+
+msgid "ожидает подтверждения"
+msgstr "awaiting confirmation"
+
+msgid "Укажите действительный адрес электронной почты."
+msgstr "Enter a valid email address."
+
+msgid "Письмо не отправлено. Проверьте почту и повторите."
+msgstr "The email could not be sent. Check the mail settings and try again."
+
+msgid "Приглашение отправлено."
+msgstr "Invitation sent."

@@ -8,8 +8,17 @@
 {% block content %}
 <div class="container page">
 
+  {% if invitation_error %}
+    <h1 class="page-head__title">{% translate "Приглашение" %}</h1>
+    <p>{{ invitation_error }}</p>
+    <a href="{% url 'accounts:login' %}">{% translate "Войти" %}</a>
+  {% else %}
   <div class="auth-layout">
     <header class="page-head auth-layout__intro">
+      {% if invitation %}
+      <h1 class="page-head__title">{% translate "Принять приглашение" %}</h1>
+      <p class="page-head__lead">{% translate "Укажите имя и задайте пароль для входа в RegionLens." %}</p>
+      {% else %}
       <h1 class="page-head__title">{% translate "Регистрация" %}</h1>
       <p class="page-head__lead">
         {% blocktranslate trimmed %}
@@ -35,6 +44,7 @@
           {% translate "— ваши вопросы и ответы на них в одном месте." %}
         </li>
       </ul>
+      {% endif %}
     </header>
 
     <div class="auth-card">
@@ -58,7 +68,7 @@
         </div>
 
         <button type="submit" class="button button--primary button--block">
-          {% translate "Зарегистрироваться" %}
+          {% if invitation %}{% translate "Принять приглашение" %}{% else %}{% translate "Зарегистрироваться" %}{% endif %}
         </button>
       </form>
 
@@ -69,6 +79,7 @@
       </div>
     </div>
   </div>
+  {% endif %}
 
 </div>
 {% endblock %}

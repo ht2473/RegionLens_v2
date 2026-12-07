@@ -37,6 +37,7 @@ if _env_file.exists():
 # ---------------------------------------------------------------------------------------
 
 PROJECT_NAME = "RegionLens"
+PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=False)
 PROJECT_TAGLINE = "Анализ и визуализация социально-экономических показателей регионов России"
 PROJECT_VERSION = "0.9.7"
 PROJECT_AUTHOR = "Кузьмин Евгений Олегович"
@@ -154,6 +155,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.ShowcaseAccessMiddleware",
     # После удачного входа браузер получает отметку «знакомого» (защита от блокировки
     # чужой записи неверными паролями).
     "apps.accounts.middleware.DeviceCookieMiddleware",
@@ -551,8 +553,8 @@ SPECTACULAR_SETTINGS = {
     "TITLE": f"{PROJECT_NAME} API",
     "DESCRIPTION": (
         "Программный доступ к социально-экономическим показателям регионов России. "
-        "Интерфейс открыт и работает только на чтение; ключей доступа нет, предел числа "
-        "обращений один для всех и считается по адресу клиента. Значения используются "
+        "Интерфейс работает только на чтение. Число обращений ограничено по адресу клиента. "
+        "Значения используются "
         "на условиях их источников: источник наблюдения — в поле source, условия "
         "источников — в /api/v1/sources/."
     ),

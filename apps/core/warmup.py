@@ -21,6 +21,8 @@ def warm_cache() -> int:
 
     Ключи кэша несут отпечаток склада и после его подмены не находятся.
     """
+    if settings.PRIVATE_SHOWCASE:
+        return 0
     client = Client(HTTP_HOST="127.0.0.1")
     warmed = 0
     for language, _title in settings.LANGUAGES:

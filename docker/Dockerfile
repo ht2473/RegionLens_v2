@@ -106,4 +106,5 @@ CMD ["gunicorn", "config.wsgi:application", \
      "--max-requests", "2000", \
      "--max-requests-jitter", "200", \
      "--access-logfile", "-", \
+     "--access-logformat", "%(m)s %(s)s %(L)s", \
      "--error-logfile", "-"]

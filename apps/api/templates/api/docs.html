@@ -30,14 +30,20 @@
       <h2 class="page-section__title" id="api-start">{% translate "Начало работы" %}</h2>
     </div>
     <p class="api-text">
+      {% if private_showcase %}
+        {% translate "Откройте интерфейс в браузере после входа в RegionLens." %}
+      {% else %}
       {% blocktranslate trimmed with rate=anonymous_rate %}
         Данные открыты: ключ и вход не нужны.
         Предел — {{ rate }} с одного адреса.
       {% endblocktranslate %}
+      {% endif %}
     </p>
+    {% if not private_showcase %}
     <pre class="code-block"><code>curl "{{ base_url }}territories/?level=region"
 
 curl "{{ base_url }}observations/?series=Y477110378:00&amp;year_from=2015"</code></pre>
+    {% endif %}
   </section>
 
   <section class="page-section" aria-labelledby="api-endpoints">
@@ -78,10 +84,14 @@ curl "{{ base_url }}observations/?series=Y477110378:00&amp;year_from=2015"</code
     <section aria-labelledby="api-limit">
       <h2 class="api-rules__title" id="api-limit">{% translate "Предел числа обращений" %}</h2>
       <p class="api-text">
+        {% if private_showcase %}
+          {% blocktranslate trimmed with rate=anonymous_rate %}Предел — {{ rate }} с одного адреса.{% endblocktranslate %}
+        {% else %}
         {% blocktranslate trimmed with rate=anonymous_rate %}
           Интерфейс открыт, ключ не нужен. Предел — {{ rate }} с одного адреса:
           этого хватает, чтобы выгрузить несколько рядов целиком.
         {% endblocktranslate %}
+        {% endif %}
       </p>
       <p class="api-text api-text--quiet">
         {% blocktranslate trimmed %}
