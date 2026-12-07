@@ -8,6 +8,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from openpyxl import Workbook
 
 from apps.userdata import html_tables, ingest, paste
 from apps.userdata.ingest import IngestError
@@ -23,6 +24,30 @@ def _zip(path: Path, members: dict[str, bytes], *, compression: int = zipfile.ZI
         for name, data in members.items():
             bundle.writestr(name, data)
     return path
+
+
+def test_xlsx_percent_sample_and_cells(tmp_path: Path) -> None:
+    book = Workbook()
+    sheet = book.active
+    examples = [
+        (0.25, "0.0%", 25),
+        (0.25, "General", 0.25),
+        (25, r"0\%", 25),
+        (25, '0"%"', 25),
+        (-0.25, "0;[Red]0%;0", -25),
+        (0.25, "0;[Red]0%;0", 0.25),
+        (0.25, "[<1]0%;0", 25),
+        (25, "[<1]0%;0", 25),
+        ("25 %", "0%", "25 %"),
+    ]
+    for column, (value, fmt, _) in enumerate(examples, 2):
+        sheet.cell(3, column, value).number_format = fmt
+    path = tmp_path / "percent.xlsx"
+    book.save(path)
+    (table,) = ingest.inspect(path).tables
+    expected = [item[2] for item in examples]
+    assert table.sample[0] == [ingest.cell_text(value) for value in expected]
+    assert list(ingest.iter_rows(path, table))[2][1:] == expected
 
 
 class TestKinds:

@@ -54,10 +54,16 @@ def upload(client: Client, name: str, content: bytes | None = None) -> Dataset:
 
 
 def describe(client: Client, dataset: Dataset, answers: dict[str, Any] | None = None) -> None:
-    """Шаг «Что в таблице» с ответами по умолчанию (или заданными)."""
-    response = client.post(
-        reverse("userdata:table", args=[dataset.public_id]), {"action": "next", **(answers or {})}
-    )
+    """Пройти описание: в сценариях сборки явно выбрать итог с округами, если он запрошен."""
+    url = reverse("userdata:table", args=[dataset.public_id])
+    form = {"action": "next", **(answers or {})}
+    response = client.post(url, form)
+    if response.status_code == 302 and response["Location"] == url:
+        page = client.get(url)
+        for index, question in enumerate(page.context["nested"], start=1):
+            form[f"nested-label-{index}"] = question.label
+            form[f"nested-{index}"] = question.total_code
+        response = client.post(url, form)
     assert response.status_code == 302
 
 

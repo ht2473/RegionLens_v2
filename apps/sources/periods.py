@@ -19,6 +19,8 @@ QUARTER = "quarter"
 HALF = "half"
 YTD = "ytd"  # с начала года по месяц включительно
 WINDOW = "window"  # скользящие месяцы, оканчивающиеся месяцем
+SCHOOL = "school"  # Для явно подписанного учебного года в пользовательской таблице.
+MONTH_END = "month_end"
 POINT = "point"  # на начало месяца: «на 1 января»
 
 MONTH_STEMS = (

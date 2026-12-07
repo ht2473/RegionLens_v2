@@ -308,6 +308,36 @@ def test_study_save_phone(
     expect(title).to_have_text("Правка с переадресацией")
 
 
+@pytest.mark.parametrize("language", ["ru", "en"])
+def test_phone_recovers_from_text_classes(
+    phone_context: BrowserContext, own_data: Any, registered_user: Any, language: str
+) -> None:
+    open_session(phone_context, own_data, registered_user)
+    page = phone_context.new_page()
+    page.goto(f"{own_data.url}/{language}/own-data/new/")
+    page.locator('[data-drop-ready="true"] input[type=file]').set_input_files(
+        {
+            "name": "classes.csv",
+            "mimeType": "text/csv",
+            "buffer": (
+                "Регион;Класс\nМосква;А\nАмурская область;Б\n"
+                "Самарская область;В\nМурманская область;Б\n"
+            ).encode(),
+        }
+    )
+    warning = "Регионы найдены" if language == "ru" else "Regions were found"
+    expect(page.get_by_role("alert").filter(has_text=warning)).to_be_visible()
+    page.locator('button[value="next"]').tap()
+    expect(page.get_by_role("status").filter(has_text=warning)).to_be_visible()
+    assert page.evaluate(OVERFLOW_SCRIPT)["overflow"] == 0
+    page.locator('a.button[href$="/table/"]').tap()
+    expect(page.get_by_role("alert").filter(has_text=warning)).to_be_visible()
+    page.locator('a.button[href$="/file/"]').tap()
+    page.locator('a.button[href$="/new/"]').tap()
+    page.locator('[data-drop-ready="true"] input[type=file]').set_input_files(str(FIXTURE))
+    expect(page.locator(".series-form")).to_be_visible()
+
+
 def test_journey_english(page: Page, own_data: Any, registered_user: Any) -> None:
     open_session(page.context, own_data, registered_user)
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -410,3 +440,86 @@ def test_analysis_phone(phone_context: BrowserContext, own_data: Any, registered
     problems = _walk(page, own_data.url)
     problems += _analysis(page, own_data.url)
     assert not problems, "\n".join(problems)
+
+
+def test_nested_choice_before_continuing(page: Page, own_data: Any, registered_user: Any) -> None:
+    open_session(page.context, own_data, registered_user)
+    page.goto(f"{own_data.url}/ru/own-data/new/")
+    page.locator('[data-file-drop][data-drop-ready="true"] input[type=file]').set_input_files(
+        str(FIXTURE.with_name("crime_wide.csv"))
+    )
+    page.wait_for_url("**/table/")
+    groups = page.locator("fieldset:has(input[name^=nested-])")
+    expect(groups).to_have_count(2)
+    expect(groups.locator("input:checked")).to_have_count(0)
+    submit = page.locator("button[name=action][value=next]")
+    submit.click()
+    expect(groups.first.locator("input:invalid").first).to_be_visible()
+    groups.first.locator('input[value="none"]').check()
+    groups.last.locator("input[type=radio]").nth(1).check()
+    submit.click()
+    page.wait_for_url("**/series/")
+    expect(page.locator(".series-form")).to_be_visible()
+
+
+def test_population_example(page: Page, own_data: Any, registered_user: Any) -> None:
+    from django.test import Client
+
+    from tests.support.userdata import built, version_of
+
+    client = Client()
+    client.force_login(registered_user)
+    ds = built(client, kind="flow", per=("per100000",))
+    record = version_of(ds).series.get(derived="per100000")
+    open_session(page.context, own_data, registered_user)
+    for lang, width, title in (
+        ("ru", 1440, "Как получено значение на 100 000 жителей"),
+        ("en", 390, "How the rate per 100,000 residents was calculated"),
+    ):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.goto(f"{own_data.url}/{lang}/own-data/{ds.public_id}/?show={record.code}")
+        detail = page.locator("details").filter(has=page.get_by_text(title, exact=True))
+        detail.locator("summary").click()
+        expect(detail).to_contain_text("100 000 ≈")
+        assert page.evaluate(OVERFLOW_SCRIPT)["overflow"] <= 0
+
+
+def test_save_years_while_preview_is_pending(
+    page: Page, own_data: Any, registered_user: Any
+) -> None:
+    """Запоздалый предпросмотр не должен отменять сохранение выбранных лет."""
+    from django.test import Client
+
+    from tests.support.userdata import built
+
+    client = Client()
+    client.force_login(registered_user)
+    dataset = built(client)
+    open_session(page.context, own_data, registered_user)
+    url = reverse("userdata:dataset-calc", args=[dataset.public_id])
+    page.goto(own_data.url + url)
+    operation = page.locator("label:has(#calc-op-between)")
+    if not operation.is_visible():
+        page.locator("#calc-all summary").click()
+    operation.click()
+    last = page.locator("select[name=last]")
+    expect(last).to_be_visible()
+    years = sorted(last.locator("option").evaluate_all("xs => xs.map(x => x.value)"))
+    assert len(years) > 2
+    pending: list[Route] = []
+
+    def hold_preview(route: Route) -> None:
+        if "action=save" in (route.request.post_data or ""):
+            route.continue_()
+        else:
+            pending.append(route)
+
+    page.route("**" + url, hold_preview)
+    with page.expect_request(
+        lambda request: request.method == "POST" and request.url.endswith(url)
+    ):
+        last.select_option(years[-2])
+    page.locator("button[value=save]").click()
+    page.wait_for_url(re.compile(r"/own-data/[^/]+/\?show="))
+    expect(page.locator("#dataset-detail")).to_contain_text(years[-2])
+    assert pending

@@ -22,7 +22,7 @@ from django.http import HttpRequest
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from . import describe, extract, ingest, jobs, recognize, services
+from . import describe, extract, ingest, jobs, matching, recognize, services
 from .models import Dataset, DatasetVersion
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ ASKED = "asked"
 # Части рецепта, которые новая версия получает как есть.
 CARRIED = (
     "territories",
-    "nested",
+    "nested_confirmed",
     "repeats",
     "indicators",
     "formulas",
@@ -87,7 +87,22 @@ def choose_table(version: DatasetVersion) -> bool:
     if not inspection.tables:
         return False
     old = (previous.recipe.get("table") or {}) if previous else {}
-    key = _same_table(old.get("key", ""), [table.key for table in inspection.tables])
+    if previous and inspection.kind == ingest.PDF and len(inspection.tables) > 1:
+        # Номер извлечённой таблицы меняется при объединении страниц PDF.
+        original = next(
+            (t for t in services.inspection_of(previous).tables if t.key == old.get("key")), None
+        )
+        matches = [
+            t.key
+            for t in inspection.tables
+            if original
+            and original.sample
+            and t.name == original.name
+            and t.sample[:1] == original.sample[:1]
+        ]
+        key = matches[0] if len(matches) == 1 else None
+    else:
+        key = _same_table(old.get("key", ""), [table.key for table in inspection.tables])
     if key is None:
         return False
     services.choose_table(version, key)
@@ -114,6 +129,12 @@ def transfer(version: DatasetVersion) -> None:
         "table": version.recipe["table"],
         "file": version.recipe["file"],
         **{name: old[name] for name in CARRIED if name in old},
+    }
+    # В прежних формах итог с округами мог сохраниться предвыбранным.
+    recipe["nested"] = {
+        label: code
+        for label, code in (old.get("nested") or {}).items()
+        if label in (old.get("nested_confirmed") or []) or code in matching.NESTED_PARENTS.values()
     }
     if old.get("form") in {recognize.LONG, recognize.WIDE}:
         recipe["form"] = old["form"]
@@ -198,11 +219,8 @@ def questions(version: DatasetVersion, result: recognize.Recognition) -> list[st
         found.append(
             _("новые подписи территорий без сопоставления: %(count)s") % {"count": len(fresh)}
         )
-    nested = set(seen.get("nested") or [])
-    if result.territories and any(
-        question.label not in nested for question in result.territories.nested
-    ):
-        found.append(_("область с автономными округами, о которой ещё не спрашивали"))
+    if result.territories and result.territories.nested:
+        found.append(_("состав области с автономными округами"))
     if result.needs_year:
         found.append(_("год значений"))
     if result.needs_repeats:

@@ -250,3 +250,11 @@ class TestScatterPoints:
         """Код территории сохраняется для перехода к её паспорту."""
         points = correlation.scatter_points([1.0], [2.0], ["A"], ["RU-A"])
         assert points[0]["code"] == "RU-A"
+
+
+def test_adjustment_distinguishes_zero_from_missing() -> None:
+    from apps.analytics.core.correlation import Correlation, adjusted_results
+
+    results = [Correlation(1.0, p, 30, "spearman") for p in (0.0, None, 0.02, 0.3)]
+    adjusted = adjusted_results(results)
+    assert [r.p_adjusted for r in adjusted] == [0.0, None, 0.03, 0.3]

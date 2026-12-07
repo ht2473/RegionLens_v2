@@ -76,6 +76,33 @@ def _regions() -> list[Territory]:
     return list(Territory.objects.comparable().order_by("code"))
 
 
+def test_price_chain_requires_only_indices_after_observation() -> None:
+    with duckdb.connect() as connection:
+        connection.execute(
+            "CREATE TABLE facts(series_key VARCHAR, territory_code VARCHAR, year INTEGER, "
+            "value DOUBLE, quality INTEGER, flags INTEGER)"
+        )
+        connection.execute(
+            "INSERT INTO facts VALUES ('x','A',2020,100,0,0), ('x','B',2020,80,0,0), "
+            "('x','B',2022,72,0,0), ('x','C',2022,64,0,0)"
+        )
+        connection.execute(
+            "CREATE TABLE plan AS SELECT 'r' series_key, 'x' base_key, 'real' derived"
+        )
+        connection.execute(
+            "CREATE TABLE cpi AS SELECT * FROM (VALUES "
+            "('A',2021,110.), ('A',2022,105.), ('B',2022,102.)) t(territory_code,year,cpi)"
+        )
+        connection.execute(building.REAL_TARGET_SQL)
+        connection.execute(building.REAL_SQL)
+        result = connection.execute(
+            "SELECT territory_code,year,value FROM facts WHERE series_key='r'"
+        ).fetchall()
+    assert {(region, year): value for region, year, value in result} == pytest.approx(
+        {("A", 2020): 115.5, ("B", 2022): 72, ("C", 2022): 64}
+    )
+
+
 @pytest.mark.django_db
 class TestRecalculations:
     """Пересчёты — отдельные ряды рядом с исходным, с пометкой «рассчитано»."""
@@ -163,6 +190,11 @@ class TestRecalculations:
             if year == 2020 and code in regions
         )
         assert russia[("RU-TA", 2020)][0] == pytest.approx(values[("RU-TA", 2020)][0] / total * 100)
+        chosen = records[(base.code, "russia")]
+        detail = client.get(
+            reverse("userdata:dataset", args=[dataset.public_id]), {"show": chosen.code}
+        )
+        assert "2020 — сумма по регионам (" in detail.text
         # У относительной величины без строки России считать не от чего.
         build(client, dataset, kind=indicators.RELATIVE, extra={"recalc-1": ["russia"]})
         records = _records(dataset)
@@ -195,6 +227,20 @@ class TestRecalculations:
         assert rows[("RU-TA", 2020)][0] == pytest.approx(expected)
         assert rows[("RU-TA", 2022)][0] == pytest.approx(values[("RU-TA", 2022)][0])
         assert math.isclose(len(rows) / len(values), 1, rel_tol=0.1)
+
+    def test_constant_price_series_keeps_original_values(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        rows = ["region;indicator;unit;year;value"]
+        for region in ("Москва", "Амурская область", "Самарская область"):
+            for year, value in ((2023, 10), (2024, 12)):
+                rows.append(f"{region};Выпуск в ценах 2015 года;млн рублей;{year};{value}")
+        ds = _upload_text(client, "выпуск.csv", rows)
+        describe(client, ds)
+        build(client, ds, per=(), extra={"recalc-1": ["real"], "title-1": "Выпуск"})
+        (raw,) = version_of(ds).series.all()
+        assert raw.derived == ""
+        assert _rows(ds, key_of(ds, raw))["RU-AMU", 2024][0] == 12
 
     def test_real_terms_only_for_money(self, client: Client, warehouse: Any) -> None:
         dataset = upload(client, "environment.csv")
@@ -469,3 +515,42 @@ def test_slices_reselected_after_build(client: Client, warehouse: Any) -> None:
     assert after.state == "built"
     assert after.series_count < before
     assert all(dict(record.slices).get("gender") == "M" for record in after.series.all())
+
+
+def test_legacy_reference_requires_same_subjects() -> None:
+    with duckdb.connect() as connection:
+        connection.execute(
+            "CREATE TABLE facts(series_key VARCHAR, territory_code VARCHAR, year INTEGER, "
+            "value DOUBLE, quality INTEGER, flags INTEGER)"
+        )
+        connection.execute(
+            "CREATE TABLE dim_territory(territory_code VARCHAR, level VARCHAR, "
+            "is_aggregate BOOLEAN)"
+        )
+        connection.execute(
+            "INSERT INTO dim_territory VALUES ('A','region',false),('B','region',false),"
+            "('C','region',false),('RU','country',false)"
+        )
+        connection.execute(
+            "CREATE TABLE plan AS SELECT 'base' AS base_key, 'index' AS series_key, "
+            "'sum' AS base_kind, 'russia' AS derived"
+        )
+        connection.executemany(
+            "INSERT INTO facts VALUES ('base',?,?,?,0,0)",
+            [
+                ("A", 2020, 10),
+                ("B", 2020, 30),
+                ("A", 2021, 10),
+                ("C", 2021, 30),
+                ("A", 2022, 10),
+                ("B", 2022, 20),
+                ("C", 2022, 20),
+                ("RU", 2023, 70),
+            ],
+        )
+        connection.execute(building.SUBJECTS_SQL)
+        connection.execute(building.RUSSIA_SQL, {"country": "RU"})
+        assert connection.execute(
+            "SELECT year,value FROM facts WHERE series_key='index' "
+            "AND territory_code IN ('A','RU') ORDER BY year"
+        ).fetchall() == [(2022, 20), (2023, 100)]

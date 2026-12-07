@@ -88,6 +88,18 @@ def test_every_formula_operation_evaluates(operation: operations.Operation) -> N
         assert _run(output.expression), output.expression
 
 
+@pytest.mark.parametrize(("scale", "expected"), [("1000", 0.3), ("100000", 30.0)])
+def test_group_rate_uses_population_in_thousands(scale: str, expected: float) -> None:
+    operation = operations.BY_CODE["pergroup"]
+    values = _values(operation)
+    values.choices["group_scale"] = scale
+    assert operation.outputs is not None
+    output = operation.outputs(values)[0]
+    assert _run(output.expression)["RU-A", 2021] == pytest.approx(expected)
+    assert "детей до 15 лет" in output.unit
+    assert ("RU-A", 2019) not in _run(output.expression)
+
+
 def test_recount_operations_name_existing_recounts() -> None:
     """Пересчёты каталога — те, что умеет сборка."""
     from apps.userdata import build
@@ -218,3 +230,88 @@ def test_warning_about_years() -> None:
     assert any("2023–2023" in item for item in found)
     # Сдвиг по годам — деление намеренное.
     assert _warn("{u:t:c} / ВГОДУ({u:t:c}; 2015)", c=crimes) == []
+
+
+@pytest.mark.parametrize(("start", "end"), [(-100, -121), (0, 121), (100, 0), (100, -121)])
+def test_annual_rate_requires_positive_endpoints(start: float, end: float) -> None:
+    operation = operations.BY_CODE["annualrate"]
+    assert operation.outputs is not None
+    formula = operation.outputs(_values(operation))[0].expression
+    rows = {"u:t:x": [("RU-A", 2019, start), ("RU-A", 2021, end)]}
+    assert not formulas.evaluate(formulas.parse(formula), rows, TERRITORIES, DISTRICTS).rows
+
+
+@pytest.mark.parametrize(
+    ("country_part", "country_total", "expected"),
+    [(None, 900, 4 / 3), (10, None, 4 / 3), (0, 400, None), (100, 0, None), (100, 400, 0.8)],
+)
+def test_lq_uses_one_reference(
+    country_part: float | None, country_total: float | None, expected: float | None
+) -> None:
+    operation = operations.BY_CODE["lq"]
+    assert operation.outputs is not None
+    formula = operation.outputs(_values(operation))[0].expression
+    rows = {
+        "u:t:x": [("RU", 2020, country_part), ("RU-A", 2020, 20.0), ("RU-B", 2020, 10.0)],
+        "u:t:t": [("RU", 2020, country_total), ("RU-A", 2020, 100.0), ("RU-B", 2020, 100.0)],
+    }
+    result = formulas.evaluate(formulas.parse(formula), rows, TERRITORIES, DISTRICTS)
+    by_code = {c: v for c, y, v in result.rows if y == 2020}
+    if expected is None:
+        assert not by_code
+    else:
+        assert by_code["RU-A"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("national", [True, False])
+def test_shift_share_complete_reference_and_zero_entry(national: bool) -> None:
+    parts = [f"u:abcdefgh:long_sector_code_{i}" for i in range(6)]
+    values = Values(lists={"parts": parts}, numbers={"first": 2020, "last": 2021})
+    source = {}
+    for i, key in enumerate(parts):
+        rows = [
+            ("RU-A", 2020, 0 if i == 0 else 10),
+            ("RU-A", 2021, 5 if i == 0 else 10),
+            ("RU-B", 2020, 100),
+            ("RU-B", 2021, 115 if i == 0 else 100),
+        ]
+        if national or i:
+            rows += [("RU", 2020, 100), ("RU", 2021, 120 if i == 0 else 100)]
+        source[key] = rows
+    operation = operations.BY_CODE["shiftshare"]
+    assert operation.outputs
+    results = []
+    for out in operation.outputs(values):
+        assert len(out.expression) < formulas.MAX_LENGTH
+        computed = formulas.evaluate(formulas.parse(out.expression), source, TERRITORIES)
+        results.append(next(v for code, y, v in computed.rows if code == "RU-A" and y == 2021))
+    common = 50 * 20 / (600 if national else 650)
+    assert results == pytest.approx([common, -common, 5])
+    assert sum(results) == pytest.approx(5)
+
+
+def test_shift_share_needs_positive_reference_start_and_complete_local_endpoints() -> None:
+    parts = ["u:t:x", "u:t:y"]
+    values = Values(lists={"parts": parts}, numbers={"first": 2020, "last": 2021})
+    source = {
+        key: [
+            ("RU", 2020, 0 if i == 0 else 20),
+            ("RU", 2021, 20),
+            ("RU-A", 2020, 10),
+            ("RU-A", 2021, 20),
+            ("RU-B", 2020, 10),
+            ("RU-B", 2021, 20),
+        ]
+        for i, key in enumerate(parts)
+    }
+    operation = operations.BY_CODE["shiftshare"]
+    assert operation.outputs
+    trees = [formulas.parse(out.expression) for out in operation.outputs(values)]
+    assert all(not formulas.evaluate(t, source, TERRITORIES).rows for t in trees)
+    source[parts[0]][0] = ("RU", 2020, 20)
+    source[parts[1]].pop()
+    for tree in trees:
+        assert {c for c, y, v in formulas.evaluate(tree, source, TERRITORIES).rows} == {
+            "RU",
+            "RU-A",
+        }

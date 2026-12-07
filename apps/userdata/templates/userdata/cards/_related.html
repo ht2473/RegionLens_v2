@@ -6,6 +6,7 @@
       <li>
         <a href="{{ link.url }}">{{ link.title }}</a>{% if link.other_year %} <span class="study-card__muted">(<span class="numeric">{{ link.other_year|year }}</span>)</span>{% endif %}
         <span class="numeric">{{ link.coefficient }}</span>
+        <span class="numeric">{{ link.adjusted|p_level:"q" }}</span>
         <span class="study-card__muted">{{ link.strength }}, {% if link.direct %}{% translate "прямая" %}{% else %}{% translate "обратная" %}{% endif %}</span>
       </li>
     {% endfor %}
@@ -14,6 +15,7 @@
     <span>{% blocktranslate trimmed with count=card.significant %}значимых связей: {{ count }}{% endblocktranslate %}</span>
     <span>{% blocktranslate trimmed with count=card.pairs %}регионов: {{ count }}{% endblocktranslate %}</span>
     <span>{% translate "коэффициент Спирмена" %}</span>
+    <span>{% translate "q — уровень значимости после поправки Бенджамини — Хохберга" %}</span>
   </p>
   {% if card.other_years %}
     <p class="answer__meta">{% translate "У показателя сайта без значений за этот год взят ближайший полный год — он в скобках." %}</p>

@@ -34,7 +34,7 @@ from apps.catalog.constants import ValueFlag, ValueQuality
 from apps.sources import periods
 
 from . import cells, consistency, jobs, masks, matching, naming, recognize, tables
-from .ingest import IngestError, cell_text, iter_rows
+from .ingest import XLSX, IngestError, cell_text, iter_rows
 from .models import DatasetVersion
 
 logger = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 EXTRACT_FILE = "extract.parquet"
 # Редакция извлечения: меняется вместе с устройством файла и отчёта (2 — коды-маски,
 # 3 — знаки Росстата и признаки значений).
-REVISION = 3
+REVISION = 6
 # Причина пропуска со словами о тайне — значение скрыто, а не отсутствует.
 _HIDDEN_REASONS = ("конфиденц", "скрыт", "confidential", "suppress", "hidden")
 # Сноска о тайне: «1) Данные не публикуются в целях обеспечения конфиденциальности…».
@@ -194,12 +194,16 @@ class Collector:
 
 # Ответы рецепта, которые применяет сборка, а не извлечение: описание показателей, смысл
 # прочерка, нули-пропуски.
-ANSWERS_AT_BUILD = frozenset({"indicators", "dashes", "zeros"})
+ANSWERS_AT_BUILD = frozenset({"indicators", "dashes", "zeros", "opening_series"})
 
 
 def recipe_digest(recipe: Mapping[str, Any]) -> str:
     """Отпечаток рецепта: извлечение устаревает, когда меняется описание таблицы."""
     relevant = {key: value for key, value in recipe.items() if key not in ANSWERS_AT_BUILD}
+    table = recipe.get("table")
+    if isinstance(table, Mapping) and table.get("kind") == XLSX:
+        # Извлечение XLSX зависит от способа чтения процентных форматов.
+        relevant["xlsx_percent_formats"] = 1
     text = json.dumps(relevant, ensure_ascii=False, sort_keys=True, default=str)
     return hashlib.sha256(f"{REVISION}|{text}".encode()).hexdigest()[:16]
 
@@ -231,9 +235,16 @@ def extract(version: DatasetVersion) -> dict[str, Any]:
                 "Карта и анализ работают по субъектам РФ."
             )
         )
-    if result.form == recognize.UNKNOWN or result.territories is None:
+    if result.territories is None:
         raise ExtractError(
             _("Столбец с регионами не найден. Отметьте его на шаге «Что в таблице».")
+        )
+    if result.form == recognize.UNKNOWN:
+        raise ExtractError(
+            _(
+                "Регионы найдены. Для карты нужен столбец с числовыми значениями. "
+                "Проверьте роли столбцов или выберите другую таблицу."
+            )
         )
     if result.too_many:
         raise ExtractError(_too_many_text(result, result.series))
@@ -253,6 +264,8 @@ def extract(version: DatasetVersion) -> dict[str, Any]:
                 "Нужна таблица, где у каждого региона одна строка."
             )
         )
+    if result.territories.nested:
+        raise ExtractError(nested_question_text())
     places = _places(result)
     collector = Collector(limit=value_limit(version), secret_notes=_secret_notes(result, loaded))
     reader = _Reader(version, result, places, collector, loaded)
@@ -382,13 +395,16 @@ class Places:
         return None
 
 
+def nested_question_text() -> str:
+    return _("На шаге «Что в таблице» укажите для каждой области, включены ли автономные округа.")
+
+
 def _places(result: recognize.Recognition) -> Places:
     assert result.territories is not None
     codes: dict[str, str] = {}
     outside: dict[str, str] = {}
     for label, match in result.territories.matches.items():
-        if match.code and (match.is_resolved or match.kind == matching.NESTED):
-            # Вложенная без ответа — итог с округами: так считает Росстат.
+        if match.code and match.is_resolved:
             codes[label] = match.code
         elif match.kind == matching.OUTSIDE:
             outside[label] = match.reason or "outside"
@@ -465,7 +481,7 @@ class _Reader:
             return periods.stamp(raw)
         text = raw.strip()
         if text not in self.stamps:
-            self.stamps[text] = periods.stamp(text)
+            self.stamps[text] = recognize.observation_stamp(text)
         return self.stamps[text]
 
     def text(self, row: list[Any] | tuple[Any, ...], column: int | None) -> str:
@@ -606,6 +622,10 @@ class _Reader:
             )
         blocks = recognize._blocks(result)
         by_block = {block: set(indexes) for block, (_territory, indexes) in enumerate(blocks)}
+        groups = {str(column.stamp.get("group") or "") for column in values if column.stamp}
+        group_units, distinct_measures = _sheet_units(groups)
+        named_groups = self.indicator_column is None and distinct_measures
+        title_unit = header_unit(result.title)[1] if not any(group_units.values()) else ""
         for block, label, row, part in self._sheet_rows(blocks):
             place = self.place(label)
             if place is None:
@@ -626,7 +646,7 @@ class _Reader:
                     continue
                 year, period, group = found
                 column_unit = unit
-                if result.form == recognize.INDICATORS:
+                if result.form == recognize.INDICATORS or named_groups:
                     # У столбца с годом в шапке («Безработные | 2026») показатель — без года:
                     # столбцы одного показателя за разные годы — один ряд.
                     named = group or column.header
@@ -635,6 +655,8 @@ class _Reader:
                     extra: tuple[tuple[str, str], ...] = ()
                 else:
                     indicator = row_indicator or self.title
+                    if not column_unit and not row_indicator:
+                        column_unit = group_units.get(group) or title_unit
                     extra = (("", group),) if group else ()
                 raw = row[column.index] if column.index < len(row) else None
                 self.collector.add(
@@ -729,6 +751,18 @@ _UNIT_TAIL = re.compile(
 )
 
 
+def _sheet_units(groups: set[str]) -> tuple[dict[str, str], bool]:
+    """Единицы над годами и наличие разных именованных показателей."""
+    units = {group: header_unit(group)[1] for group in groups}
+    named = set(units.values())
+    # Отдельная клетка единицы над годами может предшествовать разрезу методики.
+    for group in groups:
+        standalone = _UNIT_TAIL.fullmatch(group.partition(" | ")[0])
+        if standalone:
+            units[group] = standalone.group(1).strip()
+    return units, "" not in named and len(named) > 1
+
+
 def header_unit(header: str, unit: str = "") -> tuple[str, str]:
     """
     Название столбца и его единица: «Средний размер доплаты, руб.» → («Средний размер
@@ -736,6 +770,23 @@ def header_unit(header: str, unit: str = "") -> tuple[str, str]:
     единица бывает в конце общей подписи: «Объём отгрузки, млрд руб. | добыча» →
     («Объём отгрузки | добыча», «млрд руб.»).
     """
+    scores = {
+        "рейтинговый балл": "балл",
+        "рейтинговый балл в рейтинге": "балл",
+        "ranking score": "points",
+    }
+    if score_unit := scores.get(header.casefold()):
+        return header, unit or score_unit
+
+    if re.search(r"(?:\bв\s+)?%\s+к\s", header, re.I):
+        return header, unit or "%"
+    tail = re.search(
+        r"(?:\s+\|\s*|\s+)((?:(?:тыс|млн|млрд)\.?\s+)?(?:человек|рублей|тонн|штук|кв\.\s*м))$",
+        header,
+        re.I,
+    )
+    if tail:
+        return header[: tail.start()].rstrip(" ,"), unit or tail[1]
     found = _UNIT_TAIL.search(header)
     if found is not None and found.start() > 0:
         name = header[: found.start()].strip(" ,.:;–-")
@@ -828,6 +879,12 @@ def _report(
             if code in matching.NESTED_PARENTS
         }
     )
+    examples = {}
+    for index, code, year, value in zip(
+        collector.series_index, collector.codes, collector.years, collector.values, strict=True
+    ):
+        if index not in examples and code and value is not None:
+            examples[index] = {"code": code, "year": year, "value": value}
     series = [
         {
             "code": info.code,
@@ -835,12 +892,13 @@ def _report(
             "slices": [list(pair) for pair in info.slices],
             "period": info.period,
             "unit": info.units.most_common(1)[0][0] if info.units else "",
+            "example": examples.get(index),
             "values": info.values,
             "regions": len(_as_regions(info.regions)),
             "first_year": min(info.years) if info.years else None,
             "last_year": max(info.years) if info.years else None,
         }
-        for info in collector.infos
+        for index, info in enumerate(collector.infos)
     ]
     return {
         "recipe": recipe_digest(version.recipe),
@@ -854,6 +912,19 @@ def _report(
         "skipped": dict(collector.skipped),
         "outside": [[label, places.outside.get(label, "")] for label in outside_labels],
         "nested": nested_present,
+        "inferred_scopes": [
+            {"label": q.label, "alone_code": q.alone_code, "choice": q.choice}
+            for q in result.territories.inferred_nested
+        ]
+        if result.territories
+        else [],
+        "omitted_nested": [
+            q.label
+            for q in result.territories.answered_nested
+            if q.choice == recognize.NOT_TERRITORY
+        ]
+        if result.territories
+        else [],
         "title": result.title,
         # Год взят из заголовка, подписи, листа или файла, а не из таблицы и не от человека.
         "year_from": [result.year, result.period, result.year_from, result.year_text]

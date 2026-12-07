@@ -125,6 +125,7 @@ class TestStructure:
         card = _card(member_client, study, block)
         assert card.status_code == 200
         assert "part-legend" in card.text
+        assert "Сумма по регионам (" in card.text
         assert "30,0" in card.text and "70,0" in card.text
         assert f"{PARTS[0][0]} и {PARTS[1][0]}" in card.text
 

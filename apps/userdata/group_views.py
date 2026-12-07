@@ -114,9 +114,11 @@ class StudyGroupView(TemplateView):
         key = self.request.GET.get("series", "")
         back = f"{reverse('userdata:study', args=[study.public_id])}?{urlencode({'series': key})}"
         context.update(
+            page_title=_("Группа регионов"),
             study=study,
             series=key,
             own=list(groups.owned(self.request)),
+            weights=groups.weight_options(key),
             create_url=f"{reverse('userdata:groups')}?{urlencode({'next': back})}",
         )
         return context

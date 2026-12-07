@@ -193,7 +193,13 @@ def _methods(keys: list[str]) -> list[tuple[str, str]]:
             continue
         record = series.record
         if record.derived in recounts:
-            methods.append((series.full_title, str(recounts[record.derived].method)))
+            method = str(recounts[record.derived].method)
+            if record.derived == "russia" and record.unit == "% от базы сравнения":
+                method = _("База — значение России за год или сумма полного состава регионов ряда.")
+            method = " ".join(
+                [method, *formula_store.saved_basis(record.version, record.code, paired=False)]
+            )
+            methods.append((series.full_title, method))
             continue
         version = record.version
         if version.pk not in definitions:
@@ -209,7 +215,8 @@ def _methods(keys: list[str]) -> list[tuple[str, str]]:
             **formula_store.titles(series.dataset, definition.keys),
         }
         expression = formulas.display(definition.expression, titles)
-        text = f"{operation.method} {_('Формула')}: {expression}" if operation else expression
+        text = f"{definition.method} {_('Формула')}: {expression}" if operation else expression
+        text = " ".join([text, *formula_store.saved_basis(version, definition.code)])
         methods.append((series.full_title, text))
     return methods
 
@@ -457,6 +464,10 @@ def excel(request: HttpRequest, study: Study) -> bytes:
             kind = str(card.get("target_title", ""))
             table.title = f"{len(tables) + 1}. {kind}"[:SHEET_TITLE]
             table.note = card.get("title") or kind
+            if block.get("question") in {"related", "neighbours"}:
+                summary = _statistical_result(block["question"], card)
+                if summary:
+                    table.note = f"{table.note} · {summary}"
             tables.append(table)
     report = ReportDocument(
         title=study.title,
@@ -469,6 +480,26 @@ def excel(request: HttpRequest, study: Study) -> bytes:
         footer=_("Значения — как на складе в момент выгрузки; пустая клетка — значения нет."),
     )
     return xlsx.render(report)
+
+
+def _statistical_result(question: str, card: dict[str, Any]) -> str:
+    """Вывод карточки рядом с исходными числами на листе исследования."""
+    from apps.core.templatetags.formatting import p_level
+
+    if card.get("reason"):
+        return str(card["reason"])
+    if question == "neighbours" and "direction" in card:
+        p = card["p_value"]
+        label = f"p {p}" if p.startswith("≤") else f"p = {p}"
+        return f"{card['year']} · I = {card['value']} · {card['direction']} · {label}"
+    if "links" in card:
+        lines = [
+            f"{link['title']} ({link['other_year'] or card['year']})"
+            f" · ρ = {link['coefficient']} · {p_level(link['adjusted'], 'q')}"
+            for link in card["links"]
+        ]
+        return " / ".join(lines) or _("Значимых связей с показателями основного набора нет.")
+    return ""
 
 
 def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) -> Table | None:

@@ -20,7 +20,16 @@
         {% endfor %}
       </div>
     </fieldset>
-    <p class="field__hint">{% translate "У суммы — доля группы в сумме регионов по годам, у относительной величины — среднее группы и остальных, взвешенное по численности населения." %}</p>
+    {% if weights %}
+      <label class="field">
+        <span class="field__label">{% translate "Вес региона при расчёте среднего" %}</span>
+        <select class="input" name="weight">
+          <option value="">{% translate "Среднегодовая численность населения" %}</option>
+          {% for key, title in weights.items %}<option value="{{ key }}">{{ title }}</option>{% endfor %}
+        </select>
+        <span class="field__hint">{% translate "Для общего уровня выберите знаменатель показателя. Например, для уровня безработицы — численность рабочей силы." %}</span>
+      </label>
+    {% endif %}
     <div class="group-pick__actions">
       <button class="button button--primary" type="submit">{% translate "Поставить на поле" %}</button>
       <a href="{{ create_url }}">{% translate "Создать или изменить группы" %}</a>

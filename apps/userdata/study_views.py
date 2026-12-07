@@ -403,6 +403,7 @@ def _add(request: HttpRequest, study: Study) -> str:
         data.get("other", ""),
         parts=data.getlist("part"),
         group=data.get("group", ""),
+        weight=data.get("weight", ""),
     )
     if data.get("at", "").isdigit():
         order = [item["id"] for item in studies.blocks_of(study) if item["id"] != block["id"]]
@@ -646,7 +647,9 @@ class StructureView(TemplateView):
             raise Http404
         key = self.request.GET.get("series", "")
         candidates, chosen = lab.structure_choice(self.request, study, key)
-        context.update(study=study, series=key, candidates=candidates, chosen=chosen)
+        context.update(
+            page_title=_("Структура"), study=study, series=key, candidates=candidates, chosen=chosen
+        )
         return context
 
 

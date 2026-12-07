@@ -17,6 +17,9 @@
   {% elif card.share %}
     <span>{% translate "доля в сумме регионов" %} — <b class="numeric">{{ card.share|percent:1 }}</b></span>
   {% endif %}
+  {% if card.break_year %}
+    <span>{% blocktranslate trimmed with year=card.break_year %}Смена методики в {{ year }} году. Пятилетнее изменение не рассчитано.{% endblocktranslate %}</span>
+  {% endif %}
   {% if card.change %}
     <span>{% blocktranslate trimmed with since=card.since change=card.change %}С {{ since }} года — {{ change }}{% endblocktranslate %}</span>
   {% endif %}

@@ -187,12 +187,21 @@ def save_answers(
         if label in result.labels and code in valid
     }
     recipe["territories"] = {**(recipe.get("territories") or {}), **choices}
+    questions = (
+        result.territories.nested + result.territories.answered_nested if result.territories else []
+    )
     nested = {
-        label: code
-        for label, code in (answers.get("nested") or {}).items()
-        if code in matching.NESTED_PARENTS or code in matching.NESTED_PARENTS.values()
+        question.label: code
+        for question in questions
+        + (result.territories.inferred_nested if result.territories else [])
+        if (code := (answers.get("nested") or {}).get(question.label))
+        in {question.total_code, question.alone_code, NOT_TERRITORY}
     }
-    recipe["nested"] = {**(recipe.get("nested") or {}), **nested}
+    recipe["nested"] = {q.label: q.choice for q in questions if q.choice} | nested
+    if nested:
+        recipe["nested_confirmed"] = sorted(
+            (set(recipe.get("nested_confirmed") or []) | nested.keys()) & recipe["nested"].keys()
+        )
     seen = recipe.get("seen") or {}
     recipe["seen"] = {
         "labels": sorted(

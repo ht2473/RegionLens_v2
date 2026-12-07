@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import re
 import time
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -48,6 +49,7 @@ from . import (
     matching,
     monthly,
     naming,
+    operations,
     recognize,
     semantics,
 )
@@ -201,8 +203,7 @@ FACTS_SQL = """
     SELECT series_key, alone, year, value, 0, 2 FROM alone WHERE NOT impossible
 """
 
-# Области, у которых итог с округами меньше суммы округов: «итог» в таблице — область
-# без округов, ответ о вложенных по умолчанию не подошёл.
+# Области, у которых указанный итог с округами меньше суммы округов.
 ALONE_CONFLICT_SQL = "SELECT DISTINCT alone FROM alone WHERE impossible ORDER BY 1"
 
 # У доли или среднего область без округов не вычислить: она остаётся пустой.
@@ -222,26 +223,28 @@ ALONE_MISSING_SQL = """
 # Пересчёт суммы на жителей: численность года значения — среднегодовая, у запаса на начало
 # года — на 1 января (``per_basis``); после последнего известного года — последняя
 # (знаменатель заморожен, как у рядов склада), до первого — значения нет.
-PER_CAPITA_SQL = """
-    INSERT INTO facts
+POPULATION_INPUTS_SQL = """
+    CREATE TEMP VIEW population_inputs AS
     WITH last AS (
         SELECT basis, territory_code, max(year) AS last_year FROM population GROUP BY 1, 2
-    ),
-    based AS (
-        SELECT d.series_key AS derived_key, d.factor, d.per_basis, f.territory_code, f.year,
-               f.value, f.flags, least(f.year, l.last_year) AS base_year
-        FROM plan AS d
-        JOIN facts AS f ON f.series_key = d.base_key
-        JOIN last  AS l ON l.territory_code = f.territory_code AND l.basis = d.per_basis
-        WHERE d.factor > 0 AND f.value IS NOT NULL
     )
-    SELECT b.derived_key, b.territory_code, b.year, b.value / p.population * b.factor, 0,
-           b.flags | 2 | CASE WHEN b.base_year < b.year THEN 4 ELSE 0 END
-    FROM based AS b
-    JOIN population AS p
-      ON p.territory_code = b.territory_code AND p.year = b.base_year AND p.basis = b.per_basis
-    WHERE p.population > 0
+    SELECT d.series_key, d.derived, d.factor, f.territory_code, f.year, f.value, f.flags,
+           p.year AS base_year, p.population, p.actual_basis
+    FROM plan AS d
+    JOIN facts AS f ON f.series_key = d.base_key
+    LEFT JOIN last AS l ON l.territory_code = f.territory_code AND l.basis = d.per_basis
+    LEFT JOIN population AS p ON p.territory_code = f.territory_code AND p.basis = d.per_basis
+      AND p.year = least(f.year, l.last_year)
+    WHERE d.factor > 0 AND f.value IS NOT NULL
 """
+
+PER_CAPITA_SQL = """
+    INSERT INTO facts
+    SELECT series_key, territory_code, year, value / population * factor, 0,
+           flags | 2 | CASE WHEN base_year < year THEN 4 ELSE 0 END
+    FROM population_inputs WHERE population > 0
+"""
+
 
 # Середина значений на одного жителя в единицах таблицы — для выбора разряда единицы.
 PER_PERSON_MIDDLE_SQL = """
@@ -290,18 +293,19 @@ FOLD_SQL = """
 REAL_TARGET_SQL = """
     CREATE TEMP TABLE real_target AS
     SELECT d.series_key AS derived_key, d.base_key,
-           least(max(f.year), (SELECT max(year) FROM cpi)) AS base_year
+           least(max(f.year), price_year.last_year) AS base_year
     FROM plan AS d
     JOIN facts AS f ON f.series_key = d.base_key
-    WHERE d.derived = 'real' AND f.value IS NOT NULL
-    GROUP BY 1, 2
+    CROSS JOIN (SELECT max(year) AS last_year FROM cpi WHERE cpi > 0) AS price_year
+    WHERE d.derived = 'real' AND f.value IS NOT NULL AND price_year.last_year IS NOT NULL
+    GROUP BY 1, 2, price_year.last_year
     ORDER BY 1
 """
 
 REAL_SQL = """
     INSERT INTO facts
     WITH chain AS (
-        SELECT territory_code, year,
+        SELECT territory_code, year, ln(cpi / 100) AS log_factor,
                sum(ln(cpi / 100)) OVER w AS log_chain,
                count(*) OVER w AS position
         FROM cpi
@@ -309,15 +313,20 @@ REAL_SQL = """
         WINDOW w AS (PARTITION BY territory_code ORDER BY year)
     )
     SELECT t.derived_key, f.territory_code, f.year,
-           f.value * exp(b.log_chain - c.log_chain), 0, f.flags | 2
+           f.value * exp(b.log_chain - c.log_chain + c.log_factor), 0, f.flags | 2
     FROM real_target AS t
     JOIN facts AS f ON f.series_key = t.base_key
-    JOIN chain AS c ON c.territory_code = f.territory_code AND c.year = f.year
+    JOIN chain AS c ON c.territory_code = f.territory_code AND c.year = f.year + 1
     JOIN chain AS b ON b.territory_code = f.territory_code AND b.year = t.base_year
-    WHERE f.value IS NOT NULL AND b.position - c.position = t.base_year - f.year
+    WHERE f.value IS NOT NULL AND f.year < t.base_year
+      AND b.position - c.position + 1 = t.base_year - f.year
+    UNION ALL
+    SELECT t.derived_key, f.territory_code, f.year, f.value, 0, f.flags | 2
+    FROM real_target AS t JOIN facts AS f ON f.series_key = t.base_key AND f.year = t.base_year
+    WHERE f.value IS NOT NULL
 """
 
-# Сумма по субъектам за год и наибольшее число субъектов ряда — для «России = 100» у сумм
+# Сумма и число субъектов за год — для «России = 100» у сумм
 # без строки страны и для доли в сумме.
 SUBJECTS_SQL = """
     CREATE TEMP TABLE subjects AS
@@ -333,28 +342,29 @@ SUBJECTS_SQL = """
 # за год, в котором есть все субъекты ряда.
 RUSSIA_SQL = """
     INSERT INTO facts
-    WITH fullest AS (
-        SELECT series_key, max(filled) AS most FROM subjects GROUP BY 1
-    ),
-    totals AS (
-        SELECT d.series_key AS derived_key, d.base_key, s.year,
-               coalesce(
-                   c.value,
-                   CASE WHEN d.base_kind IN ('flow', 'stock', 'sum') AND s.filled = u.most
-                        THEN s.value END
-               ) AS total
-        FROM plan AS d
-        JOIN subjects AS s ON s.series_key = d.base_key
-        JOIN fullest AS u ON u.series_key = d.base_key
-        LEFT JOIN facts AS c
-          ON c.series_key = d.base_key AND c.year = s.year
-         AND c.territory_code = $country AND c.value IS NOT NULL
-        WHERE d.derived = 'russia'
+    WITH coverage AS (
+        SELECT f.series_key, count(DISTINCT f.territory_code) AS size
+        FROM facts AS f JOIN dim_territory AS t USING (territory_code)
+        WHERE t.level = 'region' AND NOT t.is_aggregate AND f.value IS NOT NULL
+        GROUP BY 1
+    ), totals AS (
+        SELECT series_key, year, value AS total FROM facts
+        WHERE territory_code = $country AND value IS NOT NULL
+        UNION ALL
+        SELECT s.series_key, s.year, s.value FROM subjects AS s
+        JOIN coverage AS u ON u.series_key = s.series_key AND s.filled = u.size
+        WHERE NOT EXISTS (
+            SELECT 1 FROM facts AS c WHERE c.series_key = s.series_key AND c.year = s.year
+            AND c.territory_code = $country AND c.value IS NOT NULL
+        ) AND EXISTS (
+            SELECT 1 FROM plan AS d WHERE d.base_key = s.series_key AND d.derived = 'russia'
+            AND d.base_kind IN ('flow', 'stock', 'sum')
+        )
     )
-    SELECT t.derived_key, f.territory_code, f.year, f.value / t.total * 100, 0, f.flags | 2
-    FROM totals AS t
-    JOIN facts AS f ON f.series_key = t.base_key AND f.year = t.year
-    WHERE f.value IS NOT NULL AND t.total IS NOT NULL AND t.total <> 0
+    SELECT d.series_key, f.territory_code, f.year, f.value / t.total * 100, 0, f.flags | 2
+    FROM plan AS d JOIN facts AS f ON f.series_key = d.base_key
+    JOIN totals AS t ON t.series_key = f.series_key AND t.year = f.year
+    WHERE d.derived = 'russia' AND f.value IS NOT NULL AND t.total <> 0
 """
 
 # Темп к прошлому году (к тому же периоду прошлого года у рядов «январь–июль»): только
@@ -369,6 +379,7 @@ GROWTH_SQL = """
      AND p.year = f.year - 1
     WHERE d.derived = 'growth' AND f.value >= 0 AND p.value > 0
       AND f.flags & 16 = 0 AND p.flags & 16 = 0
+      AND NOT list_contains(d.break_years::INTEGER[], f.year)
 """
 
 # Доля в сумме по субъектам за тот же год.
@@ -573,6 +584,7 @@ def _plan(version: DatasetVersion, report: dict[str, Any]) -> list[dict[str, Any
             "sources": [(index, 0, factor)],
             "code": code,
             "indicator": indicator.name,
+            "break_years": indicator.breaks,
             "title": indicator.title,
             "unit": naming.scaled_unit(indicator.unit or item["unit"], indicator.scale),
             "kind": indicator.kind,
@@ -721,15 +733,22 @@ def _recalculations(
             )
     for recalc in indicator.recalc:
         # Индексы цен годовые: в цены года переводятся только годовые значения.
-        if recalc == indicators.RECALC_REAL and primary["period"] != indicators.YEAR_PERIOD:
+        if recalc == indicators.RECALC_REAL and (
+            primary["period"] != indicators.YEAR_PERIOD or indicator.value.fixed_prices
+        ):
             continue
+        title = RECALC_TITLES[recalc].format(title=primary["title"])
+        unit = RECALC_UNITS.get(recalc, primary["unit"])
+        if recalc == indicators.RECALC_RUSSIA and semantics.is_additive(primary["kind"]):
+            title = primary["title"] + ", к России или сумме регионов"
+            unit = "% от базы сравнения"
         found.append(
             {
                 **primary,
                 **common,
                 "code": primary["code"] + RECALC_SUFFIXES[recalc],
-                "title": RECALC_TITLES[recalc].format(title=primary["title"]),
-                "unit": RECALC_UNITS.get(recalc, primary["unit"]),
+                "title": title,
+                "unit": unit,
                 "kind": primary["kind"]
                 if recalc == indicators.RECALC_REAL
                 else semantics.DERIVED_TYPES.get(recalc, indicators.RELATIVE),
@@ -861,6 +880,9 @@ def _derive(connection: duckdb.DuckDBPyConnection, plan: list[dict[str, Any]]) -
         connection.register("population", _population_frame())
         if DatasetSeries.Derived.PER_1.value in derived:
             _per_person_order(connection, plan)
+        connection.execute(POPULATION_INPUTS_SQL)
+        if DatasetSeries.Derived.PER_100000.value in derived:
+            _population_examples(connection, plan)
         connection.execute(PER_CAPITA_SQL)
     if DatasetSeries.Derived.PER_KM2.value in derived:
         connection.register("areas", _areas_frame())
@@ -878,10 +900,62 @@ def _derive(connection: duckdb.DuckDBPyConnection, plan: list[dict[str, Any]]) -
         connection.execute(SUBJECTS_SQL)
         if indicators.RECALC_RUSSIA in derived:
             connection.execute(RUSSIA_SQL, {"country": COUNTRY_CODE})
+            _russia_bases(connection, plan)
         if indicators.RECALC_SHARE in derived:
             connection.execute(SHARE_SQL)
     if indicators.RECALC_GROWTH in derived:
         connection.execute(GROWTH_SQL)
+
+
+def _population_examples(connection: duckdb.DuckDBPyConnection, plan: list[dict[str, Any]]) -> None:
+    """Сохранить охват и одну подстановку для проверки расчёта на 100 тысяч жителей."""
+    from apps.warehouse.duckdb_client import warehouse_generation
+
+    rows = connection.execute(
+        """SELECT i.series_key, count(*), count(*) FILTER (WHERE population > 0),
+                  first(struct_pack(territory := t.name_ru, year := i.year, value := i.value,
+                      base_year := base_year, population := population, basis := actual_basis,
+                      result := i.value / nullif(population, 0) * factor)
+                      ORDER BY i.year DESC, i.territory_code)
+                      FILTER (WHERE population > 0)
+           FROM population_inputs i JOIN dim_territory t USING (territory_code)
+           WHERE derived = 'per100000' AND t.level = 'region' AND NOT t.is_aggregate
+           GROUP BY i.series_key"""
+    ).fetchall()
+    generation = warehouse_generation()
+    by_key = {item["key"]: item for item in plan}
+    for key, total, matched, sample in rows:
+        by_key[key]["population_check"] = {
+            "total": total,
+            "matched": matched,
+            "sample": sample,
+            "generation": generation,
+        }
+
+
+def _store_reference(item: dict[str, Any], cohorts: dict[int, set[str]]) -> None:
+    """Сохранить фактическую базу по годам и границы её смены."""
+    item["reference_cohorts"] = {y: sorted(codes) for y, codes in cohorts.items()}
+    changes = {y for before, y in pairwise(sorted(cohorts)) if cohorts[y] != cohorts[before]}
+    item["break_years"] = sorted(changes.union(item.get("break_years", ())))
+
+
+def _russia_bases(connection: duckdb.DuckDBPyConnection, plan: list[dict[str, Any]]) -> None:
+    """Строка России или полный состав регионов, давших базу пересчёта за год."""
+    by_key = {item["key"]: item for item in plan if item["derived"] == indicators.RECALC_RUSSIA}
+    rows = connection.execute(
+        """SELECT f.series_key, f.year, list(f.territory_code)
+           FROM facts AS f JOIN dim_territory AS t USING (territory_code)
+           WHERE f.series_key IN (SELECT unnest(?)) AND f.value IS NOT NULL
+           AND (f.territory_code = ? OR (t.level = 'region' AND NOT t.is_aggregate))
+           GROUP BY 1, 2""",
+        [list(by_key), COUNTRY_CODE],
+    ).fetchall()
+    bases: dict[str, dict[int, set[str]]] = {}
+    for key, year, codes in rows:
+        bases.setdefault(key, {})[year] = {COUNTRY_CODE} if COUNTRY_CODE in codes else set(codes)
+    for key, cohorts in bases.items():
+        _store_reference(by_key[key], cohorts)
 
 
 def _formulas(
@@ -895,7 +969,8 @@ def _formulas(
     items = [item for item in plan if item["derived"] == DatasetSeries.Derived.FORMULA]
     if not items:
         return {}
-    own_keys = {item["key"] for item in plan}
+    planned = {item["key"]: item for item in plan}
+    own_keys = set(planned)
     territories = {
         str(code): bool(subject)
         for code, subject in connection.execute(
@@ -905,8 +980,11 @@ def _formulas(
     }
     errors: dict[str, str] = {}
     districts = formula_store.territory_districts()
+    recipes = {row["code"]: row for row in version.recipe.get("formulas", [])}
     for item in items:
         try:
+            _check_formula_period(item, planned)
+            _refresh_catalog_units(item, planned)
             tree = formulas.parse(item["expression"])
             keys = formulas.keys_of(item["expression"])
             inputs = _formula_inputs(connection, version, keys, own_keys)
@@ -920,6 +998,11 @@ def _formulas(
         except formulas.FormulaError as error:
             errors[item["code"]] = str(error)
             continue
+        recipe = recipes[item["code"]]
+        recipe.update(expression=item["expression"], unit=item["unit"])
+        if formula_store.uses_reference_cohort(item.get("operation", ""), item["expression"]):
+            cohorts = formula_store.reference_cohorts(outcome.rows, territories)
+            _store_reference(item, cohorts)
         connection.register(
             "formula_rows",
             pd.DataFrame(outcome.rows, columns=["territory_code", "year", "value"]),
@@ -933,6 +1016,82 @@ def _formulas(
         if outcome.warnings:
             errors[item["code"]] = " ".join(outcome.warnings)
     return errors
+
+
+def _refresh_catalog_units(item: dict[str, Any], planned: dict[str, dict[str, Any]]) -> None:
+    """Сверить масштаб сохранённой каталожной формулы с единицами исходных рядов."""
+    code = item.get("operation")
+    if code not in {"structuralshift", "subsistence", "russiadeviation", "districtdeviation"}:
+        return
+    params = item["parameters"]
+    values = operations.Values()
+    if code == "structuralshift":
+        if not all(params.get(field) for field in ("parts", "b", "first", "last")):
+            return
+        values.lists["parts"] = params["parts"]
+        values.series["b"] = params["b"]
+        values.numbers = {field: int(params[field]) for field in ("first", "last")}
+    elif params.get("a"):
+        values.series["a"] = params["a"]
+    else:
+        return
+    keys = [*values.series.values(), *values.lists.get("parts", [])]
+    for key in keys:
+        if key in planned:
+            source = planned[key]
+            values.info[key] = operations.Info(
+                key, source["title"], source["unit"], kind=source["kind"]
+            )
+        elif info := operations.info_of(key):
+            values.info[key] = info
+        else:
+            raise formulas.FormulaError(_("Часть структуры удалена из таблицы."))
+    if code == "structuralshift":
+        problem = semantics.parts_reason(
+            [values.info[key].type for key in keys], [values.info[key].unit for key in keys]
+        )
+        if problem:
+            raise formulas.FormulaError(problem)
+    outputs = operations.BY_CODE[code].outputs
+    assert outputs is not None
+    rebuilt = outputs(values)[0]
+    item["expression"] = rebuilt.expression
+    if code.endswith("deviation") and item["unit"] == values.unit("a"):
+        item["unit"] = rebuilt.unit
+
+
+def _check_formula_period(item: dict[str, Any], planned: dict[str, dict[str, Any]]) -> None:
+    """Проверить выбранный интервал по описанию рядов текущей версии."""
+    operation = item.get("operation")
+    if operation not in {"annualrate", "between", "lq", "shiftshare", "structuralshift"}:
+        return
+    params = item["parameters"]
+    keys = [*params.get("parts", []), params.get("a"), params.get("b")]
+    periods = set()
+    for key in keys:
+        if not key:
+            continue
+        if key in planned:
+            source = planned[key]
+            period = source["period"]
+            breaks = source.get("break_years", ())
+        elif info := operations.info_of(key):
+            period, breaks = info.period, info.break_years
+        else:
+            continue
+        if operation == "lq":
+            item["break_years"] = sorted(set(item.get("break_years", ())).union(breaks))
+        periods.add(period)
+        if operation != "lq" and params.get("first") and params.get("last"):
+            for year in breaks:
+                if int(params["first"]) < year <= int(params["last"]):
+                    raise formulas.FormulaError(
+                        _("Период пересекает смену методики в %(year)s году.") % {"year": year}
+                    )
+    if operation in {"shiftshare", "structuralshift"} and len(periods) > 1:
+        raise formulas.FormulaError(_("Выберите отрасли за один и тот же период года."))
+    if operation == "lq" and len(periods) > 1:
+        raise formulas.FormulaError(_("Выберите отрасль и итог за один и тот же период года."))
 
 
 def _formula_inputs(
@@ -1119,6 +1278,7 @@ def _plan_frame(plan: list[dict[str, Any]]) -> pd.DataFrame:
             "kind": [item["kind"] for item in plan],
             "base_kind": [item.get("base_kind", item["kind"]) for item in plan],
             "derived": [item["derived"] for item in plan],
+            "break_years": [list(item.get("break_years", ())) for item in plan],
             "base_key": [item["base_key"] for item in plan],
             "factor": [
                 float(item.get("factor", PER_FACTORS.get(item["derived"], 0))) for item in plan
@@ -1230,12 +1390,20 @@ def _population_frame() -> pd.DataFrame:
     mean = population_table()
     start = population_start_table()
     rows = [
-        (basis, code, int(year), float(value))
+        (
+            basis,
+            code,
+            int(year),
+            float(value),
+            "start" if basis == "start" and code in start else "mean",
+        )
         for basis, table in (("mean", mean), ("start", {**mean, **start}))
         for code, years in table.items()
         for year, value in years.items()
     ]
-    return pd.DataFrame(rows, columns=["basis", "territory_code", "year", "population"])
+    return pd.DataFrame(
+        rows, columns=["basis", "territory_code", "year", "population", "actual_basis"]
+    )
 
 
 def _areas_frame() -> pd.DataFrame:
@@ -1389,6 +1557,15 @@ def _save(
                 "alone_missing": summary["alone_missing"],
                 "alone_conflict": summary["alone_conflict"],
                 "formula_errors": summary["formula_errors"],
+                "population_checks": {
+                    i["code"]: i["population_check"] for i in plan if "population_check" in i
+                },
+                "reference_cohorts": {
+                    i["code"]: i["reference_cohorts"] for i in plan if "reference_cohorts" in i
+                },
+                "reference_breaks": {
+                    i["code"]: i["break_years"] for i in plan if "reference_cohorts" in i
+                },
                 "excluded": summary.get("excluded", 0),
             },
         }

@@ -11,7 +11,7 @@
 {% endcomment %}
 <form method="post" action="{{ calc_url }}" class="calc-panel" id="calc-form"
       hx-post="{{ calc_url }}" hx-target="#calc-dialog-body" hx-swap="innerHTML"
-      hx-trigger="change delay:350ms, submit" data-calc-form>
+      hx-trigger="change, submit" hx-sync="this:replace" data-calc-form>
   {% csrf_token %}
 
   <fieldset class="field">

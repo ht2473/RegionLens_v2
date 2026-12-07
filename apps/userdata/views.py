@@ -327,8 +327,14 @@ class TableStepView(DatasetStepMixin, TemplateView):
         shown = [column for column in columns if column not in hidden]
         unresolved = describe.unresolved(result)
         nested = result.territories.nested if result.territories else []
+        answered = result.territories.answered_nested if result.territories else []
+        inferred = result.territories.inferred_nested if result.territories else []
+        if self.request.GET.get("edit_nested"):
+            nested = nested + answered + inferred
         too_many = result.too_many
         context.update(
+            has_nested_answers=bool(answered or inferred),
+            inferred_scopes=inferred,
             page_title=_("Что в таблице"),
             result=result,
             year_note=describe.year_note(
@@ -368,8 +374,19 @@ class TableStepView(DatasetStepMixin, TemplateView):
         if not self.version.recipe.get("table"):
             return redirect("userdata:file", public_id=self.dataset.public_id)
         result = describe.recognition_of(self.version, request.user)
-        describe.save_answers(self.version, result, _answers(request, result), request.user)
-        if request.POST.get("action") == "next":
+        answers = _answers(request, result)
+        action = request.POST.get("action")
+        if action == "omit-nested" and result.territories:
+            for question in result.territories.nested:
+                if not answers["nested"].get(question.label):
+                    answers["nested"][question.label] = recognize.NOT_TERRITORY
+        describe.save_answers(self.version, result, answers, request.user)
+        if action in {"next", "omit-nested"}:
+            if result.territories and any(
+                q.label not in self.version.recipe["nested"] for q in result.territories.nested
+            ):
+                messages.warning(request, extract.nested_question_text())
+                return redirect("userdata:table", public_id=self.dataset.public_id)
             return redirect("userdata:series", public_id=self.dataset.public_id)
         messages.success(request, _("Описание таблицы сохранено."))
         return redirect("userdata:table", public_id=self.dataset.public_id)
@@ -380,7 +397,7 @@ class TableStatusView(DatasetStepMixin, View):
 
     def get(self, request: HttpRequest, public_id: str) -> HttpResponse:  # noqa: ARG002
         state = jobs.summary_state(self.version)
-        if state in {"", jobs.READY}:
+        if state in {"", jobs.READY, jobs.FAILED}:
             response = HttpResponse(status=204)
             response["HX-Refresh"] = "true"
             return response
@@ -544,7 +561,7 @@ def _progress(version: DatasetVersion) -> tuple[str, str]:
 
 
 def first_view_url(version: DatasetVersion) -> str:
-    """Карта первого ряда собранной таблицы; у суммы — её пересчёт на жителей."""
+    """Карта выбранного ряда или страница таблицы, если в ряду нет значений."""
     key = first_key(version)
     if key is None:
         return reverse("userdata:dataset", args=[version.dataset.public_id])
@@ -559,6 +576,10 @@ def first_key(version: DatasetVersion) -> str | None:
     records = [record for record in version.series.order_by("order") if record.values_count]
     if not records:
         return None
+    chosen = version.recipe.get("opening_series")
+    if chosen:
+        selected = next((record for record in records if record.code == chosen), None)
+        return f"u:{version.dataset.code}:{selected.code}" if selected else None
     first = records[0]
     preferred = next(
         (
@@ -575,6 +596,13 @@ def first_key(version: DatasetVersion) -> str | None:
 def _save_data_answers(version: DatasetVersion, request: HttpRequest) -> None:
     """Ответы о данных: что значит прочерк и у каких показателей нули — пропуски."""
     recipe = dict(version.recipe)
+    if "opening_series" in request.POST:
+        choice = request.POST["opening_series"]
+        rows = (version.report.get("extract") or {}).get("series", [])
+        if any(row["code"] == choice for row in rows):
+            recipe["opening_series"] = choice
+        else:
+            recipe.pop("opening_series", None)
     if request.POST.get("dashes") in {build.DASHES_ABSENT, build.DASHES_MISSING}:
         recipe["dashes"] = request.POST["dashes"]
     if request.POST.get("zeros-asked"):
@@ -646,12 +674,14 @@ PERIOD_TEXTS = {
     periods.HALF: _("полугодия"),
     periods.YTD: _("с начала года"),
     periods.WINDOW: _("скользящие месяцы"),
+    periods.SCHOOL: _("учебные годы"),
+    periods.MONTH_END: _("на конец месяца"),
     periods.POINT: _("на начало месяца"),
 }
 FORM_TEXTS = {
     recognize.LONG: _("Длинная таблица: регион, период и значение — в своих столбцах."),
     recognize.WIDE: _("Годы или периоды — в столбцах, регионы — в строках."),
-    recognize.INDICATORS: _("Показатели — в столбцах, регионы — в строках; года в таблице нет."),
+    recognize.INDICATORS: _("Показатели — в столбцах, регионы — в строках."),
     recognize.TRANSPOSED: _("Регионы — в столбцах, годы — в строках."),
     recognize.UNKNOWN: _("Регионы в таблице не найдены."),
 }
@@ -799,6 +829,18 @@ def _answers(request: HttpRequest, result: recognize.Recognition) -> dict[str, A
     }
     if data.get("slices-present"):
         answers["slices"] = {index: data.getlist(f"slice-{index}") for index in result.slices}
+    focus = data.get("focus-column")
+    if (
+        focus
+        and result.can_focus_column
+        and any(str(c.index) == focus for c in result.value_columns)
+    ):
+        for column in result.columns:
+            if column.role in {recognize.VALUE, recognize.SLICE}:
+                answers["roles"][column.index] = (
+                    recognize.VALUE if str(column.index) == focus else recognize.SKIP
+                )
+        answers["slices"] = {}
     for key, label in data.items():
         if key.startswith("label-"):
             number = key.removeprefix("label-")

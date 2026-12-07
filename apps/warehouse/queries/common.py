@@ -138,7 +138,14 @@ class FeaturedSeries:
     @property
     def is_percentage(self) -> bool:
         """Величина выражена в процентах: разница с другими — в процентных пунктах."""
-        return self.unit_label_ru.startswith("%")
+        unit = self.unit_label_ru.strip().casefold()
+        return unit.startswith("%") or unit in {
+            "процент",
+            "процента",
+            "проценты",
+            "процентов",
+            "percent",
+        }
 
     @property
     def is_money(self) -> bool:

@@ -114,6 +114,7 @@ class Entry:
     calc_url: str = ""
     structure_url: str = ""
     related_url: str = ""
+    fixed_prices: bool = False
 
     @property
     def years(self) -> int:
@@ -128,6 +129,7 @@ class Entry:
             type=self.kind,
             base=self.base,
             is_rubles=self.is_money,
+            fixed_prices=self.fixed_prices,
             is_currency=self.is_currency,
             monthly=self.monthly,
             years=self.years,
@@ -378,6 +380,7 @@ def _tables(request: HttpRequest, wanted: set[str], study: Study) -> list[Source
                 base=value.base,
                 monthly=value.monthly,
                 is_money=record.indicator in money,
+                fixed_prices=value.fixed_prices,
                 is_currency=record.indicator in currency,
                 derived=record.derived if record.derived not in PRIMARY else "",
                 is_total=record.derived == DatasetSeries.Derived.SLICE_SUM,
@@ -821,6 +824,7 @@ def _compute_group(entry: Entry) -> Group:
         is_sum=entry.is_sum,
         is_currency=entry.is_currency,
         is_rubles=entry.is_money,
+        fixed_prices=entry.fixed_prices,
         first_year=entry.first_year,
         last_year=entry.last_year,
         regions=entry.regions,
@@ -854,6 +858,7 @@ def add(
     *,
     parts: list[str] | None = None,
     group: str = "",
+    weight: str = "",
 ) -> dict[str, Any]:
     """
     Поставить на поле карточку по кнопке «Что сделать»; общий год и регионы — исследования.
@@ -870,7 +875,9 @@ def add(
             other = via.target(request, value, other)
     if value.startswith(ANSWER_PREFIX):
         question = value.removeprefix(ANSWER_PREFIX)
-        return _add_answer(request, study, question, series_key, other, parts=parts, group=group)
+        return _add_answer(
+            request, study, question, series_key, other, parts=parts, group=group, weight=weight
+        )
     if value.startswith(COMPARE_PREFIX):
         partner = value.removeprefix(COMPARE_PREFIX)
         return studies.add_answer(study, "comparison", series_key, partner)
@@ -892,6 +899,7 @@ def _add_answer(
     *,
     parts: list[str] | None,
     group: str,
+    weight: str,
 ) -> dict[str, Any]:
     """Карточка-ответ: у группы — своя группа, у структуры и вкладов частей — части ряда."""
     if question in studies.GROUP_QUESTIONS:
@@ -903,7 +911,11 @@ def _add_answer(
             chosen = None
         if chosen is None:
             raise studies.StudyError(_("Выберите группу регионов."))
-        return studies.add_answer(study, question, series_key, group=str(chosen.public_id))
+        if weight and weight not in groups.weight_options(series_key):
+            raise studies.StudyError(_("Выберите знаменатель из этой таблицы."))
+        return studies.add_answer(
+            study, question, series_key, group=str(chosen.public_id), weight=weight
+        )
     if question in studies.PARTS_QUESTIONS or (question in studies.SPLIT_QUESTIONS and parts):
         candidates, _chosen = structure_choice(request, study, series_key)
         allowed = {entry.key for entry in candidates}
@@ -1226,6 +1238,14 @@ def open_in_study(request: HttpRequest, version: DatasetVersion) -> str | None:
 
     key = first_key(version)
     if key is None:
+        if version.recipe.get("opening_series"):
+            messages.info(
+                request,
+                _(
+                    "У выбранного ряда после сборки нет доступных значений. "
+                    "Откройте другой ряд на странице таблицы."
+                ),
+            )
         return None
     dataset = version.dataset
     study = destination(request, dataset)

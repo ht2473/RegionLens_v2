@@ -155,6 +155,17 @@
     {% endif %}
   {% endwith %}
 
+  {% if report.inferred_scopes %}
+    <div class="callout callout--info"><div>
+      {% include 'userdata/_inferred_scopes.html' with inferred_scopes=report.inferred_scopes only %}
+      <a href="{% url 'userdata:table' dataset.public_id %}?edit_nested=1#nested">{% translate "Изменить состав областей" %}</a>
+    </div></div>
+  {% endif %}
+  {% if report.omitted_nested %}
+    <div class="callout callout--info"><div>{% translate "Пропущены строки с неуточнённым составом территории" %}: {{ report.omitted_nested|join:", " }}.
+      <a href="{% url 'userdata:table' dataset.public_id %}?edit_nested=1#nested">{% translate "Изменить состав областей" %}</a>
+    </div></div>
+  {% endif %}
   {% if report.outside %}
     <details class="callout callout--info review-outside">
       <summary>{% blocktranslate trimmed with count=report.outside|length %}Строк вне справочника: {{ count }} — на карту и в рейтинг они не попадут{% endblocktranslate %}</summary>
@@ -277,6 +288,18 @@
       </details>
     {% endif %}
 
+    {% if report.series|length > 1 %}
+      <div class="field">
+        <label class="field__label" for="opening-series">{% translate "Какой ряд открыть первым" %}</label>
+        <select class="select" name="opening_series" id="opening-series" aria-describedby="opening-series-hint">
+          <option value="">{% translate "Первый ряд по умолчанию" %}</option>
+          {% for row in report.series %}{% if row.values %}
+            <option value="{{ row.code }}"{% if version.recipe.opening_series == row.code %} selected{% endif %}>{{ row.indicator }}{% for header, value in row.slices %} · {% if header %}{{ header }} — {% endif %}{{ value }}{% endfor %}{% with period=row.period|period_text %}{% if period %} · {{ period }}{% endif %}{% endwith %}{% if row.unit %} · {{ row.unit }}{% endif %}{% if row.example %} · {{ row.example.code|territory_name }}, {{ row.example.year|year }} — {{ row.example.value }}{% endif %}</option>
+          {% endif %}{% endfor %}
+        </select>
+        <p id="opening-series-hint" class="field__hint">{% translate "Остальные ряды тоже сохранятся. Их можно открыть со страницы таблицы." %}</p>
+      </div>
+    {% endif %}
     <div class="form-sheet__actions wizard-actions">
       <button class="button button--primary" type="submit">
         {% if built %}{% translate "Собрать заново и открыть" %}{% else %}{% translate "Собрать и открыть" %}{% endif %}

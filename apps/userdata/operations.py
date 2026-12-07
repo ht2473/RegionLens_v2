@@ -138,6 +138,9 @@ class Info:
     base: str = semantics.PEOPLE
     monthly: bool = False
     is_user: bool = True
+    period: str = "year:12"
+    break_years: tuple[int, ...] = ()
+    fixed_prices: bool = False
 
     @property
     def years(self) -> int:
@@ -156,6 +159,7 @@ class Info:
             type=self.type,
             base=self.base,
             is_rubles=self.is_rubles,
+            fixed_prices=self.fixed_prices or semantics.fixed_prices(self.title, self.unit),
             is_currency=self.is_currency,
             monthly=self.monthly,
             years=self.years,
@@ -239,20 +243,18 @@ def _joined(parts: Sequence[str], operator: str) -> str:
     return f" {operator} ".join(parts)
 
 
-def _country(reference: str) -> str:
-    """Значение России, а нет его в таблице — сумма субъектов."""
-    return f"ЕСЛИПУСТО(РОССИЯ({reference}); ИТОГ({reference}))"
-
-
 # --- Формулы операций --------------------------------------------------------------------
 
 
 def _per_group(values: Values) -> list[Output]:
     key, name = GROUP_DENOMINATORS[values.choices["group"]]
-    unit = " ".join(part for part in (values.unit("a"), f"на 1 000 {name}") if part)
-    return [
-        Output(f"{values.title('a')} на 1 000 {name}", f"{values.ref('a')} / {_ref(key)}", unit)
-    ]
+    scale = "100 000" if values.choices.get("group_scale") == "100000" else "1 000"
+    basis = f"на {scale} {name}"
+    unit = " ".join(part for part in (values.unit("a"), basis) if part)
+    expression = f"{values.ref('a')} / {_ref(key)}"
+    if values.choices.get("group_scale") == "100000":
+        expression += " * 100"
+    return [Output(f"{values.title('a')} {basis}", expression, unit)]
 
 
 def _price_level(values: Values) -> list[Output]:
@@ -266,20 +268,28 @@ def _price_level(values: Values) -> list[Output]:
 
 
 def _subsistence(values: Values) -> list[Output]:
+    income = _scaled(values.key("a"), semantics.unit_scale(values.unit("a"))[1])
     return [
         Output(
             f"{values.title('a')} в прожиточных минимумах",
-            f"{values.ref('a')} / {_ref(SUBSISTENCE)}",
+            f"{income} / {_ref(SUBSISTENCE)}",
             "прожиточных минимумов",
         )
     ]
+
+
+def _in_total_unit(values: Values, key: str) -> str:
+    """Привести составляющую к разряду единицы итога."""
+    item = values.info.get(key)
+    factor = semantics.unit_scale(item.unit if item else "")[1]
+    return _scaled(key, factor / semantics.unit_scale(values.unit("b"))[1])
 
 
 def _structure(values: Values) -> list[Output]:
     return [
         Output(
             f"Доля «{values.title('a')}» в «{values.title('b')}»",
-            f"{values.ref('a')} / {values.ref('b')} * 100",
+            f"{_in_total_unit(values, values.key('a'))} / {values.ref('b')} * 100",
             "%",
         )
     ]
@@ -287,7 +297,7 @@ def _structure(values: Values) -> list[Output]:
 
 def _concentration(values: Values) -> list[Output]:
     total = values.ref("b")
-    terms = [f"({_ref(key)} / {total}) ^ 2" for key in values.lists["parts"]]
+    terms = [f"({_in_total_unit(values, key)} / {total}) ^ 2" for key in values.lists["parts"]]
     return [
         Output(
             f"Индекс Херфиндаля — Хиршмана: {values.title('b')}",
@@ -337,9 +347,9 @@ def _annual_rate(values: Values) -> list[Output]:
     span = last - first
     return [
         Output(
-            f"{values.title('a')}: среднегодовой темп за {first}–{last}",
-            f"ЗАГОД(({reference} / ВГОДУ({reference}; {first})) ^ (1 / {span}) * 100 - 100; "
-            f"{last})",
+            f"{values.title('a')}: среднегодовой темп прироста за {first}–{last}",
+            f"ЗАГОД((ПОЛОЖИТ({reference}) / ПОЛОЖИТ(ВГОДУ({reference}; {first}))) "
+            f"^ (1 / {span}) * 100 - 100; {last})",
             "% в год",
             INDEX,
         )
@@ -377,13 +387,18 @@ def _sum(values: Values) -> list[Output]:
     ]
 
 
+def _difference_unit(unit: str) -> str:
+    """Единица разности уровней одного показателя."""
+    return "п. п." if unit.strip() in {"%", "процент", "процентов", "проценты"} else unit
+
+
 def _russia_deviation(values: Values) -> list[Output]:
     reference = values.ref("a")
     return [
         Output(
             f"{values.title('a')}: отклонение от России",
             f"{reference} - РОССИЯ({reference})",
-            values.unit("a"),
+            _difference_unit(values.unit("a")),
         )
     ]
 
@@ -394,7 +409,7 @@ def _district_deviation(values: Values) -> list[Output]:
         Output(
             f"{values.title('a')}: отклонение от среднего по округу",
             f"{reference} - ОКРУГ({reference})",
-            values.unit("a"),
+            _difference_unit(values.unit("a")),
         )
     ]
 
@@ -404,7 +419,7 @@ def _location_quotient(values: Values) -> list[Output]:
     return [
         Output(
             f"Коэффициент локализации: {values.title('a')}",
-            f"({part} / {total}) / ({_country(part)} / {_country(total)})",
+            f"({part} / ПОЛОЖИТ({total})) / ДОЛЯБАЗЫ({part}; {total})",
             "",
         )
     ]
@@ -415,8 +430,8 @@ def _structural_shift(values: Values) -> list[Output]:
     total = values.ref("b")
     parts = values.lists["parts"]
     terms = [
-        f"({_ref(key)} / {total} - ВГОДУ({_ref(key)}; {first}) / ВГОДУ({total}; {first})) ^ 2"
-        for key in parts
+        f"({part} / {total} - ВГОДУ({part}; {first}) / ВГОДУ({total}; {first})) ^ 2"
+        for part in (_in_total_unit(values, key) for key in parts)
     ]
     return [
         Output(
@@ -435,34 +450,20 @@ def _shift_share(values: Values) -> list[Output]:
     first, last = values.year("first"), values.year("last")
     parts = values.lists["parts"]
 
-    def start(key: str) -> str:
-        return f"ВГОДУ({_ref(key)}; {first})"
-
-    def country(key: str, year: int) -> str:
-        return f"ВГОДУ({_country(_ref(key))}; {year})"
-
-    base = _joined([start(key) for key in parts], "+")
-    growth = (
-        f"(({_joined([country(key, last) for key in parts], '+')}) / "
-        f"({_joined([country(key, first) for key in parts], '+')}) - 1)"
-    )
-    national = f"ЗАГОД(({base}) * {growth}; {last})"
-    mix_terms = [
-        f"{start(key)} * ({country(key, last)} / {country(key, first)} - 1)" for key in parts
+    units = [values.info[key].unit if key in values.info else "" for key in parts]
+    scale = semantics.unit_scale(units[0])[1]
+    inputs = [
+        _scaled(key, semantics.unit_scale(unit)[1] / scale)
+        for key, unit in zip(parts, units, strict=True)
     ]
-    mix = f"ЗАГОД({_joined(mix_terms, '+')} - ({base}) * {growth}; {last})"
-    shift_terms = [
-        f"{start(key)} * ({_ref(key)} / {start(key)} - {country(key, last)} / "
-        f"{country(key, first)})"
-        for key in parts
-    ]
-    regional = f"ЗАГОД({_joined(shift_terms, '+')}; {last})"
-    unit = values.info[parts[0]].unit if parts[0] in values.info else ""
-    period = f"{first}–{last}"
+    arguments = "; ".join([str(first), str(last), *inputs])
     return [
-        Output(f"Сдвиг-доля {period}: общероссийский рост", national, unit, FLOW),
-        Output(f"Сдвиг-доля {period}: отраслевая структура", mix, unit, FLOW),
-        Output(f"Сдвиг-доля {period}: региональный сдвиг", regional, unit, FLOW),
+        Output(f"Сдвиг-доля {first}–{last}: {label}", f"{function}({arguments})", units[0], FLOW)
+        for label, function in (
+            ("рост базы сравнения", "СДВИГРОСТ"),
+            ("отраслевая структура", "СДВИГСТРУКТУРА"),
+            ("региональный сдвиг", "СДВИГРЕГИОН"),
+        )
     ]
 
 
@@ -503,8 +504,11 @@ OPERATIONS: tuple[Operation, ...] = (
         "per",
         _("На 100 000 жителей"),
         _(
-            "Сумма делится на среднегодовую численность населения и умножается на 100 000. "
-            "Так считают преступность и заболеваемость."
+            "Знаменатель — всё население региона в год наблюдения. Для запаса на начало года "
+            "используется численность на 1 января, при её отсутствии — среднегодовая. "
+            "Для остальных показателей используется среднегодовая численность. "
+            "Частное умножается на 100 000. Для расчёта внутри возрастной или социальной "
+            "группы выберите «На численность группы»."
         ),
         recount=DatasetSeries.Derived.PER_100000.value,
     ),
@@ -518,13 +522,22 @@ OPERATIONS: tuple[Operation, ...] = (
     Operation(
         "pergroup",
         "per",
-        _("На 1 000 человек группы"),
+        _("На численность группы"),
         _(
-            "Сумма делится на численность группы — детей, жителей трудоспособного возраста, "
-            "пенсионеров или занятых — по официальным рядам. Значения — за годы, где есть "
-            "численность группы."
+            "Выберите группу, к которой относится исходное число. Численность детей до 15 лет "
+            "и пенсионеров берётся на 1 января, трудоспособных — на конец года, занятых — "
+            "в среднем за год. Для результата нужны данные группы по тому же региону и году."
         ),
-        fields=(A, Field("group", CHOICE, _("Группа"), GROUP_CHOICES)),
+        fields=(
+            A,
+            Field("group", CHOICE, _("Группа"), GROUP_CHOICES),
+            Field(
+                "group_scale",
+                CHOICE,
+                _("Основание пересчёта"),
+                (("1000", _("на 1 000")), ("100000", _("на 100 000"))),
+            ),
+        ),
         official=tuple(key for key, _name in GROUP_DENOMINATORS.values()),
         outputs=_per_group,
     ),
@@ -609,9 +622,9 @@ OPERATIONS: tuple[Operation, ...] = (
     Operation(
         "annualrate",
         "change",
-        _("Среднегодовой темп за период"),
+        _("Среднегодовой темп прироста"),
         _(
-            "Корень из отношения последнего года к первому, степень — число лет между ними. "
+            "100 × [(конечное значение / начальное значение)^(1 / число лет) − 1]. "
             "Только у положительных значений."
         ),
         fields=(A, *YEARS),
@@ -622,8 +635,10 @@ OPERATIONS: tuple[Operation, ...] = (
         "change",
         _("В ценах последнего года"),
         _(
-            "Значение умножается на индексы потребительских цен региона за следующие годы. "
-            "При пропуске индекса не считается."
+            "Сумма в рублях умножается на произведение годовых ИПЦ региона от следующего "
+            "за наблюдением года до базового включительно. Каждый ИПЦ в процентах делится "
+            "на 100. В базовом году сумма сохраняется. При пропуске нужного индекса "
+            "результат отсутствует. Пересчёт учитывает изменение потребительских цен."
         ),
         recount=DatasetSeries.Derived.REAL.value,
     ),
@@ -669,8 +684,9 @@ OPERATIONS: tuple[Operation, ...] = (
         "regional",
         _("Коэффициент локализации"),
         _(
-            "Доля отрасли в итоге региона, деленная на ту же долю по России. Больше 1 — "
-            "отрасль в регионе представлена сильнее, чем в стране."
+            "Доля отрасли в регионе делится на долю по строке России за тот же период. "
+            "Если пары по России нет, обе суммы берутся по одним и тем же регионам "
+            "(минимум два) с неотрицательной отраслью и положительным итогом."
         ),
         fields=(Field("a", SERIES, _("Отрасль")), TOTAL),
         outputs=_location_quotient,
@@ -691,9 +707,10 @@ OPERATIONS: tuple[Operation, ...] = (
         "regional",
         _("Разложение «сдвиг-доля»"),
         _(
-            "Изменение суммы отраслей за период раскладывается на три части. Общероссийский "
-            "рост, отраслевая структура региона и региональный сдвиг. Значение России — "
-            "из таблицы, нет его — сумма субъектов."
+            "Изменение суммы отраслей за период раскладывается на рост базы сравнения, влияние "
+            "отраслевой структуры и региональный сдвиг. Если строка России "
+            "неполна, база — минимум два региона со всеми отраслями в обоих годах. "
+            "Начальное значение каждой отрасли в базе должно быть положительным."
         ),
         fields=(PARTS, *YEARS),
         outputs=_shift_share,
@@ -706,7 +723,8 @@ COVERAGE_OPERATIONS = frozenset({"hhi", "structuralshift"})
 
 def coverage_expression(values: Values) -> str:
     """Сумма частей, деленная на итог: у частей, покрывающих итог, — около 1."""
-    return f"({_joined([_ref(key) for key in values.lists['parts']], '+')}) / {values.ref('b')}"
+    parts = [_in_total_unit(values, key) for key in values.lists["parts"]]
+    return f"({_joined(parts, '+')}) / {values.ref('b')}"
 
 
 def recount_codes() -> list[str]:
@@ -813,6 +831,7 @@ def info_of(key: str) -> Info | None:
             is_sum=found.is_sum,
             is_currency=value.is_currency,
             is_rubles=value.is_rubles,
+            fixed_prices=value.fixed_prices,
             first_year=record.first_year,
             last_year=record.last_year,
             regions=record.regions_count,
@@ -820,6 +839,8 @@ def info_of(key: str) -> Info | None:
             kind=value.type,
             base=value.base,
             monthly=value.monthly,
+            period=record.period,
+            break_years=tuple(item["year"] for item in found.breaks),
         )
     from apps.catalog.models import Series
 
@@ -845,6 +866,9 @@ def info_of(key: str) -> Info | None:
         kind=semantics.official_type(is_sum=is_sum, unit_kind=unit_kind),
         base=semantics.guess_base(title),
         monthly=semantics.is_monthly(title, unit),
+        break_years=tuple(
+            series.breaks.filter(territory__isnull=True).values_list("year", flat=True)
+        ),
         is_user=False,
     )
 

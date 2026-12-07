@@ -40,6 +40,31 @@ def _upload(client: Client, name: str, content: bytes) -> Any:
 NESTED = ("RU-ARK", "RU-NEN", "RU-TYU", "RU-KHM", "RU-YAN")
 
 
+def test_publisher_address_above_continued_ranking() -> None:
+    head = [["Место по", "Регион", "Балл"], ["итогам года", "", "2024"]]
+    previous = reader.DocumentTable("Сводка", [*head, ["1", "Москва", "7,5"]])
+    following = [*head, ["2", "Тверская область", "5,2"]]
+    assert reader._continues_page(previous, "Сводка", "example.org", following)
+    assert not reader._continues_page(previous, "Сводка", "Другой рейтинг", following)
+    assert not reader._continues_page(previous, "Сводка", "example.org", [*head, previous.rows[-1]])
+    assert not reader._continues_page(
+        previous, "Сводка", "example.org", [head[0], ["другой период", "", ""], following[-1]]
+    )
+    regions = reader.DocumentTable("example.org", [["Регион", "Доход"], ["Москва", "25"]])
+    assert reader._continues_page(
+        regions, "example.org", "example.org", [["Регион", "Доход"], ["Курская область", "32"]]
+    )
+
+
+def test_striped_ranking_keeps_unshaded_rows_and_page_continuation(tmp_path: Path) -> None:
+    header = ["Rank", "Region", "Class"]
+    rows = [[str(i), f"Region {i}", "A"] for i in range(1, 16)]
+    path = tmp_path / "rank.pdf"
+    path.write_bytes(documents.pdf([[header, *rows[:7]], rows[7:]], striped=True))
+    (table,) = reader.pdf_tables(path)
+    assert table.rows == [header, *rows]
+
+
 def _regions(count: int) -> list[Territory]:
     return list(Territory.objects.comparable().exclude(code__in=NESTED).order_by("code")[:count])
 
@@ -266,3 +291,30 @@ def test_scan_and_old_word_are_refused(client: Client) -> None:
     page = _upload(client, "book.xls", far[:4096] + book)
     assert "Сохраните его в Word как DOCX" not in page.text
     assert not Dataset.objects.exists()
+
+
+def test_pdf_inner_frames_follow_body_column_boundaries() -> None:
+    from types import SimpleNamespace
+
+    inner = [
+        (0, 0, 5, 10),
+        (5, 0, 95, 10),
+        (95, 0, 100, 10),
+        (100, 0, 105, 10),
+        (105, 0, 165, 10),
+        (165, 0, 170, 10),
+    ]
+    body = [(0, 10, 100, 20), None, None, (100, 10, 170, 20), None, None]
+    table = SimpleNamespace(rows=[SimpleNamespace(cells=r) for r in (inner, body, body)])
+    rows = [
+        ["", "Регион", "", "", "ЧС", ""],
+        ["Москва", "", "", "1,5", "", ""],
+        ["Бурятия", "", "", "2,9", "", ""],
+    ]
+    assert reader._without_cell_padding(table, rows) == [
+        ["Регион", "ЧС"],
+        ["Москва", "1,5"],
+        ["Бурятия", "2,9"],
+    ]
+    rows[0][0] = "Код"
+    assert reader._without_cell_padding(table, rows) == rows

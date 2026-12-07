@@ -100,6 +100,24 @@ def mark(verdict: semantics.Verdict) -> str:
 
 
 class TestMatrix:
+    def test_ranking_positions_allow_raw_values_and_prevent_arithmetic(self) -> None:
+        for name in (
+            "Место",
+            "Позиция в Рейтинге",
+            "Место по итогам",
+            "Место (в целом по стране)",
+            "Место в округе",
+            "Rank",
+        ):
+            assert semantics.guess(name, "") == semantics.Guess(semantics.ORDINAL, NONE, True)
+        assert semantics.guess("Количество мест", "единиц").type in semantics.ADDITIVE
+        assert semantics.guess("Рейтинговый балл", "балл").type == RELATIVE
+        allowed = {
+            key for key in semantics.RULES if semantics.verdict(key, rich(semantics.ORDINAL))
+        }
+        assert allowed == {"view:map", "view:table"}
+        assert not semantics.months_methods(semantics.ORDINAL, [semantics.MONTHS_SUM])
+
     def test_every_rule_is_in_the_schema(self) -> None:
         assert set(semantics.RULES) == set(EXPECTED)
 

@@ -47,7 +47,7 @@ SPARK_PAD = 3.0
 COMPARE_YEARS = 15
 APART_SHOWN = 3
 # Редакция содержимого: кэш расчётов не знает о правке кода.
-RESULT_REVISION = 1
+RESULT_REVISION = 3
 
 # Названия карточек — принятые термины анализа: те же в окне «Добавить карточку», на поле
 # и в отчёте.
@@ -178,12 +178,50 @@ def leaders(asked: Asked) -> dict[str, Any]:
 # --- Как изменился -------------------------------------------------------------------------
 
 
+def _break_years(series: Any) -> dict[str, set[int]]:
+    """Годы разрывов всего ряда и отдельных территорий."""
+    if getattr(series, "is_user", False):
+        return {"": {item["year"] for item in series.breaks}}
+    result: dict[str, set[int]] = {}
+    for code, year in series.breaks.values_list("territory__code", "year"):
+        result.setdefault(code or "", set()).add(year)
+    return result
+
+
+def _trend(
+    rows: list[dict[str, Any]], series: Any, code: str, year: int, item: Any
+) -> dict[str, Any]:
+    """Пятилетнее изменение и календарная линия с разрывами сопоставимости."""
+    from apps.core.charts import sparkline_path
+    from apps.core.showcase import change_between
+
+    values = {int(row["year"]): row["value"] for row in rows}
+    by_region = _break_years(series)
+    breaks = by_region.get("", set()) | by_region.get(code, set())
+    since = year - TREND_YEARS
+    crossed = max((b for b in breaks if since < b <= year), default=None)
+    if crossed is not None:
+        since = min(
+            (y for y, v in values.items() if crossed <= y < year and v is not None), default=year
+        )
+    baseline = values.get(since) if since < year else None
+    shift, direction = change_between(item, values[year], baseline)
+    first = min(values, default=year)
+    return {
+        "change": shift,
+        "direction": direction,
+        "since": since if baseline is not None else None,
+        "break_year": crossed,
+        "spark": sparkline_path(
+            [values.get(y) for y in range(first, year + 1)], breaks={b - first for b in breaks}
+        ),
+    }
+
+
 def change(asked: Asked) -> dict[str, Any]:
     """Значение выбранного региона (первого общего, моего или России), изменение и ход."""
     from apps.accounts.region import my_region
     from apps.catalog.models import Territory
-    from apps.core.charts import sparkline_path
-    from apps.core.showcase import change_between
     from apps.warehouse.queries import COUNTRY_CODE, series_timeline
 
     request, state, subject = asked.request, asked.state, asked.subject
@@ -211,10 +249,6 @@ def change(asked: Asked) -> dict[str, Any]:
         raise NoAnswerError(_("Значений по годам нет."))
     last = rows[-1]
     last_year = int(last["year"])
-    before = next((row for row in rows if int(row["year"]) == last_year - TREND_YEARS), None)
-    shift, direction = change_between(
-        subject.item, last["value"], before["value"] if before else None
-    )
     query: dict[str, Any] = {"series": state.series.key}
     if wanted != COUNTRY_CODE:
         query["territory"] = wanted
@@ -225,10 +259,7 @@ def change(asked: Asked) -> dict[str, Any]:
         "summed": summed,
         "code": wanted,
         "value": ru_number(last["value"], subject.item.precision),
-        "change": shift,
-        "direction": direction,
-        "since": last_year - TREND_YEARS if before else None,
-        "spark": sparkline_path([row["value"] for row in rows]),
+        **_trend(rows, state.series, wanted, last_year, subject.item),
         "open_url": _url("compare:index", **query),
     }
 
@@ -277,8 +308,6 @@ def mine(asked: Asked) -> dict[str, Any]:
     в сумме регионов), соседи по рейтингу, изменение за пять лет и ход.
     """
     from apps.accounts.region import my_region
-    from apps.core.charts import sparkline_path
-    from apps.core.showcase import change_between
     from apps.warehouse.queries import ranking_table, series_timeline
 
     request, state, subject = asked.request, asked.state, asked.subject
@@ -309,12 +338,6 @@ def mine(asked: Asked) -> dict[str, Any]:
         for item in series_timeline(state.series.key, region.code)
         if item.get("value") is not None and int(item["year"]) <= state.year
     ]
-    before = next(
-        (item for item in timeline if int(item["year"]) == state.year - TREND_YEARS), None
-    )
-    shift, direction = change_between(
-        subject.item, row["value"], before["value"] if before else None
-    )
     absolute = subject.item.absolute
     return {
         "year": state.year,
@@ -330,10 +353,7 @@ def mine(asked: Asked) -> dict[str, Any]:
         "ratio": row["ratio_to_country"] if not absolute else None,
         "country": subject.country,
         "around": [line(item) for item in rows[max(index - 1, 0) : index + 2]],
-        "change": shift,
-        "direction": direction,
-        "since": state.year - TREND_YEARS if before else None,
-        "spark": sparkline_path([item["value"] for item in timeline]),
+        **_trend(timeline, state.series, region.code, state.year, subject.item),
         "open_url": _url(
             "rankings:index", series=state.series.key, year=state.year, territory=region.code
         ),
@@ -408,11 +428,24 @@ def growth(asked: Asked) -> dict[str, Any]:
     start = min(within) if within else max(earlier)
     english = get_language() != "ru"
     precision = subject.item.precision
-    rows = paired_years(state.series.key, start, end)
+    breaks = _break_years(state.series)
+    if crossed := sorted(y for y in breaks.get("", set()) if start < y <= end):
+        raise NoAnswerError(
+            _("Период пересекает смену методики в %(year)s году.") % {"year": crossed[-1]}
+        )
+    rows = [
+        r
+        for r in paired_years(state.series.key, start, end)
+        if not any(start < y <= end for y in breaks.get(r["territory_code"], set()))
+    ]
     if len(rows) < LEADERS:
         raise NoAnswerError(_("Значений в обоих годах слишком мало для сравнения."))
     country = series_values([state.series.key], [COUNTRY_CODE]).get(state.series.key, {})
-    years = country.get(COUNTRY_CODE, {})
+    years = (
+        {}
+        if any(start < y <= end for y in breaks.get(COUNTRY_CODE, set()))
+        else country.get(COUNTRY_CODE, {})
+    )
     pairs = [(row["start_value"], row["end_value"]) for row in rows]
     if start in years and end in years:
         pairs.append((years[start], years[end]))
@@ -529,7 +562,10 @@ def structure(asked: Asked) -> dict[str, Any]:
     lead = ordered[0]
     codes.sort(key=lambda code: -panels[lead][code] / totals[code])
     names = {row["code"]: row["name"] for row in region_rows()}
-    labels = [_("Россия (сумма регионов)"), *(names.get(code, code) for code in codes)]
+    labels = [
+        _("Сумма по регионам (%(count)s)") % {"count": len(codes)},
+        *(names.get(code, code) for code in codes),
+    ]
 
     parts: list[dict[str, Any]] = []
     groups = [(titles[key], [key]) for key in shown]
@@ -591,8 +627,21 @@ def contributions(asked: Asked) -> dict[str, Any]:
     within = [year for year in earlier if end - year <= TREND_YEARS]
     start = min(within) if within else max(earlier)
     keys = [key for key in (asked.block or {}).get("parts") or [] if isinstance(key, str)]
+    from .series import user_series_many
+
+    sources = user_series_many(keys).values() if keys else [state.series]
+    excluded = {
+        code
+        for series in sources
+        for code, years in _break_years(series).items()
+        if any(start < year <= end for year in years)
+    }
+    if "" in excluded:
+        raise NoAnswerError(_("Период пересекает смену методики. Выберите сопоставимые годы."))
     shifts = (
-        _part_shifts(keys, start, end) if keys else _region_shifts(state.series.key, start, end)
+        _part_shifts(keys, start, end, excluded)
+        if keys
+        else _region_shifts(state.series.key, start, end, excluded)
     )
     first, last = shifts.first, shifts.last
     precision = subject.item.precision
@@ -666,14 +715,14 @@ class _Shifts:
     heading: str = ""
 
 
-def _region_shifts(key: str, start: int, end: int) -> _Shifts:
+def _region_shifts(key: str, start: int, end: int, excluded: set[str]) -> _Shifts:
     """Вклады регионов в изменение суммы ряда."""
     from apps.analytics.selectors import region_rows
     from apps.warehouse.queries import region_panel
 
     panel = region_panel(key)
     before, after = panel.get(start) or {}, panel.get(end) or {}
-    codes = sorted(set(before) & set(after))
+    codes = sorted((set(before) & set(after)) - excluded)
     if len(codes) < LEADERS:
         raise NoAnswerError(_("Значений в обоих годах слишком мало для сравнения."))
     names = {row["code"]: row["name"] for row in region_rows()}
@@ -686,7 +735,7 @@ def _region_shifts(key: str, start: int, end: int) -> _Shifts:
     )
 
 
-def _part_shifts(keys: list[str], start: int, end: int) -> _Shifts:
+def _part_shifts(keys: list[str], start: int, end: int, excluded: set[str]) -> _Shifts:
     """Вклады составляющих: каждая часть — сумма по одним и тем же регионам в обоих годах."""
     from apps.warehouse.queries import region_panel
 
@@ -696,6 +745,7 @@ def _part_shifts(keys: list[str], start: int, end: int) -> _Shifts:
         set.intersection(
             *(set(panels[key].get(start) or {}) & set(panels[key].get(end) or {}) for key in keys)
         )
+        - excluded
     )
     if len(codes) < LEADERS:
         raise NoAnswerError(_("Значений всех частей в обоих годах слишком мало для сравнения."))
@@ -720,7 +770,7 @@ def group(asked: Asked) -> dict[str, Any]:
     """
     Группа регионов против остальных: итог группы и остальных регионов по годам — у суммы
     сумма и доля группы в сумме регионов, у относительной величины среднее, взвешенное
-    по численности, и разница. Год — исследования, иначе последний с итогом обеих частей.
+    по выбранному основанию, и разница. Год — исследования, иначе последний с итогом обеих частей.
     """
     from apps.core.charts import timeline_option
 
@@ -741,56 +791,73 @@ def group(asked: Asked) -> dict[str, Any]:
     kind = info.type if info is not None else ""
     is_sum = semantics.is_additive(kind) if info is not None else bool(subject.item.absolute)
     median = kind == semantics.INDEX
-    years = [
-        item
-        for item in groups.totals(state.series.key, found.codes, is_sum=is_sum, median=median)
-        if item.group is not None and item.rest is not None
-    ]
+    weight = (asked.block or {}).get("weight", "")
+    weight_title = groups.weight_options(state.series.key).get(weight) if weight else ""
+    if weight and not weight_title:
+        raise NoAnswerError(_("Выбранный знаменатель недоступен."))
+    years = groups.totals(
+        state.series.key, found.codes, is_sum=is_sum, median=median, weight_key=weight
+    )
     if not years:
         raise NoAnswerError(_("У регионов группы нет значений этого показателя."))
-    chosen = next((item for item in years if item.year == state.year), years[-1])
+    chosen = next((item for item in years if item.year == state.year), None)
+    if chosen is None:
+        if state.year is not None:
+            raise NoAnswerError(_("Нет данных за выбранный год."))
+        chosen = next(
+            (item for item in reversed(years) if item.group is not None and item.rest is not None),
+            years[-1],
+        )
     precision = subject.item.precision
 
-    def share(item: groups.Year) -> float:
-        whole = (item.group or 0.0) + (item.rest or 0.0)
-        return (item.group or 0.0) / whole * 100 if whole else 0.0
+    annual = {item.year: item for item in years}
+    calendar = list(range(years[0].year, years[-1].year + 1))
+    breaks = _break_years(state.series)
+    if weight and (weight_info := operations.info_of(weight)):
+        for y in weight_info.break_years:
+            breaks.setdefault("", set()).add(y)
 
-    labels = [str(item.year) for item in years]
-    if is_sum:
-        chart = timeline_option(
-            labels,
-            [
-                {
-                    "name": _("доля группы в сумме регионов"),
-                    "values": [round(share(item), 1) for item in years],
-                    "primary": True,
-                }
-            ],
-            unit="%",
-            end_labels=False,
-        )
-    else:
-        chart = timeline_option(
-            labels,
-            [
-                {"name": found.title, "values": [item.group for item in years], "primary": True},
-                {"name": _("остальные регионы"), "values": [item.rest for item in years]},
-            ],
-            unit=subject.unit,
-            end_labels=False,
-        )
-    assert chosen.group is not None and chosen.rest is not None
+    def group_line(name: str, field: str, primary: bool, codes: set[str]) -> dict[str, Any]:
+        cuts = set().union(breaks.get("", set()), *(breaks.get(code, set()) for code in codes))
+        return {
+            "name": name,
+            "primary": primary,
+            "values": [getattr(annual[y], field) if y in annual else None for y in calendar],
+            "break_indices": [y - calendar[0] for y in cuts],
+        }
+
+    members = set(found.codes)
+    lines = (
+        [group_line(_("доля группы в сумме регионов"), "share", True, set(breaks))]
+        if is_sum
+        else [
+            group_line(found.title, "group", True, members),
+            group_line(_("остальные регионы"), "rest", False, set(breaks) - members),
+        ]
+    )
+    chart = timeline_option(calendar, lines, unit="%" if is_sum else subject.unit, end_labels=False)
+    group_share = chosen.share if is_sum else None
     return {
         "title": f"{subject.title} — {found.title}",
         "year": chosen.year,
         "group_title": found.title,
         "is_sum": is_sum,
         "median": median,
+        "weight_title": weight_title,
+        "has_share": group_share is not None,
+        "zero_total": is_sum
+        and chosen.group is not None
+        and chosen.rest is not None
+        and group_share is None,
         "group_value": ru_number(chosen.group, precision),
         "rest_value": ru_number(chosen.rest, precision),
-        "share": ru_number(share(chosen), 1),
-        "difference": signed(DIFFERENCE, chosen.group - chosen.rest, precision),
-        "ratio": ru_number(chosen.group / chosen.rest * 100, 0) if chosen.rest else "",
+        "share": ru_number(group_share, 1),
+        "difference": signed(DIFFERENCE, chosen.group - chosen.rest, precision)
+        if chosen.group is not None and chosen.rest is not None
+        else "—",
+        "ratio": ru_number(chosen.group / chosen.rest * 100, 0)
+        if chosen.group is not None and chosen.rest
+        else "",
         "members": chosen.members,
         "size": len(found.codes),
         "rows": [
@@ -798,7 +865,7 @@ def group(asked: Asked) -> dict[str, Any]:
                 "year": item.year,
                 "group": ru_number(item.group, precision),
                 "rest": ru_number(item.rest, precision),
-                "share": ru_number(share(item), 1) if is_sum else "",
+                "share": ru_number(item.share, 1) if is_sum else "",
             }
             for item in reversed(years)
         ],
@@ -991,12 +1058,16 @@ def multiples(asked: Asked) -> dict[str, Any]:
     years = [year for year in sorted(panel) if year <= state.year][-MULTIPLES_YEARS:]
     if len(years) < 2:  # noqa: PLR2004 — ход — это хотя бы два года
         raise NoAnswerError(_("Для малых графиков нужны хотя бы два года."))
+    years = list(range(max(years[0], state.year - MULTIPLES_YEARS + 1), state.year + 1))
+    breaks = _break_years(state.series)
     own = (asked.block or {}).get("scale") == "own"
     rows = region_rows()
     chosen = set(state.codes)
     if chosen:
         rows = [row for row in rows if row["code"] in chosen]
-    series_of = {row["code"]: [panel[year].get(row["code"]) for year in years] for row in rows}
+    series_of = {
+        row["code"]: [panel.get(year, {}).get(row["code"]) for year in years] for row in rows
+    }
     known = [value for values in series_of.values() for value in values if value is not None]
     if not known:
         raise NoAnswerError(_("За эти годы значений по регионам нет."))
@@ -1016,7 +1087,12 @@ def multiples(asked: Asked) -> dict[str, Any]:
             "name": row["name"],
             "mine": row["code"] == mine,
             "value": ru_number(values[-1], precision) if values[-1] is not None else "",
-            **_spark(values, low, high),
+            **_spark(
+                values,
+                low,
+                high,
+                {y - years[0] for y in breaks.get("", set()) | breaks.get(row["code"], set())},
+            ),
         }
         if not groups or groups[-1]["code"] != row["district_code"]:
             groups.append({"code": row["district_code"], "name": row["district_name"], "cells": []})
@@ -1034,7 +1110,9 @@ def multiples(asked: Asked) -> dict[str, Any]:
     }
 
 
-def _spark(values: list[float | None], low: float, high: float) -> dict[str, str]:
+def _spark(
+    values: list[float | None], low: float, high: float, breaks: set[int] | None = None
+) -> dict[str, str]:
     """
     Линия клетки в заданной шкале: путь SVG с разрывами на пропусках и точка последнего
     года; координаты — строками (дробь шаблон записал бы с запятой).
@@ -1050,7 +1128,9 @@ def _spark(values: list[float | None], low: float, high: float) -> dict[str, str
             continue
         x = SPARK_PAD + index * step
         y = SPARK_PAD + (1 - (value - low) / spread) * (SPARK_HEIGHT - 2 * SPARK_PAD)
-        segments.append(f"{'L' if pen else 'M'}{x:.1f} {y:.1f}")
+        if breaks and index in breaks:
+            pen = False
+        segments.append(f"L{x:.1f} {y:.1f}" if pen else f"M{x:.1f} {y:.1f}h0")
         pen = True
         if index == len(values) - 1:
             end = (f"{x:.1f}", f"{y:.1f}")
@@ -1123,6 +1203,8 @@ def _moran(values: dict[str, float]) -> dict[str, Any] | None:
     codes = sorted(values)
     adjacency = neighbour_map("all")
     weights = spatial.build_matrix(codes, {code: adjacency.get(code, []) for code in codes})
+    if not weights.any():
+        raise NoAnswerError(_("Среди регионов со значениями нет ни одной соседней пары."))
     found = spatial.global_moran(np.asarray([values[code] for code in codes], dtype=float), weights)
     if found is None:
         return None
@@ -1218,6 +1300,7 @@ def related(asked: Asked) -> dict[str, Any]:
                 "title": link.item.short_title,
                 "coefficient": coefficient(link.result.coefficient),
                 "strength": link.result.strength,
+                "adjusted": link.result.p_adjusted,
                 "direct": (link.result.coefficient or 0) > 0,
                 "url": link.url,
                 # Год показателя сайта, если у него нет значений за год таблицы.
@@ -1368,27 +1451,36 @@ def comparison(asked: Asked, other: SurfaceState, partner: Any) -> dict[str, Any
     if focus:
         mine = values[keys[0]][focus]
         theirs = values[keys[1]][focus]
-        if same_unit:
-            lines = [[mine[year] for year in years], [theirs[year] for year in years]]
-        elif mine[years[0]] > 0 and theirs[years[0]] > 0:
-            base_year = years[0]
-            lines = [
-                [round(mine[year] / mine[base_year] * 100, 1) for year in years],
-                [round(theirs[year] / theirs[base_year] * 100, 1) for year in years],
-            ]
-        else:
+        cuts = []
+        for series in (state.series, other.series):
+            by_code = _break_years(series)
+            cuts.append(by_code.get("", set()) | by_code.get(focus, set()))
+        start = max(years[0], years[-1] - COMPARE_YEARS + 1)
+        if not same_unit:
+            start = max([start, *(y for marks in cuts for y in marks if y <= years[-1])])
+            base_year = next((y for y in years if y >= start), None)
+            if base_year is not None:
+                start = base_year
+        calendar = list(range(start, years[-1] + 1))
+        if same_unit or (base_year is not None and mine[base_year] > 0 and theirs[base_year] > 0):
             lines = []
-        if lines:
+            for index, observations in enumerate((mine, theirs)):
+                data = [observations.get(y) for y in calendar]
+                if base_year is not None:
+                    data = [
+                        round(v / observations[base_year] * 100, 1) if v is not None else None
+                        for v in data
+                    ]
+                lines.append(
+                    {
+                        "name": names[index],
+                        "values": data,
+                        "primary": index == 0,
+                        "break_indices": [y - start for y in cuts[index]],
+                    }
+                )
             unit = subject.unit if same_unit else _("%(year)s = 100") % {"year": base_year}
-            chart = timeline_option(
-                years,
-                [
-                    {"name": names[0], "values": lines[0], "primary": True},
-                    {"name": names[1], "values": lines[1]},
-                ],
-                unit=unit,
-                end_labels=False,
-            )
+            chart = timeline_option(calendar, lines, unit=unit, end_labels=False)
     territory = Territory.objects.filter(code=focus).first() if focus else None
     found: dict[str, Any] = {
         "year": years[-1] if years else state.year,

@@ -71,7 +71,7 @@
           {% if chosen_formula.operation %}{% blocktranslate trimmed with title=chosen_formula.operation.title %}Расчёт «{{ title }}»{% endblocktranslate %}{% else %}{% translate "Своя формула" %}{% endif %}
           · {% translate "из" %} <span lang="ru">{{ chosen_formula.inputs|join:"; " }}</span>{% if chosen_formula.created %} · {% blocktranslate trimmed with moment=chosen_formula.created|date:"d.m.Y" %}создан {{ moment }}{% endblocktranslate %}{% endif %}
         </p>
-        {% if chosen_formula.operation %}<p class="own-formula__method">{{ chosen_formula.operation.method }}</p>{% endif %}
+        {% if chosen_formula.operation %}<p class="own-formula__method">{{ chosen_formula.definition.method }}{% for note in chosen_formula.basis %} {{ note }}{% endfor %}</p>{% endif %}
         {% if chosen_formula.error %}
           <p class="own-formula__note"><svg aria-hidden="true"><use href="#icon-alert"></use></svg>{{ chosen_formula.error }}</p>
         {% endif %}
@@ -82,6 +82,20 @@
           {% if chosen_group.unit %}<span{% with lang=chosen_group.unit|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ chosen_group.unit }}</span> · {% endif %}{{ chosen_group.kind_label }}
         </p>
         <h2 class="dataset-detail__title" id="dataset-detail-title"{% with lang=chosen_group.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ chosen_group.title }}</h2>
+        {% if chosen.basis %}<p class="dataset-detail__note">{{ chosen.basis|join:" " }}</p>{% endif %}
+        {% if chosen.population_check %}
+          {% with check=chosen.population_check row=chosen.population_check.sample %}
+            <details class="disclosure">
+              <summary>{% translate "Как получено значение на 100 000 жителей" %}</summary>
+              <p>{% blocktranslate with matched=check.matched total=check.total %}Основание найдено для {{ matched }} из {{ total }} числовых наблюдений по субъектам.{% endblocktranslate %}</p>
+              {% if row %}
+                <p>{{ row.territory }}, {{ row.year|year }}: {{ row.value|ru_number:4 }} / {{ row.population|ru_number:4 }} × 100 000 ≈ {{ row.result|ru_number:4 }}.</p>
+                <p>{% if row.basis == "start" %}{% translate "Знаменатель — численность на 1 января по данным на конец предыдущего года." %}{% else %}{% translate "Знаменатель — среднегодовая численность, рассчитанная по ВРП и ВРП на душу населения." %}{% endif %} {% translate "Год знаменателя" %}: {{ row.base_year|year }}.</p>
+              {% endif %}
+              <p>{% translate "Версия склада при сборке" %}: <code>{{ check.generation }}</code></p>
+            </details>
+          {% endwith %}
+        {% endif %}
         {% if chosen_group.breaks %}
           <p class="dataset-detail__note">
             {% translate "Смена методики" %}:

@@ -148,7 +148,7 @@ def timeline_option(
             entry["labelLayout"] = {"moveOverlap": "shiftY"}
         if (breaks or year_mark is not None) and line is lines[0]:
             entry["markLine"] = time_marks(breaks or [], year_mark)
-        series.append(entry)
+        series.extend(_segments(entry, line.get("break_indices", ())))
 
     return {
         "grid": layout.grid(axis_name=bool(unit), end_labels=end_labels),
@@ -159,6 +159,24 @@ def timeline_option(
         "series": series,
         **_territory_links(lines),
     }
+
+
+def _segments(entry: dict[str, Any], boundaries: Sequence[int]) -> list[dict[str, Any]]:
+    """Разделить линию на сопоставимые отрезки с общей календарной осью."""
+    values = entry["data"]
+    cuts = sorted({i for i in boundaries if 0 < i < len(values)})
+    if not cuts:
+        return [entry]
+    segments = []
+    for start, stop in zip([0, *cuts], [*cuts, len(values)], strict=True):
+        segment = {**entry, "showSymbol": True, "data": [None] * len(values)}
+        segment["data"][start:stop] = values[start:stop]
+        if start:
+            segment.pop("markLine", None)
+        if stop < len(values):
+            segment.pop("endLabel", None)
+        segments.append(segment)
+    return segments
 
 
 def time_marks(breaks: list[dict[str, Any]], year_mark: int | str | None = None) -> dict[str, Any]:
@@ -226,6 +244,7 @@ def sparkline_path(
     *,
     extent: tuple[float, float] | None = None,
     max_points: int | None = SPARK_YEARS,
+    breaks: set[int] | None = None,
 ) -> dict[str, Any] | None:
     """Миниатюрный график хода величины — путь SVG без осей; пропуск разрывает линию."""
     points = values[-max_points:] if max_points is not None else values
@@ -246,7 +265,9 @@ def sparkline_path(
             continue
         x = round(index * step, 1)
         y = round(pad + (1 - (value - low) / spread) * (SPARK_HEIGHT - 2 * pad), 1)
-        segments.append(f"{'L' if pen_down else 'M'}{x} {y}")
+        if breaks and index + len(values) - len(points) in breaks:
+            pen_down = False
+        segments.append(f"L{x} {y}" if pen_down else f"M{x} {y}h0")
         pen_down = True
         last = (x, y)
     return {

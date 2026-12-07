@@ -32,6 +32,7 @@ KINDS = {
     periods.QUARTER: LEVEL,
     periods.HALF: LEVEL,
     periods.WINDOW: LEVEL,
+    periods.MONTH_END: LEVEL,
     periods.POINT: LEVEL,
     periods.YTD: YTD,
 }
@@ -142,11 +143,12 @@ def _kind_text(kind: str, span: int) -> str:
         periods.HALF: gettext("по полугодиям"),
         periods.YTD: gettext("с начала года"),
         periods.WINDOW: gettext("за %(span)s мес., скользящие") % {"span": span},
+        periods.MONTH_END: gettext("на конец месяца"),
         periods.POINT: gettext("на начало месяца"),
     }.get(kind, "")
 
 
-def period_label(group: Group, year: int, month: int) -> str:
+def period_label(group: Group, year: int, month: int) -> str:  # noqa: PLR0911 — подписи видов периода
     """Период словами: «июль 2026», «январь — июль 2026», «II квартал 2026»."""
     if group.kind == periods.YTD and month > 1:
         return gettext("%(first)s — %(month)s %(year)s") % {
@@ -164,6 +166,11 @@ def period_label(group: Group, year: int, month: int) -> str:
         return (
             gettext("I полугодие %(year)s") if month == 6 else gettext("II полугодие %(year)s")  # noqa: PLR2004
         ) % {"year": year}
+    if group.kind == periods.MONTH_END:
+        return gettext("на конец %(month)s %(year)s") % {
+            "month": MONTHS_OF[month - 1],
+            "year": year,
+        }
     if group.kind == periods.POINT:
         return gettext("на 1 %(month)s %(year)s") % {"month": MONTHS_OF[month - 1], "year": year}
     if group.kind == periods.WINDOW and group.span:

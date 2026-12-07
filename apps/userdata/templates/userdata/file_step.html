@@ -82,7 +82,7 @@
             {% else %}
               <span class="table-option__name"{% with lang=table.name|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ table.name }}</span>
             {% endif %}
-            {% if table.best and inspection.tables|length > 1 %}<span class="badge badge--accent">{% translate "подходит лучше" %}</span>{% endif %}
+            {% if table.best and table.regions and inspection.tables|length > 1 %}<span class="badge badge--accent">{% translate "наибольший охват регионов в файле" %}</span>{% endif %}
           </label>
           <p class="table-option__meta">
             {% if table.rows is not None %}{% blocktranslate trimmed with rows=table|rows_text %}Строк: {{ rows }}.{% endblocktranslate %}{% endif %}

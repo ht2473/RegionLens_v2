@@ -91,6 +91,11 @@
     </div>
   {% endif %}
 
+  {% if omitted_nested %}
+    <div class="callout callout--info"><div>{% translate "Пропущены строки с неуточнённым составом территории" %}: {{ omitted_nested|join:", " }}.
+      {% if owner %}<a href="{% url 'userdata:table' dataset.public_id %}?edit_nested=1#nested">{% translate "Изменить состав областей" %}</a>{% endif %}
+    </div></div>
+  {% endif %}
   {% if alone_conflict %}
     <div class="callout callout--warning">
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>

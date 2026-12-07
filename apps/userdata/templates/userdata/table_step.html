@@ -30,6 +30,10 @@
 
   {% if waiting %}
     {% include "userdata/_waiting.html" %}
+    {% if waiting == "failed" %}
+      <a class="button button--secondary" href="{% url 'userdata:file' dataset.public_id %}">{% translate "Назад к файлу" %}</a>
+      <a class="button button--ghost" href="{% url 'userdata:upload' %}">{% translate "Загрузить другой файл" %}</a>
+    {% endif %}
   {% else %}
 
   {% if renewal %}
@@ -45,7 +49,7 @@
     </div>
   {% endif %}
 
-  <form method="post" class="stack recognition-form" novalidate>
+  <form method="post" class="stack recognition-form"{% if not nested %} novalidate{% endif %}>
     {% csrf_token %}
 
     {% if questions %}
@@ -59,6 +63,8 @@
         <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
         {% if result.districts %}
           <div>{% translate "В таблице федеральные округа, а не субъекты. Карта и анализ на сайте работают по субъектам РФ. Нужна таблица, где строки — субъекты." %}</div>
+        {% elif result.territories %}
+          <div>{% translate "Регионы найдены. Для карты нужен столбец с числовыми значениями. Проверьте роли столбцов или выберите другую таблицу." %}</div>
         {% else %}
           <div>{% translate "Столбец с регионами не найден. Отметьте его в перечне столбцов ниже." %}</div>
         {% endif %}
@@ -72,25 +78,30 @@
       </div>
     {% endif %}
 
+    {% include 'userdata/_inferred_scopes.html' with inferred_scopes=inferred_scopes only %}
+    {% if has_nested_answers and not request.GET.edit_nested %}
+      <a href="?edit_nested=1#nested">{% translate "Изменить состав областей" %}</a>
+    {% endif %}
     {% for question in nested %}
       <fieldset class="question-card"{% if forloop.first %} id="nested"{% endif %}>
         {% if question.total_code == "RU-TYU-AGG" %}
           <legend class="question-card__title">
             {% blocktranslate trimmed with label=question.label %}
-              «{{ label }}» в таблице — вместе с автономными округами (так считает Росстат) или без них?
+              «{{ label }}» в таблице — вместе с автономными округами или без них?
             {% endblocktranslate %}
           </legend>
-          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.total_code }}" checked> {% translate "вместе с округами" %}</label>
-          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.alone_code }}"> {% translate "без округов" %}</label>
+          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.total_code }}"{% if question.choice == question.total_code %} checked{% endif %} required> {% translate "вместе с округами" %}</label>
+          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.alone_code }}"{% if question.choice == question.alone_code %} checked{% endif %}> {% translate "без округов" %}</label>
         {% else %}
           <legend class="question-card__title">
             {% blocktranslate trimmed with label=question.label %}
-              «{{ label }}» в таблице — вместе с автономным округом (так считает Росстат) или без него?
+              «{{ label }}» в таблице — вместе с автономным округом или без него?
             {% endblocktranslate %}
           </legend>
-          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.total_code }}" checked> {% translate "вместе с округом" %}</label>
-          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.alone_code }}"> {% translate "без округа" %}</label>
+          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.total_code }}"{% if question.choice == question.total_code %} checked{% endif %} required> {% translate "вместе с округом" %}</label>
+          <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="{{ question.alone_code }}"{% if question.choice == question.alone_code %} checked{% endif %}> {% translate "без округа" %}</label>
         {% endif %}
+        <label class="radio"><input type="radio" name="nested-{{ forloop.counter }}" value="none"{% if question.choice == "none" %} checked{% endif %}> {% translate "Пропустить эту подпись: состав территории неизвестен" %}</label>
         <input type="hidden" name="nested-label-{{ forloop.counter }}" value="{{ question.label }}">
       </fieldset>
     {% endfor %}
@@ -218,6 +229,16 @@
       </details>
     {% endif %}
 
+    {% if result.can_focus_column %}
+      <div class="field focus-column">
+        <label class="field__label" for="focus-column">{% translate "Какой столбец перенести на карту" %}</label>
+        <select class="select" name="focus-column" id="focus-column">
+          <option value="">{% translate "Сохранить текущую разметку" %}</option>
+          {% for column in result.value_columns %}<option value="{{ column.index }}">{{ column.header }}</option>{% endfor %}
+        </select>
+        <p class="field__hint">{% translate "У каждого региона одна строка. При выборе столбца в набор войдут его значения по регионам без разбивки по другим столбцам." %}</p>
+      </div>
+    {% endif %}
     {% if result.slices %}
       <details class="question-card{% if too_many %} question-card--ask{% else %} question-card--quiet{% endif %}"{% if too_many %} open{% endif %}>
         <summary class="question-card__title">
@@ -267,8 +288,9 @@
             <tr class="role-table__roles">
               {% for column in columns %}
                 <th scope="col" class="role-table__role" data-role="{{ column.role }}">
+                  {% blocktranslate trimmed with number=column.index|add:1 asvar column_number %}столбец {{ number }}{% endblocktranslate %}
                   <label class="visually-hidden" for="role-{{ column.index }}">
-                    {% blocktranslate trimmed with header=column.header|default:_("без названия")|truncatechars:60 %}Роль столбца «{{ header }}»{% endblocktranslate %}
+                    {% blocktranslate trimmed with header=column.header|default:column_number|truncatechars:60 %}Роль столбца «{{ header }}»{% endblocktranslate %}
                   </label>
                   <select class="select role-table__select" id="role-{{ column.index }}" name="role-{{ column.index }}">
                     {% for value, title in role_choices %}<option value="{{ value }}"{% if value == column.role %} selected{% endif %}>{{ title }}</option>{% endfor %}
@@ -280,7 +302,8 @@
             <tr>
               {% for column in columns %}
                 <th scope="col" class="role-table__header" data-role="{{ column.role }}"{% with lang=column.header|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>
-                  {{ column.header|default:_("без названия")|truncatechars:60 }}
+                  {% blocktranslate trimmed with number=column.index|add:1 asvar column_number %}столбец {{ number }}{% endblocktranslate %}
+                  {{ column.header|default:column_number|truncatechars:60 }}
                   {% if column.index in repeated %}<span class="column-roles__number">{% blocktranslate trimmed with number=column.index|add:1 %}столбец {{ number }}{% endblocktranslate %}</span>{% endif %}
                 </th>
               {% endfor %}
@@ -323,7 +346,10 @@
 
     <div class="form-sheet__actions wizard-actions">
       <button class="button button--primary" type="submit" name="action" value="next">{% translate "Дальше: показатели" %}</button>
-      <button class="button button--secondary" type="submit" name="action" value="save">{% translate "Сохранить описание" %}</button>
+      {% if result.territories.nested %}
+        <button class="button button--secondary" type="submit" name="action" value="omit-nested" formnovalidate>{% translate "Дальше без областей, для которых нет ответа" %}</button>
+      {% endif %}
+      <button class="button button--secondary" type="submit" name="action" value="save" formnovalidate>{% translate "Сохранить описание" %}</button>
       <a class="button button--ghost" href="{% url 'userdata:file' dataset.public_id %}">{% translate "Назад к файлу" %}</a>
     </div>
   </form>

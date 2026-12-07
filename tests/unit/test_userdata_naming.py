@@ -109,6 +109,12 @@ def test_numbers_stay_numbers() -> None:
             "шт.",
         ),
         ("Выбросы в 1000 случаях", "", "Выбросы в 1000 случаях", ""),
+        (
+            "Электронный обмен (в процентах от числа организаций субъекта Российской Федерации)",
+            "в процентах от числа организаций субъекта Российской Федерации",
+            "Электронный обмен",
+            "в процентах от числа организаций субъекта Российской Федерации",
+        ),
     ],
 )
 def test_short_title(name: str, unit: str, title: str, found_unit: str) -> None:
@@ -138,13 +144,15 @@ class TestScaledUnit:
 class TestGroupTotal:
     """Итог части регионов: сумма у сумм, среднее, взвешенное численностью, у долей."""
 
-    def test_sum_and_weighted_mean(self) -> None:
-        from apps.userdata.groups import _total
+    def test_sum_and_weighted_mean(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from apps.userdata.groups import totals
 
-        values = {"A": 10.0, "B": 30.0}
+        panel = {2020: {"A": 10.0, "B": 30.0, "C": 5.0}}
         people = {"A": {2020: 100.0}, "B": {2019: 300.0}}
-        assert _total(values, people, 2020, is_sum=True) == 40.0
-        # У B численность 2020 года нет — берётся последняя известная.
-        assert _total(values, people, 2020, is_sum=False) == pytest.approx(25.0)
-        assert _total({}, people, 2020, is_sum=True) is None
-        assert _total({"C": 5.0}, people, 2020, is_sum=False) is None
+        monkeypatch.setattr("apps.warehouse.queries.region_panel", lambda key: panel)
+        monkeypatch.setattr("apps.warehouse.queries.sources.population_table", lambda: people)
+        (summed,) = totals("row", ["A", "B"], is_sum=True)
+        assert summed.group == 40 and summed.rest == 5
+        (weighted,) = totals("row", ["A", "B"], is_sum=False)
+        assert weighted.group == 10 and weighted.members == 1
+        assert weighted.rest is None

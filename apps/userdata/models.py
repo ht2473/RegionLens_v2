@@ -149,6 +149,7 @@ class DatasetSeries(models.Model):
         SUM = "sum", _("сумма")
         RELATIVE = "relative", _("доля, среднее или на жителя")
         INDEX = "index", _("изменение к другому периоду")
+        ORDINAL = "ordinal", _("место в рейтинге")
 
     class Polarity(models.TextChoices):
         POSITIVE = "positive", _("рост — к лучшему")

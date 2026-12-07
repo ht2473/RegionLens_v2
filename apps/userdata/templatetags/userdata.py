@@ -11,7 +11,10 @@ from django.utils.html import format_html
 from django.utils.safestring import SafeString
 from django.utils.translation import get_language
 
+from apps.userdata.naming import period_text
+
 register = template.Library()
+register.filter("period_text", period_text)
 
 _CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 

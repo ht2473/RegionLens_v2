@@ -54,6 +54,24 @@ class Definition:
     def keys(self) -> list[str]:
         return formulas.keys_of(self.expression)
 
+    @property
+    def method(self) -> str:
+        operation = operations.BY_CODE.get(self.operation)
+        if self.operation == "lq" and "ДОЛЯБАЗЫ(" not in self.expression:
+            return _(
+                "Для каждого ряда отдельно бралась строка России или сумма доступных регионов."
+            )
+        if self.operation == "shiftshare" and "СДВИГ" not in self.expression:
+            return _(
+                "Сохранённая формула рассчитывает темпы отраслей отдельно по региону "
+                "и базе сравнения."
+            )
+        if self.operation == "annualrate" and "ПОЛОЖИТ(" not in self.expression:
+            return _(
+                "Сохранённая формула использует отношение крайних значений без проверки их знака."
+            )
+        return str(operation.method) if operation else ""
+
     def as_recipe(self) -> dict[str, Any]:
         return {
             "code": self.code,
@@ -104,11 +122,13 @@ def plan_items(version: DatasetVersion) -> list[dict[str, Any]]:
             "base_kind": item.kind,
             "polarity": item.polarity,
             "slices": [],
-            "period": PERIOD,
+            "period": item.parameters.get("period", PERIOD),
             "derived": DatasetSeries.Derived.FORMULA.value,
             "base_code": "",
             "members": [],
             "method": "",
+            "operation": item.operation,
+            "parameters": item.parameters,
             "expression": item.expression,
             "labels": item.labels,
         }
@@ -274,10 +294,27 @@ def check(dataset: Dataset, data: Mapping[str, Any], *, code: str = "") -> Check
         created=str(data.get("created") or timezone.localdate().isoformat()),
     )
     tree = formulas.parse(expression)
-    outcome = formulas.evaluate(
-        tree, file_inputs(dataset, keys), territory_flags(), territory_districts()
-    )
+    flags = territory_flags()
+    outcome = formulas.evaluate(tree, file_inputs(dataset, keys), flags, territory_districts())
     if not outcome.rows:
+        if definition.operation == "shiftshare":
+            raise FormulaError(
+                _(
+                    "Для разложения нужны полные значения отраслей в обоих годах и положительная "
+                    "начальная база каждой отрасли."
+                )
+            )
+        if definition.operation == "lq":
+            raise FormulaError(
+                _(
+                    "Нет базы с положительной долей: нужны значения России или пары отрасли и "
+                    "итога хотя бы по двум регионам."
+                )
+            )
+        if definition.operation == "annualrate":
+            raise FormulaError(
+                _("Нет территории с положительными значениями в обоих крайних годах.")
+            )
         raise FormulaError(
             _(
                 "По этой формуле не получилось ни одного значения: у показателей нет общих "
@@ -294,12 +331,55 @@ def check(dataset: Dataset, data: Mapping[str, Any], *, code: str = "") -> Check
         for key in keys
     ]
     infos = {key: info for key in keys if (info := operations.info_of(key)) is not None}
+    notes = operations.warnings(expression, infos)
+    if uses_reference_cohort(definition.operation, expression):
+        notes.extend(basis_notes(reference_cohorts(outcome.rows, flags)))
     return Check(
         definition=definition,
         outcome=outcome,
         sources=sources,
-        notes=operations.warnings(expression, infos),
+        notes=notes,
     )
+
+
+def uses_reference_cohort(operation: str, expression: str) -> bool:
+    return (operation == "lq" and "ДОЛЯБАЗЫ(" in expression) or (
+        operation == "shiftshare" and expression.startswith("СДВИГ")
+    )
+
+
+def reference_cohorts(
+    rows: Iterable[tuple[str, int, float]], flags: Mapping[str, bool]
+) -> dict[int, set[str]]:
+    """У LQ с положительной базой страна даёт единицу, иначе видны все регионы общей базы."""
+    by_year: dict[int, set[str]] = {}
+    for code, year, _value in rows:
+        if code == formulas.COUNTRY or flags.get(code):
+            by_year.setdefault(year, set()).add(code)
+    return {
+        y: {formulas.COUNTRY} if formulas.COUNTRY in codes else codes
+        for y, codes in by_year.items()
+    }
+
+
+def basis_notes(cohorts: Mapping[int, set[str]], *, paired: bool = True) -> list[str]:
+    notes = []
+    for year, codes in sorted(cohorts.items()):
+        if formulas.COUNTRY in codes:
+            notes.append(_("%(year)s — строка России.") % {"year": year})
+        else:
+            label = (
+                _("%(year)s — сумма по регионам с парой значений (%(count)s).")
+                if paired
+                else _("%(year)s — сумма по регионам (%(count)s).")
+            )
+            notes.append(label % {"year": year, "count": len(codes)})
+    return notes
+
+
+def saved_basis(version: DatasetVersion, code: str, *, paired: bool = True) -> list[str]:
+    stored = version.report.get("build", {}).get("reference_cohorts", {}).get(code, {})
+    return basis_notes({int(year): set(codes) for year, codes in stored.items()}, paired=paired)
 
 
 def save(dataset: Dataset, definition: Definition) -> None:
@@ -308,7 +388,9 @@ def save(dataset: Dataset, definition: Definition) -> None:
     if version is None:
         raise FormulaError(_("Таблица ещё не собрана."))
     with transaction.atomic():
-        version.refresh_from_db(fields=["recipe"])
+        version.refresh_from_db(
+            fields=["recipe"], from_queryset=DatasetVersion.objects.select_for_update()
+        )
         items = definitions(version)
         if not any(item.code == definition.code for item in items):
             if len(items) >= formulas.MAX_FORMULAS:
@@ -328,7 +410,9 @@ def remove(dataset: Dataset, code: str) -> bool:
     if version is None:
         return False
     with transaction.atomic():
-        version.refresh_from_db(fields=["recipe"])
+        version.refresh_from_db(
+            fields=["recipe"], from_queryset=DatasetVersion.objects.select_for_update()
+        )
         items = definitions(version)
         kept = [item for item in items if item.code != code]
         if len(kept) == len(items):

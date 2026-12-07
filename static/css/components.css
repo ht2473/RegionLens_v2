@@ -2743,6 +2743,7 @@ rl-time-slider {
   stroke: var(--text-primary);
   stroke-width: 1.5;
   stroke-linejoin: round;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
