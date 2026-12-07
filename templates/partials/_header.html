@@ -177,7 +177,7 @@
           </form>
         </div>
       </div>
-    {% else %}
+    {% elif not hide_header_login %}
       <a class="button button--sm button--secondary no-print app-header__login"
          href="{% url 'accounts:login' %}">
         <svg aria-hidden="true" style="width: 15px; height: 15px">

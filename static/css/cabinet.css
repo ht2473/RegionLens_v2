@@ -68,6 +68,12 @@
   }
 }
 
+.auth-layout--standalone {
+  grid-template-columns: minmax(0, 28rem);
+  justify-content: center;
+  margin-inline: auto;
+}
+
 @media (max-width: 560px) {
   .auth-card {
     padding: var(--space-5);

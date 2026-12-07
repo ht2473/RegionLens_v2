@@ -71,6 +71,9 @@ class LoginView(BreadcrumbMixin, auth_views.LoginView):
         """Дополнить контекст заголовком страницы."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("Вход")
+        if settings.PRIVATE_SHOWCASE:
+            context["breadcrumbs"] = ()
+            context["hide_header_login"] = True
         return context
 
     def form_valid(self, form: EmailAuthenticationForm) -> HttpResponse:  # type: ignore[override]
