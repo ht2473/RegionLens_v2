@@ -27,7 +27,18 @@ def private_showcase(settings: Any) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    ["/ru/", "/en/", "/ru/about/", "/en/methodology/", "/s/test-token/", "/ru/documents/"],
+    [
+        "/ru/",
+        "/en/",
+        "/ru/about/",
+        "/en/methodology/",
+        "/s/test-token/",
+        "/ru/documents/",
+        "/ru/privacy/",
+        "/en/privacy/",
+        "/ru/terms/",
+        "/en/consent/",
+    ],
 )
 def test_vitrine_requires_session(client: Client, path: str) -> None:
     response = client.get(path)
@@ -43,12 +54,12 @@ def test_api_and_service_routes(client: Client, member: User) -> None:
     assert client.get("/sitemap.xml").status_code == 404
     assert b"Disallow: /\n" in client.get("/robots.txt").content
     assert client.get("/healthz").status_code == 200
-    assert client.get(reverse("core:privacy")).status_code == 200
     fragment = client.get("/en/about/", headers={"HX-Request": "true"})
     assert fragment["HX-Redirect"].startswith("/en/login/")
     client.force_login(member)
     assert client.get("/api/v1/territories/").status_code == 200
     assert client.get("/ru/about/").status_code == 200
+    assert client.get(reverse("core:privacy")).status_code == 200
 
 
 def test_registration_cannot_be_submitted_directly(client: Client) -> None:
@@ -62,16 +73,22 @@ def test_invitation_and_recovery(admin_panel_client: Client, mailoutbox: list[An
     email = "invitee@example.com"
     invite_url = reverse("dashboard:user-invite")
     guest = Client()
+    documents = [reverse(f"core:{name}") for name in ("privacy", "terms", "consent")]
     assert guest.post(invite_url, {"email": email}).status_code == 302
     assert not mailoutbox
     assert admin_panel_client.post(invite_url, {"email": email}).status_code == 302
+    assert guest.get(link_from(mailoutbox[0])).status_code == 200
     assert admin_panel_client.post(invite_url, {"email": email}).status_code == 302
+    assert all(guest.get(url).status_code == 302 for url in documents)
     assert [message.to for message in mailoutbox] == [[email], [email]]
     stale, fresh = (link_from(message) for message in mailoutbox)
     assert guest.get(stale).status_code == 400
     assert guest.get(fresh, HTTP_ACCEPT_LANGUAGE="en").status_code == 200
+    assert all(guest.get(url).status_code == 200 for url in documents)
+    assert all(Client().get(url).status_code == 302 for url in documents)
     assert "/invite/*/" in mask_tokens(fresh)
     assert guest.post(fresh, registration("other@example.com")).status_code == 302
+    assert all(guest.get(url).status_code == 302 for url in documents)
     account = User.objects.get(email=email)
     assert account.email_confirmed_at is not None
     assert account.consent_at is not None

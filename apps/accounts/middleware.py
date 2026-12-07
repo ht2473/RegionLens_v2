@@ -12,6 +12,7 @@ from django.http import HttpRequest, HttpResponse, HttpResponseNotFound, JsonRes
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
 
+from .invitations import has_invitation_session
 from .security import DEVICE_COOKIE, DEVICE_SALT
 
 PUBLIC_VIEWS = frozenset(
@@ -23,15 +24,13 @@ PUBLIC_VIEWS = frozenset(
         "accounts:password-reset-done",
         "accounts:password-reset-confirm",
         "accounts:password-reset-complete",
-        "core:consent",
-        "core:privacy",
-        "core:terms",
         "healthz",
         "readyz",
         "security-txt",
         "set_language",
     }
 )
+INVITATION_DOCUMENT_VIEWS = frozenset({"core:consent", "core:privacy", "core:terms"})
 CLOSED_VIEWS = frozenset(
     {
         "accounts:register",
@@ -70,7 +69,11 @@ class ShowcaseAccessMiddleware:
             return HttpResponseNotFound()
         if match.view_name == "robots":
             return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
-        if match.view_name in PUBLIC_VIEWS or request.user.is_authenticated:
+        if (
+            match.view_name in PUBLIC_VIEWS
+            or request.user.is_authenticated
+            or (match.view_name in INVITATION_DOCUMENT_VIEWS and has_invitation_session(request))
+        ):
             return None
         if match.app_names[:1] == ["api"]:
             return JsonResponse({"detail": "Authentication required."}, status=403)

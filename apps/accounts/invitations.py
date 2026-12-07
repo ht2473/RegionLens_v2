@@ -17,6 +17,7 @@ from .models import User
 from .services import send_account_mail
 
 SALT = "apps.accounts.invitation"
+INVITATION_SESSION_KEY = "showcase_invitation"
 
 
 class InvitationError(Exception):
@@ -71,6 +72,19 @@ def invited_user(token: str, *, lock: bool = False) -> User:
     if not constant_time_compare(payload["mark"], _mark(user)):
         raise InvitationError(invalid)
     return user
+
+
+def has_invitation_session(request: HttpRequest) -> bool:
+    """Проверить, что открытое в этом браузере приглашение ещё действует."""
+    token = request.session.get(INVITATION_SESSION_KEY)
+    if not token:
+        return False
+    try:
+        invited_user(token)
+    except InvitationError:
+        request.session.pop(INVITATION_SESSION_KEY, None)
+        return False
+    return True
 
 
 @transaction.atomic

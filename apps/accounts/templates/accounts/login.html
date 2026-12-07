@@ -67,9 +67,7 @@
 
       <div class="auth-card__links">
         <a href="{% url 'accounts:password-reset' %}">{% translate "Забыли пароль?" %}</a>
-        {% if private_showcase %}
-          <a href="{% url 'core:privacy' %}">{% translate "Политика обработки персональных данных" %}</a>
-        {% else %}
+        {% if not private_showcase %}
           <a href="{% url 'accounts:register' %}">{% translate "Создать учётную запись" %}</a>
         {% endif %}
       </div>

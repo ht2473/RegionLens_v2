@@ -47,7 +47,7 @@ from ..forms import (
     StyledPasswordResetForm,
     StyledSetPasswordForm,
 )
-from ..invitations import InvitationError, accept_invitation, invited_user
+from ..invitations import INVITATION_SESSION_KEY, InvitationError, accept_invitation, invited_user
 from ..models import User
 from ..security import mark_second_factor, passed_second_factor, verify_code
 from ..services import RegistrationError, confirm_registration, request_registration
@@ -251,6 +251,8 @@ class AcceptInvitationView(BreadcrumbMixin, FormView):
             self.invited_account = invited_user(token)
         except InvitationError as error:
             return self.render_to_response({"invitation_error": str(error)}, status=400)
+        if request.method == "GET" and request.session.get(INVITATION_SESSION_KEY) != token:
+            request.session[INVITATION_SESSION_KEY] = token
         response = super().dispatch(request, *args, **kwargs)
         response["Referrer-Policy"] = "no-referrer"
         return response
@@ -276,6 +278,8 @@ class AcceptInvitationView(BreadcrumbMixin, FormView):
         except InvitationError as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
+        if self.request.session.get(INVITATION_SESSION_KEY) == self.kwargs["token"]:
+            self.request.session.pop(INVITATION_SESSION_KEY)
         messages.success(self.request, gettext("Учётная запись готова. Войдите со своим паролем."))
         return super().form_valid(form)
 
