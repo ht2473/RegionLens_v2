@@ -51,6 +51,10 @@ RUN if [ -n "$DEBIAN_MIRROR" ]; then \
         goaccess \
     && rm -rf /var/lib/apt/lists/*
 
+# Все зависимости уже собраны в первом слое. Установщик из базового образа
+# и его встроенные библиотеки при запуске не нужны.
+RUN python -m pip uninstall --yes pip
+
 # Непривилегированный пользователь: процесс, доступный из сети, не пишет в системные каталоги.
 RUN groupadd --system --gid 1000 regionlens \
     && useradd --system --uid 1000 --gid regionlens --create-home regionlens
