@@ -79,6 +79,10 @@ TABLE_COLOURS = ("", "value")
 class StudyError(Exception):
     """Исследование не изменить: предел или неизвестная карточка."""
 
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.public_message = message
+
 
 def owned(request: HttpRequest) -> QuerySet[Study]:
     """Исследования того, кто спрашивает; без входа их нет."""
@@ -154,7 +158,9 @@ def _answer_ok(block: dict[str, Any]) -> bool:
         return False
     if block.get("question") in PAIR_QUESTIONS:
         return isinstance(block.get("other"), str)
-    if block.get("question") in GROUP_QUESTIONS and not isinstance(block.get("group"), str):
+    if block.get("question") in GROUP_QUESTIONS and (
+        not isinstance(block.get("group"), str) or not isinstance(block.get("weight", ""), str)
+    ):
         return False
     if block.get("question") in PARTS_QUESTIONS or "parts" in block:
         parts = block.get("parts")
@@ -166,7 +172,9 @@ def _answer_ok(block: dict[str, Any]) -> bool:
 def series_keys(block: dict[str, Any]) -> list[str]:
     """Ключи рядов карточки вида или ответа."""
     if block.get("kind") == ANSWER:
-        keys = [key for key in (block.get("series"), block.get("other")) if key]
+        keys = [
+            key for key in (block.get("series"), block.get("other"), block.get("weight")) if key
+        ]
         return list(dict.fromkeys([*keys, *(block.get("parts") or [])]))
     if block.get("kind") != VIEW:
         return []
@@ -220,12 +228,15 @@ def add_answer(
     *,
     parts: list[str] | None = None,
     group: str = "",
+    weight: str = "",
 ) -> dict[str, Any]:
     """
     Поставить ответ на вопрос о ряде (у связи — о двух рядах, у структуры — о частях,
     у группы регионов — о ней).
     """
-    return _append(study, answer_block(question, series_key, other, parts=parts, group=group))
+    return _append(
+        study, answer_block(question, series_key, other, parts=parts, group=group, weight=weight)
+    )
 
 
 def answer_block(
@@ -235,6 +246,7 @@ def answer_block(
     *,
     parts: list[str] | None = None,
     group: str = "",
+    weight: str = "",
 ) -> dict[str, Any]:
     """
     Ответ на вопрос о ряде — ещё не на поле: у связи — о двух рядах, у структуры —
@@ -265,6 +277,8 @@ def answer_block(
         if not group:
             raise StudyError(_("Выберите группу регионов."))
         block["group"] = group
+        if weight:
+            block["weight"] = weight
     elif question not in QUESTIONS:
         raise StudyError(_("Такой карточки нет."))
     return block

@@ -43,7 +43,7 @@ LIGHT_LABEL_QUADRANTS = (spatial.QUADRANT_HIGH_HIGH, spatial.QUADRANT_LOW_LOW)
 # Значение параметра «без поправки на число сравнений» у локальных индексов.
 NO_CORRECTION = "none"
 # Редакция содержимого: кэш расчётов не знает о правке кода (2 — поправка и 9 999 перестановок).
-RESULT_REVISION = 2
+RESULT_REVISION = 4
 
 
 class SpatialView(AnalyticsView):
@@ -104,13 +104,12 @@ class SpatialView(AnalyticsView):
             lambda: _analyse(vector, weights, codes, present, scheme, corrected=corrected),
         )
 
-        isolated = [
-            row["name"] for index, row in enumerate(present) if not neighbours.get(codes[index])
-        ]
+        isolated = [row["name"] for index, row in enumerate(present) if not weights[index].any()]
         context.update(analysis)
         context.update(
             {
                 "isolated": isolated,
+                "no_edges": bool(codes) and not weights.any(),
                 "quadrant_labels": spatial.QUADRANT_LABELS,
                 "moran_option": _moran_option(analysis["global_moran"], analysis["local"]),
                 "tile_rows": _tile_rows(rows, analysis.get("local", [])),

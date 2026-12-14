@@ -8,6 +8,7 @@ from .base import *  # noqa: F403
 from .base import ALLOWED_HOSTS, CSP_POLICY, DATABASES, LOGGING, PROJECT_VERSION, env
 
 DEBUG = False
+PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=True)
 
 # --- Обращения контейнера к самому себе -------------------------------------------------------
 # Проверка живости Docker приходит с Host: 127.0.0.1:8000; петлевые узлы добавляются

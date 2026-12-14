@@ -431,7 +431,10 @@ class Combobox extends HTMLElement {
             }
           }
           this.loaded = true;
-          this.collect();
+          // Пока список закрыт, хранить только нативные пункты. Подробные строки
+          // с миниатюрами понадобятся при первом открытии.
+          this.needsList = this.panel.hidden;
+          if (!this.needsList) this.collect();
           this.showSelected();
           if (!this.panel.hidden) {
             this.filter();
@@ -568,6 +571,11 @@ class Combobox extends HTMLElement {
   }
 
   open({ focusSearch }) {
+    if (this.needsList) {
+      this.collect();
+      this.showSelected();
+      this.needsList = false;
+    }
     // Место — до показа: иначе на кадр видна обрезанная панель внутри рейля.
     this.place();
     this.panel.hidden = false;

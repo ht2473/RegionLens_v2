@@ -14,7 +14,6 @@ from typing import Any
 from urllib.parse import urlencode
 
 from django.urls import reverse
-from scipy import stats
 
 from apps.analytics.core import correlation
 from apps.analytics.selectors import cached_result, region_rows
@@ -25,7 +24,7 @@ from .series import UserSeries
 
 METHOD = "spearman"
 # Редакция содержимого: кэш расчётов не знает о правке кода.
-RESULT_REVISION = 2
+RESULT_REVISION = 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,7 +51,7 @@ def related(series: UserSeries) -> dict[str, Any]:
 
 
 def _compute(series: UserSeries, year: int, values: dict[str, float]) -> dict[str, Any]:
-    items = [item for item in featured_series() if not item.absolute]
+    items = [item for item in featured_series() if not item.absolute and item.key != series.key]
     codes = [row["code"] for row in region_rows()]
     matrix = region_matrix([item.key for item in items], year)
     own = [values.get(code) for code in codes]
@@ -77,14 +76,8 @@ def _compute(series: UserSeries, year: int, values: dict[str, float]) -> dict[st
                 url=f"{reverse('analytics:correlation')}?{query}",
             )
         )
-    if links:
-        adjusted = stats.false_discovery_control(
-            [link.result.p_value or 1.0 for link in links], method="bh"
-        )
-        links = [
-            replace(link, result=replace(link.result, p_adjusted=float(value)))
-            for link, value in zip(links, adjusted, strict=True)
-        ]
+    adjusted = correlation.adjusted_results([link.result for link in links])
+    links = [replace(link, result=result) for link, result in zip(links, adjusted, strict=True)]
     links.sort(key=lambda link: -abs(link.result.coefficient or 0))
     return {
         "year": year,

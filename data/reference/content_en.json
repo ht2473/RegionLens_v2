@@ -27,8 +27,8 @@
       "summary": "If issues of publications disagree, the value from the latest one is in force, and earlier ones are kept in “Revisions”.",
       "formula": "",
       "limitations": "The value in force may change with the next issue.\nOnly revisions between issues included in the dataset are visible.",
-      "body": "An observation is defined by the indicator, the breakdown, the territory and the year. One observation is printed in several issues, most often unchanged. If the value differs between issues, that is a revision. The value from the latest issue is in force, and earlier versions are kept.\n\nIssues of Rosstat’s bulletin, of the GRP table and snapshots of Bank of Russia data are ordered by release date. For the compendia of the dataset the release date is taken as the end of the year of publication.",
-      "source": "51a111446946a7b0c8c45bce345de9012a438081"
+      "body": "An observation is defined by the indicator, the breakdown, the territory and the year. One observation is printed in several issues, most often unchanged. If the value differs between issues, that is a revision. The value from the latest issue is in force, and earlier versions are kept.\n\nIssues of Rosstat’s bulletin, of the GRP table and snapshots of Bank of Russia data are ordered by release date. For the compendia of the dataset the release date is taken as the end of the year of publication.\n\nIf the latest issue marks a value as withheld or missing, the current observation and export retain the gap. Older values remain in the release history.",
+      "source": "fd9122d5edab9f81ad802d58d49cae76b096e1d3"
     },
     "comparability-breaks": {
       "title": "Comparability breaks",
@@ -43,24 +43,24 @@
       "summary": "Series are marked with whether the source continues to publish them.",
       "formula": "",
       "limitations": "The status is marked only for series checked by hand.\nA discontinued series stays on the site with its last published year.",
-      "body": "The site works on the latest version of the dataset, with new versions loaded as they appear. Rosstat continues to publish some indicators after the last year of the dataset. These series are continued from the monthly bulletin and the GRP table.\n\nRosstat has stopped publishing regional demographic figures on births, deaths, population, life expectancy and migration. These series are marked as getting no new values. Series from the Bank of Russia, the Federal Tax Service and the Ministry of Finance are updated as releases are collected.",
-      "source": "a5e903ff93c90d81acf9f04ed872f7b937d58668"
+      "body": "Each series identifies its latest issue and observation year. Rosstat series may be extended using the bulletin or GRP tables where a comparable indicator is available. Bank of Russia, Federal Tax Service and Ministry of Finance series are updated as releases are received. The status refers to that source at the time of review.",
+      "source": "b4c1b1f00ebeab80d8c639812746f91a9e1b4402"
     },
     "sources": {
       "title": "Continuing series from Rosstat publications",
       "summary": "Series that Rosstat publishes after the last year of the dataset are continued from its bulletin and the GRP table after a check over the common years.",
-      "formula": "full link: <math display=\"block\"><mfrac><mrow><mi>N</mi><mo>(</mo><mo>|</mo><msub><mi>x</mi><mtext>pub</mtext></msub><mo>−</mo><msub><mi>x</mi><mtext>set</mtext></msub><mo>|</mo><mo>≤</mo><mi>δ</mi><mo>)</mo></mrow><mi>N</mi></mfrac><mo>≥</mo><mn>0.9</mn></math>",
+      "formula": "full splice: <math display=\"block\"><mfrac><mi>k</mi><mi>N</mi></mfrac><mo>≥</mo><mn>0.9</mn></math>",
       "limitations": "Per-inhabitant values after the last population year are divided by the population of that year.\nValues of the last year of an issue are preliminary and marked “prelim.”.",
-      "body": "The annual value is taken from the publication if Rosstat publishes it. Otherwise RegionLens computes it: average income is averaged over four quarters, the average wage over twelve months. Such values are marked “calculated”.\n\nValues of the publication for three common years are compared with the dataset region by region. Here N is the number of “region × year” pairs, and δ is the tolerance. The tolerance is 0.5 % for totals, 1 % for per-inhabitant values, 2 % for monthly and quarterly averages. For indices and shares it is 0.15 pp. With a smaller share of pairs within tolerance the link is conditional: a break is set at the joint.\n\nThe GRP table replaces the dataset’s values for all years, and earlier ones are visible in “Revisions”.",
-      "source": "d82a6c5bb642fde235fdefcb07498972133c857d"
+      "body": "Use Rosstat’s published annual value when available. Otherwise RegionLens averages four quarters for income or twelve months for wages and labels the result as calculated. GRP tables replace all years. Earlier values remain in revisions.\n\nCompare N region–year pairs across three overlapping years. For dataset value a and release value b, check |b−a|/|a|. Tolerances are 0.5% for totals, 1% for per capita values and 2% for monthly or quarterly averages. If a=0, only b=0 matches. For shares and indices the absolute tolerance on |b−a| is 0.15 percentage points. Let k be the number of matches. Mark a break if k/N is below 0.9.",
+      "source": "4bf436e30a0d7c1f891cf5f40181a154dbdd7267"
     },
     "monthly": {
       "title": "Monthly data: Bank of Russia, Federal Tax Service and Rosstat’s bulletin",
       "summary": "Mortgages, loans and small business are RegionLens series built from Bank of Russia and Federal Tax Service data, while wages, prices, unemployment and industry are also shown by month.",
       "formula": "levels and sums: <math display=\"block\"><mi>Δ</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mrow><mi>x</mi><mo>(</mo><mi>t</mi><mo>−</mo><mn>12</mn><mo>)</mo></mrow></mfrac><mo>−</mo><mn>1</mn></math>\nshares, rates and indices: <math display=\"block\"><mi>Δ</mi><mo>=</mo><mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>−</mo><mi>x</mi><mo>(</mo><mi>t</mi><mo>−</mo><mn>12</mn><mo>)</mo></math>",
       "limitations": "Russia and the federal districts in the SME register are sums of the directory’s regions in the current composition, while the Federal Tax Service total is wider.\nBank of Russia series start in 2019, so five years are enough for comparisons.",
-      "body": "The Bank of Russia publishes lending and debt on loans to households and businesses by region. The Federal Tax Service SME register gives the number of SMEs and their employees on the 10th of each month. From Rosstat’s bulletin, wages, the price index, industrial production and unemployment are shown by month.\n\nThe annual value is built from the months of one release. Lending over a year is the sum of twelve months. Debt is taken as of 1 January of the following year. Term and rate are averaged over the months weighted by lending. An incomplete year gets no annual value. Month t is compared with the same month of the previous year.",
-      "source": "c6d740d891dc4e55828a42026a020bf3b103bae8"
+      "body": "The Bank of Russia publishes lending and debt on loans to households and businesses by region. The Federal Tax Service SME register gives the number of SMEs and their employees on the 10th of each month. From Rosstat’s bulletin, wages, the price index, industrial production and unemployment are shown by month.\n\nThe annual value is built from the months of one release. Lending over a year is the sum of twelve months. Debt is taken as of 1 January of the following year. Term and rate are averaged over the months weighted by lending. An incomplete year gets no annual value. Month t is compared with the same month of the previous year.\n\nFor the rouble mortgage rate and term, the monthly weight is the total volume issued in the available Bank of Russia series. Where other currencies are present, this estimate may differ from an average weighted by rouble lending alone.",
+      "source": "890655782d5e606a148179512207aec8daf13088"
     },
     "tax-and-regional-debt": {
       "title": "Personal income tax withheld and regional government debt",
@@ -73,34 +73,34 @@
     "own-data": {
       "title": "Your own data",
       "summary": "Your own table is brought to the form “region × year × indicator”, and the site builds the same on it as on its own indicators.",
-      "formula": "per 100,000 inhabitants: <math display=\"block\"><mfrac><mi>x</mi><mi>P</mi></mfrac><mo>×</mo><mn>100,000</mn></math>\nshare of a part: <math display=\"block\"><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>j</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>x</mi><mi>k</mi></msub></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo></math>\ncontribution of a region: <math display=\"block\"><mi>Δ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>s</mi></mrow></msub></math>\ngroup average: <math display=\"block\"><msub><mover><mi>x</mi><mo>¯</mo></mover><mi>G</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>P</mi><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>P</mi><mi>i</mi></msub></mrow></mfrac></math>\nsymbol radius: <math display=\"block\"><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>r</mi><mi>max</mi></msub><msqrt><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><msub><mi>x</mi><mi>max</mi></msub></mrow></mfrac></msqrt></math>",
+      "formula": "per 100,000 inhabitants: <math display=\"block\"><mfrac><mi>x</mi><mi>P</mi></mfrac><mo>×</mo><mn>100,000</mn></math>\nshare of a part: <math display=\"block\"><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>j</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>x</mi><mi>k</mi></msub></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo></math>\ncontribution of a region: <math display=\"block\"><mi>Δ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>s</mi></mrow></msub></math>\ngroup average: <math display=\"block\"><msub><mover><mi>x</mi><mo>¯</mo></mover><mi>G</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac></math>\nsymbol radius: <math display=\"block\"><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>max</mi><mo>(</mo><mn>3</mn><mo>,</mo><msub><mi>r</mi><mi>max</mi></msub><msqrt><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><mrow><msub><mi>x</mi><mi>max</mi></msub></mrow></mfrac></msqrt><mo>)</mo></math>",
       "limitations": "Contributions add up only for sums: for a relative value their total does not equal the change.\nA region without a value in one of the two years is left out of the change breakdown.\nWith fewer than twenty regions, inequality, convergence and neighbourhood of regions are not computed.",
-      "body": "Region labels are matched against the site’s directory, and the site asks about uncertain ones. P is the average annual population of the year. Structure is the shares of parts of one sum, adding up to 100% in a region. A region’s contribution is the difference between its values in the end and start years, and the contributions add up to the change in the total. For a group of regions a sum is added up, while a relative value is averaged with population weights. On a symbol map the circle area is proportional to the value. How each recalculation works is explained next to it in the “Indicator calculation” window.",
-      "source": "0b189e4a4c0ad164a37ea91537baf61904298639"
+      "body": "P is average annual population. For a stock at the start of the year, use the population on 1 January if available. Shares use the sum of components. Contributions use comparable regions observed in both years. The positive weight w represents the denominator for the same year. Add totals and summarise indices by the median. A zero has no circle, otherwise the radius is limited to 3–48.\n\nStructural shift is the root mean square change in shares in percentage points. Convert components to the unit of the total. Compare matching periods in comparable years.",
+      "source": "5c9a86dec500e6eb9051433f04828d2cc8d52477"
     },
     "map-classes": {
       "title": "Scale classes on the map",
       "summary": "A colour on the map means a class, a range of values, and the way of dividing into classes is named in the legend.",
       "formula": "quantiles: <math display=\"block\"><msub><mi>n</mi><mi>j</mi></msub><mo>≈</mo><mfrac><mi>n</mi><mi>k</mi></mfrac></math>\nequal intervals: <math display=\"block\"><mi>h</mi><mo>=</mo><mfrac><mrow><mi>max</mi><mo>−</mo><mi>min</mi></mrow><mrow><mi>k</mi></mrow></mfrac></math>",
       "limitations": "With equal intervals one outlying region pushes the others into the lowest class.\nThe same colour means the same class, not the same value.",
-      "body": "By default the regions are divided into five classes by quantiles. Each class holds about the same number of regions n / k. On the workspace you can choose from three to seven classes and another method. Equal intervals split the range into equal parts. Natural breaks (the Jenks method) follow the gaps in the distribution. Standard deviations count classes from the mean.\n\nThe change between two years is shown on a diverging scale with zero in the middle. A region without a value is hatched.",
-      "source": "d81322e9c17449c589c173476e0d5f102faccceb"
+      "body": "By default the regions are divided into five classes by quantiles. Each class holds about the same number of regions n / k. On the workspace you can choose from three to seven classes and another method. Equal intervals split the range into equal parts. Natural breaks (the Jenks method) follow the gaps in the distribution. Standard deviations count classes from the mean.\n\nThe change between two years is shown on a diverging scale with zero in the middle. A region without a value is hatched.\n\nEqual values stay in the same class. Repeated boundaries can reduce the number of legend classes and leave different counts of regions in each.",
+      "source": "53c7720f945d86cd3f5d698b9bab81d7ac36c23b"
     },
     "standing": {
       "title": "“Better” and “worse”, and the core set",
       "summary": "A region’s position is described in words by the share of regions with a worse value, and only indicators of the core set are assessed.",
       "formula": "<math display=\"block\"><mi>p</mi><mo>=</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></math>",
       "limitations": "Indicators without a clear direction, such as loan size, are not assessed.\nA place by an absolute quantity reflects the size of the region and is not assessed either.",
-      "body": "Here m is the number of regions with a worse value, and n is the number of all regions. For indicators where growth is good, the worse value is the smaller one. For unemployment and the like it is the larger one.\n\nSteps: from 0.85 “among the best values”, from 0.6 “better than in most regions”, from 0.4 “in the middle of the list”. Below 0.4 the position is “worse than in most”, up to 0.15 “among the worst”. A region’s strengths and weaknesses are in the best or worst 15 %.\n\nThe direction of the core set is checked by hand. For other series the site says “higher” and “lower”.",
-      "source": "4d16f8660162df81ccc6c60bb404616bb08b108f"
+      "body": "Here m is the number of regions with a worse value, and n is the number of all regions. For indicators where growth is good, the worse value is the smaller one. For unemployment and the like it is the larger one.\n\nSteps: from 0.85 “among the best values”, from 0.6 “better than in most regions”, from 0.4 “in the middle of the list”. Below 0.4 the position is “worse than in most”, up to 0.15 “among the worst”. A region’s strengths and weaknesses are in the best or worst 15 %.\n\nThe direction of the core set is checked by hand. For other series the site says “higher” and “lower”.\n\nTied regions share a rank. None of the ties counts towards m.",
+      "source": "5ef3d884610c79088ce5ca57ea03854073681211"
     },
     "five-year-change": {
       "title": "Change over five years and comparison with the country",
       "summary": "The value of the last year is compared with the value five years earlier: percentages in percentage points, money in real terms.",
-      "formula": "quantities of one sign: <math display=\"block\"><mi>Δ</mi><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>5</mn></mrow></msub></mrow><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>5</mn></mrow></msub></mrow></mfrac></math>\npercentages, in pp: <math display=\"block\"><mi>Δ</mi><mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>5</mn></mrow></msub></math>\nwith the country: <math display=\"block\"><mfrac><mrow><mi>x</mi></mrow><mrow><msub><mi>x</mi><mtext>RF</mtext></msub></mrow></mfrac></math>",
+      "formula": "positive levels, percent: <math display=\"block\"><mi>Δ</mi><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>5</mn></mrow></msub></mrow><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>5</mn></mrow></msub></mrow></mfrac><mo>×</mo><mn>100</mn></math>\npercentages, in pp: <math display=\"block\"><mi>Δ</mi><mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>5</mn></mrow></msub></math>\nwith the country: <math display=\"block\"><mfrac><mrow><mi>x</mi></mrow><mrow><msub><mi>x</mi><mtext>RF</mtext></msub></mrow></mfrac></math>",
       "limitations": "No change is given across a comparability break.\nIf there is no value from five years ago, no change is given either.",
       "body": "Indicators in per cent change in percentage points. Positive quantities change in per cent. Quantities that pass through zero are compared by difference. A rate “% of the previous year” is not compared over five years. Monetary indicators are compared in real terms, and the change in roubles is given in brackets.\n\nPercentages are compared with the country by a difference in points, other quantities by a ratio. From a one-and-a-half-fold gap the multiple is named. The tiles on the home page show the change over the last year.",
-      "source": "e597e75e9f9860eaa63c377af82addc404972a1f"
+      "source": "a6160a7d40c21afdf4e1d67d4f11e4a38ef9631f"
     },
     "real-terms": {
       "title": "Monetary indicators in real terms",
@@ -123,48 +123,48 @@
       "summary": "A series takes part in comparisons if it covers 80 % of the regions and at least 10 years.",
       "formula": "region coverage: <math display=\"block\"><mfrac><mtext>regions with a value</mtext><mn>85</mn></mfrac><mo>≥</mo><mn>0.8</mn></math>\nyears with such coverage: <math display=\"block\"><mi>T</mi><mo>≥</mo><mn>10</mn></math>",
       "limitations": "Coverage counts regions with data.\nExternal series need five years of observations.\nRegional government debt uses a three-year minimum with the same regional coverage requirement.",
-      "body": "Other series are shown in the catalogue and on the indicator page. They are not offered in rankings and analysis tools: a ranking of a dozen regions does not describe the country.\n\nThe map, rankings and tools open on the last complete year of a series. A complete year is one with values for at least 80 % of the largest number of regions in the series. An incomplete last year stays in the year selection.",
-      "source": "9948c1d747c6153af32d6a7b311d569914c2c423"
+      "body": "Other series are shown in the catalogue and on the indicator page. They are not offered in rankings and analysis tools: a ranking of a dozen regions does not describe the country.\n\nThe map, rankings and tools open on the last complete year of a series. A complete year is one with values for at least 80 % of the largest number of regions in the series. An incomplete last year stays in the year selection.\n\nCoverage is tested separately for each calendar year. With 85 regions, a year qualifies with at least 68 observed regions. An observed zero counts. Missing and withheld values do not.",
+      "source": "301f724fba272d84bb0b84b024f997c1d4664fc9"
     },
     "normalization": {
       "title": "Bringing indicators to a comparable form",
       "summary": "Five methods bring indicators to a scale from 0 to 100, and the choice affects how robust the index is to outliers.",
       "formula": "min-max: <math display=\"block\"><mn>100</mn><mo>·</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>min</mi></mrow><mrow><mi>max</mi><mo>−</mo><mi>min</mi></mrow></mfrac></math>\nz-score: <math display=\"block\"><mn>50</mn><mo>+</mo><mn>50</mn><mo>·</mo><mfrac><mi>z</mi><mn>3</mn></mfrac><mo>,</mo><mspace width=\"0.75em\"></mspace><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi></mrow></mfrac></math>\nrobust: <math display=\"block\"><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>Me</mi></mrow><mrow><mi>IQR</mi><mo>/</mo><mn>1.349</mn></mrow></mfrac></math>\nrank: <math display=\"block\"><mn>100</mn><mo>·</mo><mfrac><mrow><mi>r</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></math>\nlogarithmic: <math display=\"block\"><mtext>min-max of</mtext><mspace width=\"0.17em\"></mspace><mspace width=\"0.17em\"></mspace><mi>ln</mi><mo>⁡</mo><mspace width=\"0.17em\"></mspace><mi>x</mi></math>",
       "limitations": "With min-max one outlying region squeezes the others into a narrow band.\nThe logarithmic scale applies only to positive quantities.\nA series without a direction does not enter the index.",
-      "body": "On the scale, 100 is the best position. For indicators where less is better, the scale is reversed. Min-max keeps distances but depends on the extreme values. The z-score counts from the mean in standard deviations. Values beyond three deviations are clipped. The robust score counts from the median Me in interquartile ranges IQR. It is preferable for right-skewed per-capita indicators. The rank score uses only the order r. The logarithmic score compresses a long right tail.\n\nThe direction of the core set is set by hand, and for other series it is guessed from the wording.",
-      "source": "efa199a3cafd2bd03c8fa37b76bd8ec4ff9ff14d"
+      "body": "On the scale, 100 is the best position. For indicators where less is better, the scale is reversed. Min-max keeps distances but depends on the extreme values. The z-score counts from the mean in standard deviations. Values beyond three deviations are clipped. The robust score counts from the median Me in interquartile ranges IQR. It is preferable for right-skewed per-capita indicators. The rank score uses only the order r. The logarithmic score compresses a long right tail.\n\nThe direction of the core set is set by hand, and for other series it is guessed from the wording.\n\nLogarithmic normalisation excludes zero and negative observations from the column. At least three positive values are required.",
+      "source": "dd5474dd0b0356637a6a3d624686e96ac1d8d166"
     },
     "weights": {
       "title": "Determining indicator weights",
       "summary": "Weights can be equal, expert, entropy-based, CRITIC-based or based on principal component loadings.",
       "formula": "entropy: <math display=\"block\"><msub><mi>e</mi><mi>j</mi></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mrow><mi>ln</mi><mo>⁡</mo><mspace width=\"0.17em\"></mspace><mi>n</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>ln</mi><mo>⁡</mo><mspace width=\"0.17em\"></mspace><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mspace width=\"0.75em\"></mspace><msub><mi>w</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mi>e</mi><mi>j</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>e</mi><mi>k</mi></msub><mo>)</mo></mrow></mfrac></math>\nCRITIC: <math display=\"block\"><msub><mi>C</mi><mi>j</mi></msub><mo>=</mo><msub><mi>σ</mi><mi>j</mi></msub><munder><mo>∑</mo><mi>k</mi></munder><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>)</mo><mo>,</mo><mspace width=\"0.75em\"></mspace><msub><mi>w</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mi>j</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>C</mi><mi>k</mi></msub></mrow></mfrac></math>",
       "limitations": "Objective weights reflect the spread of the data, not how much an indicator matters to people.\nCRITIC measures association by the Pearson coefficient and misses non-linear relationships.",
-      "body": "The weights sum to one. Equal weights make the indicators equally important. But three closely related indicators give their direction triple weight. Expert weights are set by the user. The entropy method gives more weight to an indicator that separates the regions more. CRITIC takes into account the spread σ and the correlation r, so a duplicating indicator gets less weight. Principal component weights rely on the structure of the relationships.\n\nThe robustness check recomputes the index with other scales and aggregations.",
-      "source": "bac6bb4cc9d4144381ed47c54b386eefdab0e079"
+      "body": "The weights sum to one. Equal weights make the indicators equally important. But three closely related indicators give their direction triple weight. Expert weights are set by the user. The entropy method gives more weight to an indicator that separates the regions more. CRITIC takes into account the spread σ and the correlation r, so a duplicating indicator gets less weight. Principal component weights rely on the structure of the relationships.\n\nThe robustness check recomputes the index with other scales and aggregations.\n\nPrincipal-component weights use complete rows. Form the correlation matrix of standardised indicators. Retain eigenpairs (λ, v) with λ ≥ 1, or the first component if none qualifies. The weight of indicator j is proportional to the sum of λ²vⱼ² over retained components. Divide by the sum of weights.",
+      "source": "9406d3aff24b974f58a977edc3a6ae48e50e3a7a"
     },
     "aggregation": {
       "title": "Aggregating normalised values into an index",
       "summary": "The index is built by additive or geometric aggregation, by TOPSIS or by the distance to a benchmark.",
       "formula": "additive: <math display=\"block\"><mi>I</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></math>\ngeometric: <math display=\"block\"><mi>I</mi><mo>=</mo><munder><mo>∏</mo><mi>j</mi></munder><msubsup><mi>x</mi><mi>j</mi><msub><mi>w</mi><mi>j</mi></msub></msubsup></math>\nTOPSIS: <math display=\"block\"><mi>I</mi><mo>=</mo><mn>100</mn><mo>·</mo><mfrac><mrow><msup><mi>d</mi><mo>−</mo></msup></mrow><mrow><msup><mi>d</mi><mo>+</mo></msup><mo>+</mo><msup><mi>d</mi><mo>−</mo></msup></mrow></mfrac></math>\nto the benchmark: <math display=\"block\"><mi>I</mi><mo>=</mo><mn>100</mn><mo>·</mo><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>d</mi></mrow><mrow><msub><mi>d</mi><mi>max</mi></msub></mrow></mfrac><mo>)</mo></math>",
-      "limitations": "In geometric aggregation a zero score is replaced by a small positive quantity.\nIn TOPSIS and the distance to a benchmark a gap is replaced by the mean for the calculation.",
+      "limitations": "The geometric mean substitutes one point only for a zero score.\nTOPSIS and distance to the ideal temporarily replace missing entries with the column mean.",
       "body": "Additive aggregation allows full compensation: a failure on one indicator is covered by success on another. Geometric aggregation limits compensation. TOPSIS assesses closeness to the best combination of indicators. The distance to it is denoted d⁺, and to the worst one d⁻. The distance to a benchmark compares a region with the combination of the best values reached by different regions.\n\nA region enters the index if it has at least 60 % of the indicators. The weights of the missing ones are redistributed among the present ones.",
-      "source": "0cd99f2406bb48ff005dbd9bbafc38c5debd2767"
+      "source": "dbbff6e28ab4d2be8e7ab5cc629d1d83e48da727"
     },
     "correlation": {
       "title": "Measures of association and significance testing",
       "summary": "The association between indicators is measured by the Pearson, Spearman and Kendall coefficients with the Benjamini–Hochberg correction for the number of comparisons.",
       "formula": "Pearson: <math display=\"block\"><mi>r</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><mo>(</mo><mi>x</mi><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo><mo>(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mrow><msqrt><mo>∑</mo><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup><mo>∑</mo><msup><mrow><mo>(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></mfrac></math>\ncorrection: <math display=\"block\"><msubsup><mi>p</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow><mo>′</mo></msubsup><mo>=</mo><munder><mi>min</mi><mrow><mi>j</mi><mo>≥</mo><mi>k</mi></mrow></munder><mfrac><mrow><mi>m</mi><mo>·</mo><msub><mi>p</mi><mrow><mo>(</mo><mi>j</mi><mo>)</mo></mrow></msub></mrow><mrow><mi>j</mi></mrow></mfrac></math>",
       "limitations": "Association does not imply causation: both indicators may follow a third.\nRegional sums are related through the size of the regions, so per-inhabitant values are compared.",
-      "body": "The Pearson coefficient measures linear association and is sensitive to outliers. The Spearman coefficient measures the association of ranks and is the default. The Kendall coefficient assesses the agreement of order in small samples. The coefficient is not computed on fewer than eight pairs.\n\nA matrix of ten indicators has 45 pairs. At the 5 % level two or three of them will turn out significant by chance. So the p-values are ordered and corrected, and m is the number of pairs. Partial correlation removes the influence of the other selected indicators. The association line is a regression with HC3 robust errors, drawn when the slope is significant.",
-      "source": "1993c096a0f30a634552128005569191fefea602"
+      "body": "Pearson measures linear association. Spearman correlates ranks using average ranks for ties. Kendall’s τ-b accounts for ties in both series. At least eight complete pairs and variation in both series are required.\n\nSort the p-values of the m defined pairs in ascending order. The adjusted value at rank k is min(1, minⱼ≥ₖ mpⱼ/j). Compare it with 0.05. Partial correlation uses Pearson correlations on common complete rows while controlling for the other selected indicators. The regression line is shown when its slope is significant using HC3 standard errors.",
+      "source": "efe8ea02b7ffeccebd20abf1452af8b7bdfbfda8"
     },
     "inequality": {
       "title": "Measuring inter-regional inequality",
       "summary": "Regional inequality is described by the coefficient of variation, Gini, Theil with a breakdown by districts, Atkinson, the decile ratio and the Lorenz curve.",
       "formula": "Gini: <math display=\"block\"><mi>G</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>j</mi></munder><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mi>j</mi></msub><mo>|</mo></mrow><mrow><mn>2</mn><msup><mi>n</mi><mn>2</mn></msup><mover><mi>x</mi><mo>¯</mo></mover></mrow></mfrac></math>\nTheil: <math display=\"block\"><mi>T</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mfrac><msub><mi>x</mi><mi>i</mi></msub><mover><mi>x</mi><mo>¯</mo></mover></mfrac><mi>ln</mi><mo>⁡</mo><mspace width=\"0.17em\"></mspace><mfrac><msub><mi>x</mi><mi>i</mi></msub><mover><mi>x</mi><mo>¯</mo></mover></mfrac></math>\nAtkinson: <math display=\"block\"><mi>A</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy=\"true\">[</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><mfrac><msub><mi>x</mi><mi>i</mi></msub><mover><mi>x</mi><mo>¯</mo></mover></mfrac><mo>)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>ε</mi></mrow></msup><mo stretchy=\"true\">]</mo></mrow><mrow><mn>1</mn><mo>/</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>)</mo></mrow></msup></math>",
       "limitations": "Theil and Atkinson are computed only for positive values, Gini for non-negative ones.\nThe decile ratio relies on two points and misses changes between them.\nExtreme regions shift the measures, so the conclusion is repeated without Moscow with its oblast and without the North Caucasus.",
-      "body": "The measures are sensitive to different parts of the distribution, so a set is shown. Gini reacts mainly to the middle of the distribution. Theil reacts more to the upper part and splits into differences between districts and within them. In Atkinson the parameter ε (0.5 by default) sets how much the lag of the lower part matters.\n\nWithout weighting a measure describes the difference between regions. With population weighting it describes the difference in people’s living conditions. The dynamics of the measures are computed on a constant composition of regions. If some values are withheld, bounds of the measures are shown.",
-      "source": "8e285ffcc7dcbbb2efc30b79a8b5decba867dac9"
+      "body": "The displayed Gini and Theil formulas give regions equal weight. Population weighting keeps only observations x paired with a positive weight for the same year. Let uᵢ=wᵢ/Σw be each population share and μ=Σuᵢxᵢ. Then G=ΣᵢΣⱼuᵢuⱼ|xᵢ−xⱼ|/(2μ) and T=Σᵢuᵢ(xᵢ/μ)ln(xᵢ/μ). For Atkinson with ε≠1 use 1−[Σuᵢ(xᵢ/μ)^(1−ε)]^(1/(1−ε)); for ε=1 use the geometric mean. The default ε is 0.5.\n\nPopulation weights apply to regional averages. These data do not measure inequality within regions. The median and P90/P10 describe equally weighted regional values. The measures require at least five valid pairs. The fixed panel is the intersection of regions in sufficiently complete years. If it is too small, each year uses its available regions.",
+      "source": "6f9f61579604ce0604999e627ffac8d6ce2ff636"
     },
     "convergence": {
       "title": "Sigma and beta convergence",
@@ -187,16 +187,16 @@
       "summary": "The value type decides which calculations and conclusions are valid for it.",
       "formula": "",
       "limitations": "The type is guessed from the name and the unit, and a wrong guess can be fixed in the indicator’s “Edit”.\nAn invalid calculation is not hidden: next to it the site says why it does not fit.",
-      "body": "A flow is a total for a period: housing completed in a year, deaths in a year. Flows of adjacent years add up. A stock is a total at a date: population on 1 January, deposits at the end of the year. Stocks at different dates do not add up. A relative value is a share, an average or a value per inhabitant. It is not summed and not divided by population. An index already shows the change against another period, so no growth rate is computed from it.\n\nA total depends on the size of the region. A large region has more people, more money and more events. So the gap, convergence, neighbourhood and correlation of a total are computed per inhabitant. The site builds that recalculation first.",
-      "source": "a84b3d322c96de2064f4052b125a57b85f731149"
+      "body": "A flow is a total for a period: housing completed in a year, deaths in a year. Flows of adjacent years add up. A stock is a total at a date: population on 1 January, deposits at the end of the year. Stocks at different dates do not add up. A relative value is a share, an average or a value per inhabitant. It is not summed and not divided by population. An index already shows the change against another period, so no growth rate is computed from it. A rank shows the order of the regions.\n\nA total depends on the size of the region. A large region has more people, more money and more events. Comparison uses a suitable denominator such as population or area. Available recalculations depend on the meaning of the indicator.",
+      "source": "9d5906079c82727ae0260646bf171829a3957623"
     },
     "own-data-signs": {
       "title": "Dashes, hidden values and zeros in your own tables",
       "summary": "Source signs are read by their meaning, and suspicious zeros are shown before the build.",
       "formula": "",
       "limitations": "For an unfamiliar source the site asks what a dash means: in yearbooks the notes specify it.\nInput errors are not searched for by sharp jumps: on the corpus the rule mostly flagged real events.",
-      "body": "In Rosstat tables a dash “–” means “the phenomenon is absent”. The site puts a zero with this mark. An ellipsis “…” and the sign “x” mean “no data”, a missing value. The sign “K” means “hidden for confidentiality”. Such a value is taken into account in the bounds of inequality measures. The value “0.0” is below the unit of measurement. It is left out of growth rates and logarithms.\n\nA placeholder zero is a zero put in place of a missing value. Its signs are a zero between two ordinary years of a region, more than 30% zeros, a zero for all regions in a year. An ordinary year is not below the indicator’s median. The site shows such zeros before the build and offers to turn them into missing values.\n\nThe site does not treat a sharp jump between years as an error. On the 2,900 corpus tables the jump rule flagged 505 of 783 bulletin tables, almost all of them real events.",
-      "source": "30fdc020ece529d8e11b6fa25f7e7833fe8367a8"
+      "body": "In Rosstat tables a dash “–” means “the phenomenon is absent”. The site puts a zero with this mark. An ellipsis “…” is treated as missing. The sign “x” also has no numeric value. Consult the source legend for its meaning. The sign “K” means “hidden for confidentiality”. Such a value is taken into account in the bounds of inequality measures. The value “0.0” is below the unit of measurement. It is left out of growth rates and logarithms.\n\nA placeholder zero is a zero put in place of a missing value. Its signs are a zero between two ordinary years of a region, more than 30% zeros, a zero for all regions in a year. An ordinary year is not below the indicator’s median. The site shows such zeros before the build and offers to turn them into missing values.\n\nThe site does not treat a sharp jump between years as an error. On the 2,900 corpus tables the jump rule flagged 505 of 783 bulletin tables, almost all of them real events.",
+      "source": "f7ff251d257d001513a38d01bbc5b0cdd86294f6"
     }
   },
   "GlossaryTerm": {
@@ -209,17 +209,17 @@
     },
     "per-capita": {
       "term": "Per-capita indicator",
-      "short_definition": "A quantity related to the population or another base: per person, per 1000 inhabitants, in per cent.",
-      "definition": "Only such indicators are comparable between regions of different size. An indicator without such a base is called absolute and marked “abs.”. A place by it reflects the size of the region.",
-      "synonyms": "relative indicator, per capita, absolute indicator, abs.",
-      "source": "574fb7482eb2c4271b5f80678dddbe6f998ab851"
+      "short_definition": "A quantity per resident of a territory.",
+      "definition": "Divide the total by the population of the same area and period. For example, roubles per resident measure an average adjusted for population size. Multiply by 1,000 for a rate per thousand residents.",
+      "synonyms": "per resident, per head",
+      "source": "90438e03b4080fca632852491d9a79deee9e4134"
     },
     "poverty-line": {
       "term": "Poverty line",
-      "short_definition": "Cash income per person below which a resident is considered poor.",
-      "definition": "Until 2021 this role was played by the subsistence minimum based on the cost of the consumer basket. Since 2021 the subsistence minimum is set from the median income. The method also changed in 2013, so breaks are marked in the poverty rate series.",
-      "synonyms": "subsistence minimum, poverty rate",
-      "source": "4493691581b37611603e824908bc0e264feb36c8"
+      "short_definition": "The per capita income threshold used to measure poverty.",
+      "definition": "Since 2021, Rosstat has adjusted the fourth-quarter 2020 baseline using the consumer price index. The line is measured in roubles per person per month. The poverty rate is the share of the population with incomes below the line. Before 2021 the measure used the subsistence minimum.",
+      "synonyms": "poverty threshold",
+      "source": "df0830cbf9e31495450d6af021e919b6f8cbfe88"
     },
     "real-terms": {
       "term": "Real terms",
@@ -245,16 +245,16 @@
     "gini": {
       "term": "Gini coefficient",
       "short_definition": "A measure of inequality from 0 at full equality to 1 at maximum concentration.",
-      "definition": "Equal to twice the area between the equality line and the Lorenz curve. On the site it describes the inequality of values between regions. It does not decompose by groups, and the Theil index is used for that.",
+      "definition": "Gini is twice the area between the equality line and the Lorenz curve. In an unweighted sample of n regions the largest value of this formula is (n−1)/n. For income the comparison uses regional averages.",
       "synonyms": "Gini index, Gini",
-      "source": "74d870a7e5034665597827f1131107f9b34b9373"
+      "source": "7a2e5d9434868f9bdd159e9863187fda35dab23a"
     },
     "theil-index": {
       "term": "Theil index",
       "short_definition": "An entropy measure of inequality that decomposes into between-group and within-group parts.",
-      "definition": "Shows the share of inequality due to differences between federal districts. The rest is due to differences between regions within a district.",
+      "definition": "Theil T is the sum of between-group and within-group inequality. Divide the between-district component by T to obtain its share. Under full equality T = 0 and the share is undefined.",
       "synonyms": "Theil index, Theil entropy",
-      "source": "1a224e7dd19ba938e658938a9ca94df5c7420af9"
+      "source": "a7bd38696d869681048df73abf2ec74a9991c1fe"
     },
     "atkinson-index": {
       "term": "Atkinson index",
@@ -266,30 +266,30 @@
     "coefficient-of-variation": {
       "term": "Coefficient of variation",
       "short_definition": "The ratio of the standard deviation to the mean: the spread as a share of the average level.",
-      "definition": "The simplest measure of differences between regions. It is dimensionless and therefore comparable between indicators in different units. It is undefined at a zero or negative mean. The standard deviation is the sample one, with the divisor n − 1.",
+      "definition": "CV measures spread relative to the mean and is meaningful on a scale with a meaningful zero. The site requires a positive mean. Equal weights use the sample standard deviation. Unequal weights use the square root of the weighted mean squared deviation from the mean.",
       "synonyms": "CV, coefficient of variation",
-      "source": "1df492249781eccefc1eaac32468bfcad0aa808d"
+      "source": "2a1a6954513f7c5ba9e1b1df4878a25a82918b95"
     },
     "decile-ratio": {
       "term": "Decile ratio",
       "short_definition": "The ratio of the ninth decile to the first: how many times the boundary of the top 10 % of regions exceeds that of the bottom 10 %.",
-      "definition": "Easy to understand, but it relies on only two points of the distribution. It misses changes between them. It is not computed if the first decile is zero or negative.",
+      "definition": "The site gives regions equal weight when computing these quantiles, including when other measures are population-weighted. The ratio is undefined if P10 is zero or negative.",
       "synonyms": "decile dispersion ratio, P90/P10",
-      "source": "2fb640c47faa4027ed2762d5d35be959f1cd7e26"
+      "source": "2dfbb994281433c49ca081b52da260f9aef6f1d6"
     },
     "lorenz-curve": {
       "term": "Lorenz curve",
-      "short_definition": "A chart of the cumulative share of a quantity against the cumulative share of regions ordered by increasing value.",
-      "definition": "At full equality the curve coincides with the diagonal. The more it sags, the higher the inequality. With population weighting the cumulative share of residents is plotted horizontally.",
+      "short_definition": "A plot of cumulative shares after sorting regions by indicator value.",
+      "definition": "The horizontal axis shows the cumulative share of regions or population. The vertical axis shows the cumulative share of the weighted indicator total. Values must be non-negative with a positive total. For per capita income, the curve compares regional averages.",
       "synonyms": "Lorenz curve",
-      "source": "3928a676c0e43fef34b43ea67b894764985aa243"
+      "source": "3b0af44ae40868b6dbd1a7cfa3cc417d73e6a892"
     },
     "constant-composition": {
       "term": "Constant composition",
-      "short_definition": "Regions that have values in all years of the selected period.",
-      "definition": "The dynamics of inequality and spread measures are computed on a constant composition. Otherwise new regions entering the series would change the measures by themselves. The “all regions” switch returns the calculation over all regions of each year.",
+      "short_definition": "A set of regions held fixed for comparison over time.",
+      "definition": "The site selects years with sufficient coverage within the requested period. The fixed panel contains regions observed in each such year. If too few regions qualify, the calculation uses the regions available in each year.",
       "synonyms": "balanced panel, constant sample",
-      "source": "a4c36ce21510a783137dd0dc8143ad918ead9fb4"
+      "source": "8309e93d6975a42b2f03b4b68cc5e50dbc5fb460"
     },
     "hidden-bounds": {
       "term": "Bounds under withheld values",
@@ -300,24 +300,24 @@
     },
     "quantile": {
       "term": "Quantile",
-      "short_definition": "A boundary below which a given share of ordered values lies.",
-      "definition": "Quartiles divide regions into four parts of equal size, deciles into ten. The median divides them in half. On the map there are five quantile classes by default, so each colour holds the same number of regions.",
-      "synonyms": "quartile, decile, quintile, quantile",
-      "source": "4ba5de66e0b1e0e2c562b6b2cab5e87af52713bb"
+      "short_definition": "A value corresponding to a chosen fraction of the ordered observations.",
+      "definition": "Sort n values. For a fraction p between 0 and 1, the zero-based position is (n−1)p. Interpolate linearly between adjacent positions. Ties can make class boundaries coincide.",
+      "synonyms": "sample quantile",
+      "source": "f47fc36985c2b01fe5d0e0348f1e42d6fd09b535"
     },
     "median": {
       "term": "Median",
-      "short_definition": "The value above and below which half of the regions lie, called “middle of the regions” in the interface.",
-      "definition": "The median is not shifted by one outlying region. The Russia value of per-capita indicators leans towards large regions. So the median, the level of a typical region, is shown next to it.",
+      "short_definition": "The middle value of an ordered set of observations.",
+      "definition": "With an odd number of observations take the middle one; with an even number average the two middle ones. At most half are strictly below the median and at most half strictly above it.",
       "synonyms": "middle of the regions, median",
-      "source": "793a7e5510884ff72502e6cf855ba499878e3c93"
+      "source": "8205e79a1bff3f7abf7cd1f31a37cfed94b6aa70"
     },
     "interquartile-range": {
       "term": "Interquartile range",
       "short_definition": "The difference between the third and first quartiles: the width of the band holding the middle half of the regions.",
-      "definition": "On trend charts the shaded band is the corridor between the first and third quartiles. A region’s line inside the corridor means a usual level. Outliers do not affect the range.",
-      "synonyms": "IQR, corridor, interquartile range",
-      "source": "9e0f8a59708a479a7b5e142cef45671ad57a975f"
+      "definition": "The range is Q3−Q1 in the units of the indicator. The chart shades the interval from Q1 to Q3. Extreme observations usually affect quartiles less than the full range, but their effect can be appreciable in small samples.",
+      "synonyms": "IQR",
+      "source": "0351f5e61de7c700c56860aa2fedaaf8d70dffc2"
     },
     "percentage-point": {
       "term": "Percentage point",
@@ -335,10 +335,10 @@
     },
     "significance-level": {
       "term": "Significance level",
-      "short_definition": "The probability of getting the same or a stronger association by chance when there is none.",
-      "definition": "Denoted p, and an association is considered confirmed at p < 0.05. When many pairs are tested, some pass the threshold by chance. So in the association matrix the level is corrected by Benjamini–Hochberg.",
-      "synonyms": "p-value, multiple comparisons correction, Benjamini–Hochberg correction",
-      "source": "fcfb111624d35e450022f1586220ce77fa8b5618"
+      "short_definition": "A threshold α chosen before testing a statistical hypothesis.",
+      "definition": "Under the null hypothesis, the p-value is the probability of a test statistic at least as extreme as the observed one under the test model. Compare it with α. For multiple tests the site applies the Benjamini–Hochberg procedure. A small p-value alone does not establish causation.",
+      "synonyms": "significance threshold, alpha",
+      "source": "cc7510d7a6f470168338d4dcdc2bcabee03bda04"
     },
     "sigma-convergence": {
       "term": "Sigma convergence",
@@ -357,30 +357,30 @@
     "moran-index": {
       "term": "Moran’s index",
       "short_definition": "A measure of spatial autocorrelation: whether neighbouring territories are similar in an indicator’s value.",
-      "definition": "Takes values roughly from −1 to 1. A positive value means clusters of similar values, a negative one a “chessboard” pattern. A value near zero means random placement. The result depends on the neighbourhood scheme.",
+      "definition": "A positive I indicates that similar values tend to be neighbours, a negative I that dissimilar values do. Under random permutation the expectation is −1/(n−1), where n is the number of participating regions. Interpret I with the chosen neighbour weights and permutation test.",
       "synonyms": "Moran's I, Moran index I",
-      "source": "029fbcc7cf24b544dbb01ec743bacb9e74860454"
+      "source": "bc7a5903a4c431b6d6af56bc3c2ac6a7a61ff4d8"
     },
     "lisa": {
       "term": "Local Moran’s index (LISA)",
       "short_definition": "An index of spatial association computed for each region separately.",
-      "definition": "Assigns a region to one of four types. “High among high” and “low among low” are clusters. “High among low” and “low among high” are outliers. A type is named only when the association is significant.",
+      "definition": "LISA denotes a family of local indicators of spatial association. RegionLens maps local Moran’s I. Cluster type depends on the region and its neighbours, and significance is assessed by permutation.",
       "synonyms": "LISA, local indicators of spatial association",
-      "source": "9baa662e9dd9b752bb4046ff6c02f1982f732e38"
+      "source": "e9973328867357f7b93e0a647a3c07638a08e9e4"
     },
     "partial-correlation": {
       "term": "Partial correlation",
-      "short_definition": "The association of two indicators with the influence of the other selected ones removed.",
-      "definition": "If the coefficient falls noticeably compared with the pairwise one, the association was largely explained by third indicators. Most often these are population or the region’s level of development.",
+      "short_definition": "The linear association between two indicators after controlling for the other selected indicators.",
+      "definition": "The site uses Pearson correlations and regions with complete observations for all selected series. This also applies when the pairwise matrix uses Spearman coefficients. Controlling for measured variables does not establish causality.",
       "synonyms": "partial correlation",
-      "source": "db76f9497f10678a34c9320cb9fdee618f2f2562"
+      "source": "0b1a78c6dfea8ebc978622c60df7c87334fd5fd3"
     },
     "normalization": {
       "term": "Normalisation",
-      "short_definition": "Bringing indicators in different units to a common scale from 0 to 100.",
-      "definition": "Needed before combining indicators into an index: roubles, per cent and years cannot be added. There are five methods, and the choice affects the final ranking.",
+      "short_definition": "Transforming indicator values so they can be compared on a common scale.",
+      "definition": "RegionLens uses a 0–100 scale to combine indicators measured in different units. Logarithms require positive values. Ordinary and robust z-scores clip extreme scores. Rank scaling preserves order and ties. The choice of method can change the ranking.",
       "synonyms": "scaling, standardisation, normalization",
-      "source": "f6da0edca9a2ed3f7ee9dbbd80c9d0c88d2c6182"
+      "source": "7ec39ae9a882a0a92be7633a203cea42b2ab5f0e"
     },
     "topsis": {
       "term": "TOPSIS method",
@@ -434,9 +434,9 @@
     "publication-status": {
       "term": "Publication status",
       "short_definition": "Whether the source continues to publish a series.",
-      "definition": "Marked for series where this is known. Rosstat has stopped publishing regional demography, and these series will not be updated. Bank of Russia and Federal Tax Service series are updated with every release.",
-      "synonyms": "series status, discontinued series",
-      "source": "238970f9344274ffeeb140c21f865c8861f5d639"
+      "definition": "The status refers to a particular series and source at the time of review. It reports the latest known release. The source determines the timing and scope of future releases.",
+      "synonyms": "series status",
+      "source": "cb64e50b29119e0f7a113778248d79aa750d0181"
     },
     "series-splice": {
       "term": "Splicing series",
@@ -455,9 +455,9 @@
     "frozen-denominator": {
       "term": "Frozen denominator",
       "short_definition": "The population of the last published year used in per-inhabitant values for later years.",
-      "definition": "Rosstat publishes regional population with a delay. Per-inhabitant values for later years are divided by the population of the last published year. Such a value is marked as a calculation.",
+      "definition": "Where the series allows it, the last published population is carried forward for later years. Per-capita personal income tax requires the population for the same year.",
       "synonyms": "denominator, population of the last year",
-      "source": "ad78985b89605f888cdef5f25b97c931bba23364"
+      "source": "95bb3cdcbcb86f9fc0fa2bf5de62a7acf39d3d08"
     },
     "year-to-date": {
       "term": "Year to date",
@@ -497,9 +497,9 @@
     "okato": {
       "term": "OKATO",
       "short_definition": "The All-Russian Classifier of Objects of Administrative-Territorial Division.",
-      "definition": "A region’s code consists of eight digits, of which the first two are significant. For example, Moscow’s code is 45000000, Tatarstan’s 92000000. It is shown in the passport next to the ISO code.",
+      "definition": "The site stores its territory codes as eight-digit strings. Use the complete code. For example, Tyumen Oblast, Khanty-Mansi and Yamalo-Nenets autonomous okrugs all begin with 71.",
       "synonyms": "OKATO code, ОКАТО",
-      "source": "5e8302b9389ebeb95cc31dc41f878ace7c79ec59"
+      "source": "0a89e8cceb8d901972c67f408472d880c11a1f15"
     },
     "territory-matching": {
       "term": "Territory matching",
@@ -510,24 +510,24 @@
     },
     "nested-territory": {
       "term": "Nested territory",
-      "short_definition": "A region that contains another region.",
+      "short_definition": "A territory also included in the coverage of a larger territory.",
       "definition": "The Nenets Autonomous Okrug is part of Arkhangelsk Oblast, Khanty-Mansi and Yamalo-Nenets are part of Tyumen Oblast. On the site’s map the oblast is shown without the okrugs. Its sum is obtained by subtraction, which does not work for a share or an average.",
       "synonyms": "Arkhangelsk Oblast with the okrug, Tyumen Oblast with the okrugs",
-      "source": "d60c6367a845c1d3173e4cf7bff725115ab2361a"
+      "source": "bdda25370909ca56e0fe168b68a819e1e6f7e7cb"
     },
     "absolute-value": {
       "term": "Absolute quantity",
       "short_definition": "A sum for a region: the number of people, cases, roubles in total.",
-      "definition": "Such a quantity adds up across regions, and a place by it reflects mainly the size of the region. For comparison it is divided by the population or the area.",
+      "definition": "An absolute quantity is expressed in the original units, such as people, cases or roubles. Totals can be added across non-overlapping areas with consistent coverage and periods.",
       "synonyms": "regional sum, non-normalised quantity",
-      "source": "8731e9ca0903976aa9780ae440680298f0664162"
+      "source": "388cc28f96ab8a666f7bf9a3a744029c5f111d75"
     },
     "featured-set": {
       "term": "Core set of indicators",
-      "short_definition": "Indicators in twelve themes by which a region is described in plain language.",
+      "short_definition": "The indicators used to describe a region by topic.",
       "definition": "The set is selected by hand from Rosstat, Bank of Russia and Federal Tax Service series. Each indicator has a checked direction, a short name and a unit. Only these indicators are assessed as “better / worse”.",
       "synonyms": "core indicators",
-      "source": "38adec28054e6e1b13ee9b980c82f2253b31fe23"
+      "source": "cca2abebd6b6cb2833990d95b8285f94670201fe"
     },
     "polarity": {
       "term": "Indicator direction",
@@ -545,17 +545,17 @@
     },
     "symbol-map": {
       "term": "Symbol map",
-      "short_definition": "A map on which a region’s value is shown by the area of a circle.",
-      "definition": "Sums are shown this way: the number of people, roubles, cases. The circle area is proportional to the value, so a large region stands out at once. Relative values suit colour fill.",
+      "short_definition": "A map using circle size to represent regional values.",
+      "definition": "Radius follows the square root of the value down to a minimum radius of 3. The maximum radius is 48 drawing units. Small positive values can look identical. Zero has no circle.",
       "synonyms": "circle map, proportional symbols",
-      "source": "c86f860e0a5f7fe909e49c98f55bff59caeb359d"
+      "source": "0ac1099adcfb9a336c97fb10dea1e73e9dbd2297"
     },
     "structure": {
       "term": "Structure",
-      "short_definition": "Shares of the parts of one sum, adding up to 100% in each region.",
-      "definition": "Parts are, for example, deposits in roubles and in foreign currency. The share of a part equals its value divided by the sum of the region’s parts. Structure is computed only for sums in one unit.",
+      "short_definition": "Shares of selected components in a common total for one period.",
+      "definition": "Shares add to 100% when the parts cover the whole and do not overlap. Convert amounts to the same units before division. A share is undefined when the total is zero.",
       "synonyms": "composition, shares of parts",
-      "source": "874315ca0f5dc0e62ffd4299b7407911cf3d020a"
+      "source": "d9f960ed37beb92be8dee86c35ba708c448cfa62"
     },
     "change-contribution": {
       "term": "Contribution to change",
@@ -567,9 +567,9 @@
     "weighted-mean": {
       "term": "Weighted mean",
       "short_definition": "A mean in which each value has its own weight.",
-      "definition": "For a group of regions the weight is the population. A large region then affects the mean more than a small one. A simple mean would give every region an equal vote.",
+      "definition": "Divide the sum of products of values and weights by the sum of weights. Weight per capita income by population and lending rates by loan volume. Each value needs a positive weight for the same period.",
       "synonyms": "weighted average",
-      "source": "c40fb60876550c3bffb9c3035fa4a4eaea53f8ab"
+      "source": "d7e9f4c92ad0eef915fc8a6102d37cf966c998c4"
     },
     "base-year-index": {
       "term": "Base-year index",
@@ -581,23 +581,23 @@
     "average-annual-growth": {
       "term": "Average annual growth rate",
       "short_definition": "Steady yearly growth that would give the same change over the period.",
-      "definition": "The ratio of the last value to the first is raised to the power 1 / n, then one is subtracted. Here n is the number of years between them. The result is shown as a percentage per year.",
+      "definition": "The ratio of the last value to the first is raised to the power 1 / n, then one is subtracted. Here n is the number of years between them. Both endpoints must be positive. Multiply the result by 100 to express it as a percentage per year.",
       "synonyms": "compound annual growth rate, CAGR",
-      "source": "50df87425a43f8274ab601e67f8d1f24e1b0abe1"
+      "source": "b9bcfc2143c83be6407019e46fcb439c4d07fad3"
     },
     "location-quotient": {
       "term": "Location quotient",
-      "short_definition": "An industry’s share in the region’s total divided by the same share for Russia.",
-      "definition": "Above one, the industry is more present in the region than in the country. Below one, less. The quotient compares the composition of the economy, not its size.",
+      "short_definition": "An industry’s share of the regional total divided by its share in the reference area.",
+      "definition": "Above one, the regional share exceeds the reference share. Use the Russia row when both values are present. Otherwise sum both series over the same regions with a known nonnegative industry value and a positive total. At least two regions are required.",
       "synonyms": "specialisation coefficient, LQ",
-      "source": "c04dc9146072a778022ab08badd64c4aa63f7928"
+      "source": "b80151f5a3ec64a9a99370ed7aab05ff95e69507"
     },
     "shift-share": {
       "term": "Shift-share",
       "short_definition": "A breakdown of the change in a region’s industries over a period into three parts.",
-      "definition": "The first part is growth as in Russia on average. The second is the effect of the region’s industry mix. The third is the regional shift: how much faster or slower the region grew than expected.",
+      "definition": "Multiply initial regional volumes by the overall reference growth rate. Industry mix captures differences between industry rates and the overall rate. Regional shift is the observed final volume minus the volume expected at reference industry rates. The reference is Russia or the same set of regions in both years.",
       "synonyms": "shift-share analysis, structural shift",
-      "source": "4978cd78b3102e1ea3ba599ab95258a075c618ac"
+      "source": "2d5dd9e00d471216260a007f9bdb53b5c7c59d76"
     },
     "flow": {
       "term": "Flow",
@@ -616,9 +616,9 @@
     "size-effect": {
       "term": "Size effect",
       "short_definition": "A region’s total grows with the number of its inhabitants.",
-      "definition": "That is why large regions lead on almost any total. To compare regions, the total is divided by population to get a value per inhabitant.",
+      "definition": "Larger regions often have more residents, firms and workers. To compare intensity, choose a denominator suited to the question, such as residents, employment or area.",
       "synonyms": "scale effect",
-      "source": "b9d1e5da4f42adaabb57d24242e70e54ca61c776"
+      "source": "88cfeb580f35690ee9de8ebe8366479d7640ce15"
     },
     "absent-phenomenon": {
       "term": "Phenomenon absent",
@@ -630,9 +630,9 @@
     "zero-stub": {
       "term": "Placeholder zero",
       "short_definition": "A zero put in a table in place of a missing value.",
-      "definition": "A false zero puts a region in last place and produces “growth from zero”. The site finds such zeros by their signs and offers to turn them into missing values.",
+      "definition": "Such a zero changes the region’s rank. Percentage change from zero is undefined. The importer flags suspicious zeros. Check the source’s notation before replacing them.",
       "synonyms": "false zero",
-      "source": "33f022b469918bebce7ae5b00889076aff417ff7"
+      "source": "4fa8aa23a31e2012cf2374135851be9b24a2b61b"
     }
   }
 }

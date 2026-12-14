@@ -1,4 +1,4 @@
-"""Проверки доступности: машинно проверяемые требования WCAG 2.1 уровня AA."""
+"""Проверки доступности: часть требований WCAG 2.2 уровня AA."""
 
 from __future__ import annotations
 
@@ -478,11 +478,17 @@ class TestForcedColors:
             """() => {
                 const swatch = document.createElement('span');
                 swatch.className = 'map-legend__swatch';
+                swatch.style.backgroundColor = 'rgb(35, 101, 63)';
                 document.body.append(swatch);
-                return getComputedStyle(swatch).forcedColorAdjust;
+                const style = getComputedStyle(swatch);
+                return [style.forcedColorAdjust, style.backgroundColor,
+                        CSS.supports('forced-color-adjust', 'none')];
             }"""
         )
-        assert adjust == "none"
+        # WebKit без forced-color-adjust проверяем по видимому результату.
+        assert adjust[1] == "rgb(35, 101, 63)"
+        if adjust[2]:
+            assert adjust[0] == "none"
 
 
 class TestSuggestions:

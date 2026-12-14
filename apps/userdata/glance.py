@@ -25,7 +25,7 @@ from apps.analytics.selectors import cached_result, neighbour_map, population_se
 from apps.catalog.selectors import default_year
 from apps.warehouse.queries import COUNTRY_CODE, MIN_YEAR_COVERAGE, region_panel, series_values
 
-from . import matching, recognize
+from . import matching, recognize, semantics
 from .models import Dataset, DatasetSeries, DatasetVersion
 from .series import FEW_REGIONS, UserSeries
 
@@ -45,7 +45,7 @@ POPULATION_LINK = 0.9
 # Сколько названий субъектов называть в перечнях.
 NAMES_SHOWN = 5
 # Редакция содержимого: кэш расчётов не знает о правке кода.
-RESULT_REVISION = 1
+RESULT_REVISION = 3
 
 KIND_SUM = "sum"
 KIND_RELATIVE = "relative"
@@ -179,13 +179,15 @@ def _look(series: UserSeries) -> Look:
     ordered = sorted(values.items(), key=lambda item: item[1])
     look.lowest = (names.get(ordered[0][0], ordered[0][0]), ordered[0][1])
     look.highest = (names.get(ordered[-1][0], ordered[-1][0]), ordered[-1][1])
+    _composition(look, panel, years, names)
+    if series.value_type == semantics.ORDINAL:
+        return look
     if look.regions >= FEW_REGIONS:
         array, weights = inequality.prepare(list(values.values()), None)
         look.gini = inequality.gini(array, weights) if array.size else None
         _spatial(look, values)
     _population(look, values)
     _country(look, values)
-    _composition(look, panel, years, names)
     return look
 
 

@@ -134,6 +134,8 @@ class UserSeries:
             type=self.value_type,
             base=self.base,
             is_rubles=semantics.is_rubles(record.title, record.unit),
+            fixed_prices=record.derived == DatasetSeries.Derived.REAL
+            or semantics.fixed_prices(record.indicator, record.title, record.unit),
             is_currency=semantics.is_currency(record.title, record.unit),
             monthly=semantics.is_monthly(f"{record.indicator} {record.title}", record.unit),
             years=years,
@@ -184,7 +186,14 @@ class UserSeries:
     @property
     def breaks(self) -> list[dict[str, Any]]:
         """Смена методики, отмеченная в описании показателя: год и пояснение."""
-        return indicators.breaks_of(self.record.version.recipe, self.record.indicator)
+        version = self.record.version
+        years = version.report.get("build", {}).get("reference_breaks", {}).get(self.record.code)
+        if years:
+            return [
+                {"year": year, "note": gettext("Смена базы сравнения или методики исходного ряда.")}
+                for year in years
+            ]
+        return indicators.breaks_of(version.recipe, self.record.indicator)
 
     def per_capita(self) -> UserSeries | None:
         """Пересчёт суммы на жителей из того же набора — для сравнения регионов."""

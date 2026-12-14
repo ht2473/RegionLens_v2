@@ -14,6 +14,17 @@
 
 {% block admin_content %}
 
+  {% if private_showcase %}
+  <form class="admin-filters" method="post" action="{% url 'dashboard:user-invite' %}">
+    {% csrf_token %}
+    <div class="admin-filters__field admin-filters__field--wide">
+      <label class="admin-filters__label" for="invite-email">{% translate "Почта для приглашения" %}</label>
+      <input class="input" type="email" name="email" id="invite-email" maxlength="254" required>
+    </div>
+    <button class="button button--primary" type="submit">{% translate "Пригласить пользователя" %}</button>
+  </form>
+  {% endif %}
+
   <form class="admin-filters" method="get" action="{% url 'dashboard:user-list' %}" data-autosubmit>
     <div class="admin-filters__field admin-filters__field--wide">
       <label class="admin-filters__label" for="q">{% translate "Отобрать" %}</label>
@@ -85,6 +96,8 @@
               <td>
                 {% if not account.is_active %}
                   <span class="badge badge--negative">{% translate "заблокирован" %}</span>
+                {% elif private_showcase and not account.email_confirmed_at %}
+                  <span class="badge badge--neutral">{% translate "ожидает подтверждения" %}</span>
                 {% else %}
                   <span class="badge badge--positive">{% translate "действует" %}</span>
                 {% endif %}

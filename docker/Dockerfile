@@ -28,6 +28,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.14-slim-trixie AS runtime
 
 # Библиотеки времени выполнения:
+#   openssl    — проверка подписи описи выпуска;
 #   libpq5     — клиент PostgreSQL для psycopg;
 #   fonts-dejavu-core — шрифт с кириллицей для PDF (во встроенных шрифтах reportlab её нет);
 #   curl       — проверка состояния контейнера;
@@ -42,12 +43,17 @@ RUN if [ -n "$DEBIAN_MIRROR" ]; then \
     fi \
     && apt-get update \
     && apt-get install --no-install-recommends -y \
+        openssl \
         libpq5 \
         fonts-dejavu-core \
         curl \
         libarchive-tools \
         goaccess \
     && rm -rf /var/lib/apt/lists/*
+
+# Все зависимости уже собраны в первом слое. Установщик из базового образа
+# и его встроенные библиотеки при запуске не нужны.
+RUN python -m pip uninstall --yes pip
 
 # Непривилегированный пользователь: процесс, доступный из сети, не пишет в системные каталоги.
 RUN groupadd --system --gid 1000 regionlens \
@@ -106,4 +112,5 @@ CMD ["gunicorn", "config.wsgi:application", \
      "--max-requests", "2000", \
      "--max-requests-jitter", "200", \
      "--access-logfile", "-", \
+     "--access-logformat", "%(m)s %(s)s %(L)s", \
      "--error-logfile", "-"]

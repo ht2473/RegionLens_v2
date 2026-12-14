@@ -8,7 +8,7 @@
   <div class="answer__figure">
     <p class="answer__value">
       {% if card.is_sum %}
-        <span class="numeric">{{ card.share }}&nbsp;%</span>
+        <span class="numeric">{{ card.share }}{% if card.has_share %}&nbsp;%{% endif %}</span>
         <span class="answer__unit">{% blocktranslate trimmed with year=card.year|year %}доля группы в сумме регионов, {{ year }}{% endblocktranslate %}</span>
       {% else %}
         <span class="numeric">{{ card.difference }}</span>
@@ -54,4 +54,6 @@
     </table>
   </div>
 </details>
-{% if card.median %}<p class="answer__meta"><span>{% translate "У индекса — медиана регионов группы и остальных: средний темп по регионам без весов не считается." %}</span></p>{% elif not card.is_sum %}<p class="answer__meta"><span>{% translate "Среднее группы и остальных взвешено по среднегодовой численности населения." %}</span></p>{% endif %}
+{% if card.median %}<p class="answer__meta"><span>{% translate "У индекса — медиана регионов группы и остальных: средний темп по регионам без весов не считается." %}</span></p>{% elif card.weight_title %}<p class="answer__meta">{% blocktranslate with weight=card.weight_title %}Вес региона — «{{ weight }}» за тот же год.{% endblocktranslate %}</p>{% elif not card.is_sum %}<p class="answer__meta"><span>{% translate "Среднее группы и остальных взвешено по среднегодовой численности населения." %}</span></p>{% endif %}
+{% if not card.is_sum and not card.median %}<p class="answer__meta">{% translate "В среднее входят регионы со значением и положительным весом за выбранный год." %}</p>{% endif %}
+{% if card.zero_total %}<p class="answer__meta">{% translate "Доля не определена: сумма значений регионов равна нулю." %}</p>{% endif %}

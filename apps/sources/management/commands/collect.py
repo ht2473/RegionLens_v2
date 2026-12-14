@@ -4,7 +4,7 @@
 Новый разобранный выпуск пересобирает склад (кроме ``--no-build``). ``--file`` и ``--url``
 кладут в архив названный файл; ``--reparse`` разбирает архив заново после правки разбора;
 ``--restore`` заводит журнал по разобранным выпускам из репозитория на свежей установке.
-С ``--due`` и ``--all`` заодно проверяется, не вышла ли новая версия набора; новая
+При сетевом сборе с ``--due`` и ``--all`` проверяется, не вышла ли новая версия набора; новая
 скачивается и проверяется сборкой рядом с рабочим складом.
 """
 
@@ -56,7 +56,10 @@ class Command(BaseCommand):
             self._verify()
             return
         if options["restore"]:
-            collect.restore_journal(self._report)
+            try:
+                collect.restore_journal(self._report)
+            except ValueError as error:
+                raise CommandError(str(error)) from error
             return
 
         codes = self._codes(options)
@@ -69,10 +72,12 @@ class Command(BaseCommand):
                 url=options["url"],
                 progress=self._report,
             )
-        except collect.CollectBusyError as error:
+        except (collect.CollectBusyError, ValueError) as error:
             raise CommandError(str(error)) from error
 
-        if options["all"] or (options["due"] and dataset_watch.is_due()):
+        if not options["reparse"] and (
+            options["all"] or (options["due"] and dataset_watch.is_due())
+        ):
             self._check_dataset()
 
         if not outcomes:
@@ -135,6 +140,16 @@ class Command(BaseCommand):
 
     def _verify(self) -> None:
         """Сверить архив с описью."""
+        from apps.attest import release
+
+        try:
+            checked = release.check()
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            raise CommandError("Не удалось подтвердить выпуск источников") from error
+        if checked:
+            self.stdout.write(self.style.SUCCESS(f"Подпись выпуска подтверждена: {checked.digest}"))
+            self.stdout.write(f"Файлов: {checked.data['sources']['count']}")
+            return
         problems = archive.verify()
         for problem in problems:
             self.stdout.write(self.style.ERROR(f"  ✗ {problem}"))

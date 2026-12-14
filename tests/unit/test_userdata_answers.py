@@ -159,3 +159,41 @@ def test_country_change_from_regions_sum(monkeypatch: pytest.MonkeyPatch) -> Non
     assert answers._regions_total("u:a:b", 2024) == [{"year": 2024, "value": 85.0}]
     monkeypatch.setattr(operations, "info_of", lambda key: SimpleNamespace(type="relative"))
     assert answers._regions_total("u:a:b", 2025) == []
+
+
+def test_trend_uses_first_comparable_observation_after_break() -> None:
+    result = answers._trend(
+        [{"year": 2020, "value": 10}, {"year": 2023, "value": 20}, {"year": 2025, "value": 25}],
+        SimpleNamespace(is_user=True, breaks=[{"year": 2021}]),
+        "RU",
+        2025,
+        SimpleNamespace(is_percentage=True, precision=0),
+    )
+    assert result["since"] == 2023
+    assert result["break_year"] == 2021
+    assert result["change"].replace(NBSP, " ") == "+5,0 п. п."
+    assert "L" not in result["spark"]["path"]
+
+
+def test_chart_segments_preserve_calendar_and_break_observations() -> None:
+    from apps.core.charts import timeline_option
+
+    chart = timeline_option(
+        [2020, 2021, 2022, 2023],
+        [{"name": "Объём", "values": [5, None, 8, 9], "break_indices": [3]}],
+    )
+    assert chart["xAxis"]["data"] == ["2020", "2021", "2022", "2023"]
+    assert [line["data"] for line in chart["series"]] == [[5, None, 8, None], [None, None, None, 9]]
+    assert all(not line["connectNulls"] for line in chart["series"])
+
+
+def test_consecutive_nonmissing_years_are_separate_at_method_change() -> None:
+    result = answers._trend(
+        [{"year": 2024, "value": 10}, {"year": 2025, "value": 20}],
+        SimpleNamespace(is_user=True, breaks=[{"year": 2025}]),
+        "RU",
+        2025,
+        SimpleNamespace(is_percentage=False, precision=0),
+    )
+    path = result["spark"]["path"]
+    assert path.count("M") == 2 and path.count("h0") == 2 and "L" not in path

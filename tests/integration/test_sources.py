@@ -21,7 +21,7 @@ from django.test import Client, override_settings
 from django.urls import reverse
 
 from apps.core.models import ServiceBeat
-from apps.sources import archive, collect, network, parsed, rosstat_bulletin
+from apps.sources import archive, collect, dataset_watch, network, parsed, rosstat_bulletin
 from apps.sources.base import Candidate
 from apps.sources.models import Release, Source
 from tests.support.releases import (
@@ -269,6 +269,22 @@ class TestCollect:
         call_command("collect", "rosstat_bulletin", "--file", str(path), "--no-build")
         release = Release.objects.get()
         assert (release.code, release.status) == ("07-2026", Release.Status.PARSED)
+
+    def test_reparse_skips_online_dataset_check(
+        self,
+        reference_seed: None,
+        source_dirs: Path,
+        fake_site: Any,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        collect.run(["rosstat_bulletin"])
+
+        def unexpected_check() -> None:
+            pytest.fail("Повторный разбор архива обратился к сайту набора данных")
+
+        monkeypatch.setattr(dataset_watch, "check", unexpected_check)
+        call_command("collect", "--all", "--reparse", "--no-build", stdout=io.StringIO())
+        assert Release.objects.get().status == Release.Status.PARSED
 
     def test_new_release_rebuilds_warehouse(
         self,

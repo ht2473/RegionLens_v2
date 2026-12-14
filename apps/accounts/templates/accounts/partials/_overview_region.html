@@ -1,0 +1,24 @@
+{% load i18n %}
+{# --- Мой регион: та же полоса, что на главной -------------------------------------------- #}
+  {% if region %}
+    {% url 'accounts:settings' as settings_url %}
+    {% include "catalog/partials/_region_band.html" with brief=region change_url=settings_url|add:"#settings-profile" %}
+  {% else %}
+    <section class="page-section overview-region" aria-labelledby="overview-region">
+      <div class="page-section__head">
+        <h2 class="page-section__title" id="overview-region">{% translate "Мой регион" %}</h2>
+      </div>
+      <form class="region-pick" method="post" action="{% url 'accounts:my-region' %}">
+        {% csrf_token %}
+        <input type="hidden" name="back" value="{% url 'accounts:dashboard' %}">
+        <label class="visually-hidden" for="overview-region-select">{% translate "Регион" %}</label>
+        <select class="select" id="overview-region-select" name="region" required>
+          <option value="">{% translate "Выберите регион" %}</option>
+          {% for territory in region_choices %}
+            <option value="{{ territory.code }}">{{ territory.name }}</option>
+          {% endfor %}
+        </select>
+        <button class="button button--primary" type="submit">{% translate "Это мой регион" %}</button>
+      </form>
+    </section>
+  {% endif %}

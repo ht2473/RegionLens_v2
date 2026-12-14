@@ -6,21 +6,13 @@
     <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-compare"></use></svg>
     <p class="empty-state__title">{% translate "Выберите территории для сравнения" %}</p>
     <p class="empty-state__hint">
-      {% translate "Отметьте два и более субъекта в панели выбора." %}
+      {% translate "Выберите хотя бы два региона." %}
     </p>
   </div>
 {% else %}
 
   {% if compared_by_default %}
-    <div class="callout callout--info">
-      <svg class="callout__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
-      <div>
-        <div class="callout__title">{% translate "Показан набор по умолчанию" %}</div>
-        <p style="margin: 0">
-          {% translate "Территории не выбраны, поэтому взяты субъекты из разных федеральных округов. Отметьте свои в панели выбора — выбор сохранится и на карте, и в рейтинге." %}
-        </p>
-      </div>
-    </div>
+    <p class="field__hint">{% translate "Пример сравнения" %} · {% translate "Выберите свои регионы в фильтрах." %}</p>
   {% endif %}
 
   {# --- Динамика -------------------------------------------------------------------------- #}
@@ -49,8 +41,8 @@
           </div>
         </div>
       </div>
-      {% if finding %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
-      {% if timeline_breaks %}
+      {% if finding and not timeline_crosses_break %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
+      {% if timeline_crosses_break or timeline_trimmed %}
         {# Предупреждение о разрывах — над графиком. #}
         <div class="callout {% if timeline_trimmed %}callout--info{% else %}callout--warning{% endif %}"
              style="margin-bottom: var(--space-3)">
@@ -65,16 +57,18 @@
                 {% endblocktranslate %}
               </div>
               <p style="margin: 0">
-                {% translate "Значения до последнего разрыва получены по другой методике и в этот отрезок не входят." %}
+                {% translate "Значения до смены методики исключены." %}
               </p>
             {% else %}
               <div class="callout__title">{% translate "Ряд пересекают разрывы сопоставимости" %}</div>
               <p style="margin: 0 0 var(--space-2)">
-                {% translate "Значения до и после отметки получены по разной методике, и сравнивать их напрямую нельзя." %}
+                {% translate "Значения до и после отметки нельзя сравнивать напрямую." %}
               </p>
             {% endif %}
 
-            <ul class="break-list">
+            <details>
+              <summary>{% translate "Что изменилось в данных" %}</summary>
+              <ul class="break-list">
               {% for item in timeline_breaks_shown %}
                 <li class="break-list__item">
                   <details class="break-detail">
@@ -98,11 +92,12 @@
             {% if series %}
               <p class="break-list__source">
                 <a href="{{ series.detail_url }}">
-                  {% translate "Пояснения источника и полный перечень разрывов — в карточке показателя" %}
+                  {% translate "Все разрывы и пояснения источника" %}
                 </a>
               </p>
             {% endif %}
 
+            </details>
             {% if timeline_trimmed %}
               <a class="button button--sm button--ghost" href="{{ span_all_url }}"
                  hx-get="{{ span_all_url }}" hx-target="#surface" hx-swap="outerHTML"
@@ -130,12 +125,12 @@
           <div>
             <div class="callout__title">{% translate "Общего базового года нет" %}</div>
             <p style="margin: 0">
-              {% translate "Ни в одном году значение не известно сразу по всем выбранным субъектам, поэтому приводить не от чего: показаны значения как есть." %}
+              {% translate "Нет года с данными для всех выбранных регионов. Показаны исходные значения." %}
             </p>
           </div>
         </div>
       {% endif %}
-      {% include "partials/_timeline_period.html" with shared_year=True %}
+      {% include "partials/_timeline_period.html" with shared_year=True jump_to_chart=True %}
       <rl-chart class="chart chart--tall" data-options="compare-timeline-option"
                 data-inspect-timeline data-shared-year></rl-chart>
       {{ timeline_option|json_script:"compare-timeline-option" }}

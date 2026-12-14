@@ -20,6 +20,8 @@ from django.http import HttpRequest
 from django.utils.log import AdminEmailHandler
 from django.views.debug import SafeExceptionReporterFilter
 
+from .visits import mask_tokens
+
 logger = logging.getLogger(__name__)
 
 # Одна и та же ошибка — не чаще одного письма за это время, секунды.
@@ -67,7 +69,7 @@ class JSONFormatter(logging.Formatter):
             "timestamp": dt.datetime.fromtimestamp(record.created, tz=dt.UTC).isoformat(),
             "level": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": mask_tokens(record.getMessage()),
             "module": record.module,
             "line": record.lineno,
         }
@@ -87,7 +89,9 @@ class JSONFormatter(logging.Formatter):
 
 def _safe_value(value: Any) -> Any:
     """Привести значение к сериализуемому виду, не роняя логирование на сложных объектах."""
-    if isinstance(value, str | int | float | bool | type(None)):
+    if isinstance(value, str):
+        return mask_tokens(value)
+    if isinstance(value, int | float | bool | type(None)):
         return value
     if isinstance(value, dt.datetime | dt.date):
         return value.isoformat()
@@ -95,7 +99,7 @@ def _safe_value(value: Any) -> Any:
         return [_safe_value(item) for item in value]
     if isinstance(value, dict):
         return {str(key): _safe_value(item) for key, item in value.items()}
-    return str(value)
+    return mask_tokens(str(value))
 
 
 # ---------------------------------------------------------------------------------------

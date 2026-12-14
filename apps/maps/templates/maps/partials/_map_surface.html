@@ -18,7 +18,7 @@
 {% else %}
 
   {# <rl-choropleth>: разбор карты по классам легенды и сохранение чертежа. #}
-  <rl-choropleth class="chart-frame" data-map-keep-class>
+  <rl-choropleth class="chart-frame" data-map-keep-class tabindex="-1" data-jump-label="{% translate 'К карте' %}">
     {% if finding and not compare_year %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
     {% if compare_year %}
       <div class="chart-frame__header">
@@ -43,10 +43,10 @@
     </div>
 
     {# --- Поверхность карты ------------------------------------------------------------ #}
-    {% include "maps/partials/_map_regions.html" %}
     {% if mode == 'geo' and geo_map %}
-      {% include "maps/partials/_geo_map.html" with expand_map=True %}
+      {% include "maps/partials/_geo_map.html" with expand_map=True surface_tools=True %}
     {% else %}
+      {% include "maps/partials/_map_regions.html" %}
       {% include "partials/_tile_map.html" with tile_rows=rows tile_caption=tile_caption %}
     {% endif %}
 
@@ -55,12 +55,11 @@
 
     <div class="chart-frame__footer">
       {% if mode == 'geo' and geo_map %}
-        {% translate "Равновеликая проекция: площадь региона на карте пропорциональна настоящей. Малые регионы вынесены во врезки." %}
+        {% translate "Площадь на карте пропорциональна площади региона. Малые регионы показаны отдельно." %}
         {% if boundaries_meta %}{% translate "Границы регионов — Natural Earth, общественное достояние." %}{% endif %}
       {% else %}
         {% blocktranslate trimmed with placed=tile_grid.placed %}
-          Схематичная карта: {{ placed }} равных плиток, по одной на субъект. Взаимное
-          расположение сохранено, площадь и форма — нет.
+          На схеме {{ placed }} плиток одинакового размера, по одной на регион.
         {% endblocktranslate %}
       {% endif %}
     </div>

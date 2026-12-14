@@ -20,6 +20,9 @@ SHELLSHOCK = "() { :;}; /bin/cat /etc/passwd"
     [
         ("/ru/map/?series=Y477110005:00", True),
         ("/", True),
+        ("/ru/regions/?q=Москва#regions", True),
+        ("/ru/\nmap/", False),
+        ("/ru/regions/\\", False),
         (SHELLSHOCK, False),
         ("core:home", False),
         ("ru/map/", False),

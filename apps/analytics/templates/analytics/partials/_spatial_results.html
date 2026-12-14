@@ -8,7 +8,7 @@
     <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-empty"></use></svg>
     <p class="empty-state__title">{% translate "Пространственный анализ не выполнен" %}</p>
     <p class="empty-state__hint">
-      {% translate "Нужны значения не менее чем по двадцати субъектам, связанным соседством." %}
+      {% if no_edges %}{% translate "Среди регионов со значениями нет ни одной соседней пары." %}{% else %}{% translate "Нужны значения не менее чем по двадцати субъектам, связанным соседством." %}{% endif %}
     </p>
   </div>
 {% else %}

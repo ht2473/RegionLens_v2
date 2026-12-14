@@ -19,8 +19,8 @@
     <h1 class="page-head__title">{% translate "Свои данные" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed %}
-        Своя таблица по регионам — на карте и рядом с официальными данными. Регионы, годы
-        и показатели сайт узнаёт сам. Таблицу видите только вы.
+        Загрузите таблицу по регионам, чтобы построить карту и сравнить значения с официальными
+        данными.
       {% endblocktranslate %}
     </p>
   </header>
@@ -30,7 +30,7 @@
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
       <div>
         <h2 class="callout__title" id="own-invite-title">{% translate "Свои таблицы — после входа" %}</h2>
-        <p>{% translate "Таблицы и исследования хранятся в учётной записи. Видите их только вы." %}</p>
+        <p>{% translate "Таблицы и исследования доступны только вам, пока вы не поделитесь ссылкой." %}</p>
         <p class="own-invite__actions">
           <a class="button button--primary button--sm" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">{% translate "Войти" %}</a>
           <a class="button button--secondary button--sm" href="{% url 'accounts:register' %}">{% translate "Зарегистрироваться" %}</a>
@@ -199,10 +199,9 @@
       <summary>{% translate "Какие таблицы подходят" %}</summary>
       <p>
         {% blocktranslate trimmed with pages=pdf_pages %}
-          CSV, TXT, XLSX, XLS, ODS, Parquet, документы Word (DOCX) и PDF с текстом до {{ pages }}
-          страниц, архив ZIP с таблицами. Таблицу можно и скопировать и вставить из буфера. Нужен
-          столбец или строка с названиями субъектов РФ. Значения по районам, городам и федеральным
-          округам на карту сайта не попадут. Скан PDF без текста не читается.
+          Подойдут CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, текстовый PDF до {{ pages }} страниц или ZIP
+          с таблицами. Можно вставить данные из буфера. Нужны названия субъектов РФ. Скан без текста не
+          читается. Города, районы и округа на карту не попадут.
         {% endblocktranslate %}
       </p>
       <ul class="table-forms">
@@ -250,8 +249,7 @@
         <summary>{% blocktranslate trimmed with count=examples|length %}Примеры таблиц ведомств — {{ count }}{% endblocktranslate %}</summary>
         <p>
           {% blocktranslate trimmed %}
-            Файлы как их публикуют ведомства. Пример открывается в мастере как своя таблица:
-            видно, что сайт узнал сам и о чём спросит.
+            Откройте пример, чтобы пройти загрузку на готовом файле.
           {% endblocktranslate %}
         </p>
         <ul class="own-examples">

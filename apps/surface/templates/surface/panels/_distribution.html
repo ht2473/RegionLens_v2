@@ -17,12 +17,12 @@
 
   {# --- Полоса точек: точка — регион, цвет — класс шкалы карты ---------------------------- #}
   {% if strip_option %}
-    <div class="chart-frame">
+    <div class="chart-frame" tabindex="-1" data-jump-label="{% translate 'К графику' %}">
       <div class="chart-frame__header">
         <div class="chart-frame__heading">
           <div class="field__head">
             <h2 class="chart-frame__title">{% translate "Значения по регионам" %}</h2>
-            {% translate "Точка — регион, по горизонтали — значение; точки с близкими значениями сдвинуты по вертикали, чтобы не закрывать друг друга. Цвет — класс той же шкалы, что на карте. Пунктир — медиана и квартили: между соседними линиями — четверть регионов." as strip_hint %}
+            {% translate "Точка обозначает регион. По горизонтали показано значение. Цвет соответствует шкале карты. Пунктир отмечает медиану и квартили. По вертикали точки разнесены для удобства чтения." as strip_hint %}
             {% include "partials/_hint.html" with hint_id="hint-strip" hint_text=strip_hint hint_label=_("Как читать полосу точек") %}
           </div>
           <div class="chart-frame__subtitle">
@@ -88,7 +88,7 @@
         <h2 class="surface-block__title" id="distribution-positions-title">{% translate "Отмеченные регионы" %}</h2>
         <span class="surface-block__note field__head">
           <span class="numeric">{{ year|year }}</span>
-          {% translate "Доля регионов с меньшим значением точнее места: соседние места могут отличаться и на доли процента, и в разы." as share_hint %}
+          {% translate "Доля показывает, сколько регионов в процентах имеют меньшее значение. Место не показывает величину разницы." as share_hint %}
           {% include "partials/_hint.html" with hint_id="hint-positions" hint_text=share_hint hint_label=_("Почему доля, а не место") %}
         </span>
       </div>
@@ -120,7 +120,7 @@
         </ul>
       {% else %}
         <p class="surface-block__footnote">
-          {% translate "Отметьте регионы в панели выбора — их место в распределении будет показано здесь." %}
+          {% translate "Отметьте регионы, чтобы увидеть их положение на шкале." %}
         </p>
       {% endif %}
     </section>

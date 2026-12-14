@@ -305,8 +305,16 @@ class DatasetView(ReadableDatasetMixin, BreadcrumbMixin, TemplateView):
             )
         chosen_group, chosen = pair if pair is not None else (None, None)
         target = chosen["series"] if chosen is not None else None
+        from .formula_store import saved_basis
+
         if chosen_formula is not None and chosen_formula["series"] is not None:
             target = chosen_formula["series"]
+            chosen_formula["basis"] = saved_basis(version, target.record.code)
+        elif chosen and target and target.record.derived == "russia":
+            chosen["basis"] = saved_basis(version, target.record.code, paired=False)
+        if chosen and target and target.record.derived == DatasetSeries.Derived.PER_100000:
+            checks = version.report.get("build", {}).get("population_checks", {})
+            chosen["population_check"] = checks.get(target.record.code)
         has_values = target is not None and bool(target.record.values_count)
         picked = chosen_formula if chosen_formula is not None else chosen
         return {
@@ -342,6 +350,7 @@ def _notices(
             (label, OUTSIDE_REASONS.get(reason, "")) for label, reason in report.get("outside", [])
         ],
         "nested": report.get("nested", []),
+        "omitted_nested": report.get("omitted_nested", []),
         "alone_missing": build.get("alone_missing", []),
         "alone_conflict": build.get("alone_conflict", []),
         "conflicts": report.get("conflicts", 0),
@@ -356,6 +365,7 @@ def _notices(
             found["incomplete"],
             found["alone_conflict"],
             found["alone_missing"],
+            found["omitted_nested"],
         )
     )
     return found

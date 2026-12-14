@@ -15,9 +15,23 @@
   </div>
 {% else %}
 
-  <section class="year-table-section" data-year-table data-series="{{ series.key }}" aria-labelledby="year-table-title">
+  <section tabindex="-1" data-jump-label="{% translate 'К таблице' %}" class="year-table-section" data-year-table data-year-default="{{ request.user.preferences.table|default:'auto' }}" data-series="{{ series.key }}" aria-labelledby="year-table-title">
+  <dialog class="year-dialog" aria-labelledby="year-dialog-title">
+    <div class="year-dialog__head">
+      <h2 class="surface-block__title" id="year-dialog-title">
+        {{ subject.title }}{% if subject.unit %} · {{ subject.unit }}{% endif %}
+      </h2>
+      <button type="button" class="button button--secondary" data-dialog-close autofocus>
+        <svg aria-hidden="true"><use href="#icon-close"></use></svg>{% translate "Закрыть" %}
+      </button>
+    </div>
+  </dialog>
+  <div class="year-table-frame">
   <div class="surface-block__head">
-    <h2 class="surface-block__title" id="year-table-title">
+    <button class="button button--secondary no-print" type="button" aria-haspopup="dialog" data-year-open hidden>
+      <svg aria-hidden="true"><use href="#icon-expand"></use></svg>{% translate "На весь экран" %}
+    </button>
+    <h2 class="surface-block__title" id="year-table-title" data-rows-label="{% translate 'Регионы' %}">
       <span class="year-table-period">{% blocktranslate trimmed with shown=table_rows|length start=table_years.0|year end=table_years|last|year %}Регионы · {{ shown }} · {{ start }}–{{ end }}{% endblocktranslate %}</span>
       <span class="year-table-current">{% blocktranslate trimmed with shown=table_rows|length current=year|year %}Регионы · {{ shown }} · {{ current }} год{% endblocktranslate %}</span>
     </h2>
@@ -54,7 +68,7 @@
           <div class="field">
             <label class="field__label" for="year-table-comparison">{% translate "Сравнить с годом" %}</label>
             <select class="select numeric" id="year-table-comparison" data-year-comparison>
-              <option value="">{% translate "Один год" %}</option>
+              <option value="">{% translate "Не сравнивать" %}</option>
               {% for item in table_years %}
                 {% if item != year %}<option value="{{ item|year }}">{{ item|year }}</option>{% endif %}
               {% endfor %}
@@ -65,9 +79,22 @@
     {% endif %}
     <label class="checkbox"><input type="checkbox" data-year-selected> <span>{% translate "Только отмеченные" %}</span></label>
     <button class="button button--secondary" type="button" data-year-mode aria-controls="year-table-values" aria-expanded="false"
-            data-current="{% translate 'К выбранным годам' %}" data-all="{% translate 'Все годы' %}">{% translate "Все годы" %}</button>
+            data-current="{% translate 'Только выбранные годы' %}" data-all="{% translate 'Весь период' %}">{% translate "Весь период" %}</button>
   </div>
-  <p class="field__hint" data-year-empty role="status" hidden>{% translate "Ничего не найдено" %}</p>
+  <div data-year-empty hidden>
+    <p class="field__hint" role="status">{% translate "Ничего не найдено" %}</p>
+    <button class="button button--secondary" type="button" data-year-clear>{% translate "Сбросить" %}</button>
+  </div>
+  <div class="year-pager no-print" data-year-pager hidden>
+    <button type="button" class="button button--secondary" data-year-step="-1" aria-controls="year-table-values" aria-label="{% translate 'Более ранние годы' %}">
+      <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+    </button>
+    <span class="numeric" data-year-range></span>
+    <button type="button" class="button button--secondary" data-year-step="1" aria-controls="year-table-values" aria-label="{% translate 'Более поздние годы' %}">
+      <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+    </button>
+    <button type="button" class="button button--secondary" data-year-jump aria-controls="year-table-values">{% blocktranslate trimmed with current=year|year %}К {{ current }} г.{% endblocktranslate %}</button>
+  </div>
   <div class="data-table-wrapper year-table-wrapper" id="year-table-values">
     <table class="data-table year-table">
       <caption class="visually-hidden">
@@ -117,8 +144,9 @@
     </table>
   </div>
 
+  </div>
   <p class="surface-block__footnote">
-    {% translate "Места и их изменение — во вкладке «Рейтинг»; цвет у названия — класс шкалы карты за выбранный год." %}
+    {% translate "Цвет соответствует шкале карты. Места по годам — в «Рейтинге»." %}
     {# Разбор пометок пропусков. #}
     <a href="{% url 'catalog:dataset' %}">{% translate "Полнота и проверки по всему набору" %}</a>
   </p>

@@ -75,6 +75,10 @@ def period_text(key: str) -> str:  # noqa: PLR0911 — по ветви на ви
     if period.kind == periods.WINDOW:
         start = (period.number - period.span) % 12 + 1
         return f"{_month(start)}–{_month(period.number)}"
+    if period.kind == periods.SCHOOL:
+        return gettext("учебный год (по году окончания)")
+    if period.kind == periods.MONTH_END:
+        return gettext("на конец %(month)s") % {"month": _month_of(period.number)}
     if period.kind == periods.POINT:
         return gettext("на 1 %(month)s") % {"month": _month_of(period.number)}
     return ""
@@ -176,7 +180,17 @@ def short_title(name: str, unit: str) -> tuple[str, str]:
     Единица в хвосте названия переходит в единицу, если та пуста или общая («процент»);
     годы и «субъектов Российской Федерации» снимаются. Ничего не осталось — название как есть.
     """
-    title = _YEARS.sub("", _SUBJECTS.sub("", " ".join(name.split())))
+    title = " ".join(name.split())
+    base, opening, suffix = title.rpartition("(")
+    if (
+        opening
+        and base.strip()
+        and unit.strip()
+        and suffix.endswith(")")
+        and suffix[:-1].strip().casefold() == unit.strip().casefold()
+    ):
+        title = base.rstrip()
+    title = _YEARS.sub("", _SUBJECTS.sub("", title))
     found = _UNIT_TAIL.search(title)
     if found:
         tail = found["unit"].strip()

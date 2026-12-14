@@ -190,6 +190,11 @@ function filterTiles(box) {
     const target = document.getElementById(link.hash.slice(1));
     link.parentElement.hidden = Boolean(target && target.hidden);
   });
+  const themes = document.querySelector(".catalog-layout");
+  if (themes) {
+    themes.hidden = !shown;
+    themes.querySelector("[data-toc]")?.dispatchEvent(new Event("toc:filter"));
+  }
   const status = document.querySelector("[data-find-status]");
   if (status) {
     status.hidden = !keys;

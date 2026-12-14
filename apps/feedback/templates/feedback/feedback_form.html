@@ -4,7 +4,6 @@
 {# Форма обратной связи, открытая без входа; рядом — что происходит с обращением дальше. #}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/cabinet.css' %}">
   <link rel="stylesheet" href="{% static 'css/content.css' %}">
 {% endblock %}
 
@@ -15,8 +14,7 @@
     <h1 class="page-head__title">{% translate "Обратная связь" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed %}
-        Нашли ошибку в данных, не согласны с методикой расчёта или у вас есть
-        предложение — напишите. Ответ придёт на указанный адрес.
+        Сообщите об ошибке, задайте вопрос или предложите улучшение.
       {% endblocktranslate %}
     </p>
   </header>
@@ -25,7 +23,7 @@
 
     <section class="form-sheet" aria-label="{% translate 'Обращение' %}">
       {% if previous_ticket %}
-        <p class="cabinet-block__lead">
+        <p class="feedback-intro">
           {% translate "В продолжение обращения" %}
           <a href="{{ previous_ticket.cabinet_url }}">№ {{ previous_ticket.pk }} · {{ previous_ticket.subject }}</a>
         </p>
@@ -81,9 +79,7 @@
         <h2 class="feedback-aside__title" id="feedback-before">{% translate "Прежде чем писать" %}</h2>
         <p>
           {% blocktranslate trimmed %}
-            Часть вопросов уже разобрана. Расхождение значения с публикацией прошлых лет
-            обычно объясняется пересмотром статистики, а скачок на графике — сменой
-            методики счёта; такие годы отмечены на графиках.
+            Значение могло измениться после пересмотра данных. Смена методики отмечена на графике.
           {% endblocktranslate %}
         </p>
         <ul class="feedback-aside__links">
@@ -99,9 +95,9 @@
         <h2 class="feedback-aside__title" id="feedback-privacy">{% translate "О данных, которые вы указываете" %}</h2>
         <p class="feedback-aside__quiet">
           {% blocktranslate trimmed with days=ticket_trace_days %}
-            Имя и адрес используются только для ответа на обращение и не передаются
-            третьим лицам. Адрес IP и браузер отправителя хранятся {{ days }} суток —
-            для защиты формы от автоматических сообщений.
+            Имя и адрес нужны для ответа. При отправке письма почтовые службы обрабатывают адрес и его
+            содержимое. IP-адрес и сведения о браузере хранятся {{ days }} суток для защиты формы от
+            автоматических сообщений.
           {% endblocktranslate %}
         </p>
         <p class="feedback-aside__quiet">

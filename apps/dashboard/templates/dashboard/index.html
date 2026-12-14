@@ -3,15 +3,9 @@
 
 {# Обзор системы: сначала то, что требует вмешательства, затем общие числа. #}
 
-{% block admin_subtitle %}
-  <p class="page-head__lead">
-    {% blocktranslate trimmed %}
-      Состояние данных, пользователей и служб. Подробности — во вкладках разделов.
-    {% endblocktranslate %}
-  </p>
-{% endblock %}
-
 {% block admin_content %}
+
+  {% if health and can.data %}{% include "dashboard/partials/_health.html" %}{% endif %}
 
   {% if attention %}
     <section class="admin-attention" id="panel-attention" aria-label="{% translate 'Требует внимания' %}">
@@ -29,8 +23,7 @@
     <div class="callout callout--info" id="panel-attention">
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-check"></use></svg>
       <div>
-        <div class="callout__title">{% translate "Вмешательства не требуется" %}</div>
-        <p>{% translate "Необработанных обращений, нерассмотренных ошибок и неудачных загрузок нет." %}</p>
+        <div class="callout__title">{% translate "Нет открытых задач в доступных разделах" %}</div>
       </div>
     </div>
   {% endif %}
@@ -203,27 +196,5 @@
     {% endif %}
 
   </div>
-
-  {% if health and can.data %}
-    <section class="card" style="margin-top: var(--space-5)">
-      <div class="card__header">
-        <h2 class="card__title">{% translate "Состояние служб" %}</h2>
-      </div>
-      <div class="admin-health">
-        {% for check in health %}
-          <div class="admin-health__item {% if not check.ok %}admin-health__item--down{% endif %}">
-            <span class="admin-health__dot" aria-hidden="true"></span>
-            <div>
-              <div class="admin-health__title">
-                {% if check.url %}<a href="{{ check.url }}">{{ check.title }}</a>{% else %}{{ check.title }}{% endif %}
-              </div>
-              <div class="admin-health__detail">{{ check.detail }}</div>
-              {% if check.extra %}<div class="admin-health__extra">{{ check.extra }}</div>{% endif %}
-            </div>
-          </div>
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
 
 {% endblock %}

@@ -161,6 +161,7 @@ class Indicator:
             type=self.kind,
             base=self.base,
             is_rubles=self.is_money,
+            fixed_prices=semantics.fixed_prices(self.name, self.title, self.unit),
             is_currency=self.is_currency,
             monthly=semantics.is_monthly(f"{self.name} {self.title}", self.unit),
             years=years,

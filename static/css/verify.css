@@ -1,0 +1,42 @@
+@layer pages {
+  .file-check {
+    max-width: 46rem;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .file-check, .file-check__result, .file-check__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .file-check__result, .file-check__form {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    background-color: var(--surface-raised);
+  }
+
+  .file-check summary {
+    cursor: pointer;
+    color: var(--text-accent);
+    padding-block: var(--space-2);
+  }
+
+  .file-check details > :not(summary), .file-check input {
+    margin-top: var(--space-3);
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .file-check code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: var(--text-sm);
+    user-select: all;
+  }
+
+  .file-check summary, .file-check button { min-block-size: var(--control-touch); }
+  .file-check button { justify-self: start; }
+}

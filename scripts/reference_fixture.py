@@ -75,6 +75,23 @@ def jenks(data: np.ndarray, classes: int) -> list[float]:
     return [*sorted(cuts), float(data[-1])]
 
 
+def spatial_answers(values: dict[str, float], neighbours: dict[str, list[str]]) -> dict[str, float]:
+    """Независимый расчёт на территориях со связями внутри выборки."""
+    moran_codes = sorted(code for code in values if any(n in values for n in neighbours[code]))
+    index = {code: number for number, code in enumerate(moran_codes)}
+    w = np.zeros((len(moran_codes), len(moran_codes)))
+    for code in moran_codes:
+        found = [other for other in neighbours[code] if other in index]
+        for other in found:
+            w[index[code], index[other]] = 1 / len(found)
+    sample = np.array([values[code] for code in moran_codes])
+    z = sample - sample.mean()
+    return {
+        "moran": float(len(moran_codes) / w.sum() * float(z @ w @ z) / float(z @ z)),
+        "expected": -1 / (len(moran_codes) - 1),
+    }
+
+
 def main() -> None:
     codes = [row["code"] for row in region_rows()]
     income, grp = region_panel(INCOME), region_panel(GRP)
@@ -128,18 +145,7 @@ def main() -> None:
     }
 
     # Индекс Морана: веса по соседству, строки нормированы к единице.
-    moran_codes = sorted(values)
-    index = {code: number for number, code in enumerate(moran_codes)}
-    w = np.zeros((len(moran_codes), len(moran_codes)))
-    for code in moran_codes:
-        found = [other for other in neighbours[code] if other in index]
-        for other in found:
-            w[index[code], index[other]] = 1 / len(found)
-    z = np.array([values[code] for code in moran_codes]) - np.mean(list(values.values()))
-    spatial = {
-        "moran": float(len(moran_codes) / w.sum() * float(z @ w @ z) / float(z @ z)),
-        "expected": -1 / (len(moran_codes) - 1),
-    }
+    spatial = spatial_answers(values, neighbours)
 
     # Сближение: бета — наклон роста по логарифму начального уровня, сигма — σ(ln x).
     start, end = panel[str(first)], panel[str(last)]

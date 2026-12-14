@@ -75,7 +75,9 @@ def request_registration(request: HttpRequest, *, email: str, password: str, ful
     if existing is not None and existing.email_confirmed_at is not None:
         # Хеш считается и здесь: иначе занятый адрес отвечал бы заметно быстрее свободного.
         make_password(password)
-        return _send(request, existing, "registration_exists", gettext("Вы уже зарегистрированы"))
+        return send_account_mail(
+            request, existing, "registration_exists", gettext("Вы уже зарегистрированы")
+        )
     if existing is None:
         user = register_user(email=email, password=password, full_name=full_name)
     else:
@@ -92,13 +94,15 @@ def request_registration(request: HttpRequest, *, email: str, password: str, ful
         salt=REGISTRATION_SALT,
     )
     link = request.build_absolute_uri(reverse("accounts:register-confirm", kwargs={"token": token}))
-    return _send(
+    return send_account_mail(
         request, user, "registration_confirm", gettext("Подтвердите регистрацию"), link=link
     )
 
 
-def _send(request: HttpRequest, user: User, template: str, subject: str, **extra: Any) -> str:
-    """Письмо регистрации на адрес записи; вернуть причину отказа почты или пустую строку."""
+def send_account_mail(
+    request: HttpRequest, user: User, template: str, subject: str, **extra: Any
+) -> str:
+    """Отправить письмо на адрес записи и вернуть причину отказа почты."""
     context = {
         "user": user,
         "project_name": settings.PROJECT_NAME,
@@ -160,6 +164,7 @@ def export_account(user: User) -> dict[str, Any]:
         "profile": {
             "email": user.email,
             "full_name": user.full_name,
+            "preferences": user.preferences,
             "region": {"code": region.code, "name": region.name_ru} if region else None,
             "roles": user.role_names,
             "registered_at": _moment(user.created_at),

@@ -21,10 +21,12 @@
        aria-label="{% translate 'Подсказки' %}"></div>
 </form>
 {% if examples %}
+  {% if fold_examples %}<details class="disclosure home-examples"><summary>{% translate "Примеры запросов" %}</summary>{% endif %}
   <p class="find-form__hint">
-    <span>{% translate "Например:" %}</span>
+    {% if not fold_examples %}<span>{% translate "Например:" %}</span>{% endif %}
     {% for example in examples %}
       <a href="{% url 'search:results' %}?q={{ example|urlencode }}">{{ example }}</a>
     {% endfor %}
   </p>
+  {% if fold_examples %}</details>{% endif %}
 {% endif %}

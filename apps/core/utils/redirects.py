@@ -2,24 +2,25 @@
 
 from __future__ import annotations
 
+import re
+
 from django.http import HttpRequest
 from django.utils.http import url_has_allowed_host_and_scheme
 
 
-def is_local_path(request: HttpRequest, candidate: str) -> bool:
-    """
-    Адрес — путь на этом сайте: начинается с «/» и не ведёт на чужой узел.
+def local_path(request: HttpRequest, candidate: str, fallback: str = "") -> str:
+    """Разрешён только путь от корня сайта с одним начальным слешем."""
+    if not re.fullmatch(r"/(?!/)[^\x00-\x1f\x7f\\]*", candidate):
+        return fallback
+    if not url_has_allowed_host_and_scheme(
+        candidate, allowed_hosts=set(), require_https=request.is_secure()
+    ):
+        return fallback
+    return candidate
 
-    Одной проверки узла мало: строку без «/» вроде «() { :;};» она пропускает, а
-    ``redirect()`` принимает такую строку за имя маршрута и падает с ошибкой сервера.
-    """
-    return (
-        candidate.startswith("/")
-        and not candidate.startswith(("//", "/\\"))
-        and url_has_allowed_host_and_scheme(
-            candidate, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-        )
-    )
+
+def is_local_path(request: HttpRequest, candidate: str) -> bool:
+    return bool(local_path(request, candidate))
 
 
 def safe_back(request: HttpRequest, fallback: str, field: str = "back") -> str:
@@ -29,4 +30,4 @@ def safe_back(request: HttpRequest, fallback: str, field: str = "back") -> str:
     Без проверки ссылка с ``?back=https://чужой.сайт`` делала бы сайт перенаправителем.
     """
     candidate = request.POST.get(field) or request.GET.get(field) or ""
-    return candidate if is_local_path(request, candidate) else fallback
+    return local_path(request, candidate, fallback)

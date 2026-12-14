@@ -4,7 +4,6 @@
 {# Подтверждение приёма обращения с номером. #}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/cabinet.css' %}">
   <link rel="stylesheet" href="{% static 'css/content.css' %}">
 {% endblock %}
 
@@ -46,8 +45,7 @@
 
       <p class="feedback-receipt__note">
         {% blocktranslate trimmed %}
-          Ответ придёт письмом. Если понадобится что-то уточнить, напишите новое
-          обращение и укажите в нём этот номер.
+          Для уточнений укажите этот номер в новом обращении.
         {% endblocktranslate %}
       </p>
     </section>

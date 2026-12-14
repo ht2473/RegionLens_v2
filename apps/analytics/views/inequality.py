@@ -166,11 +166,13 @@ class InequalityView(AnalyticsView):
         )
 
         weights_panel = _population_panel() if weighting == "population" else {}
+        if weighting == "population":
+            panel = _with_weights(panel, weights_panel)
         codes = [row["code"] for row in region_rows()]
 
         snapshot = _snapshot(panel.get(year, {}), weights_panel.get(year, {}), codes, epsilon)
         dynamics = cached_result(
-            "inequality-timeline",
+            "inequality-timeline-v2",
             {
                 "series": series.key,
                 "weighting": weighting,
@@ -230,7 +232,7 @@ class InequalityView(AnalyticsView):
         )
         context.update(_decomposition(panel.get(year, {}), weights_panel.get(year, {})))
         context["robustness"] = cached_result(
-            "inequality-robustness",
+            "inequality-robustness-v2",
             {
                 "series": series.key,
                 "year": year,
@@ -288,7 +290,7 @@ def _dynamics(
     Слишком малый постоянный состав заменяется всеми доступными субъектами.
     """
     first_year, last_year = span
-    usable = _with_weights(panel, weights_panel) if weights_panel else panel
+    usable = panel
     found = composition.compose(usable, first_year, last_year, share=MIN_YEAR_COVERAGE)
     constant_used = mode == COMPOSITION_CONSTANT and found.is_usable
     if constant_used:
@@ -308,7 +310,9 @@ def _with_weights(
     """Оставить субъекты, у которых в том же году есть и значение, и численность."""
     return {
         year: {
-            code: value for code, value in values.items() if weights_panel.get(year, {}).get(code)
+            code: value
+            for code, value in values.items()
+            if weights_panel.get(year, {}).get(code, 0) > 0
         }
         for year, values in panel.items()
     }

@@ -6,9 +6,10 @@ from collections.abc import Callable
 
 from ..constants import ExportFormat
 from ..reports.base import ReportDocument
-from . import pdf, table_csv, xlsx
+from . import interactive, pdf, table_csv, xlsx
 
 RENDERERS: dict[str, Callable[[ReportDocument], bytes]] = {
+    ExportFormat.HTML: interactive.render,
     ExportFormat.CSV: table_csv.render,
     ExportFormat.XLSX: xlsx.render,
     ExportFormat.PDF: pdf.render,

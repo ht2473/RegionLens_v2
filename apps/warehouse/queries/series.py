@@ -187,9 +187,10 @@ def featured_snapshot(
 
         change_absolute = None
         change_relative = None
-        if previous and previous["value"] not in (None, 0):
+        if previous:
             change_absolute = current["value"] - previous["value"]
-            change_relative = change_absolute / abs(previous["value"])
+            if previous["value"] != 0:
+                change_relative = change_absolute / abs(previous["value"])
 
         snapshot.append(
             {

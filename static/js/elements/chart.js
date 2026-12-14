@@ -173,6 +173,7 @@ class RegionChart extends HTMLElement {
   disconnectedCallback() {
     mounted.delete(this);
     this.inspectors = null;
+    this.clearSelection = null;
     this.scatter?.remove();
     this.scatter = null;
     this.breakNote?.remove();
@@ -241,7 +242,8 @@ class RegionChart extends HTMLElement {
 
   /** Построить график, если он ещё не построен и стоит в документе. */
   async mount() {
-    if (this.instance || this.mounting || !this.isConnected) {
+    if (this.mounting) return this.mounting;
+    if (this.instance || !this.isConnected) {
       return;
     }
     const options = readOptions(this);
@@ -249,9 +251,13 @@ class RegionChart extends HTMLElement {
       return;
     }
 
-    this.mounting = true;
+    // Выгрузка и отложенная отрисовка могут одновременно запросить один график.
+    this.mounting = this.buildChart(options).finally(() => { this.mounting = null; });
+    return this.mounting;
+  }
+
+  async buildChart(options) {
     const [echarts] = await Promise.all([loadLibrary().catch(() => null), this.inspectors]);
-    this.mounting = false;
     // Пока шла библиотека, график могли унести новым фрагментом.
     if (!echarts || !this.isConnected || this.instance) {
       return;
@@ -414,12 +420,14 @@ class RegionChart extends HTMLElement {
       apply();
     });
 
+    this.clearSelection = () => {
+      if (this.pinned == null) return;
+      this.pinned = null;
+      apply();
+    };
     // Щелчок мимо линий снимает выделение.
     this.instance.getZr().on("click", (event) => {
-      if (!event.target && this.pinned !== null) {
-        this.pinned = null;
-        apply();
-      }
+      if (!event.target) this.clearSelection();
     });
   }
 
@@ -521,7 +529,13 @@ onThemeChange(() => window.setTimeout(() => mounted.forEach((chart) => chart.red
 // Подсказка поверх графика закрывается клавишей Esc, не сдвигая указатель (WCAG 1.4.13).
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    mounted.forEach((chart) => chart.instance?.dispatchAction({ type: "hideTip" }));
+    mounted.forEach((chart) => {
+      chart.instance?.dispatchAction({ type: "hideTip" });
+      if (chart.matches(":hover, :focus-within") || chart === touchChart) {
+        chart.clearSelection?.();
+      }
+    });
+    touchChart = null;
   }
 });
 

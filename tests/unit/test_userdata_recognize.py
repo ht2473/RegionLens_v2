@@ -645,6 +645,26 @@ class TestOtherAgencies:
         assert asked == ["Мордор"]
 
 
+def test_ranking_score_and_position_keep_names_and_years() -> None:
+    result = _recognize(
+        [
+            ["Регион", "Место по", "Рейтинговый", "Рейтинговый"],
+            ["", "итогам", "балл в Рейтинге -", "балл в Рейтинге –"],
+            ["", "2024 г.", "2024 г.", "2023 г."],
+            ["Москва", "1", "83,5", "80,1"],
+            ["Санкт-Петербург", "2", "80,2", "79,1"],
+            ["Московская область", "3", "78,3", "75,2"],
+        ]
+    )
+    assert result.form == INDICATORS
+    assert not result.needs_year
+    assert [(c.stamp["group"], c.stamp["year"]) for c in result.value_columns if c.stamp] == [
+        ("Место по итогам", 2024),
+        ("Рейтинговый балл в Рейтинге", 2024),
+        ("Рейтинговый балл в Рейтинге", 2023),
+    ]
+
+
 def test_not_a_table_of_regions() -> None:
     result = _recognize([["Товар", "Цена"], ["Хлеб", "50"], ["Молоко", "80"]])
     assert result.form == recognize.UNKNOWN
@@ -785,3 +805,154 @@ def test_series_limit_without_slices_is_the_columns() -> None:
     assert (result.series_limit, result.too_many) == (recognize.MAX_COLUMN_SERIES, False)
     result.slices = {3: {"header": "Пол", "values": {}}}
     assert (result.series_limit, result.too_many) == (recognize.MAX_SERIES, True)
+
+
+def test_id_before_region_shifts_multilevel_header() -> None:
+    result = _recognize(
+        [
+            ["area_name", "year", "parks", "space"],
+            ["Регион", "Период", "Число парков", "Площадь"],
+            ["972", "Москва", 2025, 1, 357.7],
+            ["170", "Татарстан", 2025, 1, 13.4],
+            ["968", "Чукотский АО", 2025, None, None],
+        ]
+    )
+    assert [c.role for c in result.columns] == [recognize.SKIP, TERRITORY, PERIOD, VALUE, VALUE]
+    assert result.columns[3].header == "parks | Число парков"
+    assert result.columns[4].header == "space | Площадь"
+
+
+def test_named_id_and_measured_integer_before_region() -> None:
+    result = _recognize(
+        [
+            ["ID", "Число парков", "Регион", "Год"],
+            ["972", 1, "Москва", 2025],
+            ["170", 2, "Татарстан", 2025],
+            ["968", 3, "Чукотский АО", 2025],
+        ]
+    )
+    assert [c.role for c in result.columns] == [recognize.SKIP, VALUE, TERRITORY, PERIOD]
+
+
+def test_nested_answer_in_transposed_table() -> None:
+    rows = [
+        ["Год", "Архангельская область", "Москва", "Татарстан", "Тверская область"],
+        [2024, 12, 14, 16, 20],
+        [2025, 15, 17, 26, 22],
+    ]
+    result = _recognize(rows, {"nested": {"Архангельская область": "RU-ARK"}})
+    assert result.form == recognize.TRANSPOSED
+    assert result.territories is not None
+    assert not result.territories.nested
+    assert result.territories.codes()["Архангельская область"] == "RU-ARK"
+
+
+@pytest.mark.parametrize(
+    ("child", "resolved"),
+    [
+        ("в том числе Ненецкий АО", True),
+        ("Ненецкий АО", False),
+        ("в том числе Ямало-Ненецкий автономный округ", False),
+    ],
+)
+def test_parent_scope_from_explicit_child(child: str, resolved: bool) -> None:
+    rows = [
+        ["Регион", "2024"],
+        ["Москва", "45"],
+        ["Архангельская область", "30"],
+        [child, "5"],
+        ["Вологодская область", "20"],
+    ]
+    result = _recognize(rows)
+    assert result.territories is not None
+    assert bool(result.territories.nested) != resolved
+    if resolved:
+        assert result.territories.matches["Архангельская область"].code == "RU-ARK-AGG"
+        assert result.territories.matches[child].code == "RU-NEN"
+
+
+@pytest.mark.parametrize(
+    ("header", "year", "period_key"),
+    [
+        ("Средняя зарплата в апреле 2026 | рублей", 2026, "month:4"),
+        ("Индекс цен в мае 2026 в % к декабрю 2025", 2026, "month:5"),
+        ("Безработные на конец мая тыс. человек | 2025", 2025, "month_end:5"),
+        ("Индекс в % к апрелю 2025", None, None),
+        ("Выручка за январь–март 2026", None, None),
+    ],
+)
+def test_observation_month_in_value_header(
+    header: str, year: int | None, period_key: str | None
+) -> None:
+    result = _recognize(
+        [["Регион", header], ["Томская область", 23], ["Омская область", 19], ["Москва", 41]]
+    )
+    stamp = result.value_columns[0].stamp
+
+    assert ((stamp["year"], stamp["period"]) if stamp else (None, None)) == (year, period_key)
+
+
+@pytest.mark.parametrize(
+    ("header", "total", "expect_choice"),
+    [
+        ("Число библиотек, ед.", 60, False),
+        ("Число библиотек, ед.", 61, True),
+        ("Среднее число библиотек", 60, True),
+        ("Число библиотек на 100 тыс. жителей", 60, True),
+    ],
+)
+def test_district_total_requires_complete_additive_evidence(
+    header: str, total: int, expect_choice: bool
+) -> None:
+    rows = [
+        ["Регион", header],
+        ["Уральский федеральный округ", total],
+        ["Курганская область", 4],
+        ["Свердловская область", 12],
+        ["Тюменская область", 18],
+        ["Челябинская область", 13],
+        ["Ханты-Мансийский автономный округ", 8],
+        ["Ямало-Ненецкий автономный округ", 5],
+    ]
+    result = _recognize(rows)
+    assert result.territories
+    assert bool(result.territories.nested) == expect_choice
+    if not expect_choice:
+        assert result.territories.codes()["Тюменская область"] == "RU-TYU"
+        assert result.territories.inferred_nested[0].label == "Тюменская область"
+        revised = _recognize(rows, {"nested": {"Тюменская область": "RU-TYU-AGG"}})
+        assert (
+            revised.territories and revised.territories.codes()["Тюменская область"] == "RU-TYU-AGG"
+        )
+        incomplete = _recognize(rows[:-1])
+        assert incomplete.territories and incomplete.territories.nested
+
+
+def test_district_total_can_confirm_inclusive_scope() -> None:
+    result = _recognize(
+        [
+            ["Регион", "Количество организаций"],
+            ["УФО", 47],
+            ["Курганская область", 4],
+            ["Свердловская область", 12],
+            ["Тюменская область", 18],
+            ["Челябинская область", 13],
+            ["Ханты-Мансийский автономный округ", 8],
+            ["Ямало-Ненецкий автономный округ", 5],
+        ]
+    )
+    assert result.territories and not result.territories.nested
+    assert result.territories.codes()["Тюменская область"] == "RU-TYU-AGG"
+
+
+def test_school_year_displays_as_school_year() -> None:
+    found = recognize.context_stamp("Результаты в 2024–2025 учебном году")
+    assert found and (found.year, found.period.key) == (2025, "school:12")
+    assert recognize.context_stamp("Результаты в 2021–2025 учебном году") is None
+
+
+@pytest.mark.parametrize(
+    "heading", ["Индекс в % к декабрю 2025", "Отчёты за 2021–2025 годы", "на 31.02.2026"]
+)
+def test_period_needs_unambiguous_observation(heading: str) -> None:
+    assert recognize.context_stamp(heading) is None

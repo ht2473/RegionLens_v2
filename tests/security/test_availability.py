@@ -272,6 +272,23 @@ class TestDeploymentFiles:
         assert "cap_add" not in services["web"]
         assert services["web"]["init"] is True
 
+    def test_proxy_volume_setup_has_no_network_or_application_secrets(self) -> None:
+        services = self._compose()["services"]
+        proxy = services["caddy"]
+        setup = services["caddy-volumes"]
+        assert proxy["user"] == "65532:65532"
+        assert proxy["depends_on"]["caddy-volumes"]["condition"] == "service_completed_successfully"
+        assert setup["network_mode"] == "none"
+        assert setup["cap_add"] == ["CHOWN"]
+        assert setup["read_only"]
+        assert not setup.get("env_file")
+        assert not setup.get("environment")
+        assert {v.split(":")[0] for v in setup["volumes"]} == {
+            "caddy_data",
+            "caddy_config",
+            "caddy_logs",
+        }
+
     def test_database_and_cache_are_not_reachable_from_the_proxy(self) -> None:
         compose = self._compose()
         services = compose["services"]

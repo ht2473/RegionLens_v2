@@ -65,9 +65,13 @@ def normalize(
     """Привести значения показателя к шкале от нуля до ста; для ``negative`` — развернуть."""
     array = np.asarray([np.nan if value is None else float(value) for value in values], dtype=float)
     usable = np.isfinite(array)
+    excluded = method == "log" and bool(np.any(array[usable] <= 0))
+    if excluded:
+        usable &= array > 0
+    note = gettext("исключены нулевые и отрицательные значения") if excluded else ""
     covered = int(np.count_nonzero(usable))
     if covered < MIN_VALUES:
-        return Normalized(method=method, values=[None] * len(values), covered=covered)
+        return Normalized(method=method, values=[None] * len(values), covered=covered, note=note)
 
     if method == "zscore":
         scaled, clipped, note = _standard(array[usable], robust=False)
@@ -76,7 +80,8 @@ def normalize(
     elif method == "rank":
         scaled, clipped, note = _rank(array[usable])
     elif method == "log":
-        scaled, clipped, note = _logarithmic(array[usable])
+        scaled, clipped, scale_note = _min_max(np.log(array[usable]))
+        note = "; ".join(filter(None, (note, scale_note)))
     else:
         method = "minmax"
         scaled, clipped, note = _min_max(array[usable])
@@ -156,14 +161,3 @@ def _rank(values: np.ndarray) -> tuple[np.ndarray, int, str]:
         0,
         gettext("учитывается только порядок территорий"),
     )
-
-
-def _logarithmic(values: np.ndarray) -> tuple[np.ndarray, int, str]:
-    """Растянуть размах логарифмов значений: применимо к положительным величинам."""
-    if np.any(values <= 0):
-        return (
-            np.full_like(values, SCALE_MIDDLE),
-            0,
-            gettext("показатель принимает нулевые или отрицательные значения"),
-        )
-    return _min_max(np.log(values))

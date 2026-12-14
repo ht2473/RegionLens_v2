@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 import pytest
 from django.urls import reverse
 from playwright.sync_api import Page
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 
@@ -59,22 +60,27 @@ VIEW_SCRIPT = r"""() => {
     return JSON.stringify([location.href, Math.round(scrollY), seen, states]);
 }"""
 
-# Действия страницы: селектор-номер и подпись, по одной на подпись.
-LIST_SCRIPT = r"""([actions, skipped, limit]) => {
+# Кнопки выгрузки появляются при прокрутке к графику и меняют номера соседних элементов.
+LIST_SCRIPT = r"""([actions, skipped, limit, wanted]) => {
     const found = [];
     const labels = new Set();
-    [...document.querySelectorAll(actions)].forEach((el, index) => {
-        if (found.length >= limit || el.matches(skipped)) return;
+    for (const el of document.querySelectorAll(actions)) {
+        if (found.length >= limit) break;
+        if (el.matches(skipped)) continue;
+        // WebKit возвращает размеры и для содержимого закрытого details.
+        const closed = el.closest("details:not([open])");
+        if (closed && !closed.querySelector(":scope > summary")?.contains(el)) continue;
         const r = el.getBoundingClientRect();
-        if (r.width < 1 || r.height < 1 || getComputedStyle(el).visibility === 'hidden') return;
+        if (r.width < 1 || r.height < 1 || getComputedStyle(el).visibility === 'hidden') continue;
         const label = (el.getAttribute('aria-label') || el.textContent || '')
             .replace(/\s+/g, ' ').trim().slice(0, 60);
         const key = `${el.tagName}:${label}`;
-        if (!label || labels.has(key)) return;
+        if (!label || labels.has(key)) continue;
+        if (key === wanted) return el;
         labels.add(key);
-        found.push({index, label});
-    });
-    return found;
+        found.push({key, label});
+    }
+    return wanted ? null : found;
 }"""
 
 
@@ -120,13 +126,19 @@ def walk(page: Page, url: str) -> list[str]:
     for action in actions:
         page.goto(url)
         page.wait_for_load_state("networkidle")
-        target = page.locator(ACTIONS).nth(action["index"])
-        if not target.is_visible():
+        handle = page.evaluate_handle(LIST_SCRIPT, [ACTIONS, SKIPPED, MAX_ACTIONS, action["key"]])
+        target = handle.as_element()
+        if target is None:
+            failures.append(f"«{action['label']}»: действие пропало при перезагрузке")
             continue
         target.scroll_into_view_if_needed()
         before = page.evaluate(VIEW_SCRIPT)
         errors.clear()
-        target.click()
+        try:
+            target.click(timeout=5500)
+        except PlaywrightTimeoutError as exc:
+            failures.append(f"«{action['label']}»: {exc}")
+            continue
         page.wait_for_timeout(SETTLE_MS)
         page.wait_for_load_state("networkidle")
         if errors:

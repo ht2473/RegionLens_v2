@@ -18,12 +18,14 @@ from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 from itertools import islice
 from pathlib import Path, PurePosixPath
 from typing import IO, Any
 
 from django.conf import settings
 from django.utils.translation import gettext as _
+from openpyxl import load_workbook
 from python_calamine import CalamineWorkbook, PasswordError
 
 from apps.sources.unpack import _safe_relative
@@ -107,6 +109,7 @@ class TableInfo:
     territory_column: int | None = None
     regions: int = 0
     best: bool = False
+    period_context: str = ""
 
     @property
     def member(self) -> str:
@@ -357,6 +360,7 @@ def _inspect_document(path: Path, kind: str, file_name: str) -> Inspection:
         table = TableInfo(
             key=f"#{number}",
             name=item.name,
+            period_context=item.period_context,
             kind=kind,
             size=0,
             rows=len(item.rows),
@@ -517,6 +521,79 @@ def _csv_rows(text: str, delimiter: str, *, complete: bool) -> list[list[str]]:
     return rows if complete else rows[:-1] or rows
 
 
+@lru_cache(maxsize=256)
+def _format_sections(code: str) -> tuple[str, ...]:
+    """Числовые секции Excel без литералов, отступов и экранированных знаков."""
+    return tuple(re.sub(r'"[^"]*"|[\\_*].', "", code).split(";")[:3])
+
+
+_FORMAT_CONDITION = re.compile(r"\[(<=|>=|<>|<|>|=)(-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?)\]")
+
+
+def _percent_format(code: str, value: float) -> bool:
+    if "%" not in code:
+        return False
+    sections = _format_sections(code)
+    if any(_FORMAT_CONDITION.search(section) for section in sections):
+        for section in sections:
+            condition = _FORMAT_CONDITION.search(section)
+            if condition:
+                op, raw = condition.groups()
+                limit = float(raw)
+                if not {
+                    "<": value < limit,
+                    ">": value > limit,
+                    "=": value == limit,
+                    "<=": value <= limit,
+                    ">=": value >= limit,
+                    "<>": value != limit,
+                }[op]:
+                    continue
+            return "%" in re.sub(r"\[[^]]*\]", "", section)
+        return False
+    index = 1 if value < 0 and len(sections) > 1 else 0
+    if value == 0 and len(sections) == 3:  # noqa: PLR2004 — третья секция задаёт формат нуля
+        index = 2
+    return "%" in re.sub(r"\[[^]]*\]", "", sections[index])
+
+
+@contextmanager
+def _xlsx_formats(source: Path | IO[bytes], kind: str) -> Iterator[Any]:
+    """Открыть книгу один раз для чтения форматов чисел на видимых листах."""
+    if kind != XLSX:
+        yield None
+        return
+    stream = source.open("rb") if isinstance(source, Path) else contextlib.nullcontext(source)
+    with stream as handle:
+        handle.seek(0)
+        try:
+            book = load_workbook(handle, read_only=True, data_only=True, keep_links=False)
+        except Exception as error:
+            raise IngestError(
+                _("Файл «%(name)s» не читается как таблица Excel.") % {"name": kind.upper()},
+                "broken",
+            ) from error
+        with contextlib.closing(book):
+            yield book
+
+
+def _apply_percent_formats(sheet: Any, rows: list[list[Any]], start: tuple[int, int]) -> None:
+    """Применить формат к значениям Calamine в пределах фактического диапазона."""
+    if not rows or not rows[0]:
+        return
+    cells = sheet.iter_rows(
+        min_row=start[0] + 1,
+        max_row=start[0] + len(rows),
+        min_col=start[1] + 1,
+        max_col=start[1] + len(rows[0]),
+    )
+    for row, styled in zip(rows, cells, strict=False):
+        for column, cell in enumerate(styled):
+            value = row[column]
+            if type(value) in (float, int) and _percent_format(cell.number_format or "", value):
+                row[column] = value * 100
+
+
 def _workbook_tables(source: Path | IO[bytes], kind: str, prefix: str) -> list[TableInfo]:
     if kind in {XLSX, ODS}:
         check_workbook(source, kind, prefix)
@@ -534,24 +611,30 @@ def _workbook_tables(source: Path | IO[bytes], kind: str, prefix: str) -> list[T
             "broken",
         ) from error
     tables = []
-    for meta in book.sheets_metadata:
-        if "Visible" not in str(meta.visible) or "Hidden" in str(meta.visible):
-            continue
-        rows = book.get_sheet_by_name(meta.name).to_python()
-        table = TableInfo(
-            key=f"{prefix}#{meta.name}",
-            name=f"{prefix} — {meta.name}" if prefix else meta.name,
-            kind=kind,
-            size=0,
-            rows=len(rows),
-            rows_exact=True,
-        )
-        # В текст переводится только просматриваемое начало листа; субъекты — по всему столбцу.
-        _describe(table, [[cell_text(cell) for cell in row] for row in rows[:SCAN_ROWS]])
-        if table.territory_column is not None:
-            table.regions = len(matching.subjects_in(set(_column(rows, table.territory_column))))
-        if table.sample:
-            tables.append(table)
+    with book, _xlsx_formats(source, kind) as formats:
+        for meta in book.sheets_metadata:
+            if "Visible" not in str(meta.visible) or "Hidden" in str(meta.visible):
+                continue
+            sheet = book.get_sheet_by_name(meta.name)
+            rows = sheet.to_python()
+            if formats is not None:
+                _apply_percent_formats(formats[meta.name], rows[:SCAN_ROWS], sheet.start or (0, 0))
+            table = TableInfo(
+                key=f"{prefix}#{meta.name}",
+                name=f"{prefix} — {meta.name}" if prefix else meta.name,
+                kind=kind,
+                size=0,
+                rows=len(rows),
+                rows_exact=True,
+            )
+            # В текст переводится только просматриваемое начало листа; субъекты — по всему столбцу.
+            _describe(table, [[cell_text(cell) for cell in row] for row in rows[:SCAN_ROWS]])
+            if table.territory_column is not None:
+                table.regions = len(
+                    matching.subjects_in(set(_column(rows, table.territory_column)))
+                )
+            if table.sample:
+                tables.append(table)
     return tables
 
 
@@ -708,10 +791,14 @@ def cell_text(cell: Any) -> str:
 
 
 def iter_rows(path: Path, table: TableInfo, *, limit: int | None = None) -> Iterator[list[Any]]:
-    """Строки таблицы: значения ячеек Excel — как есть, текст — строками."""
+    """Строки таблицы с процентными значениями XLSX в шкале источника."""
     if table.kind in WORKBOOK_KINDS:
-        book = CalamineWorkbook.from_path(str(path))
-        yield from book.get_sheet_by_name(table.sheet).to_python(skip_empty_area=False, nrows=limit)
+        with CalamineWorkbook.from_path(str(path)) as book:
+            rows = book.get_sheet_by_name(table.sheet).to_python(skip_empty_area=False, nrows=limit)
+        with _xlsx_formats(path, table.kind) as formats:
+            if formats is not None:
+                _apply_percent_formats(formats[table.sheet], rows, (0, 0))
+        yield from rows
         return
     if table.kind == PARQUET:
         yield from _parquet_rows(path, limit)

@@ -289,7 +289,7 @@ class Position:
         if self.polarity == "positive":
             return self.percentile
         if self.polarity == "negative":
-            return 1 - self.percentile
+            return (self.rank_desc - 1) / (self.territories - 1) if self.territories > 1 else None
         return None
 
     @property

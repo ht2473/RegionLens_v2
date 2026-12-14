@@ -1,17 +1,9 @@
 {% load i18n formatting %}
 {# Карта в своей карточке, перебор годов и подпись с отметками разрывов. #}
 <figure class="live-map__figure">
-  <div class="field live-map__region-pick">
-    <label class="field__label" for="{{ live_map_id }}-region">{% translate "Найти регион" %}</label>
-    <select class="select" id="{{ live_map_id }}-region" data-live="region-select">
-      <option value="">{% translate "Выберите регион" %}</option>
-      {% for code, name in live.region_choices %}
-        <option value="{{ code }}">{{ name }}</option>
-      {% endfor %}
-    </select>
-  </div>
+  {% translate "Регионы России" as regions_title %}
   <div class="live-map__canvas">
-    {% include "maps/partials/_geo_map.html" with geo_map=live.geo_map geo_caption=live.series.short_title plain=True expand_map=True %}
+    {% include "maps/partials/_geo_map.html" with geo_map=live.geo_map geo_caption=live.series.short_title|default:regions_title plain=True expand_map=True region_picker=live.region_choices %}
   </div>
 
   {% if live.years|length > 1 %}
@@ -23,7 +15,18 @@
         <svg class="live-map__pause-icon" aria-hidden="true"><use href="#icon-pause"></use></svg>
         <span data-live="play-label">{% translate "Показать по годам" %}</span>
       </button>
-      <output class="live-map__year numeric" data-live="year-output">{{ live.year }}</output>
+      {% if home_picker %}
+        <div class="home-period">
+          <label class="field__label visually-hidden" for="home-map-year">{% translate "Год" %}</label>
+          <select class="select numeric" name="year" form="home-picker" id="home-map-year" data-live="year-select">
+            {% for item in live.years %}
+              <option value="{{ item|year }}"{% if item == live.year %} selected{% endif %}>{{ item|year }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% else %}
+        <output class="live-map__year numeric" data-live="year-output">{{ live.year }}</output>
+      {% endif %}
       <div class="live-map__range">
         <span class="live-map__range-end numeric">{{ live.first_year }}</span>
         <div class="live-map__track">
@@ -39,6 +42,7 @@
     </div>
   {% endif %}
 
+  {% if not live.overview %}
   <figcaption class="live-map__caption">
     {% if live.breaks %}
       <span class="live-map__break-key">
@@ -53,4 +57,5 @@
       Малые регионы вынесены во врезки.
     {% endblocktranslate %}
   </figcaption>
+  {% endif %}
 </figure>

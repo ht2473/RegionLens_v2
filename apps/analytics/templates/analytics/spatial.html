@@ -41,7 +41,7 @@
     <div class="filter-rail__title">
       <span class="field__head">
         {% translate "Выделяющиеся субъекты" %}
-        {% blocktranslate trimmed asvar hint_text %}Субъектов 85, и проверка идёт у каждого. Без поправки около четырёх окажутся значимыми случайно. Поправка Бенджамини — Хохберга убирает такие случайные находки.{% endblocktranslate %}
+        {% blocktranslate trimmed asvar hint_text %}При множестве проверок часть связей может оказаться случайной. Поправка Бенджамини — Хохберга ограничивает долю ложных находок.{% endblocktranslate %}
         {% include "partials/_hint.html" with hint_id="hint-spatial-2" hint_text=hint_text %}
       </span>
     </div>

@@ -86,6 +86,12 @@ def test_recount_from_panel(member_client: Client, warehouse: Any) -> None:
     version = _version(dataset)
     assert version.series.filter(derived="per10000", values_count__gt=0).exists()
 
+    url = reverse("userdata:dataset-calc", args=[dataset.public_id])
+    saved = member_client.post(url, {"op": "per100000", "a": key, "action": "save"})
+    assert saved.status_code == 302
+    result = version.series.get(base_code=key.rsplit(":", 1)[-1], derived="per100000")
+    assert saved["Location"].endswith(f"?show={result.code}")
+
 
 def test_free_formula_warns_about_units(member_client: Client, warehouse: Any) -> None:
     dataset = _built(member_client, "crime_wide.csv", per=("per100000",))

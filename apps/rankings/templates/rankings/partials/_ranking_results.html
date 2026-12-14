@@ -22,8 +22,7 @@
         <div class="callout__title">{% translate "Показан ближайший рассчитанный год" %}</div>
         <p style="margin: 0">
           {% blocktranslate trimmed with chosen=year|stringformat:"d" shown=ranking_year|stringformat:"d" %}
-            За {{ chosen }} год рейтинг не рассчитан, поэтому показан {{ shown }}.
-            Карта и таблица при этом остаются на выбранном году.
+            За {{ chosen }} год рейтинга нет. Показан {{ shown }} год. Год карты и таблицы не изменился.
           {% endblocktranslate %}
         </p>
       </div>
@@ -51,55 +50,58 @@
   {# --- Кто сдвинулся: перечнями на бумаге, без карточек --------------------------------- #}
   {% if movers.risen or movers.fallen %}
     {% if finding %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
-    <div class="surface-columns">
-      <section aria-labelledby="ranking-risen-title">
-        <div class="surface-block__head">
-          <h2 class="surface-block__title" id="ranking-risen-title">{% translate "Улучшили позиции" %}</h2>
-          <span class="surface-block__note numeric">{{ period_start|year }} → {{ period_end|year }}</span>
-        </div>
-        <ol class="leader-list leader-list--ranked">
-          {% for item in movers.risen %}
-            {% include "rankings/partials/_mover.html" with direction="up" %}
-          {% empty %}
-            <li class="text-muted">{% translate "Изменений нет" %}</li>
-          {% endfor %}
-        </ol>
-        {% if movers.risen_more %}
-          <p class="surface-block__footnote">
-            {% blocktranslate trimmed with count=movers.risen_more %}С тем же сдвигом — ещё регионов: {{ count }}.{% endblocktranslate %}
-          </p>
-        {% endif %}
-      </section>
+    <details class="disclosure" id="ranking-movers" data-keep-open>
+      <summary>{% translate "Кто поднялся и опустился" %} · {{ period_start|year }}–{{ period_end|year }}</summary>
+      <div class="surface-columns">
+        <section aria-labelledby="ranking-risen-title">
+          <div class="surface-block__head">
+            <h2 class="surface-block__title" id="ranking-risen-title">{% translate "Улучшили позиции" %}</h2>
+            <span class="surface-block__note numeric">{{ period_start|year }} → {{ period_end|year }}</span>
+          </div>
+          <ol class="leader-list leader-list--ranked">
+            {% for item in movers.risen %}
+              {% include "rankings/partials/_mover.html" with direction="up" %}
+            {% empty %}
+              <li class="text-muted">{% translate "Изменений нет" %}</li>
+            {% endfor %}
+          </ol>
+          {% if movers.risen_more %}
+            <p class="surface-block__footnote">
+              {% blocktranslate trimmed with count=movers.risen_more %}С тем же сдвигом — ещё регионов: {{ count }}.{% endblocktranslate %}
+            </p>
+          {% endif %}
+        </section>
 
-      <section aria-labelledby="ranking-fallen-title">
-        <div class="surface-block__head">
-          <h2 class="surface-block__title" id="ranking-fallen-title">{% translate "Ухудшили позиции" %}</h2>
-          <span class="surface-block__note numeric">{{ period_start|year }} → {{ period_end|year }}</span>
-        </div>
-        <ol class="leader-list leader-list--ranked">
-          {% for item in movers.fallen %}
-            {% include "rankings/partials/_mover.html" with direction="down" %}
-          {% empty %}
-            <li class="text-muted">{% translate "Изменений нет" %}</li>
-          {% endfor %}
-        </ol>
-        {% if movers.fallen_more %}
-          <p class="surface-block__footnote">
-            {% blocktranslate trimmed with count=movers.fallen_more %}С тем же сдвигом — ещё регионов: {{ count }}.{% endblocktranslate %}
-          </p>
-        {% endif %}
-      </section>
-    </div>
-    {% if mover_years|length > 1 %}
-      <p class="surface-block__footnote">
-        {% blocktranslate trimmed with start=mover_years.0|year end=mover_years|last|year %}
-          Линия у региона — его места за {{ start }}–{{ end }} годы, первое место вверху.
-        {% endblocktranslate %}
-        {% if not bump_option %}
-          {% translate "Выберите регионы в блоке «Регионы» — ниже появится график их мест по годам." %}
-        {% endif %}
-      </p>
-    {% endif %}
+        <section aria-labelledby="ranking-fallen-title">
+          <div class="surface-block__head">
+            <h2 class="surface-block__title" id="ranking-fallen-title">{% translate "Ухудшили позиции" %}</h2>
+            <span class="surface-block__note numeric">{{ period_start|year }} → {{ period_end|year }}</span>
+          </div>
+          <ol class="leader-list leader-list--ranked">
+            {% for item in movers.fallen %}
+              {% include "rankings/partials/_mover.html" with direction="down" %}
+            {% empty %}
+              <li class="text-muted">{% translate "Изменений нет" %}</li>
+            {% endfor %}
+          </ol>
+          {% if movers.fallen_more %}
+            <p class="surface-block__footnote">
+              {% blocktranslate trimmed with count=movers.fallen_more %}С тем же сдвигом — ещё регионов: {{ count }}.{% endblocktranslate %}
+            </p>
+          {% endif %}
+        </section>
+      </div>
+      {% if mover_years|length > 1 %}
+        <p class="surface-block__footnote">
+          {% blocktranslate trimmed with start=mover_years.0|year end=mover_years|last|year %}
+            Линия у региона — его места за {{ start }}–{{ end }} годы, первое место вверху.
+          {% endblocktranslate %}
+          {% if not bump_option %}
+            {% translate "Отметьте регионы, чтобы увидеть график их мест по годам." %}
+          {% endif %}
+        </p>
+      {% endif %}
+    </details>
   {% endif %}
 
   {# --- Отмеченные регионы: их места по годам --------------------------------------------- #}
@@ -124,7 +126,7 @@
   {% endif %}
 
   {# --- Где каждый и куда шёл: таблица рейтинга ------------------------------------------ #}
-  <section aria-labelledby="ranking-table-title">
+  <section tabindex="-1" data-jump-label="{% translate 'К местам' %}" aria-labelledby="ranking-table-title">
     <div class="surface-block__head">
       <h2 class="surface-block__title" id="ranking-table-title">
         {% blocktranslate trimmed with total=ranked_total %}Все места · {{ total }}{% endblocktranslate %}
@@ -136,7 +138,7 @@
               коэффициент вариации — {{ cv }}, децильный — {{ decile }}
             {% endblocktranslate %}
           </span>
-          {% translate "Чем выше коэффициент вариации и децильный коэффициент, тем сильнее различаются регионы: между соседними местами может лежать и двукратная разница, и доли процента. Место меняется и тогда, когда сдвинулись соседи; при близких значениях сдвиг на несколько мест мало что значит." as spread_hint %}
+          {% translate "Чем выше коэффициенты, тем больше разброс. Сравнивайте и сами значения. При близких результатах место может сильно измениться." as spread_hint %}
           {% include "partials/_hint.html" with hint_id="hint-ranking-spread" hint_text=spread_hint hint_label=_("Как читать места") %}
         </span>
       {% endif %}

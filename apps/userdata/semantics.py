@@ -26,7 +26,9 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalog.constants import is_unnormalised_title
 
 FLOW, STOCK, SUM, RELATIVE, INDEX = "flow", "stock", "sum", "relative", "index"
-TYPES = (FLOW, STOCK, SUM, RELATIVE, INDEX)
+ORDINAL = "ordinal"
+QUANTITATIVE = frozenset({FLOW, STOCK, SUM, RELATIVE, INDEX})
+TYPES = (FLOW, STOCK, SUM, RELATIVE, INDEX, ORDINAL)
 # Складываются по регионам: поток, запас и сумма без уточнения.
 ADDITIVE = frozenset({FLOW, STOCK, SUM})
 # Уровни, а не изменения: всё, кроме индекса.
@@ -46,6 +48,7 @@ TYPE_HINTS: dict[str, Promise] = {
     SUM: _("Складывается по регионам; за период или на дату — не указано"),
     RELATIVE: _("Не складывается: %, средняя зарплата, на 100 000 жителей"),
     INDEX: _("% к прошлому году, к декабрю, «2020 = 100»"),
+    ORDINAL: _("Порядковый номер в рейтинге. Первое место имеет номер 1."),
 }
 
 # Свёртка месяцев в год: сумма месяцев, среднее за месяц, декабрь, «январь–декабрь».
@@ -56,6 +59,7 @@ MONTHS_BY_TYPE: dict[str, tuple[str, ...]] = {
     SUM: (MONTHS_SUM, MONTHS_MEAN, MONTHS_DECEMBER, MONTHS_YTD),
     RELATIVE: (MONTHS_MEAN, MONTHS_DECEMBER, MONTHS_YTD),
     INDEX: (MONTHS_YTD,),
+    ORDINAL: (),
 }
 # Ответ о месяцах уточняет сумму: месяцы складываются — поток, берётся декабрь или
 # среднее остатков — запас.
@@ -113,6 +117,11 @@ _SUM_UNIT = re.compile(
 )
 # Название суммы, когда единицы нет: численность, количество, число, объём, оборот.
 _SUM_NAME = re.compile(r"(численност|количеств|^число |объ[её]м|оборот)", re.IGNORECASE)
+_ORDINAL_NAME = re.compile(
+    r"(?:место|ранг|позиция)(?: в рейтинге| по итогам| в округе| \(в целом по стране\))?"
+    r"|rank(?:ing position)?",
+    re.IGNORECASE,
+)
 # Рубли без «тыс.», «млн», «млрд» — сумма на человека: зарплата, пенсия, прожиточный минимум.
 _PLAIN_RUBLES = re.compile(r"^\s*(руб\.?|рубл\w*|₽)\s*$", re.IGNORECASE)
 # Дата в названии («на 1 января 2024 года», «на 01.01.2024», «на 10-е марта») — не признак
@@ -214,6 +223,14 @@ def guess(name: str, unit: str) -> Guess:  # noqa: PLR0911 — признаки 
     name, unit = name or "", unit or ""
     text = f"{name} {unit}"
     base = guess_base(name)
+    if _ORDINAL_NAME.fullmatch(name.strip()) and unit.strip().casefold() in {
+        "",
+        "место",
+        "ранг",
+        "позиция",
+        "rank",
+    }:
+        return Guess(ORDINAL, NONE, True)
     if _INDEX.search(text):
         return Guess(INDEX, base, True)
     undated_name, undated_unit = without_dates(name), without_dates(unit)
@@ -320,6 +337,18 @@ def is_currency(name: str, unit: str) -> bool:
     return bool(_CURRENCY.search(_money_text(name, unit)))
 
 
+_FIXED_PRICES = re.compile(
+    r"\b(?:в (?:постоянных|сопоставимых) ценах|в ценах (?:19|20)\d{2}\b"
+    r"|(?:at |in )?constant prices\b|(?:at |in )(?:19|20)\d{2} prices\b)",
+    re.I,
+)
+
+
+def fixed_prices(*labels: str) -> bool:
+    """Источник явно указал постоянные цены или год цен."""
+    return any(_FIXED_PRICES.search(label) for label in labels)
+
+
 def is_monthly(name: str, unit: str) -> bool:
     """Значение в месяц: «в месяц», «среднемесячная»."""
     return bool(_MONTHLY.search(f"{name} {unit}"))
@@ -366,6 +395,7 @@ class Value:
     # Возможных частей структуры — сумм той же единицы.
     parts: int = 0
     is_user: bool = True
+    fixed_prices: bool = False
 
     @property
     def is_sum(self) -> bool:
@@ -431,24 +461,24 @@ _PEOPLE = frozenset({PEOPLE})
 RULES: dict[str, Rule] = {
     # Посмотреть.
     "view:map": Rule(EVERY),
-    "view:compare": Rule(EVERY, years=2),
-    "view:rankings": Rule(EVERY),
-    "view:distribution": Rule(EVERY),
+    "view:compare": Rule(QUANTITATIVE, years=2),
+    "view:rankings": Rule(QUANTITATIVE),
+    "view:distribution": Rule(QUANTITATIVE),
     "view:table": Rule(EVERY),
-    "answer:multiples": Rule(EVERY, years=2),
+    "answer:multiples": Rule(QUANTITATIVE, years=2),
     "view:structure": Rule(
         ADDITIVE, reasons=dict.fromkeys((RELATIVE, INDEX), _SHARES), parts=2, user=True
     ),
     # Ответить на вопрос.
-    "answer:notable": Rule(EVERY),
-    "answer:leaders": Rule(EVERY),
-    "answer:mine": Rule(EVERY, region=True),
-    "answer:change": Rule(EVERY, years=2, country=True),
-    "answer:growth": Rule(EVERY, years=2),
+    "answer:notable": Rule(QUANTITATIVE),
+    "answer:leaders": Rule(QUANTITATIVE),
+    "answer:mine": Rule(QUANTITATIVE, region=True),
+    "answer:change": Rule(QUANTITATIVE, years=2, country=True),
+    "answer:growth": Rule(QUANTITATIVE, years=2),
     "answer:contributions": Rule(
         ADDITIVE, reasons=dict.fromkeys((RELATIVE, INDEX), _CONTRIBUTIONS), years=2
     ),
-    "answer:districts": Rule(EVERY),
+    "answer:districts": Rule(QUANTITATIVE),
     "answer:spread": Rule(
         frozenset({RELATIVE}), via=True, reasons={INDEX: _LEVELS_ONLY}, regions=FEW_REGIONS
     ),
@@ -462,13 +492,13 @@ RULES: dict[str, Rule] = {
     "answer:neighbours": Rule(frozenset({RELATIVE, INDEX}), via=True, regions=FEW_REGIONS),
     "answer:related": Rule(frozenset({RELATIVE, INDEX}), via=True, regions=FEW_REGIONS),
     "answer:structure": Rule(ADDITIVE, reasons=dict.fromkeys((RELATIVE, INDEX), _SHARES)),
-    "answer:group": Rule(EVERY),
+    "answer:group": Rule(QUANTITATIVE),
     # Сравнить.
-    "answer:comparison": Rule(EVERY),
+    "answer:comparison": Rule(QUANTITATIVE),
     "answer:relation": Rule(frozenset({RELATIVE, INDEX}), via=True, regions=FEW_REGIONS),
     # Сразу несколько карточек.
-    "set:profile": Rule(EVERY),
-    "set:pair": Rule(EVERY),
+    "set:profile": Rule(QUANTITATIVE),
+    "set:pair": Rule(QUANTITATIVE),
     # Новый показатель: каталог расчётов и пересчёты сборки.
     "calc:per1": Rule(ADDITIVE, bases=_PEOPLE),
     "calc:per1000": Rule(ADDITIVE, bases=_PEOPLE),
@@ -518,6 +548,8 @@ def verdict(  # noqa: PLR0911 — проверки по порядку
         return Verdict(_base_reason(value.base))
     if rule.rubles and not value.is_rubles:
         return Verdict(gettext("только для показателей в рублях"))
+    if action == "calc:real" and value.fixed_prices:
+        return Verdict(gettext("показатель уже выражен в сопоставимых ценах"))
     if rule.monthly and not value.monthly:
         return Verdict(gettext("только для рублей в месяц на человека"))
     if data:
@@ -527,6 +559,8 @@ def verdict(  # noqa: PLR0911 — проверки по порядку
 
 def _type_reason(value: Value) -> str:
     """Почему тип не подходит, если у правила нет своей причины."""
+    if value.type == ORDINAL:
+        return gettext("место в рейтинге задаёт порядок и не служит величиной для этого расчёта")
     if value.type == INDEX:
         return str(_INDEX_NOT)
     if value.is_sum:

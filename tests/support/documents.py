@@ -117,6 +117,7 @@ def _table_stream(
     turned: bool = False,
     ruled: int | None = None,
     rules: int | None = None,
+    striped: bool = False,
     caption: str = "",
 ) -> str:
     """
@@ -148,7 +149,9 @@ def _table_stream(
             rule(y)
         for column, value in enumerate(row):
             x = left + column * width
-            if rules is None and (ruled is None or row_index < ruled):
+            if striped and row_index % 2 == 0:
+                parts.append(f"q 0.9 g {x:.1f} {y:.1f} {width:.1f} {row_height:.1f} re f Q")
+            elif not striped and rules is None and (ruled is None or row_index < ruled):
                 parts.append(f"{x:.1f} {y:.1f} {width:.1f} {row_height:.1f} re S")
             if text and value:
                 if turned and row_index == 0:
@@ -166,6 +169,7 @@ def pdf(
     ruled: int | None = None,
     rules: int | None = None,
     captions: Sequence[str] = (),
+    striped: bool = False,
 ) -> bytes:
     """
     PDF: на каждой странице — таблица линиями; без текста — как скан. ``turned``, ``ruled``,
@@ -180,7 +184,13 @@ def pdf(
     for index, rows in enumerate(pages):
         caption = captions[index] if index < len(captions) else ""
         stream = _table_stream(
-            rows, text=text, turned=turned, ruled=ruled, rules=rules, caption=caption
+            rows,
+            text=text,
+            turned=turned,
+            ruled=ruled,
+            rules=rules,
+            caption=caption,
+            striped=striped,
         )
         objects.append(
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "

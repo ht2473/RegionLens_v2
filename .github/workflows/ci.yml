@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Установка uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.11.15"
           enable-cache: true
@@ -51,6 +51,13 @@ jobs:
 
       - name: Установка зависимостей
         run: uv sync --frozen
+
+      - name: Сверка версий и контрольных сумм с uv.lock
+        run: |
+          uv export --locked --no-dev --no-emit-project --format requirements-txt \
+            --no-header --no-annotate > "$RUNNER_TEMP/locked.txt"
+          grep -Ev '^[[:space:]]*(#|$)' requirements.txt > "$RUNNER_TEMP/requirements.txt"
+          diff -u "$RUNNER_TEMP/locked.txt" "$RUNNER_TEMP/requirements.txt"
 
       - name: Линтер
         run: uv run ruff check --output-format=github .
@@ -92,7 +99,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Установка uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.11.15"
           enable-cache: true
@@ -108,7 +115,8 @@ jobs:
         # Не прерывает сборку: уязвимость зависимости обычно исправляет её сопровождающий.
         # Результат — в сводке; об уязвимых пакетах сообщает и Dependabot.
         continue-on-error: true
-        run: uv run pip-audit --skip-editable --strict
+        # В зависимостях есть и пакеты, поставляемые из репозиториев вне PyPI.
+        run: uv run pip-audit --skip-editable --strict --vulnerability-service osv
 
   # --- Тесты ---------------------------------------------------------------------------------------
   tests:
@@ -148,7 +156,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Установка uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.11.15"
           enable-cache: true
@@ -210,7 +218,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Установка uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.11.15"
           enable-cache: true

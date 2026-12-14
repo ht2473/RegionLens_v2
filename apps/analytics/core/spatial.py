@@ -170,7 +170,13 @@ def global_moran(
     permutations: int = PERMUTATIONS,
 ) -> GlobalMoran | None:
     """Рассчитать глобальный индекс Морана; ожидание при случайности — ``−1/(n−1)``."""
-    if values.size < MIN_TERRITORIES or weights.shape[0] != values.size:
+    if values.size < MIN_TERRITORIES or weights.shape != (values.size, values.size):
+        return None
+
+    active = weights.any(axis=1)
+    values = values[active]
+    weights = weights[np.ix_(active, active)]
+    if values.size < MIN_TERRITORIES:
         return None
 
     deviations = values - float(np.mean(values))
@@ -178,14 +184,18 @@ def global_moran(
     if denominator <= 0:
         return None
 
-    observed = _moran_statistic(deviations, weights, denominator)
+    total_weight = float(weights.sum())
+    if total_weight <= 0:
+        return None
+    scale = values.size / total_weight
+    observed = _moran_statistic(deviations, weights, scale, denominator)
     expected = -1 / (values.size - 1)
 
     rng = np.random.default_rng(RANDOM_SEED)
     sample = np.empty(permutations, dtype=float)
     for index in range(permutations):
         shuffled = rng.permutation(deviations)
-        sample[index] = _moran_statistic(shuffled, weights, denominator)
+        sample[index] = _moran_statistic(shuffled, weights, scale, denominator)
 
     # Двусторонний уровень значимости по перестановкам.
     extreme = int(np.count_nonzero(np.abs(sample - expected) >= abs(observed - expected)))
@@ -220,7 +230,13 @@ def local_moran(
 
     Территории без соседей исключаются: локальный индекс для них не определён.
     """
-    if values.size != len(codes) or values.size < MIN_TERRITORIES:
+    if values.size != len(codes) or weights.shape != (values.size, values.size):
+        return []
+    active = weights.any(axis=1)
+    values = values[active]
+    codes = [code for code, keep in zip(codes, active, strict=True) if keep]
+    weights = weights[np.ix_(active, active)]
+    if values.size < MIN_TERRITORIES:
         return []
 
     deviations = values - float(np.mean(values))
@@ -299,14 +315,11 @@ def summarize_quadrants(entries: list[LocalMoran]) -> list[dict[str, Any]]:
     ]
 
 
-def _moran_statistic(deviations: np.ndarray, weights: np.ndarray, denominator: float) -> float:
-    """Вычислить значение индекса при заданном векторе отклонений."""
-    size = deviations.size
-    total_weight = float(np.sum(weights))
-    if total_weight <= 0:
-        return 0.0
-    cross = float(deviations @ (weights @ deviations))
-    return (size / total_weight) * (cross / denominator)
+def _moran_statistic(
+    deviations: np.ndarray, weights: np.ndarray, scale: float, denominator: float
+) -> float:
+    """Индекс с нормировкой, общей для всех перестановок."""
+    return scale * (float(deviations @ (weights @ deviations)) / denominator)
 
 
 def _quadrant(value: float, lag: float) -> str:

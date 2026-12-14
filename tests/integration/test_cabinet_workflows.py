@@ -140,3 +140,40 @@ def test_follow_up_is_linked_only_to_own_completed_ticket(
     assert member_client.get(route).status_code == 404
     assert member_client.post(route, payload).status_code == 404
     assert Ticket.objects.filter(previous_ticket=source).count() == 1
+
+
+def test_personal_workspace(
+    member_client: Client, member: User, make_user: Any, warehouse: Any
+) -> None:
+    """Закрепление — только своей работы. Настройки и отборы независимы от него."""
+    path = reverse("accounts:dashboard")
+    own = Study.objects.create(owner=member, title="Доходы")
+    foreign = Study.objects.create(owner=make_user(), title="Чужие доходы")
+    for number in range(4):
+        Study.objects.create(owner=member, title=f"Расходы {number}")
+    member_client.post(path, {"action": "pin", "work": str(foreign.public_id)})
+    member_client.post(path, {"action": "pin", "work": str(own.public_id)})
+    options = {
+        "first": "recent",
+        "layout": "list",
+        "recent": 3,
+        "table": "period",
+        "shortcuts": ["maps:choropleth", "userdata:index"],
+    }
+    assert member_client.post(path, options).status_code == 302
+    response = member_client.get(path)
+    assert response.context["overview_sections"][0] == "recent"
+    assert len(response.context["continue_tiles"]) == 3
+    assert response.context["continue_tiles"][0].title == own.title
+    assert response.context["continue_tiles"][0].pinned
+    filtered = member_client.get(path, {"q": "доходы", "kind": "study"})
+    assert [tile.title for tile in filtered.context["continue_tiles"]] == [own.title]
+    assert len(member_client.get(path, {"page": 2}).context["continue_tiles"]) == 2
+    invalid = member_client.post(path, {**options, "shortcuts": ["dashboard:index"]})
+    assert invalid.context["preferences_form"].errors
+    member_client.post(path, {"action": "reset"})
+    member.refresh_from_db()
+    assert member.preferences == {"pins": [str(own.public_id)]}
+    member_client.post(path, {"action": "unpin", "work": str(own.public_id)})
+    member.refresh_from_db()
+    assert not member.preferences["pins"]

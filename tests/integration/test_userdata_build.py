@@ -50,6 +50,41 @@ VIEWS = (
 class TestSeriesStep:
     """Шаг «Показатели»: подсказки по единице, перечень показателей, сборка и переход на карту."""
 
+    def test_wide_columns_with_different_units_open_selected_measure(
+        self, client: Client, warehouse: Any
+    ) -> None:
+        rows = (
+            "Регион;Количество пожаров, ед.;;Ущерб, тыс. руб.;\n"
+            ";2024;2025;2024;2025\n"
+            "Бурятия;10;12;130;150\nЯкутия;20;22;180;195\nАлтайский край;30;31;220;230\n"
+        )
+        dataset = _upload(client, "Пожары.csv", rows.encode("utf-8-sig"))
+        _describe(client, dataset)
+        client.get(reverse("userdata:series", args=[dataset.public_id]))
+        report = _version(dataset).report["extract"]["series"]
+        assert [(row["indicator"], row["unit"]) for row in report] == [
+            ("Количество пожаров", "ед."),
+            ("Ущерб", "тыс. руб."),
+        ]
+        chosen = report[1]["code"]
+        assert report[1]["example"]["value"] == 130
+        response = _build(client, dataset, extra={"opening_series": chosen})
+        assert parse_qs(urlparse(response["Location"]).query)["series"] == [
+            f"u:{dataset.code}:{chosen}"
+        ]
+
+    def test_wide_table_uses_unit_from_its_title(self, client: Client, warehouse: Any) -> None:
+        rows = (
+            "Основные фонды на конец года (млн рублей);;\n"
+            "Регион;2020;2021\nМосква;10;12\nСамарская область;7;9\nАмурская область;4;5\n"
+        )
+        dataset = _upload(client, "Фонды.csv", rows.encode("utf-8-sig"))
+        _describe(client, dataset)
+        client.get(reverse("userdata:series", args=[dataset.public_id]))
+        (series,) = _version(dataset).report["extract"]["series"]
+        assert series["unit"] == "млн рублей"
+        assert series["example"]["value"] == 10
+
     def test_page_lists_indicators(self, client: Client, warehouse: Any) -> None:
         dataset = _upload(client, "environment.csv")
         _describe(client, dataset)
@@ -491,6 +526,17 @@ class TestBuild:
             ).fetchall()
         finally:
             connection.close()
+        check = version.report["build"]["population_checks"][records["per100000"].code]
+        sample = check["sample"]
+        assert 0 < check["matched"] <= check["total"]
+        assert sample["basis"] == "mean"
+        assert sample["result"] == pytest.approx(sample["value"] / sample["population"] * 100_000)
+        page = client.get(
+            reverse("userdata:dataset", args=[dataset.public_id]),
+            {"show": records["per100000"].code},
+        )
+        assert "Как получено значение на 100 000 жителей" in page.text
+        assert str(check["generation"]) in page.text
         assert derived
         last = max(population["RU-TA"])
         for code, year, value, flags in derived:
@@ -1028,7 +1074,7 @@ class TestAgencyExamples:
                 {"action": "choose", "table": best["key"], "encoding": ""},
             )
             table = client.get(reverse("userdata:table", args=[dataset.public_id])).text
-            client.post(reverse("userdata:table", args=[dataset.public_id]), {"action": "next"})
+            _describe(client, dataset)
             series = client.get(reverse("userdata:series", args=[dataset.public_id])).text
             asks = item.asks.casefold()
             asked = {

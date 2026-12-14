@@ -45,7 +45,9 @@ CODE_LENGTH = 8
 MEMORY = "256MB"
 
 # Функции: имя → (наименьшее и наибольшее число аргументов). Русские имена — как в Excel.
+SHIFT_COMPONENTS = {"SHIFTNATIONAL", "SHIFTMIX", "SHIFTREGIONAL"}
 FUNCTIONS: dict[str, tuple[int, int]] = {
+    **dict.fromkeys(SHIFT_COMPONENTS, (4, MAX_ARGUMENTS)),
     "ABS": (1, 1),
     "ROUND": (1, 2),
     "LN": (1, 1),
@@ -68,6 +70,8 @@ FUNCTIONS: dict[str, tuple[int, int]] = {
     "INYEAR": (2, 2),
     # Тот же год по другим территориям: Россия, все субъекты, федеральный округ региона.
     "RUSSIA": (1, 1),
+    "REFSHARE": (2, 2),
+    "POSITIVE": (1, 1),
     "TOTAL": (1, 1),
     "MEAN": (1, 1),
     "STDEV": (1, 1),
@@ -92,7 +96,12 @@ ALIASES = {
     "ЕСЛИПУСТО": "IFNA",
     "ВГОДУ": "AT",
     "ЗАГОД": "INYEAR",
+    "СДВИГРОСТ": "SHIFTNATIONAL",
+    "СДВИГСТРУКТУРА": "SHIFTMIX",
+    "СДВИГРЕГИОН": "SHIFTREGIONAL",
     "РОССИЯ": "RUSSIA",
+    "ДОЛЯБАЗЫ": "REFSHARE",
+    "ПОЛОЖИТ": "POSITIVE",
     "ИТОГ": "TOTAL",
     "СРЕДНЕЕ": "MEAN",
     "СТАНДОТКЛОН": "STDEV",
@@ -107,6 +116,7 @@ WINDOWS = frozenset(
         "AT",
         "INYEAR",
         "RUSSIA",
+        "REFSHARE",
         "TOTAL",
         "MEAN",
         "STDEV",
@@ -693,6 +703,8 @@ class _Compiler:
 
     def call(self, node: Call) -> tuple[str, list[float]]:  # noqa: PLR0911 — по ветви на функцию
         name = node.name
+        if name in SHIFT_COMPONENTS:
+            return self.shift_share(node)
         if name in WINDOWS:
             return self.window(node)
         if name in LOGIC:
@@ -717,6 +729,8 @@ class _Compiler:
             return self.stage(sql, parameters * 3), []
         compiled = [self.compile(argument) for argument in node.arguments]
         first, parameters = compiled[0]
+        if name == "POSITIVE":
+            return f"(CASE WHEN ({first}) > 0 THEN ({first}) END)", parameters * 2
         if name == "ABS":
             return f"abs({first})", parameters
         if name == "ROUND":
@@ -762,11 +776,75 @@ class _Compiler:
         # IFNA: пропуск заменяется вторым аргументом.
         return f"coalesce({texts[0]}, {texts[1]})", flat
 
+    def shift_share(self, node: Call) -> tuple[str, list[float]]:
+        """Три эффекта по общей базе отраслей и территорий с полными крайними годами."""
+        first, last = [
+            _integer(arg, node.name, FIRST_YEAR, LAST_YEAR) for arg in node.arguments[:2]
+        ]
+        if first >= last:
+            raise FormulaError(_("Первый год периода должен быть раньше последнего."))
+        ends = [self.stage(*self.compile(arg)) for arg in node.arguments[2:]]
+        starts = [
+            self.stage(
+                f"max({col}) FILTER (WHERE year = ?) OVER (PARTITION BY territory_code)",
+                [float(first)],
+            )
+            for col in ends
+        ]
+        cols = starts + ends
+        complete = self.stage(" AND ".join(f"{col} IS NOT NULL" for col in cols), [])
+        valid = self.stage(" AND ".join(f"{col} >= 0" for col in cols), [])
+        country = f"territory_code = '{COUNTRY}'"
+        window = "OVER (PARTITION BY year)"
+        national = self.stage(f"count(*) FILTER (WHERE {country} AND {complete}) {window} > 0", [])
+        paired = f"is_subject AND {valid}"
+        enough = self.stage(f"count(*) FILTER (WHERE {paired}) {window} >= 2", [])
+
+        def reference(col: str) -> str:
+            return self.stage(
+                f"CASE WHEN {national} THEN max({col}) "
+                f"FILTER (WHERE {country} AND {valid}) {window} "
+                f"WHEN {enough} THEN sum({col}) FILTER (WHERE {paired}) {window} END",
+                [],
+            )
+
+        base = [reference(col) for col in starts]
+        final = [reference(col) for col in ends]
+        start_total = " + ".join(starts)
+        expected = " + ".join(
+            f"{x} * ({t} / nullif({s}, 0))" for x, t, s in zip(starts, final, base, strict=True)
+        )
+        common_end = f"({start_total}) * (({' + '.join(final)}) / nullif(({' + '.join(base)}), 0))"
+        effect = {
+            "SHIFTNATIONAL": f"({common_end}) - ({start_total})",
+            "SHIFTMIX": f"({expected}) - ({common_end})",
+            "SHIFTREGIONAL": f"({' + '.join(ends)}) - ({expected})",
+        }[node.name]
+        defined = " AND ".join(f"{col} > 0" for col in base)
+        return f"CASE WHEN year = ? AND {valid} AND {defined} THEN ({effect}) END", [float(last)]
+
     def window(self, node: Call) -> tuple[str, list[float]]:  # noqa: PLR0911 — по ветви на функцию
         """Значения той же территории в другие годы или тот же год по другим территориям."""
         name = node.name
         value, parameters = self.compile(node.arguments[0])
         subject = f"CASE WHEN is_subject THEN ({value}) END"
+        if name == "REFSHARE":
+            part = self.stage(value, parameters)
+            total = self.stage(*self.compile(node.arguments[1]))
+            window = "OVER (PARTITION BY year)"
+            national = (
+                f"territory_code = '{COUNTRY}' AND {part} IS NOT NULL AND {total} IS NOT NULL"
+            )
+            paired = f"is_subject AND {part} >= 0 AND {total} > 0"
+            sql = (
+                f"CASE WHEN count(*) FILTER (WHERE {national}) {window} > 0 THEN "
+                f"max(CASE WHEN {national} AND {part} >= 0 AND {total} > 0 "
+                f"THEN {part} / {total} END) {window} "
+                f"WHEN count(*) FILTER (WHERE {paired}) {window} >= 2 THEN "
+                f"sum({part}) FILTER (WHERE {paired}) {window} / "
+                f"nullif(sum({total}) FILTER (WHERE {paired}) {window}, 0) END"
+            )
+            return self.stage(f"CASE WHEN {part} >= 0 THEN ({sql}) END", []), []
         if name == "AT":
             year = float(_integer(node.arguments[1], name, FIRST_YEAR, LAST_YEAR))
             sql = f"max(CASE WHEN year = ? THEN ({value}) END) OVER (PARTITION BY territory_code)"
@@ -789,7 +867,7 @@ class _Compiler:
         if name == "WDISTRICT":
             weight, weight_parameters = self.compile(node.arguments[1])
             area = "OVER (PARTITION BY year, district)"
-            both = f"is_subject AND ({value}) IS NOT NULL AND ({weight}) IS NOT NULL"
+            both = f"is_subject AND ({value}) IS NOT NULL AND ({weight}) > 0"
             sql = (
                 f"sum(CASE WHEN {both} THEN ({value}) * ({weight}) END) {area} / "
                 f"nullif(sum(CASE WHEN {both} THEN ({weight}) END) {area}, 0)"

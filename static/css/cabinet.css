@@ -2,6 +2,45 @@
 
 @layer pages {
 
+nav.cabinet-shortcuts { margin-block-end: var(--space-6); }
+.overview-options .cabinet-columns { gap: var(--space-4); }
+.overview-options .cabinet-columns > .field { margin: 0; }
+.overview-options {
+  margin-bottom: var(--space-4);
+}
+
+.overview-picks {
+  display: flex;
+  gap: var(--space-2) var(--space-5);
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.overview-picks .checkbox {
+  min-height: var(--control-touch);
+}
+
+.cabinet .tiles--compact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.cabinet .tiles--compact .tile__thumb {
+  display: none;
+}
+
+.cabinet .tiles--compact .tile {
+  padding: var(--space-3);
+  gap: var(--space-1);
+}
+
+.overview-options:target > summary {
+  color: var(--text-accent);
+}
+
 /* --- Вход, регистрация, код и восстановление: шапка слева, форма справа ---------------- */
 
 .auth-layout {
@@ -66,6 +105,12 @@
   .auth-benefits {
     margin-top: var(--space-5);
   }
+}
+
+.auth-layout--standalone {
+  grid-template-columns: minmax(0, 28rem);
+  justify-content: center;
+  margin-inline: auto;
 }
 
 @media (max-width: 560px) {
@@ -503,6 +548,8 @@
   max-width: 36rem;
 }
 
+.region-pick :is(.select, .button) { min-height: var(--control-touch); }
+
 .region-pick .select {
   flex: 1 1 16rem;
   min-inline-size: 0;
@@ -556,12 +603,14 @@
 /* --- Обращения ---------------------------------------------------------------------------- */
 
 .tickets-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
   margin-bottom: var(--space-6);
 }
+
+.tickets-head .cabinet-empty__title { margin: 0; }
+.tickets-head .button { min-height: var(--control-touch); }
 
 .tickets-head__note {
   margin: 0;
@@ -818,28 +867,6 @@
   }
 }
 
-/* --- Примеры кода ---------------------------------------------------------------- */
-
-.code-block {
-  overflow-x: auto;
-  margin: var(--space-3) 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface-sunken);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: var(--leading-relaxed);
-}
-
-/* Строка кода в блоке — без подложки code из base.css. */
-.code-block code {
-  padding: 0;
-  background: none;
-  border: 0;
-  font-size: inherit;
-}
-
 /* --- Поле-флажок -------------------------------------------------------------------------------- */
 
 .field--checkbox {
@@ -851,6 +878,29 @@
 .favorite-form {
   display: inline-flex;
   margin: 0;
+}
+
+
+.works-search, .works-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.works-search .filter-field { flex: 1 1 16rem; min-width: 0; }
+.works-search .select { width: auto; max-width: 100%; }
+.works-search { align-items: stretch; }
+.works-search :is(.select, .filter-field, .button), .work-pin { min-height: var(--control-touch); }
+.works-pages { justify-content: center; }
+.work-pin[value="unpin"] { background: var(--surface-accent-soft); color: var(--text-accent); }
+.work-pin[value="unpin"] svg { fill: currentColor; }
+.tiles .tile__foot:has(.work-pin) { flex-wrap: wrap; gap: var(--space-2); }
+
+@media (max-width: 560px) {
+  .works-search .filter-field { flex-basis: 100%; }
+  .works-search .select { flex: 1 1 9rem; min-width: 0; }
 }
 
 }

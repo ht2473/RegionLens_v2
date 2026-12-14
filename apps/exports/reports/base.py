@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from django.conf import settings
+from django.utils.translation import get_language, gettext
+
 # Виды столбцов: от них зависят выравнивание, формат числа и ширина.
 COLUMN_TEXT = "text"
 COLUMN_NUMBER = "number"
@@ -37,6 +40,7 @@ class Table:
     rows: list[dict[str, Any]]
     title: str = ""
     note: str = ""
+    initial_period: str = ""
 
     @property
     def row_count(self) -> int:
@@ -62,6 +66,7 @@ class ReportDocument:
     meta: list[tuple[str, str]] = field(default_factory=list)
     sections: list[Section] = field(default_factory=list)
     footer: str = ""
+    calculation: dict[str, Any] = field(default_factory=dict)
 
     @property
     def row_count(self) -> int:
@@ -74,14 +79,35 @@ class ReportDocument:
         return [table for section in self.sections for table in section.tables]
 
 
+def profile_name(user: Any) -> str:
+    """Для отчёта берём ту же подпись, что в меню профиля."""
+    if not getattr(user, "is_authenticated", False):
+        return ""
+    name = " ".join(user.get_short_name().split())
+    return name if "@" not in name else ""
+
+
+def project_credit(profile: str = "") -> str:
+    """Указан профиль выгрузки, а не владелец таблицы или автор методики."""
+    product = f"{settings.PROJECT_NAME} {settings.PROJECT_VERSION}"
+    if profile:
+        return product + " · " + gettext("Профиль — %(name)s") % {"name": profile}
+    return product
+
+
 def format_value(value: Any, column: Column) -> str:
     """Привести значение к строке для текстовых форматов; пропуск — тире."""
     if value is None or value == "":
         return "—"
+    if column.key == "year":
+        return str(value)
+    english = (get_language() or "ru").startswith("en")
     if column.kind == COLUMN_INTEGER:
-        return f"{int(value):,}".replace(",", " ")
+        text = f"{int(value):,}"
+        return text if english else text.replace(",", " ")
     if column.kind == COLUMN_PERCENT:
         return f"{float(value) * 100:.1f} %"
     if column.kind == COLUMN_NUMBER:
-        return f"{float(value):,.{column.decimals}f}".replace(",", " ").replace(".", ",")
+        text = f"{float(value):,.{column.decimals}f}"
+        return text if english else text.replace(",", " ").replace(".", ",")
     return str(value)

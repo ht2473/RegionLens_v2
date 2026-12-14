@@ -9,15 +9,21 @@
 
   <div class="menu-popover export-menu no-print" id="export-menu" popover
        aria-label="{% translate 'Скачать' %}">
+    {% if export_kind == "series" %}
+      <p class="field__hint" data-export-scope data-rows="{% translate 'Регионов' %}" data-years="{% translate 'Годы' %}">{% translate "Данные по регионам и годам" %}</p>
+    {% elif export_kind == "ranking" %}
+      <p class="field__hint">{% translate "Рейтинг за выбранный год" %}</p>
+    {% endif %}
     <ul class="export-menu__list">
       {% for option in export_options %}
         <li>
-          <a class="export-menu__action" href="{{ option.url }}" download>
+          <a class="export-menu__action" href="{{ option.url }}" data-document>
             <span class="export-menu__label">{{ option.label }}</span>
             {% if option.hint %}<span class="export-menu__hint">{{ option.hint }}</span>{% endif %}
           </a>
         </li>
       {% endfor %}
     </ul>
+    {% include "exports/partials/_download_status.html" %}
   </div>
 {% endif %}

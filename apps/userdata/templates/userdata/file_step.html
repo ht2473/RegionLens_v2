@@ -82,7 +82,7 @@
             {% else %}
               <span class="table-option__name"{% with lang=table.name|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ table.name }}</span>
             {% endif %}
-            {% if table.best and inspection.tables|length > 1 %}<span class="badge badge--accent">{% translate "подходит лучше" %}</span>{% endif %}
+            {% if table.best and table.regions and inspection.tables|length > 1 %}<span class="badge badge--accent">{% translate "наибольший охват регионов в файле" %}</span>{% endif %}
           </label>
           <p class="table-option__meta">
             {% if table.rows is not None %}{% blocktranslate trimmed with rows=table|rows_text %}Строк: {{ rows }}.{% endblocktranslate %}{% endif %}
@@ -100,7 +100,7 @@
       {% endfor %}
     </fieldset>
 
-    <div class="form-sheet__actions wizard-actions">
+    <div class="form-sheet__actions wizard-actions" tabindex="-1" data-jump-label="{% translate 'К действиям' %}">
       <button class="button button--primary" type="submit">{% translate "Дальше: что в таблице" %}</button>
       <a class="button button--ghost" href="{% url 'userdata:upload' %}">{% translate "Загрузить другой файл" %}</a>
     </div>

@@ -1,20 +1,18 @@
 {% extends "base.html" %}
 {% load i18n static %}
 
-{# Вход: слева — зачем входить, справа — форма. #}
-
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/cabinet.css' %}">{% endblock %}
 
 {% block content %}
 <div class="container page">
 
-  <div class="auth-layout">
+  <div class="auth-layout{% if private_showcase %} auth-layout--standalone{% endif %}">
+    {% if not private_showcase %}
     <header class="page-head auth-layout__intro">
       <h1 class="page-head__title">{% translate "Вход" %}</h1>
       <p class="page-head__lead">
         {% blocktranslate trimmed %}
-          Каталог показателей, карта, рейтинги, анализ и выгрузка открыты без входа.
-          Учётная запись нужна, чтобы сохранять.
+          Войдите, чтобы сохранять результаты и загружать таблицы.
         {% endblocktranslate %}
       </p>
       <ul class="auth-benefits">
@@ -36,9 +34,13 @@
         </li>
       </ul>
     </header>
+    {% endif %}
 
     <div class="auth-card">
       <form method="post" class="stack" novalidate>
+        {% if private_showcase %}
+          <h1 class="page-head__title">{% translate "Вход" %}</h1>
+        {% endif %}
         {% csrf_token %}
 
         {% if form.non_field_errors %}
@@ -63,7 +65,9 @@
 
       <div class="auth-card__links">
         <a href="{% url 'accounts:password-reset' %}">{% translate "Забыли пароль?" %}</a>
-        <a href="{% url 'accounts:register' %}">{% translate "Создать учётную запись" %}</a>
+        {% if not private_showcase %}
+          <a href="{% url 'accounts:register' %}">{% translate "Создать учётную запись" %}</a>
+        {% endif %}
       </div>
     </div>
   </div>

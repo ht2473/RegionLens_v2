@@ -21,12 +21,21 @@ from django.http import Http404, HttpRequest
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
 from apps.core.templatetags.formatting import ru_number
 from apps.exports.renderers import xlsx
 from apps.exports.renderers.docx import Cell, Word
-from apps.exports.reports.base import COLUMN_NUMBER, Column, ReportDocument, Section, Table
+from apps.exports.reports.base import (
+    COLUMN_NUMBER,
+    Column,
+    ReportDocument,
+    Section,
+    Table,
+    profile_name,
+    project_credit,
+)
 from apps.warehouse import routing
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 
@@ -104,7 +113,11 @@ def word(request: HttpRequest, study: Study, images: dict[str, list[bytes]]) -> 
         document.heading(_("Источники"), 1)
         for number, source in enumerate(sources, start=1):
             document.item(source, f"{number}.")
-    return document.render(study.title)
+    return document.render(
+        study.title,
+        language="en-US" if get_language() == "en" else "ru-RU",
+        credit=project_credit(profile_name(request.user)),
+    )
 
 
 def _numbers_instead(document: Word, block: dict[str, Any], card: dict[str, Any]) -> None:
@@ -168,7 +181,8 @@ def _numbers_instead(document: Word, block: dict[str, Any], card: dict[str, Any]
 
 def _lead(study: Study) -> str:
     """Строка под названием: что это и когда собрано, общий год исследования."""
-    moment = date_format(timezone.localdate(), "DATE_FORMAT")
+    now = timezone.localtime()
+    moment = f"{date_format(now, 'DATE_FORMAT')} · {now:%H:%M %Z}"
     parts = [_("Исследование RegionLens, %(date)s") % {"date": moment}]
     if study.year:
         parts.append(_("общий год — %(year)s") % {"year": study.year})
@@ -193,7 +207,13 @@ def _methods(keys: list[str]) -> list[tuple[str, str]]:
             continue
         record = series.record
         if record.derived in recounts:
-            methods.append((series.full_title, str(recounts[record.derived].method)))
+            method = str(recounts[record.derived].method)
+            if record.derived == "russia" and record.unit == "% от базы сравнения":
+                method = _("База — значение России за год или сумма полного состава регионов ряда.")
+            method = " ".join(
+                [method, *formula_store.saved_basis(record.version, record.code, paired=False)]
+            )
+            methods.append((series.full_title, method))
             continue
         version = record.version
         if version.pk not in definitions:
@@ -209,7 +229,8 @@ def _methods(keys: list[str]) -> list[tuple[str, str]]:
             **formula_store.titles(series.dataset, definition.keys),
         }
         expression = formulas.display(definition.expression, titles)
-        text = f"{operation.method} {_('Формула')}: {expression}" if operation else expression
+        text = f"{definition.method} {_('Формула')}: {expression}" if operation else expression
+        text = " ".join([text, *formula_store.saved_basis(version, definition.code)])
         methods.append((series.full_title, text))
     return methods
 
@@ -436,6 +457,46 @@ class _CardReader(HTMLParser):
 # --- Excel -----------------------------------------------------------------------------------
 
 
+def interactive_report(request: HttpRequest, study: Study) -> bytes:
+    """Собрать автономный отчёт по включённым карточкам, разделяя разные единицы."""
+    from apps.analytics.selectors import region_rows
+    from apps.exports.renderers import interactive
+
+    from . import operations
+
+    regions = region_rows()
+    report = ReportDocument(
+        title=study.title, subtitle=_lead(study), footer=project_credit(profile_name(request.user))
+    )
+    if study.description:
+        report.sections.append(Section(paragraphs=[study.description]))
+    for block, card in _cards(request, study):
+        if block["kind"] == studies.TEXT:
+            report.sections.append(Section(paragraphs=[block.get("text", "")]))
+            continue
+        kind = card.get("target_title")
+        title = card.get("title")
+        heading = f"{kind} · {title}" if kind and title and title != kind else title or kind or ""
+        section = Section(heading=heading)
+        if card.get("source"):
+            section.paragraphs.append(card["source"])
+        question = block.get("question", "")
+        if question in {"related", "neighbours"}:
+            section.paragraphs.append(_statistical_result(question, card))
+        keys = studies.series_keys(block)
+        for key in keys:
+            table = _card_table([key], regions, operations.info_of)
+            if table and table.rows:
+                if len(keys) > 1 or table.rows[0]["series"] != title:
+                    table.title = table.rows[0]["series"]
+                table.initial_period = str(card.get("year") or study.year or "")
+                section.tables.append(table)
+        if not section.tables:
+            section.paragraphs.append(_("Нет доступных значений для графика."))
+        report.sections.append(section)
+    return interactive.render(report)
+
+
 def excel(request: HttpRequest, study: Study) -> bytes:
     """Книга Excel: лист реквизитов и лист данных на каждую карточку с рядами."""
     from apps.analytics.selectors import region_rows
@@ -457,22 +518,49 @@ def excel(request: HttpRequest, study: Study) -> bytes:
             kind = str(card.get("target_title", ""))
             table.title = f"{len(tables) + 1}. {kind}"[:SHEET_TITLE]
             table.note = card.get("title") or kind
+            if block.get("question") in {"related", "neighbours"}:
+                summary = _statistical_result(block["question"], card)
+                if summary:
+                    table.note = f"{table.note} · {summary}"
             tables.append(table)
     report = ReportDocument(
         title=study.title,
         subtitle=_lead(study),
         meta=[
             (_("Карточек с данными"), str(len(tables))),
+            (_("Данные"), _("На момент выгрузки. Пустая ячейка означает, что значения нет.")),
             *((_("Источник"), source) for source in sources),
         ],
         sections=[Section(tables=tables)],
-        footer=_("Значения — как на складе в момент выгрузки; пустая клетка — значения нет."),
+        footer=project_credit(profile_name(request.user)),
     )
     return xlsx.render(report)
 
 
+def _statistical_result(question: str, card: dict[str, Any]) -> str:
+    """Вывод карточки рядом с исходными числами на листе исследования."""
+    from apps.core.templatetags.formatting import p_level
+
+    if card.get("reason"):
+        return str(card["reason"])
+    if question == "neighbours" and "direction" in card:
+        p = card["p_value"]
+        label = f"p {p}" if p.startswith("≤") else f"p = {p}"
+        return f"{card['year']} · I = {card['value']} · {card['direction']} · {label}"
+    if "links" in card:
+        lines = [
+            f"{link['title']} ({link['other_year'] or card['year']})"
+            f" · ρ = {link['coefficient']} · {p_level(link['adjusted'], 'q')}"
+            for link in card["links"]
+        ]
+        return " / ".join(lines) or _("Значимых связей с показателями основного набора нет.")
+    return ""
+
+
 def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) -> Table | None:
     """Данные карточки: субъект и показатель по строкам, годы по столбцам."""
+    from apps.catalog.indicator import describe_series
+    from apps.catalog.selectors import resolve_series
     from apps.warehouse.queries import region_panel
 
     panels: dict[str, dict[int, dict[str, float]]] = {}
@@ -484,12 +572,15 @@ def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) ->
     years = sorted({year for panel in panels.values() for year in panel})
     if not years:
         return None
+    # В HTML у каждого ряда своя таблица. В Excel один лист может содержать разные ряды.
+    series = resolve_series(keys[0]) if len(keys) == 1 else None
+    digits = describe_series(series).precision if series and series.key == keys[0] else 2
     columns = [
         Column("region", _("Субъект"), width=34),
         Column("code", _("Код"), width=10),
         Column("series", _("Показатель"), width=40),
         Column("unit", _("Единица"), width=16),
-        *(Column(str(year), str(year), COLUMN_NUMBER, width=12) for year in years),
+        *(Column(str(year), str(year), COLUMN_NUMBER, width=12, decimals=digits) for year in years),
     ]
     rows: list[dict[str, Any]] = []
     for key, panel in panels.items():

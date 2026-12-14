@@ -196,6 +196,60 @@ class CodeForm(StyledFormMixin, forms.Form):
         self.apply_styles()
 
 
+class PreferencesForm(StyledFormMixin, forms.Form):
+    """Настройки обзора и таблиц для текущей учётной записи."""
+
+    first = forms.ChoiceField(
+        label=_("Первый раздел обзора"),
+        choices=(
+            ("region", _("Мой регион")),
+            ("recent", _("Продолжить")),
+            ("news", _("Новое по сохранённому")),
+        ),
+        initial="region",
+    )
+    recent = forms.TypedChoiceField(
+        label=_("Сколько последних работ показывать"),
+        choices=((3, "3"), (6, "6"), (9, "9")),
+        coerce=int,
+        initial=6,
+    )
+    layout = forms.ChoiceField(
+        label=_("Последние работы"),
+        choices=(("tiles", _("Карточки")), ("list", _("Компактный список"))),
+        initial="tiles",
+    )
+    table = forms.ChoiceField(
+        label=_("При открытии таблицы по годам"),
+        choices=(
+            ("auto", _("По ширине экрана")),
+            ("period", _("Один год")),
+            ("all", _("Все годы в таблице")),
+        ),
+        initial="auto",
+    )
+    shortcut_choices = (
+        ("maps:choropleth", _("Карта")),
+        ("compare:index", _("Динамика")),
+        ("rankings:index", _("Рейтинг")),
+        ("surface:table", _("Таблица")),
+        ("analytics:index", _("Анализ")),
+        ("catalog:indicator-list", _("Показатели")),
+        ("catalog:territory-list", _("Регионы")),
+        ("userdata:index", _("Свои данные")),
+    )
+    shortcuts = forms.MultipleChoiceField(
+        label=_("Быстрые ссылки"),
+        choices=shortcut_choices,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.apply_styles()
+
+
 class ProfileForm(StyledFormMixin, forms.ModelForm):
     """Правка сведений о себе и выбор своего региона."""
 

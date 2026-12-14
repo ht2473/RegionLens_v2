@@ -37,13 +37,13 @@ if _env_file.exists():
 # ---------------------------------------------------------------------------------------
 
 PROJECT_NAME = "RegionLens"
+PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=False)
 PROJECT_TAGLINE = "Анализ и визуализация социально-экономических показателей регионов России"
-PROJECT_VERSION = "0.9.6"
+PROJECT_VERSION = "1.0.0"
 PROJECT_AUTHOR = "Кузьмин Евгений Олегович"
 PROJECT_AUTHOR_SHORT = "Кузьмин Е. О."
 PROJECT_AUTHOR_EN = "Evgeny Kuzmin"
-PROJECT_AUTHOR_STUDENT_ID = "ГМФИТД0401/25-вос"
-PROJECT_AUTHOR_EMAIL = "lord10000297@gmail.com"
+PROJECT_AUTHOR_EMAIL = env.str("PROJECT_AUTHOR_EMAIL", default="lord10000297@gmail.com")
 PROJECT_THESIS_TITLE = (
     "Веб-приложение для анализа и визуализации социально-экономических показателей регионов РФ"
 )
@@ -64,6 +64,10 @@ DATA_SOURCE_VERSION = "v20260313"
 # Основные параметры безопасности
 # ---------------------------------------------------------------------------------------
 
+ATTEST_DIR = env.str("ATTEST_DIR", default="/run/regionlens-attest")
+ATTEST_RELEASE_DIR = env.str("ATTEST_RELEASE_DIR", default="")
+ATTEST_ROOT_SHA256 = env.str("ATTEST_ROOT_SHA256", default="")
+ATTEST_RELEASE_SHA256 = env.str("ATTEST_RELEASE_SHA256", default="")
 SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 # Прежние ключи при смене SECRET_KEY: подписанное ими (сеансы, ссылки из писем) действует,
 # пока не истечёт; новое подписывается новым ключом. После срока ссылок — убрать.
@@ -119,6 +123,7 @@ LOCAL_APPS = [
     "apps.surface",  # рабочая поверхность: показатель, территории и год на одном экране
     "apps.analytics",  # аналитическое ядро и инструменты анализа
     "apps.workspace",  # личный кабинет: выборки и избранное
+    "apps.attest",
     "apps.exports",  # выгрузка документов: CSV, XLSX и PDF
     "apps.api",  # программный интерфейс REST
     "apps.content",  # методология и глоссарий
@@ -155,6 +160,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.ShowcaseAccessMiddleware",
     # После удачного входа браузер получает отметку «знакомого» (защита от блокировки
     # чужой записи неверными паролями).
     "apps.accounts.middleware.DeviceCookieMiddleware",
@@ -552,8 +558,8 @@ SPECTACULAR_SETTINGS = {
     "TITLE": f"{PROJECT_NAME} API",
     "DESCRIPTION": (
         "Программный доступ к социально-экономическим показателям регионов России. "
-        "Интерфейс открыт и работает только на чтение; ключей доступа нет, предел числа "
-        "обращений один для всех и считается по адресу клиента. Значения используются "
+        "Интерфейс работает только на чтение. Число обращений ограничено по адресу клиента. "
+        "Значения используются "
         "на условиях их источников: источник наблюдения — в поле source, условия "
         "источников — в /api/v1/sources/."
     ),

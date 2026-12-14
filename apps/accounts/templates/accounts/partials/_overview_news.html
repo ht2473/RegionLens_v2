@@ -1,0 +1,44 @@
+{% load i18n %}
+{# --- Новое по сохранённому: строка на регион или показатель и источник ------------------- #}
+  <section class="page-section" aria-labelledby="overview-news">
+    <div class="page-section__head">
+      <h2 class="page-section__title field__head" id="overview-news">
+        <span>{% translate "Новое по сохранённому" %}</span>
+        {% blocktranslate trimmed asvar news_hint with date=updates_since|date:"d.m.Y" %}
+          Новое — полученное после прошлого визита ({{ date }}); ниже — выпуски за 90 дней
+        {% endblocktranslate %}
+        {% include "partials/_hint.html" with hint_id="hint-overview-news" hint_text=news_hint hint_label=_("Что считается новым") %}
+      </h2>
+    </div>
+
+    {% if news_unavailable %}
+      <p class="cabinet-empty__text">
+        {% translate "Обновления временно недоступны. Попробуйте открыть кабинет позже." %}
+        <a href="{% url 'catalog:sources' %}">{% translate "Источники данных" %}</a>
+      </p>
+    {% elif news %}
+      <ul class="news-rows">
+        {% for row in news %}
+          <li class="news-row{% if row.is_new %} is-new{% endif %}">
+            <a class="news-row__subject" href="{{ row.href }}">{{ row.subject }}</a>
+            <span class="news-row__what">{{ row.what }}</span>
+            <span class="news-row__source" title="{{ row.source_title }}">{{ row.source }} · {{ row.release }}</span>
+            <span class="news-row__date">
+              {% if row.is_new %}<span class="badge badge--accent">{% translate "новое" %}</span>{% endif %}
+              <span class="numeric">{{ row.received|date:"d.m.Y" }}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif region or has_marks %}
+      <p class="cabinet-empty__text">
+        {% translate "За последние 90 дней выпусков с новыми значениями по сохранённому не было." %}
+      </p>
+    {% else %}
+      <p class="cabinet-empty__text">
+        {% blocktranslate trimmed %}
+          Сохраните регион или показатель, чтобы видеть обновления здесь.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+  </section>

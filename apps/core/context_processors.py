@@ -51,8 +51,11 @@ def project_metadata(request: HttpRequest) -> dict[str, Any]:
     """Добавить в контекст шаблона сведения о проекте, авторе и источнике данных."""
     english = get_language() == "en"
     return {
+        "private_showcase": settings.PRIVATE_SHOWCASE,
+        "can_view_showcase": not settings.PRIVATE_SHOWCASE or request.user.is_authenticated,
         "remember_public_page": (
-            request.resolver_match is not None
+            not settings.PRIVATE_SHOWCASE
+            and request.resolver_match is not None
             and request.resolver_match.view_name in PUBLIC_RECENT_VIEWS
             and request.method == "GET"
             and not request.GET
@@ -65,7 +68,6 @@ def project_metadata(request: HttpRequest) -> dict[str, Any]:
             "author": settings.PROJECT_AUTHOR_EN if english else settings.PROJECT_AUTHOR,
             "author_lang": "en" if english else "ru",
             "author_short": settings.PROJECT_AUTHOR_SHORT,
-            "student_id": settings.PROJECT_AUTHOR_STUDENT_ID,
             "author_email": settings.PROJECT_AUTHOR_EMAIL,
             "thesis_title": gettext(settings.PROJECT_THESIS_TITLE),
             "repository_url": settings.PROJECT_REPOSITORY_URL,

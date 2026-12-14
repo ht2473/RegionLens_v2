@@ -10,12 +10,13 @@ from collections import defaultdict
 from typing import Any
 
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 
 from apps.catalog.constants import ValueFlag
 from apps.catalog.indicator import describe_series
-from apps.catalog.models import Series, Territory
+from apps.catalog.models import Series, SeriesBreak, Territory
 from apps.catalog.monthly import monthly_spec
 from apps.catalog.passport import Position, build_passport
 from apps.catalog.provenance import origin_of_year, release_phrase, source_title
@@ -48,11 +49,16 @@ from .base import (
     ReportDocument,
     Section,
     Table,
+    project_credit,
 )
 
 
 class ReportParameterError(ValueError):
     """Параметры задания не позволяют собрать отчёт."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.public_message = message
 
 
 def build_report(kind: str, parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
@@ -65,7 +71,7 @@ def build_report(kind: str, parameters: dict[str, Any], *, max_rows: int) -> Rep
     }
     builder = builders.get(ReportKind(kind))
     if builder is None:  # pragma: no cover - вид ограничен перечислением
-        raise ReportParameterError(f"Неизвестный вид отчёта: {kind}")
+        raise ReportParameterError(gettext("Неизвестный вид отчёта: %(kind)s") % {"kind": kind})
     return builder(parameters, max_rows=max_rows)
 
 
@@ -100,14 +106,53 @@ def build_monthly_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         for region in region_directory()[:max_rows]
     ]
     return ReportDocument(
+        calculation={"series": key, "periods": periods, "source": observations[0]["source_code"]},
         title=spec.title,
         subtitle=gettext("Значения по субъектам и месяцам"),
         meta=[
             (gettext("Единица измерения"), spec.chart_unit),
             (gettext("Источник"), source_title(observations[0]["source_code"])),
+            _generated_at(),
         ],
         sections=[Section(tables=[Table(columns=columns, rows=rows)])],
+        footer=project_credit(),
     )
+
+
+def _field(row: dict[str, Any], key: str) -> str:
+    """Название на языке интерфейса с запасным вариантом для пользовательских данных."""
+    if translation.get_language() == "en" and row.get(f"{key}_en"):
+        return str(row[f"{key}_en"])
+    return str(row.get(f"{key}_ru") or row.get(key) or "")
+
+
+def _labels(metadata: dict[str, Any]) -> dict[str, str]:
+    return {
+        key: str(metadata[key])
+        for key in ("full_title_ru", "full_title_en", "unit_name_ru", "unit_name_en")
+        if metadata.get(key)
+    }
+
+
+def _break_note(key: str, years: list[int], regions: list[dict[str, Any]]) -> list[str]:
+    if years[0] == years[-1] or is_user_key(key):
+        return []
+    codes = [row["territory_code"] for row in regions]
+    breaks = SeriesBreak.objects.filter(
+        Q(territory__isnull=True) | Q(territory__code__in=codes),
+        series__key=key,
+        year__gt=years[0],
+        year__lte=years[-1],
+    ).values_list("year", flat=True)
+    if not (affected := sorted(set(breaks))):
+        return []
+    return [
+        gettext(
+            "Разрывы сопоставимости (%(years)s). Для затронутых регионов "
+            "сравнивайте данные до и после этих дат с осторожностью."
+        )
+        % {"years": ", ".join(map(str, affected))}
+    ]
 
 
 def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
@@ -115,7 +160,7 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
     series_key = str(parameters.get("series", ""))
     metadata = series_metadata(series_key)
     if metadata is None:
-        raise ReportParameterError("Ряд наблюдений не найден")
+        raise ReportParameterError(gettext("Ряд наблюдений не найден"))
 
     panel = region_panel(series_key)
     years = sorted(panel)
@@ -125,12 +170,21 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
         years = [year for year in years if year >= first_year]
     if last_year:
         years = [year for year in years if year <= last_year]
+    if parameters.get("periods"):
+        requested = set(str(parameters["periods"]).split(","))
+        years = [year for year in years if str(year) in requested]
     if not years:
-        raise ReportParameterError("За выбранный период значений нет")
+        raise ReportParameterError(gettext("За выбранный период значений нет"))
 
     regions = region_directory()[:max_rows]
+    if parameters.get("regions"):
+        codes = str(parameters["regions"]).split(",")
+        lookup = {row["territory_code"]: row for row in regions}
+        regions = [lookup[code] for code in dict.fromkeys(codes) if code in lookup]
+        if not regions:
+            raise ReportParameterError(gettext("По выбранным регионам нет строк"))
 
-    columns = [Column("territory", "Субъект Российской Федерации", COLUMN_TEXT, width=42)]
+    columns = [Column("territory", gettext("Субъект Российской Федерации"), COLUMN_TEXT, width=42)]
     decimals = _decimals(series_key)
     columns += [
         Column(str(year), str(year), COLUMN_NUMBER, width=12, decimals=decimals) for year in years
@@ -139,7 +193,7 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
     rows: list[dict[str, Any]] = []
     filled = 0
     for region in regions:
-        row: dict[str, Any] = {"territory": region["name_ru"]}
+        row: dict[str, Any] = {"territory": _field(region, "name")}
         for year in years:
             value = panel.get(year, {}).get(region["territory_code"])
             row[str(year)] = value
@@ -154,39 +208,54 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
     }
     origins = _value_sources(series_key, years, counts)
 
+    period = _span(years)
     document = ReportDocument(
-        title=metadata["full_title_ru"],
-        subtitle=f"Значения по субъектам Российской Федерации, {years[0]}—{years[-1]}",
+        calculation={
+            "series": series_key,
+            **_labels(metadata),
+            "periods": years,
+            "regions": [row["territory_code"] for row in regions],
+        },
+        title=_field(metadata, "full_title"),
+        subtitle=gettext("Значения по субъектам Российской Федерации, %(period)s")
+        % {"period": period},
         meta=_meta_block(
             [
-                ("Единица измерения", metadata.get("unit_name_ru") or "не указана"),
-                ("Годы", f"{years[0]}—{years[-1]}"),
-                ("Субъектов в таблице", str(len(regions))),
-                ("Заполненность", f"{coverage * 100:.1f} %"),
+                (
+                    gettext("Единица измерения"),
+                    _field(metadata, "unit_name") or gettext("не указана"),
+                ),
+                (gettext("Годы"), period),
+                (gettext("Субъектов в таблице"), str(len(regions))),
+                (gettext("Заполненность"), f"{coverage * 100:.1f} %"),
                 *_status_row(series_key),
             ],
             **_sources_of(series_key),
         ),
         sections=[
             Section(
-                heading="Значения показателя",
+                heading=gettext("Значения показателя"),
                 paragraphs=[
-                    "Прочерк означает отсутствие наблюдения за год, а не нулевое значение. "
-                    "Строки соответствуют субъектам Российской Федерации без составных "
-                    "территорий: их включение привело бы к двойному учёту.",
+                    gettext(
+                        "Прочерк означает отсутствие наблюдения за год, а не нулевое значение. "
+                        "Строки соответствуют субъектам Российской Федерации без составных "
+                        "территорий: их включение привело бы к двойному учёту."
+                    ),
+                    *_break_note(series_key, years, regions),
                     *([origins] if origins else []),
                 ],
                 tables=[
                     Table(
                         columns=columns,
                         rows=rows,
-                        title=metadata["full_title_ru"],
+                        title=_field(metadata, "full_title"),
                         note=_coverage_note(metadata),
+                        initial_period=str(_as_int(parameters.get("year")) or ""),
                     )
                 ],
             )
         ],
-        footer=_footer(),
+        footer=project_credit(),
     )
     return document
 
@@ -200,99 +269,122 @@ def build_territory_report(parameters: dict[str, Any], *, max_rows: int) -> Repo
     """
     Собрать паспорт субъекта из тех же выводов, что на странице (``apps.catalog.passport``).
 
-    Документ русскоязычный при любом языке страницы.
     """
     code = str(parameters.get("territory", ""))
     territory = Territory.objects.filter(code=code).first()
     profile = territory_profile(code)
     if territory is None or profile is None:
-        raise ReportParameterError("Территория не найдена")
+        raise ReportParameterError(gettext("Территория не найдена"))
 
     coverage = territory_coverage(code)
-    with translation.override("ru"):
-        passport = build_passport(code)
-        # Доход в фиксированных наборах на странице — у плиток, в документе — строкой главного.
-        summary = [*passport.summary, *([passport.baskets] if passport.baskets else [])]
-        rank_rows = [_position_row(position) for position in passport.positions[:max_rows]]
-        strength_rows = [_position_row(position) for position in passport.strengths]
-        weakness_rows = [_position_row(position) for position in passport.weaknesses]
-        stopped = _discontinued_paragraph(passport.discontinued)
-        origins = _origin_paragraph(passport.positions[:max_rows])
-        external = _external_sources(passport.positions[:max_rows])
+    passport = build_passport(code)
+    # Доход в фиксированных наборах на странице — у плиток, в документе — строкой главного.
+    summary = [*passport.summary, *([passport.baskets] if passport.baskets else [])]
+    rank_rows = [_position_row(position) for position in passport.positions[:max_rows]]
+    strength_rows = [_position_row(position) for position in passport.strengths]
+    weakness_rows = [_position_row(position) for position in passport.weaknesses]
+    stopped = _discontinued_paragraph(passport.discontinued)
+    origins = _origin_paragraph(passport.positions[:max_rows])
+    external = _external_sources(passport.positions[:max_rows])
 
     rank_columns = [
-        Column("theme", "Тема", COLUMN_TEXT, width=20),
-        Column("title", "Показатель", COLUMN_TEXT, width=40),
-        Column("year", "Год", COLUMN_INTEGER, width=8),
-        Column("value", "Значение", COLUMN_NUMBER, width=14),
-        Column("unit", "Единица", COLUMN_TEXT, width=18),
-        Column("rank", "Место", COLUMN_INTEGER, width=8),
-        Column("of", "Из", COLUMN_INTEGER, width=8),
-        Column("standing", "Положение", COLUMN_TEXT, width=30),
-        Column("versus", "С Россией", COLUMN_TEXT, width=28),
-        Column("trend", "За пять лет", COLUMN_TEXT, width=40),
+        Column("theme", gettext("Тема"), COLUMN_TEXT, width=20),
+        Column("title", gettext("Показатель"), COLUMN_TEXT, width=40),
+        Column("year", gettext("Год"), COLUMN_INTEGER, width=8),
+        Column("value", gettext("Значение"), COLUMN_NUMBER, width=14),
+        Column("unit", gettext("Единица"), COLUMN_TEXT, width=18),
+        Column("rank", gettext("Место"), COLUMN_INTEGER, width=8),
+        Column("of", gettext("Из"), COLUMN_INTEGER, width=8),
+        Column("standing", gettext("Положение"), COLUMN_TEXT, width=30),
+        Column("versus", gettext("С Россией"), COLUMN_TEXT, width=28),
+        Column("trend", gettext("За пять лет"), COLUMN_TEXT, width=40),
     ]
 
     sections = [
         Section(
-            heading="Главное",
+            heading=gettext("Главное"),
             paragraphs=[
-                f"Федеральный округ: {territory.parent.name_ru if territory.parent else '—'}.",
-                f"Административный центр: {territory.capital_ru or '—'}.",
+                gettext("Федеральный округ: %(name)s.")
+                % {"name": territory.parent.name if territory.parent else "—"},
+                gettext("Административный центр: %(name)s.") % {"name": territory.capital or "—"},
                 *summary,
-                (
-                    "Полнота данных: значения есть по "
-                    f"{coverage.get('series_with_values', 0)} рядам из "
-                    f"{coverage.get('series_total', 0)}, пригодных для анализа."
+                gettext(
+                    "Полнота данных: значения есть по %(filled)s рядам из "
+                    "%(total)s, пригодных для анализа."
+                )
+                % {
+                    "filled": coverage.get("series_with_values", 0),
+                    "total": coverage.get("series_total", 0),
+                },
+            ],
+        ),
+        Section(
+            heading=gettext("Сильные стороны"),
+            paragraphs=[
+                gettext(
+                    "Показатели основного набора, по которым субъект входит в число 15 % лучших "
+                    "с учётом направленности показателя."
                 ),
             ],
+            tables=[
+                Table(
+                    columns=_strength_columns(),
+                    rows=strength_rows,
+                    title=gettext("Сильные стороны"),
+                )
+            ],
         ),
         Section(
-            heading="Сильные стороны",
+            heading=gettext("Слабые стороны"),
             paragraphs=[
-                "Показатели основного набора, по которым субъект входит в число 15 % лучших "
-                "с учётом направленности показателя.",
+                gettext(
+                    "Показатели основного набора, по которым субъект входит в число 15 % худших."
+                ),
             ],
             tables=[
-                Table(columns=_strength_columns(), rows=strength_rows, title="Сильные стороны")
+                Table(
+                    columns=_strength_columns(), rows=weakness_rows, title=gettext("Слабые стороны")
+                )
             ],
         ),
         Section(
-            heading="Слабые стороны",
+            heading=gettext("Основные показатели"),
             paragraphs=[
-                "Показатели основного набора, по которым субъект входит в число 15 % худших.",
-            ],
-            tables=[Table(columns=_strength_columns(), rows=weakness_rows, title="Слабые стороны")],
-        ),
-        Section(
-            heading="Основные показатели",
-            paragraphs=[
-                "Для каждого показателя взят последний год, за который рассчитано место. "
-                "Первое место — лучшее с учётом направленности; у показателей без оценки "
-                "и у величин, зависящих от размера региона, — наибольшее значение. "
-                "Изменение за пять лет не приводится, если в этот срок источник менял "
-                "методику или круг наблюдения. Изменение денежных показателей названо "
-                "реальным — за вычетом роста цен, а в скобках — в рублях.",
+                gettext(
+                    "Для каждого показателя взят последний год, за который рассчитано место. "
+                    "Первое место — лучшее с учётом направленности; у показателей без оценки "
+                    "и у величин, зависящих от размера региона, — наибольшее значение. "
+                    "Изменение за пять лет не приводится, если в этот срок источник менял "
+                    "методику или круг наблюдения. Изменение денежных показателей названо "
+                    "реальным — за вычетом роста цен, а в скобках — в рублях."
+                ),
                 *stopped,
                 *origins,
             ],
-            tables=[Table(columns=rank_columns, rows=rank_rows, title="Основные показатели")],
+            tables=[
+                Table(columns=rank_columns, rows=rank_rows, title=gettext("Основные показатели"))
+            ],
         ),
     ]
 
     return ReportDocument(
-        title=f"Паспорт региона: {territory.name_ru}",
-        subtitle="Основные показатели и положение среди регионов",
+        calculation={
+            "territory": territory.code,
+            "full_title_ru": territory.name_ru,
+            "full_title_en": territory.name_en,
+        },
+        title=gettext("Паспорт региона: %(name)s") % {"name": territory.name},
+        subtitle=gettext("Основные показатели и положение среди регионов"),
         meta=_meta_block(
             [
-                ("Код субъекта", territory.code),
-                ("Федеральный округ", territory.parent.name_ru if territory.parent else "—"),
-                ("Показателей в отчёте", str(len(rank_rows))),
+                (gettext("Код субъекта"), territory.code),
+                (gettext("Федеральный округ"), territory.parent.name if territory.parent else "—"),
+                (gettext("Показателей в отчёте"), str(len(rank_rows))),
             ],
             external=external,
         ),
         sections=sections,
-        footer=_footer(),
+        footer=project_credit(),
     )
 
 
@@ -302,15 +394,18 @@ def _discontinued_paragraph(positions: list[Position]) -> list[str]:
     for position in positions:
         if position.status is not None and position.status.since is not None:
             by_year.setdefault(position.status.since, []).append(
-                position.series.short_title_ru.lower()
+                position.series.short_title.lower()
             )
     if not by_year:
         return []
-    parts = [f"в {year} году — {', '.join(titles)}" for year, titles in sorted(by_year.items())]
+    parts = [
+        gettext("в %(year)s году — %(names)s") % {"year": year, "names": ", ".join(titles)}
+        for year, titles in sorted(by_year.items())
+    ]
     return [
-        "Росстат прекратил публикацию показателей: "
+        gettext("Росстат прекратил публикацию показателей: ")
         + "; ".join(parts)
-        + ". Их значения больше не обновятся."
+        + gettext(". Их значения больше не обновятся.")
     ]
 
 
@@ -318,11 +413,11 @@ def _position_row(position: Position) -> dict[str, Any]:
     """Строка таблицы паспорта: значение, место и выводы словами."""
     theme = featured_set().theme(position.series.theme)
     return {
-        "theme": theme.title_ru if theme else "",
-        "title": position.series.short_title_ru,
+        "theme": theme.title if theme else "",
+        "title": position.series.short_title,
         "year": position.year,
         "value": position.value,
-        "unit": position.series.unit_label_ru,
+        "unit": position.series.unit_label,
         "rank": position.place,
         "of": position.territories,
         "standing": position.standing,
@@ -341,11 +436,11 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
     series_key = str(parameters.get("series", ""))
     metadata = series_metadata(series_key)
     if metadata is None:
-        raise ReportParameterError("Ряд наблюдений не найден")
+        raise ReportParameterError(gettext("Ряд наблюдений не найден"))
 
     years = ranked_years(series_key) or available_years(series_key)
     if not years:
-        raise ReportParameterError("Рейтинг по этому ряду не рассчитан")
+        raise ReportParameterError(gettext("Рейтинг по этому ряду не рассчитан"))
 
     year = _as_int(parameters.get("year")) or years[-1]
     if year not in years:
@@ -368,16 +463,20 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
     )
     if district:
         rows_raw = [row for row in rows_raw if row.get("district_code") == district]
+        if not rows_raw:
+            raise ReportParameterError(gettext("По выбранным регионам нет строк"))
     rows_raw = rows_raw[:max_rows]
     forward = previous_year is None or previous_year < year
 
     columns = [
-        Column("rank", "Место", COLUMN_INTEGER, width=8),
-        Column("territory", "Субъект", COLUMN_TEXT, width=40),
-        Column("district", "Федеральный округ", COLUMN_TEXT, width=28),
-        Column("value", "Значение", COLUMN_NUMBER, width=16, decimals=_decimals(series_key)),
-        Column("ratio", "К среднему по стране", COLUMN_NUMBER, width=16),
-        Column("change", "Изменение места", COLUMN_INTEGER, width=14),
+        Column("rank", gettext("Место"), COLUMN_INTEGER, width=8),
+        Column("territory", gettext("Субъект"), COLUMN_TEXT, width=40),
+        Column("district", gettext("Федеральный округ"), COLUMN_TEXT, width=28),
+        Column(
+            "value", gettext("Значение"), COLUMN_NUMBER, width=16, decimals=_decimals(series_key)
+        ),
+        Column("ratio", gettext("К среднему по стране"), COLUMN_NUMBER, width=16),
+        Column("change", gettext("Изменение места"), COLUMN_INTEGER, width=14),
     ]
 
     rank_key = "rank_asc" if ascending else "rank_desc"
@@ -386,8 +485,8 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
     rows = [
         {
             "rank": row[rank_key],
-            "territory": row["name_ru"],
-            "district": row.get("district_name") or "—",
+            "territory": _field(row, "name"),
+            "district": _field(row, "district_name") or "—",
             "value": row["value"],
             "ratio": row.get("ratio_to_country"),
             "change": (
@@ -402,7 +501,7 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         Table(
             columns=columns,
             rows=rows,
-            title=metadata["full_title_ru"],
+            title=_field(metadata, "full_title"),
             note=_coverage_note(metadata),
         )
     ]
@@ -410,17 +509,28 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
     if history is not None:
         tables.append(history)
 
-    direction = "по возрастанию значения" if ascending else "по убыванию значения"
+    direction = gettext("по возрастанию значения") if ascending else gettext("по убыванию значения")
     return ReportDocument(
-        title=f"Рейтинг субъектов: {metadata['full_title_ru']}",
-        subtitle=f"{year} год, {direction}",
+        calculation={
+            "series": series_key,
+            **_labels(metadata),
+            "year": year,
+            "base": previous_year,
+            "order": "asc" if ascending else "desc",
+            "district": district,
+        },
+        title=gettext("Рейтинг субъектов: %(title)s") % {"title": _field(metadata, "full_title")},
+        subtitle=gettext("%(year)s год, %(direction)s") % {"year": year, "direction": direction},
         meta=_meta_block(
             [
-                ("Единица измерения", metadata.get("unit_name_ru") or "не указана"),
-                ("Год", str(year)),
-                ("Год сравнения", str(previous_year) if previous_year else "—"),
-                *([("Федеральный округ", _district_name(district))] if district else []),
-                ("Субъектов в рейтинге", str(len(rows))),
+                (
+                    gettext("Единица измерения"),
+                    _field(metadata, "unit_name") or gettext("не указана"),
+                ),
+                (gettext("Год"), str(year)),
+                (gettext("Год сравнения"), str(previous_year) if previous_year else "—"),
+                *([(gettext("Федеральный округ"), _district_name(district))] if district else []),
+                (gettext("Субъектов в рейтинге"), str(len(rows))),
                 *_origin_row(series_key, year),
                 *_status_row(series_key),
             ],
@@ -428,15 +538,17 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         ),
         sections=[
             Section(
-                heading="Рейтинг",
+                heading=gettext("Рейтинг"),
                 paragraphs=[
-                    "Положительное изменение места означает подъём в рейтинге "
-                    "относительно года сравнения.",
+                    gettext(
+                        "Положительное изменение места означает подъём в рейтинге "
+                        "относительно года сравнения."
+                    ),
                 ],
                 tables=tables,
             )
         ],
-        footer=_footer(),
+        footer=project_credit(),
     )
 
 
@@ -469,7 +581,7 @@ def _ranking_ascending(series_key: str, parameters: dict[str, Any]) -> bool:
 def _district_name(code: str) -> str:
     """Название федерального округа по коду; неизвестный — кодом."""
     territory = Territory.objects.filter(code=code).first()
-    return territory.name_ru if territory else code
+    return territory.name if territory else code
 
 
 def _places_table(
@@ -485,7 +597,7 @@ def _places_table(
         return None
     codes = [row["territory_code"] for row in rows]
     history = rank_history(series_key, codes, first_year=window[0], last_year=window[-1])
-    columns = [Column("territory", "Субъект", COLUMN_TEXT, width=40)] + [
+    columns = [Column("territory", gettext("Субъект"), COLUMN_TEXT, width=40)] + [
         Column(f"y{item}", str(item), COLUMN_INTEGER, width=8) for item in window
     ]
     table_rows = []
@@ -494,9 +606,9 @@ def _places_table(
             point["year"]: point[rank_key] for point in history.get(row["territory_code"], [])
         }
         table_rows.append(
-            {"territory": row["name_ru"], **{f"y{item}": places.get(item) for item in window}}
+            {"territory": _field(row, "name"), **{f"y{item}": places.get(item) for item in window}}
         )
-    return Table(columns=columns, rows=table_rows, title="Места по годам")
+    return Table(columns=columns, rows=table_rows, title=gettext("Места по годам"))
 
 
 # ---------------------------------------------------------------------------------------
@@ -507,13 +619,13 @@ def _places_table(
 def _strength_columns() -> list[Column]:
     """Столбцы таблицы сильных и слабых сторон."""
     return [
-        Column("title", "Показатель", COLUMN_TEXT, width=40),
-        Column("year", "Год", COLUMN_INTEGER, width=8),
-        Column("value", "Значение", COLUMN_NUMBER, width=14),
-        Column("unit", "Единица", COLUMN_TEXT, width=18),
-        Column("rank", "Место", COLUMN_INTEGER, width=8),
-        Column("of", "Из", COLUMN_INTEGER, width=8),
-        Column("versus", "С Россией", COLUMN_TEXT, width=28),
+        Column("title", gettext("Показатель"), COLUMN_TEXT, width=40),
+        Column("year", gettext("Год"), COLUMN_INTEGER, width=8),
+        Column("value", gettext("Значение"), COLUMN_NUMBER, width=14),
+        Column("unit", gettext("Единица"), COLUMN_TEXT, width=18),
+        Column("rank", gettext("Место"), COLUMN_INTEGER, width=8),
+        Column("of", gettext("Из"), COLUMN_INTEGER, width=8),
+        Column("versus", gettext("С Россией"), COLUMN_TEXT, width=28),
     ]
 
 
@@ -522,17 +634,15 @@ def _status_row(series_key: str) -> list[tuple[str, str]]:
     status = series_status(series_key)
     if status is None:
         return []
-    with translation.override("ru"):
-        return [("Публикация", f"{status.label.capitalize()}. {status.detail}")]
+    return [(gettext("Публикация"), f"{status.label.capitalize()}. {status.detail}")]
 
 
 def _origin_row(series_key: str, year: int) -> list[tuple[str, str]]:
     """Реквизит «Значения года», если они не из набора: издание, признаки, способ расчёта."""
-    with translation.override("ru"):
-        origin = origin_of_year(series_key, year)
-        if origin is None:
-            return []
-        return [("Значения года", origin.text)]
+    origin = origin_of_year(series_key, year)
+    if origin is None:
+        return []
+    return [(gettext("Значения года"), origin.text)]
 
 
 def _coverage_note(metadata: dict[str, Any]) -> str:
@@ -541,10 +651,13 @@ def _coverage_note(metadata: dict[str, Any]) -> str:
     completeness = metadata.get("completeness")
     if coverage is None or completeness is None:
         return ""
-    return (
-        f"Ряд охватывает {coverage * 100:.0f} % субъектов; "
-        f"заполненность наблюдений — {completeness * 100:.0f} %."
-    )
+    return gettext(
+        "Ряд охватывает %(regions)s %% субъектов; заполненность наблюдений — %(coverage)s %%."
+    ) % {"regions": f"{coverage * 100:.0f}", "coverage": f"{completeness * 100:.0f}"}
+
+
+def _generated_at() -> tuple[str, str]:
+    return gettext("Отчёт сформирован"), timezone.localtime().strftime("%d.%m.%Y %H:%M %Z")
 
 
 def _meta_block(
@@ -563,21 +676,36 @@ def _meta_block(
     """
     rows = list(extra)
     if own:
-        rows.append(("Источник данных", own))
+        rows.append((gettext("Источник данных"), own))
     if dataset:
         rows += [
-            ("Источник данных", f"{settings.DATA_SOURCE_ORIGIN}, {settings.DATA_SOURCE_TITLE}"),
-            ("Обработка", settings.DATA_SOURCE_PROCESSOR),
-            ("Версия набора", current_version_code()),
-            ("Лицензия", settings.DATA_SOURCE_LICENSE),
+            (
+                gettext("Источник данных"),
+                f"Rosstat, {settings.DATA_SOURCE_TITLE_EN}"
+                if translation.get_language() == "en"
+                else f"{settings.DATA_SOURCE_ORIGIN}, {settings.DATA_SOURCE_TITLE}",
+            ),
+            (
+                gettext("Обработка"),
+                "Tochno" if translation.get_language() == "en" else settings.DATA_SOURCE_PROCESSOR,
+            ),
+            (gettext("Версия набора"), current_version_code()),
+            (gettext("Лицензия"), settings.DATA_SOURCE_LICENSE),
         ]
     for index, code in enumerate(external):
         module = SOURCES.get(code)
         if module is None:
             continue
-        label = "Источник данных" if not dataset and index == 0 else "Также"
-        rows.append((label, f"{module.publisher_ru}, «{module.title_ru}»; {module.licence_ru}"))
-    rows.append(("Отчёт сформирован", timezone.localtime().strftime("%d.%m.%Y %H:%M")))
+        label = gettext("Источник данных") if not dataset and index == 0 else gettext("Также")
+        rows.append(
+            (
+                label,
+                f"{module.publisher_en}, “{module.title_en}” · {module.licence_en}"
+                if translation.get_language() == "en"
+                else f"{module.publisher_ru}, «{module.title_ru}»; {module.licence_ru}",
+            )
+        )
+    rows.append(_generated_at())
     return rows
 
 
@@ -618,30 +746,29 @@ def _value_sources(series_key: str, years: list[int], counts: dict[int, int]) ->
         lambda: defaultdict(list)
     )
     external: dict[int, int] = defaultdict(int)
-    with translation.override("ru"):
-        for row in rows:
-            year = int(row["year"])
-            values = int(row["values"])
-            external[year] += values
-            notes = []
-            if values < counts.get(year, 0):
-                notes.append(f"{values} субъектов")
-            if ValueFlag.PRELIMINARY in ValueFlag(int(row["flags"] or 0)):
-                notes.append("предварительные")
-            key = (row["source_code"], row["edition_label"], row.get("released_on"))
-            releases[key][", ".join(notes)].append(year)
-        parts = []
-        dataset_years = [year for year in years if counts.get(year, 0) > external.get(year, 0)]
-        if dataset_years:
-            parts.append(f"набор «Если быть точным» — {_span(dataset_years)}")
-        for (code, label, released), groups in releases.items():
-            items = [
-                _span(group) + (f" ({note})" if note else "") for note, group in groups.items()
-            ]
-            parts.append(
-                f"{source_title(code)}, {release_phrase(label, released)} — {'; '.join(items)}"
-            )
-    return "Источники значений: " + "; ".join(parts) + "."
+    for row in rows:
+        year = int(row["year"])
+        values = int(row["values"])
+        external[year] += values
+        notes = []
+        if values < counts.get(year, 0):
+            notes.append(gettext("субъектов: %(count)s") % {"count": values})
+        if ValueFlag.PRELIMINARY in ValueFlag(int(row["flags"] or 0)):
+            notes.append(gettext("предварительные"))
+        key = (row["source_code"], row["edition_label"], row.get("released_on"))
+        releases[key][", ".join(notes)].append(year)
+    parts = []
+    dataset_years = [year for year in years if counts.get(year, 0) > external.get(year, 0)]
+    if dataset_years:
+        parts.append(
+            gettext("набор «Если быть точным» — %(years)s") % {"years": _span(dataset_years)}
+        )
+    for (code, label, released), groups in releases.items():
+        items = [_span(group) + (f" ({note})" if note else "") for note, group in groups.items()]
+        parts.append(
+            f"{source_title(code)}, {release_phrase(label, released)} — {'; '.join(items)}"
+        )
+    return gettext("Источники значений: ") + "; ".join(parts) + "."
 
 
 def _span(years: list[int]) -> str:
@@ -665,28 +792,22 @@ def _lower_first(text: str) -> str:
 def _origin_paragraph(positions: list[Position]) -> list[str]:
     """Абзац о значениях не из набора: по источникам, с годами и пометками."""
     groups: dict[str, list[str]] = defaultdict(list)
-    with translation.override("ru"):
-        for position in positions:
-            origin = position.origin
-            if origin is None:
-                continue
-            notes = [str(position.year)]
-            if origin.is_preliminary:
-                notes.append("предварительные")
-            elif origin.is_computed:
-                notes.append("расчёт RegionLens")
-            groups[origin.source_text].append(
-                f"{_lower_first(position.series.short_title_ru)} ({', '.join(notes)})"
-            )
+    for position in positions:
+        origin = position.origin
+        if origin is None:
+            continue
+        notes = [str(position.year)]
+        if origin.is_preliminary:
+            notes.append(gettext("предварительные"))
+        elif origin.is_computed:
+            notes.append(gettext("расчёт RegionLens"))
+        groups[origin.source_text].append(
+            f"{_lower_first(position.series.short_title)} ({', '.join(notes)})"
+        )
     if not groups:
         return []
     listed = "; ".join(f"{source}: {', '.join(items)}" for source, items in groups.items())
-    return [f"Значения не из набора «Если быть точным». {listed}."]
-
-
-def _footer() -> str:
-    """Колонтитул отчёта: приложение и автор работы; адрес сайта добавляет выдача."""
-    return f"{settings.PROJECT_NAME} {settings.PROJECT_VERSION} · {settings.PROJECT_AUTHOR}"
+    return [gettext("Значения не из набора «Если быть точным». %(list)s.") % {"list": listed}]
 
 
 def _as_int(value: Any) -> int | None:

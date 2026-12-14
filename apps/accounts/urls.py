@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.urls import path
 
 from . import views
+from .views.auth import AcceptInvitationView
 
 app_name = "accounts"
 
@@ -13,6 +14,7 @@ urlpatterns = [
     path("login/", views.LoginView.as_view(), name="login"),
     path("login/code/", views.LoginCodeView.as_view(), name="login-code"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
+    path("invite/<str:token>/", AcceptInvitationView.as_view(), name="accept-invitation"),
     path("register/", views.RegisterView.as_view(), name="register"),
     path("register/sent/", views.RegisterDoneView.as_view(), name="register-done"),
     path(

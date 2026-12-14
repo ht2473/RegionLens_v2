@@ -16,6 +16,7 @@
     <span>{{ project.name }}</span>
   </a>
 
+  {% if can_view_showcase %}
   <nav class="app-header__nav" aria-label="{% translate 'Основная навигация' %}">
     <ul class="main-nav">
       {% for item in main_navigation %}
@@ -39,6 +40,7 @@
                    href="{{ child.url }}"
                    {% if child.active %}aria-current="page"{% endif %}>
                   <span class="main-nav__dropdown-title">
+                    <svg class="nav-symbol" aria-hidden="true"><use href="#icon-{{ child.icon }}"></use></svg>
                     {{ child.title }}
                   </span>
                   {% if child.hint %}<span class="main-nav__dropdown-hint">{{ child.hint }}</span>{% endif %}
@@ -58,6 +60,7 @@
       {% endfor %}
     </ul>
   </nav>
+  {% endif %}
 
   <div class="app-header__actions">
     {% if my_region %}
@@ -69,7 +72,7 @@
       </a>
     {% endif %}
 
-    {% if not hide_header_search %}
+    {% if can_view_showcase and not hide_header_search %}
     <button type="button" class="palette-trigger no-print"
             data-dialog-open="palette" aria-haspopup="dialog"
             aria-label="{% translate 'Поиск по показателям и регионам' %}">
@@ -175,7 +178,7 @@
           </form>
         </div>
       </div>
-    {% else %}
+    {% elif not hide_header_login %}
       <a class="button button--sm button--secondary no-print app-header__login"
          href="{% url 'accounts:login' %}">
         <svg aria-hidden="true" style="width: 15px; height: 15px">
@@ -185,12 +188,12 @@
       </a>
     {% endif %}
 
-    <button type="button" class="icon-button app-header__burger"
+    {% if can_view_showcase %}<button type="button" class="icon-button app-header__burger"
             data-dialog-open="mobile-nav" aria-haspopup="dialog"
             aria-label="{% translate 'Открыть меню' %}">
       <svg aria-hidden="true"><use href="#icon-menu"></use></svg>
-    </button>
+    </button>{% endif %}
   </div>
 
-  {% include "partials/_mobile_nav.html" %}
+  {% if can_view_showcase %}{% include "partials/_mobile_nav.html" %}{% endif %}
 </header>

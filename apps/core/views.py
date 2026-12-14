@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
-from django.db import connection
+from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
@@ -53,6 +53,14 @@ class HomeView(TemplateView):
 
     template_name = "core/home.html"
 
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        response = super().get(request, *args, **kwargs)
+        if request.headers.get("HX-Target") == showcase.LIVE_MAP_ID and not request.GET.get(
+            "series"
+        ):
+            response["HX-Push-Url"] = request.path
+        return response
+
     def get_template_names(self) -> list[str]:
         """Смена показателя на живой карте отдаёт только фрагмент карты."""
         if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
@@ -73,22 +81,25 @@ class HomeView(TemplateView):
         context["search_examples"] = SEARCH_EXAMPLES
 
         try:
-            item = showcase.resolve_live_series(self.request.GET.get("series"))
+            choices = showcase.live_series()
+            requested = self.request.GET.get("series")
+            item = next((choice for choice in choices if choice.key == requested), None)
             region = my_region(self.request)
             context["live"] = (
                 showcase.live_map(
                     item, self.request.GET.get("year"), region.code if region else None
                 )
                 if item
-                else None
+                else showcase.region_map()
             )
             context["live_choices"] = [
                 {"series": choice, "active": item is not None and choice.key == item.key}
-                for choice in showcase.live_series()
+                for choice in choices
             ]
+            if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
+                return context
             context["summary"] = warehouse_summary()
-            fragment = self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID
-            context["my_region_brief"] = None if fragment else _my_region_brief(self.request)
+            context["my_region_brief"] = _my_region_brief(self.request)
             context["questions"] = showcase.answered_questions(region.code if region else None)
             context["tiles"] = showcase.country_tiles()
             context["warehouse_ready"] = True
@@ -286,23 +297,28 @@ def readyz(request: HttpRequest) -> JsonResponse:  # noqa: ARG001
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
-            cursor.fetchone()
+    except DatabaseError:
+        logger.exception("Проверка соединения с базой не прошла")
+        checks["database"] = {"ok": False}
+        checks["reference"] = {"ok": False, "skipped": True}
+    else:
         checks["database"] = {"ok": True}
-    except Exception as error:  # причина отказа важна в ответе проверки
-        checks["database"] = {"ok": False, "error": str(error)}
+        try:
+            territory_count = Territory.objects.count()
+        except DatabaseError:
+            logger.exception("Не удалось прочитать справочник территорий")
+            checks["reference"] = {"ok": False}
+        else:
+            checks["reference"] = {
+                "ok": territory_count > 0,
+                "territories": territory_count,
+                "hint": None if territory_count else "Выполните: python manage.py seed_reference",
+            }
 
-    territory_count = Territory.objects.count()
-    checks["reference"] = {
-        "ok": territory_count > 0,
-        "territories": territory_count,
-        "hint": None if territory_count else "Выполните: python manage.py seed_reference",
-    }
-
-    warehouse_path = settings.DUCKDB_PATH
+    warehouse_exists = settings.DUCKDB_PATH.is_file()
     checks["warehouse"] = {
-        "ok": warehouse_path.exists(),
-        "path": str(warehouse_path),
-        "hint": None if warehouse_path.exists() else "Выполните: python manage.py etl_build --full",
+        "ok": warehouse_exists,
+        "hint": None if warehouse_exists else "Выполните: python manage.py etl_build --full",
     }
 
     ready = all(check["ok"] for check in checks.values())

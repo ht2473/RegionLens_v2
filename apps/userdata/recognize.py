@@ -14,13 +14,14 @@ import itertools
 import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import PurePosixPath
 from typing import Any
 
 from apps.sources import periods
 from apps.sources.periods import Period, Stamp
+from apps.sources.territories import district_members
 
 from . import cells, matching
 from .ingest import DOCUMENT_KINDS, TableInfo, cell_text
@@ -279,6 +280,22 @@ class Recognition:
         return self.role_of(VALUE)
 
     @property
+    def can_focus_column(self) -> bool:
+        """Один показатель без разрезов: в исходном листе у территории одна строка."""
+        if (
+            self.form != INDICATORS
+            or not self.too_many
+            or not self.rows
+            or not self.territories
+            or self.row_parts
+            or len(self.territory_columns) != 1
+        ):
+            return False
+        codes = self.territories.codes()
+        places = [codes.get(row.label, row.label) for row in self.rows]
+        return len(places) == len(set(places))
+
+    @property
     def needs_repeats(self) -> bool:
         """Регионы повторяются, а человек не сказал, что в строках: его спрашивают."""
         return self.repeats is not None and self.repeats_answer not in REPEATS_ANSWERS
@@ -311,10 +328,11 @@ def recognize(
     if not territory_columns:
         transposed = _transposed(loaded)
         if transposed is not None:
+            _apply_territory_choices(transposed, recipe)
             return transposed
         return Recognition(
             form=UNKNOWN,
-            columns=_bare_columns(rows),
+            columns=_bare_columns(loaded),
             header_rows=[],
             data_start=0,
             districts=_by_districts(loaded),
@@ -334,7 +352,10 @@ def recognize(
     for index in territory_columns:
         columns[index].role = columns[index].guessed = TERRITORY
     _guess_form_and_roles(result)
+    _rank_and_score(result)
     _apply_overrides(result, recipe)
+    if result.form in {WIDE, INDICATORS}:
+        _observation_months(result)
     if result.form == INDICATORS:
         result.year = recipe.get("year") or None
         _context_year(result, table, file_name)
@@ -345,6 +366,9 @@ def recognize(
         result.labels = loaded.column_values(main, data_start)
     codes = _territory_codes(result, loaded)
     result.territories = matching.match_column(result.labels, codes=codes, remembered=remembered)
+    if loaded.complete and len(territory_columns) == 1:
+        _nested_from_inclusion(result.territories, rows[data_start:], main, recipe)
+        _nested_from_values(result, rows, recipe)
     _apply_territory_choices(result, recipe)
     result.municipal = _looks_municipal(result)
     if not recipe.get("roles"):
@@ -445,7 +469,15 @@ def _header(rows: list[list[Any]], territory: int) -> tuple[list[int], list[str]
         if not filled:
             continue
         others = [text for column, text in filled if column != territory]
-        if len(filled) == 1 and not header and (filled[0][0] <= territory or not others):
+        if (len(filled) == 1 and not header and (filled[0][0] <= territory or not others)) or (
+            not header
+            and len(filled) == 1
+            and re.fullmatch(
+                r"\(\s*(?:(?:тыс|млн|млрд)\.?\s*)?(?:рублей|руб\.|человек|тонн|штук|процентов|%)\s*\)",
+                filled[0][1],
+                re.I,
+            )
+        ):
             titles.append(filled[0][1])
         elif others:
             header.append(index)
@@ -631,7 +663,25 @@ def _profile(
         if index != territory and values and len(values) <= SLICE_DISTINCT * 20:
             column.regions = len(matching.subjects_in(values))
         columns.append(column)
+    _align_leading_id(columns, territory)
     return columns
+
+
+def _align_leading_id(columns: list[ColumnInfo], territory: int) -> None:
+    """Сместить шапку, когда перед данными добавлен ID, а регион и период сдвинуты вместе."""
+    if territory != 1 or len(columns) < 4:  # noqa: PLR2004 — ID, регион, период и значение
+        return
+    first, region, period = columns[:3]
+    if (
+        _hint(first.header) == TERRITORY
+        and _hint(region.header) == PERIOD
+        and period.periods >= PERIOD_SHARE
+        and first.values
+        and all(value.isdecimal() for value, _ in first.values)
+    ):
+        for index in range(len(columns) - 1, 0, -1):
+            columns[index].header = columns[index - 1].header
+        first.header = "ID"
 
 
 def _shares(column: ColumnInfo, values: dict[str, int]) -> None:
@@ -657,7 +707,7 @@ def _shares(column: ColumnInfo, values: dict[str, int]) -> None:
 
 @lru_cache(maxsize=65536)
 def _is_period(value: str) -> bool:
-    found = periods.stamp(value)
+    found = observation_stamp(value)
     return found is not None and found.year is not None
 
 
@@ -803,6 +853,42 @@ def _years_in_names(result: Recognition) -> None:
             }
 
 
+_MONTH_IN_COLUMN = re.compile(
+    r"\b(на конец|в|за)\s+(январ[ьея]|феврал[ьея]|март[ае]?|апрел[ьея]|ма[йея]|"
+    r"ию[нл][ьея]|август[ае]?|сентябр[ьея]|октябр[ьея]|ноябр[ьея]|декабр[ьея])"
+    r"\b(?:\s+((?:19|20)\d{2})\b)?",
+    re.I,
+)
+
+
+def _observation_months(result: Recognition) -> None:
+    """Месяц наблюдения в названии и год в названии или дочерней ячейке шапки."""
+    for column in result.value_columns:
+        stamp = column.stamp or {}
+        title = stamp.get("group") or column.header
+        observation = re.split(
+            r"\b(?:в\s+)?%\s+к\b|\bпо сравнению с\b", title, maxsplit=1, flags=re.I
+        )[0]
+        matches = list(_MONTH_IN_COLUMN.finditer(observation))
+        if len(matches) != 1 or stamp.get("period", periods.ANNUAL.key) != periods.ANNUAL.key:
+            continue
+        match = matches[0]
+        if re.match(r"\s*[–—-]", observation[match.end() :]):
+            continue
+        year = stamp.get("year") or match[3]
+        month = periods.month_number(match[2])
+        if not year or not month or (match[3] and int(year) != int(match[3])):
+            continue
+        kind = periods.MONTH_END if match[1].lower() == "на конец" else periods.MONTH
+        column.stamp = {
+            **stamp,
+            "year": int(year),
+            "period": Period(kind, month).key,
+            "group": title,
+            "notes": stamp.get("notes", []),
+        }
+
+
 def _header_periods(result: Recognition) -> list[ColumnInfo]:
     """Столбцы, в шапке которых год (с периодом или без): годы и периоды в столбцах."""
     found = []
@@ -833,7 +919,9 @@ def _column_stamp(header: str) -> dict[str, Any] | None:
     for text in header.split(" | "):
         compared = bool(_COMPARED.search(previous))
         previous = text
-        found = None if compared else periods.stamp(text) or periods.stamp(_strip_note(text))
+        found = (
+            None if compared else observation_stamp(text) or observation_stamp(_strip_note(text))
+        )
         if found is not None and (found.year is not None or period is None):
             if found.year is not None and year is None:
                 year = found.year
@@ -867,6 +955,8 @@ def _role(column: ColumnInfo, form: str) -> str:  # noqa: PLR0911 — табли
     # год, а не столбец периода («Год» с ячейками 2018, 2019 остаётся периодом).
     if hint == PERIOD and column.periods < PERIOD_SHARE and _YEAR_IN_TEXT.search(column.header):
         hint = None
+    if column.header.casefold().split(" | ")[-1] in {"id", "идентификатор", "№", "№ п/п"}:
+        return SKIP
     if column.codes >= PERIOD_SHARE:
         return TERRITORY_CODE if hint in {TERRITORY_CODE, None} else SKIP
     if hint == TERRITORY_CODE:
@@ -933,12 +1023,54 @@ def _wide_indicators(result: Recognition) -> list[str]:
     return [group or result.title for group in groups]
 
 
+_RANK_COLUMN = re.compile(
+    r"(?P<name>(?P<measure>рейтинговый балл|место|позиция|rank|ranking score)"
+    r"(?: в рейтинге| по итогам)?)\s*[–—-]?\s*(?P<year>(?:19|20)\d{2})(?:\s*г\.?)?",
+    re.IGNORECASE,
+)
+
+
+def _rank_and_score(result: Recognition) -> None:
+    """Места и баллы со своими годами в шапке — два показателя рейтинга."""
+    if result.form not in {WIDE, INDICATORS}:
+        return
+    columns = result.value_columns
+    measures = []
+    for column in columns:
+        label = " ".join(column.header.replace("|", " ").split())
+        measure = _RANK_COLUMN.fullmatch(label)
+        if measure is None:
+            return
+        measures.append(measure)
+    scores = [m["measure"].casefold() in {"рейтинговый балл", "ranking score"} for m in measures]
+    if not any(scores) or all(scores):
+        return
+    result.form = INDICATORS
+    result.indicators = []
+    for column, measure in zip(columns, measures, strict=True):
+        column.stamp = {
+            "year": int(measure["year"]),
+            "period": periods.ANNUAL.key,
+            "group": measure["name"],
+            "notes": [],
+        }
+
+
 def _apply_overrides(result: Recognition, recipe: Mapping[str, Any]) -> None:
     """Роли, выбранные человеком."""
+    headers = recipe.get("headers") or {}
+    guesses = recipe.get("guessed") or {}
     for raw_index, role in (recipe.get("roles") or {}).items():
         index = int(raw_index)
         if 0 <= index < len(result.columns) and role in ROLES:
-            result.columns[index].role = role
+            column = result.columns[index]
+            if (
+                raw_index in headers
+                and headers[raw_index] != column.header
+                and guesses.get(raw_index) == role
+            ):
+                continue
+            column.role = role
     if recipe.get("form") in {LONG, WIDE, INDICATORS}:
         result.form = recipe["form"]
 
@@ -1128,11 +1260,153 @@ def _territory_codes(result: Recognition, loaded: Loaded) -> dict[str, str]:
     return found
 
 
+def _nested_from_inclusion(
+    territories: matching.ColumnMatch,
+    rows: list[list[Any]],
+    column: int,
+    recipe: Mapping[str, Any],
+) -> None:
+    """Уточнить состав области по следующей строке «в том числе Ненецкий АО»."""
+    if not territories.nested:
+        return
+    labels = [" ".join(cell_text(row[column]).split()) if column < len(row) else "" for row in rows]
+    for question in territories.nested.copy():
+        # Одно упоминание округа не определяет охват области, в которой их два.
+        members = matching.NESTED_MEMBERS[question.total_code]
+        if len(members) != 1 or question.label in (recipe.get("nested") or {}):
+            continue
+        following = [
+            labels[i + 1] if i + 1 < len(labels) else ""
+            for i, label in enumerate(labels)
+            if label == question.label
+        ]
+        if not following:
+            continue
+        for child in following:
+            prefix = re.match(r"^в том числе[ :]+(.+)$", child, re.I)
+            if not prefix or matching.quick_match(prefix[1]).code != members[0]:
+                break
+        else:
+            territories.matches[question.label] = matching.Match(
+                matching.EXACT, code=question.total_code, rule="nested"
+            )
+            for child in following:
+                if child in territories.matches:
+                    territories.matches[child] = matching.Match(
+                        matching.EXACT, code=members[0], rule="nested"
+                    )
+            territories.nested.remove(question)
+
+
+_DISTRICT_TOLERANCE = 1e-7
+_COUNT_HEADER = re.compile(r"\b(?:количество|число|численность|площадь|number of|area)\b", re.I)
+_RELATIVE_HEADER = re.compile(
+    r"%|процент|на душу|на \d|средн|удельн|доля|per capita|per cent|average", re.I
+)
+
+
+def _nested_from_values(
+    result: Recognition, rows: list[list[Any]], recipe: Mapping[str, Any]
+) -> None:
+    """Разрешить пустую строку или охват по полному окружному итогу счётной величины."""
+    territories = result.territories
+    if not territories or not territories.nested or result.row_parts or not result.value_columns:
+        return
+    by_label: dict[str, list[int]] = {}
+    for item in result.rows:
+        by_label.setdefault(item.label, []).append(item.index)
+    if result.form == LONG:
+        main = result.territory_columns[0]
+        for index in range(result.data_start, len(rows)):
+            if main < len(rows[index]):
+                by_label.setdefault(cell_text(rows[index][main]).strip(), []).append(index)
+    for question in territories.nested.copy():
+        if question.label in (recipe.get("nested") or {}) or question.label in (
+            recipe.get("territories") or {}
+        ):
+            continue
+        indices = by_label.get(question.label, [])
+        if not indices:
+            continue
+        if not any(
+            c.index < len(rows[i]) and cell_text(rows[i][c.index]).strip()
+            for i in indices
+            for c in result.value_columns
+        ):
+            territories.matches[question.label] = matching.Match(matching.NONE, rule="nested")
+        elif choice := _district_scope(question, territories, by_label, result, rows):
+            territories.inferred_nested.append(replace(question, choice=choice))
+            territories.matches[question.label] = matching.Match(
+                matching.EXACT, code=choice, rule="nested"
+            )
+        else:
+            continue
+        territories.nested.remove(question)
+
+
+def _district_scope(  # noqa: PLR0912 — проверки состава, периода и контрольных сумм
+    question: matching.NestedQuestion,
+    territories: matching.ColumnMatch,
+    by_label: dict[str, list[int]],
+    result: Recognition,
+    rows: list[list[Any]],
+) -> str:
+    """Состав области, при котором сходятся все доступные окружные итоги."""
+    if territories.code_conflicts or result.role_of(SLICE) or result.role_of(INDICATOR):
+        return ""
+    district, subjects = next(
+        (item for item in district_members().items() if question.alone_code in item[1]),
+        ("", frozenset()),
+    )
+    needed = subjects | {district}
+    observed: dict[str, list[int]] = {}
+    for label, code in (territories.codes() | {question.label: question.alone_code}).items():
+        if code in needed:
+            observed.setdefault(code, []).extend(by_label.get(label, []))
+    if observed.keys() != needed or any(len(indices) != 1 for indices in observed.values()):
+        return ""
+    for dimension in result.role_of(PERIOD) + result.role_of(UNIT):
+        contexts = {
+            cell_text(rows[i][dimension.index]).strip() if dimension.index < len(rows[i]) else ""
+            for (i,) in observed.values()
+        }
+        if len(contexts) != 1 or "" in contexts:
+            return ""
+    choices = {question.alone_code, question.total_code}
+    for column in result.value_columns:
+        if not _COUNT_HEADER.search(column.header) or _RELATIVE_HEADER.search(column.header):
+            continue
+        numbers = {}
+        for code, (index,) in observed.items():
+            raw = rows[index][column.index] if column.index < len(rows[index]) else None
+            value = cells.parse(raw)
+            if value.value is None or value.below_unit or value.percent or value.value < 0:
+                break
+            numbers[code] = value.value
+        else:
+            total = sum(numbers[code] for code in subjects)
+            children = sum(numbers[code] for code in matching.NESTED_MEMBERS[question.total_code])
+            if abs(total - numbers[district]) > _DISTRICT_TOLERANCE:
+                choices.discard(question.alone_code)
+            if (
+                numbers[question.alone_code] < children
+                or abs(total - children - numbers[district]) > _DISTRICT_TOLERANCE
+            ):
+                choices.discard(question.total_code)
+    return choices.pop() if len(choices) == 1 else ""
+
+
 def _apply_territory_choices(result: Recognition, recipe: Mapping[str, Any]) -> None:
     """Выбор человека для неузнанных подписей и вложенных областей."""
     if result.territories is None:
         return
-    choices = {**(recipe.get("territories") or {}), **(recipe.get("nested") or {})}
+    nested = recipe.get("nested") or {}
+    confirmed = {
+        question.label: nested[question.label]
+        for question in result.territories.nested
+        if nested.get(question.label) in {question.total_code, question.alone_code, NOT_TERRITORY}
+    }
+    choices = {**(recipe.get("territories") or {}), **confirmed}
     for label, code in choices.items():
         if label not in result.territories.matches:
             continue
@@ -1146,9 +1420,13 @@ def _apply_territory_choices(result: Recognition, recipe: Mapping[str, Any]) -> 
             result.territories.matches[label] = matching.Match(
                 matching.EXACT, code=code, rule="chosen"
             )
-    answered = set(recipe.get("nested") or {})
+    result.territories.answered_nested = [
+        replace(item, choice=confirmed[item.label])
+        for item in result.territories.nested
+        if item.label in confirmed
+    ]
     result.territories.nested = [
-        item for item in result.territories.nested if item.label not in answered
+        item for item in result.territories.nested if item.label not in confirmed
     ]
 
 
@@ -1171,10 +1449,10 @@ def _summarize_periods(result: Recognition, loaded: Loaded) -> None:
         if column.stamp:
             stamps.append((column.stamp["year"], Period.from_key(column.stamp["period"])))
     if result.form == INDICATORS and result.year:
-        stamps.append((result.year, periods.ANNUAL))
+        stamps.append((result.year, Period.from_key(result.period or periods.ANNUAL.key)))
     for column in result.role_of(PERIOD):
         for value in loaded.column_values(column.index, result.data_start):
-            found = periods.stamp(value)
+            found = observation_stamp(value)
             if found is not None and found.year is not None:
                 stamps.append((found.year, found.period))
     if not stamps:
@@ -1263,7 +1541,7 @@ def _context_year(result: Recognition, table: TableInfo, file_name: str) -> None
     header = " | ".join(column.header for column in result.columns if column.header)
     named = Counter(column.stamp["year"] for column in result.value_columns if column.stamp)
     found: tuple[Stamp, str, str] | None = None
-    if named:
+    if named and not (table.period_context and result.needs_year):
         year = named.most_common(1)[0][0]
         found = (Stamp(year, periods.ANNUAL), YEAR_FROM_COLUMNS, "")
     else:
@@ -1273,6 +1551,7 @@ def _context_year(result: Recognition, table: TableInfo, file_name: str) -> None
         sources = (
             (YEAR_FROM_TITLE, result.title),
             (YEAR_FROM_HEADER, header),
+            (YEAR_FROM_CAPTION, table.period_context),
             (YEAR_FROM_CAPTION, caption),
             (YEAR_FROM_SHEET, table.sheet),
             (YEAR_FROM_FILE, "" if _OPEN_DATA_NAME.search(stem) else stem),
@@ -1297,12 +1576,32 @@ def _context_year(result: Recognition, table: TableInfo, file_name: str) -> None
         result.year_auto = True
 
 
+_SCHOOL_INTERVAL = re.compile(
+    r"(?<!\d)((?:19|20)\d{2})\s*[/–—-]\s*((?:19|20)\d{2})\s+учебн\w*\s+год\w*",
+    re.I,
+)
+
+
+def observation_stamp(value: Any) -> Stamp | None:
+    """Для явно названного учебного года индексом служит год его окончания."""
+    if (
+        isinstance(value, str)
+        and (match := _SCHOOL_INTERVAL.fullmatch(value.strip()))
+        and int(match[2]) == int(match[1]) + 1
+    ):
+        return Stamp(int(match[2]), Period(periods.SCHOOL))
+    return periods.stamp(value)
+
+
 def context_stamp(text: str, *, whole_year: bool = True) -> Stamp | None:  # noqa: PLR0911, PLR0912 — по ветви на запись периода
     """
     Период с годом в свободном тексте; база сравнения («в % к январю 2023») не период.
     Нет периода — год как годовой (``whole_year``; в шапке таблицы год без периода — часто
     год другого столбца, его не берут); нет года — ``None``.
     """
+    school = _SCHOOL_INTERVAL.search(text)
+    if school and not _compared(text, school):
+        return observation_stamp(school[0])
     found = periods.stamp(text)
     if found is not None and found.year is not None:
         return found
@@ -1315,6 +1614,7 @@ def context_stamp(text: str, *, whole_year: bool = True) -> Stamp | None:  # noq
     for match in _CONTEXT_HALF.finditer(text):
         if not _compared(text, match):
             return Stamp(int(match.group(2)), Period(periods.HALF, _quarter(match.group(1))))
+    text = re.sub(r"(?<=ма)е\b", "й", text, flags=re.I)
     for pattern in _CONTEXT_PHRASES:
         for match in pattern.finditer(text):
             found = periods.stamp(match.group(0))
@@ -1323,15 +1623,20 @@ def context_stamp(text: str, *, whole_year: bool = True) -> Stamp | None:  # noq
     for match in _CONTEXT_DATE.finditer(text):
         if _compared(text, match):
             continue
-        found = periods.stamp(
-            datetime.date(int(match.group(3)), int(match.group(2)), int(match.group(1)))
-        )
+        try:
+            date = datetime.date(int(match[3]), int(match[2]), int(match[1]))
+        except ValueError:
+            return None
+        found = periods.stamp(date)
         if found is not None:
             return found
     if not whole_year:
         return None
-    years = _YEAR_IN_TEXT.findall(text) or _DATE_DIGITS.findall(text)
-    return Stamp(int(years[-1]), periods.ANNUAL) if years else None
+    observation = re.split(
+        r"\bв\s+%\s+к\b|\bпо сравнению с\b|\bпротив\b", text, maxsplit=1, flags=re.I
+    )[0]
+    years = set(_YEAR_IN_TEXT.findall(observation) or _DATE_DIGITS.findall(observation))
+    return Stamp(int(years.pop()), periods.ANNUAL) if len(years) == 1 else None
 
 
 def _compared(text: str, match: re.Match[str]) -> bool:
@@ -1468,7 +1773,7 @@ def _transposed(loaded: Loaded) -> Recognition | None:
             continue
         below = [line[0] for line in loaded.rows[index + 1 :] if line]
         if below and sum(_is_period(value) for value in below) / len(below) >= PERIOD_SHARE:
-            columns = _bare_columns(loaded.rows)
+            columns = _bare_columns(loaded)
             columns[0].role = columns[0].guessed = PERIOD
             for column in columns[1:]:
                 column.header = labels[column.index] if column.index < len(labels) else ""
@@ -1482,9 +1787,19 @@ def _transposed(loaded: Loaded) -> Recognition | None:
     return None
 
 
-def _bare_columns(rows: list[list[Any]]) -> list[ColumnInfo]:
-    width = max((len(row) for row in rows), default=0)
-    return [ColumnInfo(index=index, header="") for index in range(width)]
+def _bare_columns(loaded: Loaded) -> list[ColumnInfo]:
+    """Заполненные столбцы остаются доступны для ручной разметки без угаданной шапки."""
+    width = max((len(row) for row in loaded.rows), default=0)
+    return [
+        ColumnInfo(
+            index=index,
+            header="",
+            distinct=loaded.distinct[index]
+            if index in loaded.distinct
+            else len(loaded.column_values(index)),
+        )
+        for index in range(width)
+    ]
 
 
 def as_stamp(column: ColumnInfo) -> Stamp | None:

@@ -32,7 +32,7 @@ from apps.core.search import search_q
 from apps.core.showcase import country_tiles
 from apps.core.templatetags.formatting import ru_number
 from apps.core.views import BreadcrumbMixin
-from apps.maps.locator import locator_map
+from apps.maps.locator import locator_map, region_icon
 from apps.search.constants import EXAMPLES as SEARCH_EXAMPLES
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import featured_set, latest_values_matrix
@@ -193,10 +193,17 @@ class TerritoryListView(BreadcrumbMixin, ListView):
         """Путь к странице."""
         return (Crumb(title=_("Регионы")),)
 
+    def _regions(self) -> QuerySet[Territory]:
+        queryset = Territory.objects.comparable().with_district()
+        district = self.request.GET.get("district", "")
+        if district:
+            queryset = queryset.filter(parent__code=district)
+        name = "name_en" if get_language() == "en" else "name_ru"
+        return queryset.order_by("parent__display_order", name)
+
     def get_queryset(self) -> QuerySet[Territory]:
         """Выбрать субъекты Российской Федерации с их федеральными округами."""
-        queryset = Territory.objects.comparable().with_district()
-
+        queryset = self._regions()
         query = self.request.GET.get("q", "").strip()
         if query:
             from apps.search.correction import repair
@@ -209,11 +216,7 @@ class TerritoryListView(BreadcrumbMixin, ListView):
                 search_q(corrected, *TERRITORY_SEARCH_FIELDS) | Q(code__in=codes)
             )
 
-        district = self.request.GET.get("district", "")
-        if district:
-            queryset = queryset.filter(parent__code=district)
-
-        return queryset.order_by("parent__display_order", "name_ru")
+        return queryset
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Дополнить контекст перечнем округов и группировкой субъектов."""
@@ -233,32 +236,55 @@ class TerritoryListView(BreadcrumbMixin, ListView):
         context["matched_territory_codes"] = (
             [territory.code for territory in territories] if context["query"] else []
         )
-        population = region_population([territory.code for territory in territories])
-
+        # После очистки поиска должны открыться и строки, не попавшие в первый ответ.
+        listing = list(self._regions()) if context["query"] else territories
+        matched = {territory.code for territory in territories}
+        population = region_population([territory.code for territory in listing])
+        by_people = self.request.GET.get("order") == "population" and bool(population)
+        colours: dict[str, str] = {}
         grouped: dict[str, dict[str, Any]] = {}
-        for territory in territories:
+        for territory in listing:
             district = territory.parent
             key = district.code if district else "none"
+            colour = f"--district-{key.removeprefix('FD-').lower()}" if district else "--map-land"
+            colours[territory.code] = colour
             group = grouped.setdefault(
-                key, {"district": district, "territories": [], "rows": [], "people": 0.0}
+                key, {"district": district, "colour": colour, "rows": [], "people": 0.0, "count": 0}
             )
             people = population.get(territory.code)
-            group["territories"].append(territory)
+            value = people["value"] if people else None
+            visible = territory.code in matched
+            group["count"] += int(visible)
             group["rows"].append(
-                {"territory": territory, "people": headcount(people["value"] if people else None)}
+                {
+                    "territory": territory,
+                    "people": headcount(value),
+                    "population": value if value is not None else -1,
+                    "visible": visible,
+                    "icon": region_icon(territory.code),
+                }
             )
-            if people:
-                group["people"] += people["value"]
+            if value is not None:
+                group["people"] += value
         for group in grouped.values():
             group["people_text"] = headcount(group["people"]) if group["people"] else ""
-            # В оглавлении — название без «федеральный округ».
             name = group["district"].name if group["district"] else str(_("Без округа"))
             group["short_title"] = DISTRICT_SUFFIX.sub("", name)
-        context["grouped"] = list(grouped.values())
+            rows = group["rows"]
+            for index, row in enumerate(rows):
+                row["name_order"] = index
+            by_population = sorted(rows, key=lambda row: -row["population"])
+            for index, row in enumerate(by_population):
+                row["people_order"] = index
+            if by_people:
+                group["rows"] = by_population
+        context["by_people"] = by_people
+        context["region_sections"] = list(grouped.values())
+        context["grouped"] = [group for group in grouped.values() if group["count"]]
         context["total_regions"] = Territory.objects.comparable().count()
         context["population_year"] = max((row["year"] for row in population.values()), default=None)
         # Самые населённые регионы — быстрые входы.
-        by_code = {territory.code: territory for territory in territories}
+        by_code = {territory.code: territory for territory in listing}
         context["largest"] = [
             by_code[code]
             for code, _row in sorted(
@@ -267,7 +293,7 @@ class TerritoryListView(BreadcrumbMixin, ListView):
             if code in by_code
         ]
         # Карта-указатель без выбранного региона: каждый субъект — ссылка на паспорт.
-        context["regions_map"] = locator_map("")
+        context["regions_map"] = locator_map("", colours=colours)
         return context
 
 

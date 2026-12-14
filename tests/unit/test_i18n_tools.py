@@ -73,12 +73,16 @@ class TestRoundTrip:
         template = Template(
             "{% load i18n %}"
             "{% blocktranslate trimmed with years=3 %}"
-            "пригоден: данные по 80 % регионов и больше, не меньше {{ years }} годовых срезов"
+            "пригоден для анализа. Требуемое число лет с охватом не менее 80 % субъектов "
+            "в каждом — {{ years }}."
             "{% endblocktranslate %}"
         )
         with translation.override("en"):
             rendered = template.render(Context({}))
-        expected = "suitable: data for at least 80% of regions and at least 3 annual snapshots"
+        expected = (
+            "Eligible for analysis. The required number of years with at least 80 % "
+            "regional coverage in each is 3."
+        )
         assert rendered == expected
 
 

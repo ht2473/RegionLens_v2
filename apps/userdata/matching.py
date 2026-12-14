@@ -200,8 +200,9 @@ class NestedQuestion:
     """Вопрос о вложенной территории: область в таблице с округами или без них."""
 
     label: str
-    total_code: str  # итог с округами — правило Росстата и выбор по умолчанию
+    total_code: str  # итог с округами
     alone_code: str  # область без округов
+    choice: str = ""
 
 
 @dataclass(slots=True)
@@ -210,6 +211,8 @@ class ColumnMatch:
 
     matches: dict[str, Match]
     nested: list[NestedQuestion] = field(default_factory=list)
+    inferred_nested: list[NestedQuestion] = field(default_factory=list)
+    answered_nested: list[NestedQuestion] = field(default_factory=list)
     # Код ОКАТО или ОКТМО указывает на другую территорию, чем название: (подпись, код, по коду).
     code_conflicts: list[tuple[str, str, str]] = field(default_factory=list)
 

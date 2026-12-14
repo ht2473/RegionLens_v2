@@ -257,6 +257,7 @@ def _timeline_context(
         # Приведение просили, но общего базового года нет.
         "timeline_base_missing": basis == BASIS_INDEX and base_year is None,
         "timeline_breaks": breaks,
+        "timeline_crosses_break": bool(marks),
         # Последние разрывы: они определяют начало сопоставимого отрезка.
         "timeline_breaks_shown": breaks[-BREAKS_SHOWN:],
         "timeline_breaks_hidden": max(len(breaks) - BREAKS_SHOWN, 0),

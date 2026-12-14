@@ -571,12 +571,25 @@ rl-live-map:not(:defined) .live-map__time {
     min-block-size: var(--control-touch);
   }
 
-  rl-live-map:defined .live-map__region-pick {
-    display: grid;
+  rl-live-map:defined .live-map__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--space-2);
     margin-block-end: var(--space-3);
   }
 
-  .live-map__region-pick .select {
+  rl-live-map:defined .live-map__region-pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+    min-block-size: var(--control-touch);
+  }
+
+  .live-map__tools .map-viewer__open:not([hidden]) {
+    margin: 0;
     min-block-size: var(--control-touch);
   }
 
@@ -590,6 +603,20 @@ rl-live-map:not(:defined) .live-map__time {
   .live-map__card {
     display: none;
   }
+}
+
+
+.region-card__selection:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  background: var(--surface-accent-soft);
+  border-radius: var(--radius-md);
+}
+
+.region-card__selection a {
+  text-decoration: underline;
 }
 
 }

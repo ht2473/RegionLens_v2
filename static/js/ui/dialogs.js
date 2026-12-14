@@ -14,7 +14,11 @@ export function open(id, opener) {
     }
   });
   if (!dialog.open) {
-    opener?.focus({ preventScroll: true });
+    // Из мобильного меню поиск открывается поверх страницы. Вернуть фокус
+    // на видимую кнопку меню, когда ссылка внутри него уже скрыта.
+    const back = opener?.closest("dialog:not([open])")?.id;
+    const source = back ? document.querySelector('[data-dialog-open="' + CSS.escape(back) + '"]') : opener;
+    source?.focus({ preventScroll: true });
     dialog.showModal();
   }
   return dialog;
@@ -89,7 +93,10 @@ export function init() {
       target.hasAttribute("data-dialog-light") &&
       pressedOn === target
     ) {
-      target.close();
+      const box = target.getBoundingClientRect();
+      if (target.id !== "mobile-nav" || event.clientX < box.left || event.clientX > box.right) {
+        target.close();
+      }
     }
   });
 

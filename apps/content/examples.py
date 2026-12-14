@@ -51,7 +51,7 @@ EMPLOYMENT = "Y477110421:00"
 CONVERGENCE_YEARS = 10
 MAP_CLASSES = 5
 # Редакция примеров: кэш расчётов не знает о правке кода.
-RESULT_REVISION = 1
+RESULT_REVISION = 2
 
 DIRECTIONS = {
     "clustered": gettext_lazy("соседние регионы похожи"),
@@ -175,9 +175,10 @@ def _revision(region: Territory) -> Example | None:
         if not rows:
             continue
         year = max(int(row["year"]) for row in rows)
-        trace = [
-            row for row in revision_trace(item.key, region.code, year) if row["value"] is not None
-        ]
+        versions = revision_trace(item.key, region.code, year)
+        if not versions or versions[-1]["value"] is None:
+            continue
+        trace = [row for row in versions if row["value"] is not None]
         if len(trace) < 2:  # noqa: PLR2004 - пересмотр — это два выпуска
             continue
         first, last = trace[0], trace[-1]

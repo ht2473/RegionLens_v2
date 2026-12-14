@@ -74,7 +74,13 @@ def test_module_graph_has_no_cycles() -> None:
 def test_every_module_is_reachable_from_the_entry() -> None:
     """Модулей, до которых не дотягивается входной, нет: их никто бы не загрузил."""
     reached: set[Path] = set()
-    queue = [ENTRY.resolve()]
+    # Автономный файл запускает собственную точку входа без доступа к сайту.
+    standalone = SCRIPTS / "report.js"
+    assert standalone.is_file()
+    assert not _imports(standalone)
+    verify = ROOT / "apps/attest/templates/attest/verify.html"
+    assert "js/verify.js" in verify.read_text(encoding="utf-8")
+    queue = [ENTRY.resolve(), standalone.resolve(), (SCRIPTS / "verify.js").resolve()]
     while queue:
         node = queue.pop()
         if node in reached:

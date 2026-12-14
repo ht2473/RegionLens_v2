@@ -144,6 +144,17 @@ def correlation_matrix(
     }
 
 
+def adjusted_results(results: list[Correlation]) -> list[Correlation]:
+    """Поправка Бенджамини — Хохберга по всем определённым уровням значимости."""
+    valid = [(i, r.p_value) for i, r in enumerate(results) if r.p_value is not None]
+    adjusted = list(results)
+    if valid:
+        levels = stats.false_discovery_control([p for _, p in valid], method="bh")
+        for (i, _), level in zip(valid, levels, strict=True):
+            adjusted[i] = replace(results[i], p_adjusted=float(level))
+    return adjusted
+
+
 def _adjust_for_multiplicity(cells: list[list[Correlation]]) -> None:
     """
     Поправить уровни значимости матрицы по Бенджамини — Хохбергу над диагональю.
@@ -157,13 +168,8 @@ def _adjust_for_multiplicity(cells: list[list[Correlation]]) -> None:
         for column in range(row + 1, size)
         if cells[row][column].p_value is not None
     ]
-    if not places:
-        return
-    adjusted = stats.false_discovery_control(
-        [cells[row][column].p_value for row, column in places], method="bh"
-    )
-    for (row, column), value in zip(places, adjusted, strict=True):
-        cell = replace(cells[row][column], p_adjusted=float(value))
+    adjusted = adjusted_results([cells[row][column] for row, column in places])
+    for (row, column), cell in zip(places, adjusted, strict=True):
         cells[row][column] = cell
         cells[column][row] = cell
 

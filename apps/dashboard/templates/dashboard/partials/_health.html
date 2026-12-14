@@ -1,0 +1,61 @@
+{% load i18n %}
+<section class="admin-monitor card" id="panel-health" aria-labelledby="health-title">
+  <div class="admin-monitor__header">
+    <div>
+      <h2 class="card__title" id="health-title">{% translate "Состояние служб" %}</h2>
+      <p class="field__hint" role="status">
+        RegionLens {{ version }} · {% translate "Проверено" %}
+        <time class="numeric" datetime="{{ checked_at|date:'c' }}">{{ checked_at|date:"d.m.Y H:i:s T" }}</time>
+      </p>
+    </div>
+    <a class="button button--secondary button--sm" id="refresh-health"
+       href="{% url 'dashboard:index' %}{% if expanded %}?show=all{% endif %}#panel-health"
+       hx-get="{% url 'dashboard:index' %}{% if expanded %}?show=all{% endif %}"
+       hx-target="#panel-health" hx-swap="outerHTML" hx-push-url="false" hx-sync="#panel-health:drop">
+      <svg aria-hidden="true"><use href="#icon-refresh"></use></svg>
+      {% translate "Обновить" %}
+    </a>
+  </div>
+  <div class="admin-monitor__filters">
+    <a class="chip" id="health-issues" href="{% url 'dashboard:index' %}#panel-health"
+       hx-get="{% url 'dashboard:index' %}" hx-target="#panel-health" hx-swap="outerHTML"
+       hx-push-url="false" hx-sync="#panel-health:drop"{% if not expanded %} aria-current="true"{% endif %}>
+      {% translate "Требует внимания" %} · {{ health_issues|length }}
+    </a>
+    <a class="chip" id="health-all" href="{% url 'dashboard:index' %}?show=all#panel-health"
+       hx-get="{% url 'dashboard:index' %}?show=all" hx-target="#panel-health" hx-swap="outerHTML"
+       hx-push-url="false" hx-sync="#panel-health:drop"{% if expanded %} aria-current="true"{% endif %}>
+      {% translate "Все проверки" %} · {{ health|length }}
+    </a>
+  </div>
+  {% if health_issues or expanded %}
+    <div class="admin-health">
+      {% for check in health %}
+        {% if expanded or not check.ok %}
+          <div class="admin-health__item" data-status="{{ check.state }}">
+            <div class="admin-health__title">
+              {% if check.url %}<a href="{{ check.url }}">{{ check.title }} →</a>{% else %}{{ check.title }}{% endif %}
+              <span class="admin-health__state">
+                {% if check.state == "failed" %}{% translate "Ошибка" %}
+                {% elif check.state == "stale" %}{% blocktranslate trimmed with hours=check.hours %}Нет отметки {{ hours }} ч и более{% endblocktranslate %}
+                {% elif check.state == "unknown" %}{% translate "Нет отметки" %}
+                {% elif check.state == "warning" %}{% translate "Проверить" %}
+                {% else %}{% translate "В порядке" %}{% endif %}
+              </span>
+            </div>
+            <div class="admin-health__detail">{{ check.detail }}</div>
+            {% if check.extra %}<div class="admin-health__extra">{{ check.extra }}</div>{% endif %}
+            {% if check.last_success %}
+              <div class="admin-health__extra">{% translate "Последняя успешная проверка" %} · {{ check.last_success|date:"d.m.Y H:i" }}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if external_notice %}
+      <p class="field__hint">{% translate "Если источник недоступен, на сайте останутся данные последней сборки." %}</p>
+    {% endif %}
+  {% else %}
+    <p>{% translate "Все проверки пройдены" %}</p>
+  {% endif %}
+</section>

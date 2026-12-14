@@ -1,0 +1,67 @@
+{% load i18n %}
+{# --- Продолжить: последние виды, исследования и свои таблицы ----------------------------- #}
+  <section class="page-section" aria-labelledby="overview-continue">
+    <div class="page-section__head">
+      <h2 class="page-section__title" id="overview-continue">{% translate "Продолжить" %}</h2>
+    </div>
+    {% url 'userdata:index' as own_data_url %}
+    <ul class="choice-list cabinet-shortcuts">
+      <li><a class="choice-chip" href="{% url 'workspace:saved' %}">{% translate "Сохранённые виды и отметки" %}</a></li>
+      <li>
+        {% if has_studies %}
+          <a class="choice-chip" href="{{ own_data_url }}#desk-studies">{% translate "Исследования" %}</a>
+        {% else %}
+          <form method="post" action="{% url 'userdata:study-new' %}">
+            {% csrf_token %}
+            <button class="choice-chip" type="submit">{% translate "Новое исследование" %}</button>
+          </form>
+        {% endif %}
+      </li>
+      <li>
+        {% if has_tables %}
+          <a class="choice-chip" href="{{ own_data_url }}#desk-tables">{% translate "Мои таблицы" %}</a>
+        {% else %}
+          <a class="choice-chip" href="{% url 'userdata:upload' %}">{% translate "Загрузить таблицу" %}</a>
+        {% endif %}
+      </li>
+    </ul>
+    {% if works_page.paginator.count or works_query or works_kind %}
+      <form class="works-search" method="get" action="{% url 'accounts:dashboard' %}#overview-continue" role="search" aria-label="{% translate 'Мои работы' %}">
+        <label class="filter-field">
+          <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+          <span class="visually-hidden">{% translate "Поиск по названию" %}</span>
+          <input type="search" name="q" value="{{ works_query }}" maxlength="160" placeholder="{% translate 'Поиск по названию' %}">
+        </label>
+        <select class="select" name="kind" aria-label="{% translate 'Тип работы' %}">
+          <option value="">{% translate "Все работы" %}</option>
+          {% for code, label in works_kinds.items %}
+            <option value="{{ code }}"{% if works_kind == code %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="button button--primary" type="submit">{% translate "Найти" %}</button>
+        {% if works_query or works_kind %}
+          <a href="{% url 'accounts:dashboard' %}#overview-continue">{% translate "Сбросить" %}</a>
+        {% endif %}
+      </form>
+    {% endif %}
+    {% if continue_tiles %}
+      <ul class="tiles{% if request.user.preferences.layout == 'list' %} tiles--compact{% endif %}">
+        {% for tile in continue_tiles %}{% include "workspace/partials/_tile.html" %}{% endfor %}
+      </ul>
+      {% if works_page.has_other_pages %}
+        <nav class="works-pages" aria-label="{% translate 'Страницы работ' %}">
+          {% if works_page.has_previous %}<a href="{% querystring page=works_page.previous_page_number %}#overview-continue">{% translate "Назад" %}</a>{% endif %}
+          <span>{{ works_page.number }} / {{ works_page.paginator.num_pages }}</span>
+          {% if works_page.has_next %}<a href="{% querystring page=works_page.next_page_number %}#overview-continue">{% translate "Далее" %}</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% elif works_query or works_kind %}
+      <p role="status">{% translate "Ничего не найдено" %}</p>
+    {% else %}
+      <p class="cabinet-empty__text">
+        {% blocktranslate trimmed %}
+          Нажмите «Сохранить» на странице расчёта. При открытии данные обновятся.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+  </section>

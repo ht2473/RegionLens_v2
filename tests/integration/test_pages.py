@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
+from unittest.mock import patch
 
 import pytest
-from django.test import Client
+from django.db import OperationalError
+from django.test import Client, RequestFactory
 from django.urls import reverse
 
+from apps.core.views import readyz
 from tests.support.routes import PUBLIC_PAGES
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
@@ -340,6 +344,20 @@ class TestServiceEndpoints:
         payload = response.json()
         assert set(payload["checks"]) == {"database", "reference", "warehouse"}
         assert payload["checks"]["reference"]["ok"] is True
+
+    @pytest.mark.parametrize("dependency", ["database", "reference"])
+    def test_readyz_handles_database_errors(self, dependency: str, rf: RequestFactory) -> None:
+        """Сбой базы или справочника даёт 503 без текста исключения в ответе."""
+        target = "connection.cursor" if dependency == "database" else "Territory.objects.count"
+        with patch(f"apps.core.views.{target}", side_effect=OperationalError("private details")):
+            response = readyz(rf.get("/readyz"))
+        assert response.status_code == 503
+        assert b"private details" not in response.content
+        checks = json.loads(response.content)["checks"]
+        assert checks["database"]["ok"] is (dependency == "reference")
+        assert not checks["reference"]["ok"]
+        assert checks["reference"].get("skipped", False) is (dependency == "database")
+        assert "warehouse" in checks
 
     def test_pages_without_prefix_follow_the_chosen_language(
         self, client: Client, seeded: None

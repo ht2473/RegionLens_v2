@@ -131,6 +131,14 @@ class Pipeline:
     # Публичный интерфейс
     # -----------------------------------------------------------------------------------
 
+    def _verify_sources(self) -> None:
+        from apps.attest import release
+
+        try:
+            release.check(self.source_path)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            raise EtlError("Не удалось подтвердить выпуск источников") from error
+
     def build(self) -> PipelineResult:
         """Выполнить полную сборку склада во временный файл рядом с рабочим."""
         if not self.source_path.exists():
@@ -139,6 +147,7 @@ class Pipeline:
                 "Поместите parquet Росстата в data/raw/ или укажите путь параметром --source."
             )
 
+        self._verify_sources()
         temporary_path = self.target_path.with_suffix(".build.duckdb")
         temporary_path.unlink(missing_ok=True)
 
@@ -337,6 +346,7 @@ class Pipeline:
         if not self.target_path.exists():
             raise EtlError("Склад не собран: пересчёт витрин невозможен")
 
+        self._verify_sources()
         with writable_connection(self.target_path) as connection:
             self._report("Пересчёт витрин")
             for table in ("mart_rank", "mart_series_stats", "mart_series_coverage"):

@@ -95,7 +95,7 @@ function measureTop() {
   document.documentElement.style.setProperty("--table-head-top", `${top}px`);
 }
 
-const bars = "ResizeObserver" in window ? new ResizeObserver(measureTop) : null;
+const bars = "ResizeObserver" in window ? new ResizeObserver(() => requestAnimationFrame(measureTop)) : null;
 
 /** Следить за шапкой сайта и строкой пути: строку пути заменяет внеполосный фрагмент. */
 function watchBars() {
@@ -108,12 +108,43 @@ function watchBars() {
   );
 }
 
+/** В строке пути всегда доступен переход к результату или обратно к выбору. */
+function updateJump() {
+  const button = document.querySelector("[data-page-jump]");
+  if (!button) return;
+  const target = document.querySelector("main [data-jump-label]");
+  const top = button.closest("#breadcrumbs").getBoundingClientRect().bottom;
+  const nearEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const up = target ? window.scrollY > 0 && (target.getBoundingClientRect().top <= top + 32 || nearEnd)
+    : window.scrollY > window.innerHeight;
+  const label = up ? button.dataset.top : target?.dataset.jumpLabel;
+  button.hidden = !label;
+  if (!label) return;
+  const text = button.querySelector("span");
+  if (text.textContent !== label) text.textContent = label;
+  button.classList.toggle("is-up", up);
+}
+
+function jump(event) {
+  const button = event.target.closest("[data-page-jump]");
+  if (!button) return;
+  const top = button.classList.contains("is-up");
+  const target = document.querySelector(top ? "#main-content" : "main [data-jump-label]");
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  if (top) window.scrollTo({ top: 0, behavior: "instant" });
+  else target.scrollIntoView({ block: "start", behavior: "instant" });
+  updateJump();
+}
+
 /** Следить за областями поддерева; каждая подключается один раз. */
 export function enhance(root = document) {
   if (!observer) {
     return;
   }
   watchBars();
+  updateJump();
+  requestAnimationFrame(updateJump);
   root.querySelectorAll(SELECTOR).forEach((area) => {
     if (area.dataset.scrollWatch === undefined) {
       area.dataset.scrollWatch = "";
@@ -126,7 +157,37 @@ export function enhance(root = document) {
   });
 }
 
+/** WebKit иногда прокручивает поле ровно под закреплённую шапку при Shift+Tab. */
+function keepKeyboardFocus(event) {
+  const field = event.target;
+  if (!field.closest("main") || field.closest("dialog, [popover], .is-open") ||
+      !field.matches(":focus-visible") || field.tabIndex < 0) return;
+  requestAnimationFrame(() => {
+    if (document.activeElement !== field) return;
+    const rect = field.getBoundingClientRect();
+    const header = document.querySelector("#breadcrumbs") || document.querySelector(".app-header");
+    const top = header?.getBoundingClientRect().bottom ?? 0;
+    const dock = document.querySelector(".rail-dock");
+    const bottom = dock?.offsetHeight ? dock.getBoundingClientRect().top : window.innerHeight;
+    if (!rect.height || rect.height > bottom - top) return;
+    if (rect.top < top && rect.bottom >= 0) {
+      window.scrollBy({ top: rect.top - top - 8, behavior: "instant" });
+    } else if (rect.bottom > bottom && rect.top < window.innerHeight) {
+      window.scrollBy({ top: rect.bottom - bottom + 8, behavior: "instant" });
+    }
+  });
+}
+
 export function init() {
+  document.addEventListener("focusin", keepKeyboardFocus);
+  document.addEventListener("click", jump);
+  window.addEventListener("scroll", updateJump, { passive: true });
+  window.addEventListener("resize", updateJump);
+  document.body.addEventListener("htmx:afterSettle", () => requestAnimationFrame(updateJump));
+  if ("ResizeObserver" in window) {
+    const content = document.getElementById("main-content");
+    if (content) new ResizeObserver(() => requestAnimationFrame(updateJump)).observe(content);
+  }
   enhance(document);
   // Ширина таблицы меняется, когда догрузится шрифт: перемерить все области.
   document.fonts?.ready.then(() => document.querySelectorAll(SELECTOR).forEach(update));

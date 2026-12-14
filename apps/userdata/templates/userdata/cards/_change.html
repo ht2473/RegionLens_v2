@@ -3,7 +3,7 @@
 <div class="answer__figure study-card__answer">
   <p class="answer__value">
     <span class="numeric">{{ card.value }}</span>
-    <span class="answer__unit">{% if card.is_country %}{% translate "Россия" %}{% else %}{{ card.territory.name }}{% endif %}</span>
+    <span class="answer__unit">{% if card.summed %}{% translate "Сумма по регионам" %}{% elif card.is_country %}{% translate "Россия" %}{% else %}{{ card.territory.name }}{% endif %}</span>
   </p>
   {% include "search/answers/_spark.html" with spark=card.spark %}
 </div>
@@ -11,11 +11,14 @@
   {% if card.summed %}
     <span>{% translate "Сумма по регионам: строки России в таблице нет" %}</span>
   {% endif %}
+  {% if card.break_year %}
+    <span>{% blocktranslate trimmed with year=card.break_year %}Смена методики в {{ year }} году. Пятилетнее изменение не рассчитано.{% endblocktranslate %}</span>
+  {% endif %}
   {% if card.change %}
     <span>
       {% blocktranslate trimmed with since=card.since change=card.change %}С {{ since }} года — {{ change }}{% endblocktranslate %}
     </span>
-  {% else %}
+  {% elif not card.break_year %}
     <span>{% translate "Пять лет назад значения нет" %}</span>
   {% endif %}
 </p>

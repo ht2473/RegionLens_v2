@@ -15,6 +15,12 @@ from apps.accounts.roles import is_last_administrator
 from apps.catalog.models import DatasetVersion
 
 
+class UserInvitationForm(forms.Form):
+    """Адрес нового пользователя."""
+
+    email = forms.EmailField(label=_("Адрес электронной почты"), max_length=254)
+
+
 class UserRolesForm(forms.Form):
     """Роли учётной записи флажками; «Пользователь» есть у всех и не снимается."""
 

@@ -434,7 +434,7 @@ class TestPages:
         assert "indicator-month-option" in page
         assert "rl-month-" in page
         assert "Полное название" in page
-        assert "не меньше пяти лет" in page
+        assert "Не менее пяти лет с охватом не ниже 80 % субъектов в каждом" in page
 
     def test_structured_data_names_the_publisher(self, monthly_catalog: dict[str, Any]) -> None:
         from django.test import RequestFactory

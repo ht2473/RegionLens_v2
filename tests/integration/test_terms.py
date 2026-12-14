@@ -121,8 +121,8 @@ class TestPrivacyPage:
         with override_settings(BACKUP_RETENTION_DAYS=7):
             content = client.get(reverse("core:privacy")).content.decode("utf-8")
         content = content.replace(chr(0xA0), " ")
-        assert f"сеанс после входа ({settings.SESSION_COOKIE_AGE // 86400} суток)" in content
-        assert "исчезает из них через 7 суток" in content
+        assert f"сеанса после входа ({settings.SESSION_COOKIE_AGE // 86400} суток)" in content
+        assert "срок хранения копий составляет 7 суток" in content
         assert f"{ACCESS_LOG_DAYS} суток; статистика посещений" in content
         assert f"{TICKET_TRACE_DAYS} суток" in content
         assert f"через {TICKET_CONTACT_DAYS} суток" in content
@@ -133,11 +133,13 @@ class TestPrivacyPage:
         with override_settings(
             BACKUP_RETENTION_DAYS=14, BACKUP_REMOTE="s3:copies", BACKUP_REMOTE_RETENTION_DAYS=30
         ):
-            assert "исчезает из них через 30 суток" in client.get(url).content.decode("utf-8")
+            assert "срок хранения копий составляет 30 суток" in client.get(url).content.decode(
+                "utf-8"
+            )
         with override_settings(BACKUP_REMOTE="s3:copies", BACKUP_REMOTE_RETENTION_DAYS=0):
             content = client.get(url).content.decode("utf-8")
         assert "хранятся без срока" in content
-        assert "исчезает из них через" not in content
+        assert "срок хранения копий составляет" not in content
 
     def test_error_tracking_is_mentioned_only_when_enabled(self, client: Client) -> None:
         """О службе учёта ошибок сказано, только если она подключена."""

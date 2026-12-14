@@ -53,7 +53,8 @@ function watch(toc) {
   let current = null;
   // Во время плавной прокрутки после нажатия отметка держится.
   let heldUntil = 0;
-  const narrowReading = matchMedia("(max-width: 767px)");
+  const catalog = toc.classList.contains("catalog-index");
+  const narrowReading = matchMedia(catalog ? "(max-width: 900px)" : "(max-width: 767px)");
 
   function isStickyBar() {
     return (bar || (tracksSticky && narrowReading.matches)) &&
@@ -135,7 +136,7 @@ function watch(toc) {
     if (window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
       found = available.at(-1) || null;
     }
-    mark(found);
+    mark(found || (catalog && available[0]) || null);
   }
 
   let scheduled = false;
@@ -183,13 +184,14 @@ function watch(toc) {
     update();
   });
 
+  toc.addEventListener("toc:filter", schedule);
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", () => {
     syncOffset();
     schedule();
   });
   if (tracksSticky && "ResizeObserver" in window) {
-    const observer = new ResizeObserver(syncOffset);
+    const observer = new ResizeObserver(() => requestAnimationFrame(syncOffset));
     [toc, document.getElementById("breadcrumbs")].forEach((element) => element && observer.observe(element));
   }
   const filtered = toc.nextElementSibling;

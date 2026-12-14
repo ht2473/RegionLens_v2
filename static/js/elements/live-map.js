@@ -5,6 +5,14 @@
 const FRAME_DELAY = 800;
 const CARD_SHEET = window.matchMedia("(max-width: 720px)");
 
+function regionUrl(path) {
+  const url = new URL(path, location.origin);
+  if (url.origin !== location.origin || url.protocol !== location.protocol) {
+    throw new TypeError("Invalid region URL");
+  }
+  return url;
+}
+
 class LiveMap extends HTMLElement {
   connectedCallback() {
     const source = document.getElementById(this.dataset.state);
@@ -36,7 +44,17 @@ class LiveMap extends HTMLElement {
     });
     this.panel = document.getElementById(this.dataset.cardPanel);
     this.card = this.querySelector(".live-map__card");
+    this.overviewTitle = this.slots["preview-name"]?.textContent;
 
+    // При возврате назад WebKit может восстановить поля следующего кадра.
+    // Выбор в форме должен совпадать с уже показанной картой.
+    this.syncSelection = () => {
+      if (this.slots["series-select"]) this.slots["series-select"].value = this.state.series;
+      if (this.slots["year-select"]) this.slots["year-select"].value = String(this.year);
+      if (this.slots.range) this.slots.range.value = String(this.year);
+    };
+    this.syncSelection();
+    window.addEventListener("pageshow", this.syncSelection);
     this.bind();
     this.revealChoice();
     this.fitBounds();
@@ -48,6 +66,7 @@ class LiveMap extends HTMLElement {
     this.stop();
     this.cardRequest?.abort();
     window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("pageshow", this.syncSelection);
     this.panelEvents?.abort();
   }
 
@@ -90,6 +109,9 @@ class LiveMap extends HTMLElement {
         }
       });
     }
+
+    const year = this.slots["year-select"];
+    year?.addEventListener("change", () => year.form.requestSubmit());
 
     const range = this.slots.range;
     if (range) {
@@ -247,6 +269,17 @@ class LiveMap extends HTMLElement {
    */
   showCard(code) {
     this.hovered = code;
+    if (this.overviewTitle) {
+      const index = this.index.get(code);
+      this.slots["preview-name"].textContent = this.state.names[index] || this.overviewTitle;
+      for (const link of this.querySelectorAll("[data-district]")) {
+        link.classList.toggle("is-current", this.state.districts?.[code] === link.dataset.district);
+      }
+      const capital = this.slots["preview-capital"];
+      capital.textContent = this.state.capitals[index] || "";
+      capital.hidden = !capital.textContent;
+      return;
+    }
     const frame = this.frames[String(this.year)];
     const shown = code === null ? this.state.home : code;
     const position = shown === null ? -1 : this.index.get(shown);
@@ -294,15 +327,19 @@ class LiveMap extends HTMLElement {
     if (position === undefined || !this.panel) {
       return;
     }
+    this.stop();
+    const selectedYear = this.year;
     const viewer = opener?.closest(".map-viewer");
     this.cardRequest?.abort();
     const request = new AbortController();
     this.cardRequest = request;
     const body = this.panel.querySelector("[data-region-card-body]");
-    const url = `${this.state.cards[position]}?series=${encodeURIComponent(this.state.series)}`;
     body.setAttribute("aria-busy", "true");
     try {
+      const url = regionUrl(this.state.cards[position]);
+      if (this.state.series) url.searchParams.set("series", this.state.series);
       const response = await fetch(url, {
+        redirect: "error",
         headers: { Accept: "text/html" },
         signal: request.signal,
       });
@@ -314,9 +351,25 @@ class LiveMap extends HTMLElement {
         return;
       }
       body.innerHTML = markup;
+      const selection = body.querySelector("[data-card-selection]");
+      const frame = this.frames[String(selectedYear)];
+      if (selection && frame) {
+        const value = frame.values[position];
+        const label = this.querySelector(".live-map__head h1, .live-map__head .page-head__title");
+        const title = label?.textContent.trim() || String(selectedYear);
+        const figure = value ? [value, this.state.unit].join(" ") : this.dataset.labelMissing;
+        selection.querySelector("[data-card-figure]").textContent = [title, figure].join(" · ");
+        const compare = selection.querySelector("[data-card-compare]");
+        const url = new URL(compare.href);
+        url.searchParams.set("series", this.state.series);
+        url.searchParams.set("year", selectedYear);
+        url.searchParams.set("territory", code);
+        compare.href = url.href;
+        selection.hidden = false;
+      }
     } catch (error) {
       if (!request.signal.aborted && (!viewer || viewer.open)) {
-        window.location.assign(this.state.links[position]);
+        window.location.assign(regionUrl(this.state.links[position]).href);
       }
       return;
     } finally {
@@ -403,7 +456,7 @@ class LiveMap extends HTMLElement {
    */
   async setYear(year) {
     this.year = year;
-    this.write("year-output", String(year));
+    this.setSlotText("year-output", String(year));
     if (!this.frames[String(year)]) {
       await this.load();
     }
@@ -435,8 +488,8 @@ class LiveMap extends HTMLElement {
       });
     });
 
-    this.write("year", String(frame.year));
-    this.write("year-output", String(frame.year));
+    this.setSlotText("year", String(frame.year));
+    this.setSlotText("year-output", String(frame.year));
     if (this.slots.range) {
       this.slots.range.value = String(frame.year);
     }
@@ -444,16 +497,16 @@ class LiveMap extends HTMLElement {
       this.slots["year-select"].value = String(frame.year);
     }
     if (frame.highest) {
-      this.write("highest-name", frame.highest.name);
-      this.write("highest-value", frame.highest.value);
+      this.setSlotText("highest-name", frame.highest.name);
+      this.setSlotText("highest-value", frame.highest.value);
     }
     if (frame.lowest) {
-      this.write("lowest-name", frame.lowest.name);
-      this.write("lowest-value", frame.lowest.value);
+      this.setSlotText("lowest-name", frame.lowest.name);
+      this.setSlotText("lowest-value", frame.lowest.value);
     }
-    this.write("country", frame.country);
+    this.setSlotText("country", frame.country);
     this.reveal("country-line", Boolean(frame.country));
-    this.write("missing-count", String(frame.missing));
+    this.setSlotText("missing-count", String(frame.missing));
     this.reveal("missing", Boolean(frame.missing));
     this.paintLegend(frame.legend);
     this.paintLeaders(this.slots.top, frame, frame.top);
@@ -461,6 +514,11 @@ class LiveMap extends HTMLElement {
 
     if (this.hovered !== null) {
       this.showCard(this.hovered);
+    }
+    for (const link of this.querySelectorAll("[data-live-link]")) {
+      const url = new URL(link.href);
+      url.searchParams.set("year", frame.year);
+      link.href = url.href;
     }
     this.remember(frame.year);
   }
@@ -471,7 +529,7 @@ class LiveMap extends HTMLElement {
    * @param {string} name имя ячейки (data-live)
    * @param {string} text текст
    */
-  write(name, text) {
+  setSlotText(name, text) {
     if (this.slots[name]) {
       this.slots[name].textContent = text;
     }
@@ -505,7 +563,7 @@ class LiveMap extends HTMLElement {
       item.className = "leader-list__item";
       const link = document.createElement("a");
       link.className = "leader-list__name";
-      link.href = this.state.links[position];
+      link.href = regionUrl(this.state.links[position]).href;
       link.dataset.code = this.state.codes[position];
       link.textContent = this.state.names[position];
       const value = document.createElement("span");

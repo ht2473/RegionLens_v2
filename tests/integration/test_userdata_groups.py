@@ -145,6 +145,21 @@ class TestGroupCard:
         assert "группа против остальных" in card.text
         assert "взвешено по среднегодовой численности" in card.text
 
+    def test_missing_and_zero_weights(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from apps.warehouse import queries
+        from apps.warehouse.queries import sources
+
+        panel = {2022: {"A": 10, "B": 20, "C": 8}, 2023: {"A": 10, "B": 20, "C": 8}}
+        population = {"A": {2022: 1000}, "B": {2023: 200}, "C": {2022: 0, 2023: 600}}
+        monkeypatch.setattr(queries, "region_panel", lambda key: panel)
+        monkeypatch.setattr(sources, "population_table", lambda: population)
+        assert groups.totals("rate", ["A", "B"], is_sum=False) == [
+            groups.Year(2022, 10, None, 1),
+            groups.Year(2023, 20, 8, 1),
+        ]
+        assert groups.Year(2022, 0, 0, 2).share is None
+        assert groups.Year(2022, 0, 8, 2).share == 0
+
     def test_foreign_group_is_refused(
         self, member_client: Client, make_user: Any, warehouse: Any
     ) -> None:

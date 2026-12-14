@@ -28,6 +28,7 @@ import re
 import statistics
 import time
 import zipfile
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -48,6 +49,7 @@ CAPTION_LENGTH = 160
 # Таблица — хотя бы две строки и два столбца с текстом.
 MIN_ROWS = 2
 MIN_COLUMNS = 2
+MIN_RANK_BANDS = 3
 SIDECAR = ".tables.json"
 
 
@@ -57,6 +59,7 @@ class DocumentTable:
 
     name: str
     rows: list[list[str]]
+    period_context: str = ""
 
 
 def sidecar(path: Path) -> Path:
@@ -73,7 +76,12 @@ def save(path: Path, found: list[DocumentTable]) -> None:
 def load(path: Path) -> list[DocumentTable]:
     """Таблицы документа, извлечённые при загрузке."""
     data = json.loads(sidecar(path).read_text(encoding="utf-8"))
-    return [DocumentTable(name=str(item["name"]), rows=item["rows"]) for item in data]
+    return [
+        DocumentTable(
+            name=str(item["name"]), rows=item["rows"], period_context=item.get("period_context", "")
+        )
+        for item in data
+    ]
 
 
 # --- Word -----------------------------------------------------------------------------------
@@ -325,6 +333,7 @@ def pdf_tables(path: Path, name: str = "") -> list[DocumentTable]:
         # Страница, на которой кончилась последняя таблица, и название над ней.
         last_page = 0
         last_caption = ""
+        previous_period = ""
         texts = 0
         for number, page in enumerate(document.pages, start=1):
             if time.monotonic() - started > settings.USERDATA_PDF_SECONDS:
@@ -337,10 +346,21 @@ def pdf_tables(path: Path, name: str = "") -> list[DocumentTable]:
                 )
             texts += bool(page.chars)
             first_here = True
+            page_period = ""
             for bbox, found_rows in _page_tables(page):
                 rows = [row for row in found_rows if any(row)]
                 if len(rows) < MIN_ROWS or max(map(len, rows), default=0) < MIN_COLUMNS:
                     continue
+                if first_here and bbox[1] > 0:
+                    heading = (
+                        page.crop((page.bbox[0], page.bbox[1], page.bbox[2], bbox[1])).extract_text(
+                            x_tolerance=1
+                        )
+                        or ""
+                    )
+                    page_period = _heading_period(heading)
+                    if re.fullmatch(r"[\s\d]*(продолжение|окончание)\s*", heading, re.I):
+                        page_period = previous_period
                 previous = found[-1] if found else None
                 caption = _caption(page, bbox)
                 if (
@@ -356,10 +376,20 @@ def pdf_tables(path: Path, name: str = "") -> list[DocumentTable]:
                         "number": len(found) + 1,
                         "page": number,
                     }
-                    found.append(DocumentTable(name=_titled(title, caption), rows=rows))
+                    found.append(
+                        DocumentTable(
+                            name=_titled(title, caption),
+                            rows=rows,
+                            period_context=_named_school_period(
+                                document.pages[max(0, number - 3) : number], caption
+                            )
+                            or page_period,
+                        )
+                    )
                     last_caption = caption
                 last_page = number
                 first_here = False
+            previous_period = page_period
             page.close()
         if not texts:
             raise IngestError(
@@ -386,13 +416,125 @@ def _page_tables(page: Any) -> list[tuple[tuple[float, float, float, float], lis
     ]
     if not outer:
         return _rule_tables(page)
+    if len(outer) >= MIN_RANK_BANDS:
+        striped = _striped_ranking(page, outer)
+        if striped is not None:
+            return [striped]
     tables = []
+    aligned = None
     for table in outer:
         below = [item.bbox[1] for item in outer if item.bbox[1] > table.bbox[3]]
         cells = _cells(page, table)
+        if _has_padding_columns(table, cells):
+            if aligned is None:
+                aligned = page.find_tables({"snap_x_tolerance": CELL_PADDING})
+            cells = _aligned_cells(page, table, cells, aligned)
         rows = _unruled_body(page, table, cells, min(below, default=page.height)) or cells
         tables.append((table.bbox, rows))
     return tables
+
+
+def _striped_ranking(
+    page: Any, fragments: list[Any]
+) -> tuple[tuple[float, float, float, float], list[list[str]]] | None:
+    """Места подряд в таблице с заливкой через строку: границы клеток задаёт заливка."""
+    first, last = fragments[0].bbox, fragments[-1].bbox
+    if any(abs(t.bbox[0] - first[0]) > 1 or abs(t.bbox[2] - first[2]) > 1 for t in fragments):
+        return None
+    axes = _stripe_axes(page, first[1], last[3])
+    if axes is None:
+        return None
+    x, y = axes
+    area = _crop(page, (x[0], y[0], x[-1], y[-1]))
+    table = area.find_table(
+        {
+            "vertical_strategy": "explicit",
+            "horizontal_strategy": "explicit",
+            "explicit_vertical_lines": x,
+            "explicit_horizontal_lines": y,
+        }
+    )
+    rows = _cells(page, table) if table is not None else []
+    if len(rows) + 1 != len(y):
+        return None
+    # По краям могли захватить подпись, колонтитул или соседнюю строку с местом.
+    offset = int(not rows[0][0].isdecimal())
+    header = rows[offset][0].casefold().startswith(("место", "позиция", "rank"))
+    end = len(rows) - int(not rows[-1][0].isdecimal())
+    body = rows[offset + int(header) : end]
+    if len(body) < MIN_RANK_BANDS or not all(r[0].isdecimal() and any(r[1:]) for r in body):
+        return None
+    if any(int(b[0]) != int(a[0]) + 1 for a, b in itertools.pairwise(body)):
+        return None
+    return (x[0], y[offset], x[-1], y[end]), rows[offset:end]
+
+
+def _stripe_axes(page: Any, top: float, bottom: float) -> tuple[list[float], list[float]] | None:
+    """Границы залитых клеток и незалитых строк той же высоты между ними."""
+    bands: dict[tuple[float, float], list[tuple[float, float]]] = {}
+    for rect in page.rects:
+        if rect["top"] >= top - 1 and rect["bottom"] <= bottom + 1:
+            key = round(rect["top"], 2), round(rect["bottom"], 2)
+            bands.setdefault(key, []).append((round(rect["x0"], 2), round(rect["x1"], 2)))
+    if len(bands) < MIN_RANK_BANDS:
+        return None
+    grid = sorted(next(iter(bands.values())))
+    if len(grid) < MIN_COLUMNS or any(sorted(cells) != grid for cells in bands.values()):
+        return None
+    if any(abs(left[1] - right[0]) > 1 for left, right in itertools.pairwise(grid)):
+        return None
+    x = [a for a, _ in grid] + [grid[-1][1]]
+    ordered = sorted(bands)
+    height = statistics.median(b - a for a, b in ordered)
+    if height < 1:
+        return None
+    edges = sorted({y for band in bands for y in band})
+    for before, after in itertools.pairwise(ordered):
+        gap = after[0] - before[1]
+        if gap > 1 and abs(gap - height) > 1:
+            return None
+    y = [max(0, edges[0] - height), *edges, min(page.height, edges[-1] + height)]
+    return x, y
+
+
+# Внутренние рамки текстовых ячеек в PDF расположены рядом с основной линией.
+CELL_PADDING = 6.0
+
+
+def _has_padding_columns(table: Any, rows: list[list[str]]) -> bool:
+    edges = sorted({cell[0] for cell in table.cells} | {table.bbox[2]})
+    if not rows or len(edges) != len(rows[0]) + 1:
+        return False
+    narrow = [i for i, (a, b) in enumerate(itertools.pairwise(edges)) if b - a <= CELL_PADDING]
+    return len(narrow) >= 2 and all(  # noqa: PLR2004
+        not _is_number(texts[i])
+        for row, texts in zip(table.rows, rows, strict=True)
+        for i in narrow
+        if (box := row.cells[i]) and box[2] - box[0] <= CELL_PADDING
+    )
+
+
+def _aligned_cells(
+    page: Any, table: Any, rows: list[list[str]], candidates: list[Any]
+) -> list[list[str]]:
+    """Принять сетку без отступов только при сохранении текста и чисел по строкам."""
+    for candidate in candidates:
+        if any(abs(a - b) > CELL_PADDING for a, b in zip(table.bbox, candidate.bbox, strict=True)):
+            continue
+        aligned = _cells(page, candidate)
+        if (
+            aligned
+            and len(aligned[0]) < len(rows[0])
+            and _grid_content(rows) == _grid_content(aligned)
+        ):
+            return aligned
+    return rows
+
+
+def _grid_content(rows: list[list[str]]) -> tuple[Counter[str], list[list[str]]]:
+    chars = Counter(char for row in rows for cell in row for char in cell if not char.isspace())
+    numbers = [[cell for cell in row if _is_number(cell)] for row in rows]
+    return chars, [row for row in numbers if row]
 
 
 def _continues_page(
@@ -411,11 +553,68 @@ def _continues_page(
         return False
     if caption.casefold().startswith(("продолжение", "окончание")):
         return True
+    if caption != previous_caption and re.fullmatch(
+        r"(?:https?://)?(?:[\w-]+\.)+[a-zа-я]{2,}/?", caption, re.IGNORECASE
+    ):
+        return _rank_continues(previous.rows, rows)
     if not caption:
+        if (
+            previous.rows[0][0].casefold().startswith(("место", "позиция", "rank"))
+            and previous.rows[-1][0].isdecimal()
+            and rows[0][0].isdecimal()
+            and int(rows[0][0]) == int(previous.rows[-1][0]) + 1
+        ):
+            return True
         known = {_key(row) for row in previous.rows[:10]}
         head = itertools.takewhile(lambda row: not _has_values(row), rows)
         return all(_key(row) in known or _numbering(row) or not any(row[1:]) for row in head)
     return caption == previous_caption and _key(previous.rows[0]) == _key(rows[0])
+
+
+def _rank_continues(previous: list[list[str]], rows: list[list[str]]) -> bool:
+    """Адрес издателя над страницей рейтинга: шапки совпадают и нумерация продолжается."""
+    for column, label in enumerate(rows[0]):
+        if not re.match(r"^(место|позиция|rank|position)\b", label, re.IGNORECASE):
+            continue
+        last = previous[-1][column].strip() if column < len(previous[-1]) else ""
+        if not last.isdecimal():
+            return False
+        for before, after in zip(previous, rows, strict=False):
+            value = after[column].strip() if column < len(after) else ""
+            if value.isdecimal():
+                return int(value) == int(last) + 1 and _has_values(before)
+            if before != after:
+                return False
+        return False
+    return False
+
+
+def _named_school_period(pages: list[Any], caption: str) -> str:
+    """Период названного мероприятия из ближайшей фразы с тем же названием."""
+    names = re.findall(r"«([^«»]{3,80})»", caption)
+    if len(names) != 1:
+        return ""
+    pattern = re.compile(
+        rf"«{re.escape(names[0])}»\s+в\s+((?:19|20)\d{{2}}\s*[-–—/]\s*(?:19|20)\d{{2}}"
+        r"\s+учебн\w*\s+год\w*)",
+        re.I,
+    )
+    periods_found = set()
+    for page in pages:
+        text = " ".join((page.extract_text(x_tolerance=1) or "").split())
+        periods_found.update(pattern.findall(text))
+    return periods_found.pop() if len(periods_found) == 1 else ""
+
+
+def _heading_period(text: str) -> str:
+    """Отчётный период в заголовке PDF, включая перенос перед «в 2019 году»."""
+    matches = re.findall(
+        r"\b(?:в|за)\s+(?:[а-я]+\s*[–—-]\s*[а-я]+\s+)?(?:19|20)\d{2}\s*(?:год(?:у|а)?\b|г\.)",
+        text,
+        re.I,
+    )
+    distinct = {" ".join(value.lower().split()) for value in matches}
+    return distinct.pop() if len(distinct) == 1 else ""
 
 
 def _caption(page: object, bbox: tuple[float, float, float, float]) -> str:
@@ -433,6 +632,16 @@ def _caption(page: object, bbox: tuple[float, float, float, float]) -> str:
     values = [item for item in caption.split() if _is_number(item) and item not in YEAR_WORDS]
     if len(values) > 1:
         return ""
+    # В бюллетенях под названием показателя отдельной строкой указан период.
+    if (
+        len(lines) > 1
+        and lines[-2].isupper()
+        and caption.lower().startswith(("в ", "за ", "на "))
+        and any(word in YEAR_WORDS for word in caption.split())
+    ):
+        named = f"{lines[-2]} {caption}"
+        if len(named) <= CAPTION_LENGTH:
+            return named
     return caption if len(caption) <= CAPTION_LENGTH else ""
 
 
@@ -476,7 +685,49 @@ def _cells(page: Any, table: Any) -> list[list[str]]:
             turned = _turned(page, bbox) if bbox and text and "\n" in text else None
             cells.append(" ".join((turned or text or "").split()))
         rows.append(cells)
-    return rows
+    return _without_cell_padding(table, rows)
+
+
+def _without_cell_padding(table: Any, rows: list[list[str]]) -> list[list[str]]:
+    """Убрать пустые рамки внутри столбцов, если цельные строки подтверждают общую сетку."""
+    grids = Counter(
+        tuple((box[0], box[2]) for box in row.cells if box)
+        for row, texts in zip(table.rows, rows, strict=True)
+        if _has_values(texts)
+        and all(text for box, text in zip(row.cells, texts, strict=True) if box)
+    )
+    if not grids:
+        return rows
+    grid, count = grids.most_common(1)[0]
+    if count < 2 or len(grid) < 2 or len(grid) == len(rows[0]):  # noqa: PLR2004
+        return rows
+    left_edges = [left for left, _ in grid]
+    right_edges = [right for _, right in grid]
+    if left_edges[1:] != right_edges[:-1]:
+        return rows
+    compact = []
+    for row, texts in zip(table.rows, rows, strict=True):
+        values = [""] * len(grid)
+        for box, text in zip(row.cells, texts, strict=True):
+            if not text:
+                continue
+            # Рамка внутри клетки может отступать от края на несколько пунктов.
+            # Заголовок над несколькими столбцами относится к началу диапазона.
+            start = bisect.bisect_right(left_edges, box[0]) - 1
+            end = bisect.bisect_left(right_edges, box[2])
+            if not 0 <= start <= end < len(grid) or values[start]:
+                return rows
+            left_padding = box[0] - left_edges[start]
+            right_padding = right_edges[end] - box[2]
+            if (
+                left_padding * 4 >= right_edges[start] - left_edges[start]
+                or right_padding * 4 >= right_edges[end] - left_edges[end]
+                or (start != end and _is_number(text))
+            ):
+                return rows
+            values[start] = text
+        compact.append(values)
+    return compact
 
 
 def _turned(page: Any, bbox: tuple[float, float, float, float]) -> str | None:
@@ -872,6 +1123,7 @@ def _covered(pieces: list[list[tuple[int, int, str]]]) -> dict[int, tuple[int, i
                     later
                     for later in range(number + 1, len(pieces))
                     if any(first < start <= last for start, _end, _text in pieces[later])
+                    and not _continued_date(pieces[later], first, last)
                 ),
                 len(pieces),
             )
@@ -879,6 +1131,21 @@ def _covered(pieces: list[list[tuple[int, int, str]]]) -> dict[int, tuple[int, i
                 if column not in covered or end > covered[column][1]:
                     covered[column] = (first, end)
     return covered
+
+
+def _continued_date(line: list[tuple[int, int, str]], first: int, last: int) -> bool:
+    """Конец общей надписи пересёк границу двух дочерних ячеек: «плата в мае | 2026»."""
+    parts = [(start, text) for start, _, text in line if first <= start <= last]
+    if len(parts) != 2 or parts[0][0] != first or not re.fullmatch(r"(?:19|20)\d{2}", parts[1][1]):  # noqa: PLR2004
+        return False
+    return bool(
+        re.search(
+            r"\b(?:в|за)\s+(?:январ[ьея]|феврал[ьея]|март[ае]?|апрел[ьея]|ма[йея]|ию[нл][ьея]|"
+            r"август[ае]?|сентябр[ьея]|октябр[ьея]|ноябр[ьея]|декабр[ьея])$",
+            parts[0][1],
+            re.I,
+        )
+    )
 
 
 def _pieces(line: list[dict[str, Any]], bounds: list[float]) -> list[tuple[int, int, str]]:

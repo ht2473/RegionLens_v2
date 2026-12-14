@@ -33,7 +33,7 @@ from django.views.generic import TemplateView, View
 from apps.catalog.selectors import MAX_COMPARE, grouped_territories
 from apps.core.navigation import Crumb
 from apps.core.throttle import allow, allow_key
-from apps.core.utils.redirects import safe_back
+from apps.core.utils.redirects import local_path, safe_back
 from apps.core.views import BreadcrumbMixin
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import year_counts
@@ -349,11 +349,13 @@ class StudyEditView(View):
             messages.error(request, gettext("Слишком много изменений подряд. Повторите позже."))
             return redirect(_url(study))
         try:
-            target = self.apply(request, study, action)
+            target = local_path(
+                request, self.apply(request, study, action), reverse("userdata:index")
+            )
         except studies.StudyError as error:
             if request.headers.get("X-Study"):
-                return HttpResponse(str(error), status=400, content_type="text/plain")
-            messages.error(request, str(error))
+                return HttpResponse(error.public_message, status=400, content_type="text/plain")
+            messages.error(request, error.public_message)
             target = _url(study, series=request.POST.get("series", ""))
         if request.headers.get("X-Study") and action in SILENT_ACTIONS:
             return HttpResponse(status=204)
@@ -403,6 +405,7 @@ def _add(request: HttpRequest, study: Study) -> str:
         data.get("other", ""),
         parts=data.getlist("part"),
         group=data.get("group", ""),
+        weight=data.get("weight", ""),
     )
     if data.get("at", "").isdigit():
         order = [item["id"] for item in studies.blocks_of(study) if item["id"] != block["id"]]
@@ -553,10 +556,12 @@ class StudyReportView(View):
     def _answer(
         self, request: HttpRequest, public_id: str, kind: str, images: dict[str, list[bytes]]
     ) -> HttpResponse:
+        from apps.attest.services import attest_response
+
         from . import report
 
         study, owner = readable_study(request, public_id)
-        if not (owner or _downloads(request, study)) or kind not in {"docx", "xlsx"}:
+        if not (owner or _downloads(request, study)) or kind not in {"docx", "xlsx", "html"}:
             raise Http404
         if not _report_allowed(request):
             return HttpResponse(
@@ -564,7 +569,10 @@ class StudyReportView(View):
                 status=429,
                 content_type="text/plain; charset=utf-8",
             )
-        if kind == "xlsx":
+        if kind == "html":
+            body = report.interactive_report(request, study)
+            content_type = "text/html; charset=utf-8"
+        elif kind == "xlsx":
             body = report.excel(request, study)
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         else:
@@ -577,6 +585,7 @@ class StudyReportView(View):
             f"filename*=UTF-8''{quote(f'{name}.{kind}')}"
         )
         response["Cache-Control"] = "private, no-store"
+        attest_response(response, kind="study", export_format=kind)
         return response
 
 
@@ -646,7 +655,9 @@ class StructureView(TemplateView):
             raise Http404
         key = self.request.GET.get("series", "")
         candidates, chosen = lab.structure_choice(self.request, study, key)
-        context.update(study=study, series=key, candidates=candidates, chosen=chosen)
+        context.update(
+            page_title=_("Структура"), study=study, series=key, candidates=candidates, chosen=chosen
+        )
         return context
 
 

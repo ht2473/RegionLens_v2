@@ -1,5 +1,5 @@
 {% load i18n %}
-<div class="timeline-period no-print" data-timeline-period-controls
+<div{% if jump_to_chart %} tabindex="-1" data-jump-label="{% translate 'К графику' %}"{% endif %} class="timeline-period no-print" data-timeline-period-controls
      data-outside-period="{% translate 'Год вне показанного периода' %}" hidden>
   <button type="button" class="button button--secondary" data-period-before aria-label="{% translate 'Предыдущий период' %}">‹</button>
   <select class="select" aria-label="{% translate 'Период на графике' %}"></select>

@@ -12,6 +12,7 @@
 
   <nav class="toc-pills settings__toc" data-toc aria-label="{% translate 'Разделы настроек' %}">
     <ul>
+      <li><a href="{% url 'accounts:dashboard' %}?customise=1#overview-options">{% translate "Настроить кабинет и таблицы" %}</a></li>
       <li><a href="#settings-profile">{% translate "Профиль" %}</a></li>
       <li><a href="#settings-security">{% translate "Вход и безопасность" %}</a></li>
       <li><a href="#settings-data">{% translate "Персональные данные" %}</a></li>
@@ -88,8 +89,7 @@
           <button type="submit" class="button button--secondary">{% translate "Выйти на других устройствах" %}</button>
           <p class="cabinet-block__footnote">
             {% blocktranslate trimmed %}
-              Завершает вход на других компьютерах и телефонах; здесь вы останетесь.
-              Смена пароля или адреса почты делает то же самое.
+              Вы останетесь на этом устройстве. Смена пароля или почты тоже завершает остальные сеансы.
             {% endblocktranslate %}
           </p>
         </form>
@@ -157,9 +157,7 @@
 
       <p class="two-factor__lead">
         {% blocktranslate trimmed %}
-            После пароля сайт спрашивает шесть цифр из приложения-генератора на телефоне
-            (Яндекс Ключ, Google Authenticator, FreeOTP и другие). Код меняется каждые 30 секунд,
-            поэтому украденного пароля для входа мало.
+            После пароля введите шестизначный код из приложения. Код меняется каждые 30 секунд.
         {% endblocktranslate %}
       </p>
 
@@ -180,7 +178,7 @@
               Резервных кодов осталось: {{ count }}.
             {% endblocktranslate %}
           </span>
-          {% translate "Каждый код входит один раз вместо шести цифр — на случай, если телефона нет под рукой. Новый набор отменяет прежний." as codes_hint %}
+          {% translate "Каждый код можно использовать один раз вместо кода из приложения. Новый набор отменяет старый." as codes_hint %}
           {% include "partials/_hint.html" with hint_id="hint-recovery-codes" hint_text=codes_hint hint_label=_("Резервные коды") %}
         </p>
         <div class="settings-actions">

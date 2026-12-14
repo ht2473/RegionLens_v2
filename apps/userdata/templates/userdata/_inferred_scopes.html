@@ -1,0 +1,4 @@
+{% load i18n %}
+    {% for scope in inferred_scopes %}
+      <p>{{ scope.label }} — {% if scope.choice == scope.alone_code %}{% translate "без автономных округов" %}{% else %}{% translate "с автономными округами" %}{% endif %}. {% translate "Состав проверен по опубликованному итогу федерального округа." %}</p>
+    {% endfor %}

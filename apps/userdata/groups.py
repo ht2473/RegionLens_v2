@@ -1,8 +1,6 @@
 """
 Свои группы регионов: создание, правка, удаление и итог группы по годам против остальных
-регионов. У суммы итог — сумма по регионам со значением; у относительной величины —
-среднее, взвешенное по среднегодовой численности населения (как значение «по России»
-у долей и средних — приближение: точнее взвешивать по знаменателю показателя).
+регионов. В среднее входят территории со значением и положительным весом того же года.
 
 Группа, как таблица и исследование, принадлежит учётной записи.
 """
@@ -86,60 +84,77 @@ class Year:
     rest: float | None
     members: int
 
+    @property
+    def share(self) -> float | None:
+        """Доля группы среди регионов со значением; при нулевом итоге не определена."""
+        if self.group is None or self.rest is None:
+            return None
+        whole = self.group + self.rest
+        return self.group / whole * 100 if whole else None
 
-def totals(key: str, codes: list[str], *, is_sum: bool, median: bool = False) -> list[Year]:
-    """
-    Итог группы и остальных регионов по годам ряда: сумма у сумм, среднее, взвешенное
-    по численности, у относительных, медиана у индексов (``median``). Регион без значения
-    в году — вне итога этого года.
-    """
+
+def weight_options(key: str) -> dict[str, str]:
+    """Аддитивные основания того же периода из доступной версии таблицы."""
+    from . import semantics
+    from .series import series_of, user_series
+
+    item = user_series(key)
+    if item is None or item.value_type != semantics.RELATIVE:
+        return {}
+    return {
+        other.key: other.full_title
+        for other in series_of(item.record.version)
+        if other.key != key
+        and semantics.is_additive(other.value_type)
+        and other.record.period == item.record.period
+    }
+
+
+def totals(
+    key: str, codes: list[str], *, is_sum: bool, median: bool = False, weight_key: str = ""
+) -> list[Year]:
+    """Сумма, медиана или среднее с положительными весами того же региона и года."""
     from apps.warehouse.queries import region_panel
     from apps.warehouse.queries.sources import population_table
 
     panel = region_panel(key)
-    people = {} if is_sum else population_table()
+    weights: dict[int, dict[str, float]] = {}
+    if not is_sum and not median:
+        if weight_key:
+            weights = region_panel(weight_key)
+        else:
+            for code, years in population_table().items():
+                for year, value in years.items():
+                    weights.setdefault(year, {})[code] = value
     inside = set(codes)
     found = []
     for year in sorted(panel):
         values = panel[year]
+        annual = weights.get(year, {})
+        if not is_sum and not median:
+            values = {code: value for code, value in values.items() if annual.get(code, 0) > 0}
         group = {code: value for code, value in values.items() if code in inside}
         rest = {code: value for code, value in values.items() if code not in inside}
         found.append(
             Year(
-                year=year,
-                group=_total(group, people, year, is_sum=is_sum, median=median),
-                rest=_total(rest, people, year, is_sum=is_sum, median=median),
-                members=len(group),
+                year,
+                _total(group, annual, is_sum, median),
+                _total(rest, annual, is_sum, median),
+                len(group),
             )
         )
     return found
 
 
 def _total(
-    values: dict[str, float],
-    people: dict[str, dict[int, float]],
-    year: int,
-    *,
-    is_sum: bool,
-    median: bool = False,
+    values: dict[str, float], weights: dict[str, float], is_sum: bool, median: bool
 ) -> float | None:
-    """
-    Сумма значений, медиана или среднее, взвешенное численностью года (после последнего —
-    последней).
-    """
     if not values:
         return None
     if is_sum:
         return sum(values.values())
     if median:
         return float(statistics.median(values.values()))
-    weighted = weight = 0.0
-    for code, value in values.items():
-        years = people.get(code) or {}
-        known = [item for item in years if item <= year] or sorted(years)[:1]
-        if not known:
-            continue
-        population = years[max(known)]
-        weighted += value * population
-        weight += population
-    return weighted / weight if weight > 0 else None
+    return sum(value * weights[code] for code, value in values.items()) / sum(
+        weights[code] for code in values
+    )

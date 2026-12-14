@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import re
+from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -173,3 +175,48 @@ def test_filters_apply_at_once(
     """Отборы помечены для применения сразу: без кнопки «Применить» после каждого выбора."""
     content = admin_panel_client.get(reverse(url_name)).content.decode()
     assert re.search(r'<form class="admin-filters"[^>]*data-autosubmit', content)
+
+
+def test_service_status_fragment(admin_panel_client: Client, settings: Any, tmp_path: Path) -> None:
+    """Сводка различает просрочку и ошибку, не раскрывает данные очереди."""
+    from django.utils import timezone
+
+    from apps.core.models import ServiceBeat
+    from apps.userdata import jobs
+
+    settings.USERDATA_DIR = tmp_path
+    settings.USERDATA_JOB_WORKER = True
+    folder = jobs.queue_dir()
+    folder.mkdir()
+    (folder / jobs.HEARTBEAT).touch()
+    (folder / "private-name.job").touch()
+    (folder / "private-name.run").touch()
+    sent = ServiceBeat.record(ServiceBeat.Service.MAIL)
+    ServiceBeat.record(ServiceBeat.Service.MAIL, ok=False, error="private-message")
+    ServiceBeat.record(ServiceBeat.Service.COLLECT)
+    ServiceBeat.objects.filter(service="collect").update(seen_at=timezone.now() - timedelta(days=4))
+    page = admin_panel_client.get(
+        reverse("dashboard:index"), {"show": "all"}, HTTP_HX_TARGET="panel-health"
+    )
+    assert page.status_code == 200
+    assert "<html" not in page.text
+    rows = {item["key"]: item for item in page.context["health"]}
+    assert rows["mail"]["state"] == "failed"
+    assert rows["mail"]["last_success"] == sent.seen_at
+    assert rows["collect"]["state"] == "stale"
+    assert rows["worker"]["ok"]
+    assert "В очереди — 1, выполняется — 1" in page.text
+    assert "private-name" not in page.text
+    assert "private-message" not in page.text
+    (folder / jobs.HEARTBEAT).unlink()
+    second = admin_panel_client.get(reverse("dashboard:index"), HTTP_HX_TARGET="panel-health")
+    assert "Нет связи со службой обработки" in second.text
+
+
+def test_editor_cannot_request_service_checks(client: Client, editor: Any) -> None:
+    from tests.conftest import login_with_code
+
+    login_with_code(client, editor)
+    response = client.get(reverse("dashboard:index"), HTTP_HX_TARGET="panel-health")
+    assert "panel-health" not in response.text
+    assert "Состояние служб" not in response.text

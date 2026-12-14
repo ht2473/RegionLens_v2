@@ -18,8 +18,10 @@
   {% include panel.template %}
 </div>
 
-{# Чем полезно представление — мелко под холстом. #}
-<p class="surface-note">{{ panel.lead }}</p>
+<details class="disclosure surface-note">
+  <summary>{% translate "Как читать результат" %}</summary>
+  <p>{{ panel.lead }}</p>
+</details>
 
 {# Полоса вызова рейля на телефоне — в холсте: она повторяет предмет экрана. #}
 {% include "partials/_rail_dock.html" with rail_id="surface-rail" dock_title=dock_title dock_summary=dock_summary %}

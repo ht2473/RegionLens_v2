@@ -338,7 +338,14 @@ ship_image() {
         return
     fi
     echo "${image}: передача…"
-    docker save --platform linux/amd64 "$image" | gzip -1 | remote "gunzip | docker load"
+    # При сохранении по дайджесту Docker не записывает имя репозитория в архив.
+    local transfer="$image"
+    if [[ "$image" == *@sha256:* ]]; then
+        transfer="${image%@*}-${image##*:}"
+        docker tag "$image" "$transfer"
+    fi
+    docker save --platform linux/amd64 "$transfer" | gzip -1 | remote "gunzip | docker load"
+    remote "docker image inspect ${image} >/dev/null"
 }
 
 step "Передача образов"

@@ -1,0 +1,85 @@
+{% load i18n %}{% get_current_language as language %}<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>{{ report.title }} · RegionLens</title>
+  <style>{{ styles|safe }}</style>
+</head>
+<body>
+  <nav>
+    <a href="#start" aria-label="RegionLens · {% translate 'Наверх' %}">RegionLens
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+           stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8l5-5 5 5M8 3v10"/>
+      </svg>
+    </a>
+    <button id="print" type="button">{% translate "Печать" %}</button>
+  </nav>
+  <main id="start">
+    <header>
+      <p class="eyebrow">{% translate "Интерактивный отчёт" %}</p>
+      <h1>{{ report.title }}</h1>
+      <p>{{ report.subtitle }}</p>
+      {% if report.meta %}
+        <details>
+          <summary>{% translate "Об отчёте и источниках" %}</summary>
+          <dl>{% for key, value in report.meta %}<div><dt>{{ key }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+        </details>
+      {% endif %}
+    </header>
+    <noscript>{% translate "Для выбора периода и поиска откройте файл в браузере с поддержкой JavaScript." %}
+      {% for section in sections %}
+        <h2>{{ section.heading }}</h2>
+        {% for table in section.tables %}
+          <h3>{{ table.title }}</h3>
+          <div class="scroll" tabindex="0">
+            <table>
+              <thead><tr>{% for name in table.columns %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+              <tbody>{% for row in table.data %}<tr>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table>
+          </div>
+          <p>{{ table.note }}</p>
+        {% endfor %}
+        {% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      {% endfor %}
+    </noscript>
+    <div id="report"></div>
+    <footer>{{ report.footer }}</footer>
+  </main>
+  <template id="visual">
+    <article>
+      <h3></h3>
+      <div class="controls">
+        <label>{% translate "Период" %}<span class="choice"><select></select></span></label>
+        <label>{% translate "Найти в отчёте" %}<input type="search" autocomplete="off"></label>
+        <label>{% translate "Порядок строк" %}
+          <span class="choice"><select class="sort">
+            <option value="">{% translate "Как в отчёте" %}</option>
+            <option value="desc">{% translate "Сначала большие" %}</option>
+            <option value="asc">{% translate "Сначала меньшие" %}</option>
+          </select></span>
+        </label>
+        <button type="button" class="reset">{% translate "Сбросить" %}</button>
+      </div>
+      <p class="context" role="status"></p>
+      <div class="bars"></div>
+      <button class="more" type="button" aria-expanded="false">{% translate "Показать все строки" %}</button>
+      <details class="numbers">
+        <summary>{% translate "Полная таблица" %}</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="{% translate 'Данные отчёта' %}"><table></table></div>
+      </details>
+      <p class="note"></p>
+    </article>
+  </template>
+  <div id="labels" hidden
+       data-count="{% translate 'Найдено строк' %}" data-empty="{% translate 'Ничего не найдено' %}"
+       data-missing="{% translate 'Нет данных' %}" data-more="{% translate 'Показать все строки' %}"
+       data-less="{% translate 'Свернуть список' %}" data-detail="{% translate 'Значения по строке' %}"
+       data-rank="{% translate 'Первое место соответствует самой короткой полосе' %}"
+       data-short="{% translate 'Раздел' %}" data-table="{% translate 'Перейти к разделу' %}"></div>
+  {{ sections|json_script:"data" }}
+  <script>{{ script|safe }}</script>
+</body>
+</html>

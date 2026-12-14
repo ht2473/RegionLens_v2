@@ -46,6 +46,8 @@ MASKED_ROUTES = (
     (re.compile(r"(/password/reset/)[^/]+/[^/]+/"), r"\1*/*/"),
     (re.compile(r"(/email/confirm/)[^/]+/"), r"\1*/"),
     (re.compile(r"(/register/confirm/)[^/]+/"), r"\1*/"),
+    (re.compile(r"(/invite/)[^/?]+"), r"\1*"),
+    (re.compile(r"([?&]next=)[^&]+"), r"\1*"),
     (re.compile(r"(^|://[^/]+)(/s/)[A-Za-z0-9_-]{8,64}(?=/|\?|$)"), r"\1\2*"),
 )
 

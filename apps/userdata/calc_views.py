@@ -14,6 +14,7 @@ from statistics import median
 from typing import Any
 from urllib.parse import urlencode
 
+from django.db import transaction
 from django.http import Http404, HttpRequest, HttpResponse, QueryDict
 from django.http.response import HttpResponseBase
 from django.shortcuts import redirect
@@ -43,6 +44,7 @@ TEXT_FIELDS = (
     "last",
     "mode",
     "group",
+    "group_scale",
     "table",
     "title",
     "unit",
@@ -305,6 +307,11 @@ class CalcView(TemplateView):
         assert operation.outputs is not None
         values = _values(form, operation)
         outputs = operation.outputs(values)
+        parameters = _parameters(form, operation)
+        if operation.code in {"lq", "annualrate"} and (base := values.info.get(values.key("a"))):
+            parameters["period"] = base.period
+        if operation.code == "shiftshare" and values.info:
+            parameters["period"] = next(iter(values.info.values())).period
         single = len(outputs) == 1
         return [
             formula_store.check(
@@ -315,7 +322,7 @@ class CalcView(TemplateView):
                     "unit": (form["unit"] if single else "") or output.unit,
                     "kind": output.kind,
                     "operation": operation.code,
-                    "parameters": _parameters(form, operation),
+                    "parameters": parameters,
                 },
             )
             for output in outputs
@@ -332,16 +339,17 @@ class CalcView(TemplateView):
         operation = context["operation"]
         if operation is not None and operation.recount:
             if self.study is None:
-                lab.compute(self.request, form["a"], operation.recount)
-                return self.to_table(self.table(routing.dataset_code(form["a"])), "")
+                key = lab.compute(self.request, form["a"], operation.recount)
+                return self.to_table(self.table(routing.dataset_code(key)), key.rsplit(":", 1)[-1])
             block = lab.add(
                 self.request, self.study, f"{lab.COMPUTE_PREFIX}{operation.recount}", form["a"]
             )
             return self.done([block])
         checks = self.checks(form, operation)
         dataset = self.table(form["table"])
-        for item in checks:
-            formula_store.save(dataset, item.definition)
+        with transaction.atomic():
+            for item in checks:
+                formula_store.save(dataset, item.definition)
         version = dataset.current_version
         assert version is not None
         jobs.start(version, jobs.BUILD)
@@ -407,7 +415,7 @@ def _defaults(
                 if item.name != "group" or available.get(operations.GROUP_DENOMINATORS[code][0])
             ]
             if value not in choices:
-                form[item.name] = choices[0] if choices else ""
+                form[item.name] = choices[0] if choices and item.name != "group" else ""
 
 
 def _values(form: dict[str, Any], operation: operations.Operation) -> operations.Values:
@@ -425,6 +433,8 @@ def _values(form: dict[str, Any], operation: operations.Operation) -> operations
                 if operation.code == "shiftshare"
                 else operations.MAX_PARTS
             )
+            if operation.code in {"shiftshare", "structuralshift"} and len(form["parts"]) > limit:
+                raise CalcError(gettext("Для разложения выберите от двух до шести отраслей."))
             parts = form["parts"][:limit]
             if len(parts) < 2:  # noqa: PLR2004 — составляющих хотя бы две
                 raise CalcError(gettext("Отметьте хотя бы две составляющие."))
@@ -434,22 +444,46 @@ def _values(form: dict[str, Any], operation: operations.Operation) -> operations
                 raise CalcError(gettext("Выберите «%(label)s».") % {"label": item.label})
             values.numbers[item.name] = int(raw)
         else:
+            if item.name == "group" and raw not in operations.GROUP_DENOMINATORS:
+                raise CalcError(
+                    gettext("Выберите группу населения, к которой относится исходное число.")
+                )
             values.choices[item.name] = raw
     if "first" in values.numbers and values.numbers["first"] >= values.numbers.get("last", 0):
         raise CalcError(gettext("Первый год периода должен быть раньше последнего."))
     keys = [*values.series.values(), *(key for items in values.lists.values() for key in items)]
     values.info = {key: info for key in keys if (info := operations.info_of(key)) is not None}
+    _check_periods(operation, values)
     _check_parts(operation, list(values.info.values()))
     return values
 
 
+def _check_periods(operation: operations.Operation, values: operations.Values) -> None:
+    """Сопоставимость календарных периодов и крайних лет операции."""
+    if operation.code == "lq" and len({info.period for info in values.info.values()}) > 1:
+        raise CalcError(gettext("Выберите отрасль и итог за один и тот же период года."))
+    if (
+        operation.code in {"shiftshare", "structuralshift"}
+        and len({info.period for info in values.info.values()}) > 1
+    ):
+        raise CalcError(gettext("Выберите отрасли за один и тот же период года."))
+    if operation.code in {"annualrate", "between", "shiftshare", "structuralshift"}:
+        for info in values.info.values():
+            for year in info.break_years:
+                if values.year("first") < year <= values.year("last"):
+                    raise CalcError(
+                        gettext("Период пересекает смену методики в %(year)s году.")
+                        % {"year": year}
+                    )
+
+
 def _check_parts(operation: operations.Operation, found: list[operations.Info]) -> None:
-    """Части одного целого — суммы одного типа, у суммы показателей — и одной единицы."""
+    """Проверить типы частей и совместимость единиц для суммы, доли и концентрации."""
     if operation.code not in PARTS_OPERATIONS:
         return
     problem = semantics.parts_reason(
         [item.type for item in found],
-        [item.unit for item in found] if operation.code == "sum" else [],
+        [item.unit for item in found],
     )
     if problem:
         raise CalcError(problem)

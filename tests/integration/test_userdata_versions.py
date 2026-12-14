@@ -133,6 +133,18 @@ class TestRenewal:
         assert "Изменённых значений" in page.text
         assert "999" in page.text
 
+    def test_legacy_total_requires_confirmation(
+        self, member_client: Client, warehouse: Any
+    ) -> None:
+        dataset = _first_version(member_client)
+        previous = _version(dataset)
+        assert "Тюменская область" in previous.recipe.pop("nested_confirmed")
+        previous.save(update_fields=["recipe"])
+        response = _new_version(member_client, dataset, _table(bump={("Москва", 2022): 999.0}))
+        assert response["Location"] == reverse("userdata:table", args=[dataset.public_id])
+        page = member_client.get(response["Location"])
+        assert [q.label for q in page.context["nested"]] == ["Тюменская область"]
+
     def test_value_history(self, member_client: Client, warehouse: Any) -> None:
         dataset = _first_version(member_client)
         _new_version(member_client, dataset, _table(bump={("Москва", 2022): 999.0}))

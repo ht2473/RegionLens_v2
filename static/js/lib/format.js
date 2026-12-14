@@ -5,7 +5,7 @@ const missing = (value) => value === null || value === undefined || Number.isNaN
 
 function grouped(value, options) {
   const locale = document.documentElement.lang === "en" ? "en-US" : "ru-RU";
-  return new Intl.NumberFormat(locale, options).formatToParts(value)
+  return new Intl.NumberFormat(locale, { roundingMode: "halfEven", ...options }).formatToParts(value)
     .map((part) => part.type === "group" ? "\u00a0" : part.value)
     .join("");
 }

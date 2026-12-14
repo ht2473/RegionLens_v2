@@ -55,6 +55,19 @@ def _version(dataset: Dataset) -> DatasetVersion:
 class TestRecognitionPage:
     """Страница называет форму, роли, периоды и задаёт только нужные вопросы."""
 
+    def test_manual_columns_for_two_regions(self, client: Client) -> None:
+        rows = "Регион;2024\nМосква;9\nАмурская область;4"
+        dataset = _chosen(client, "субъекты.csv", rows.encode())
+        url = reverse("userdata:table", args=[dataset.public_id])
+        page = client.get(url)
+        assert page.context["result"].form == recognize.UNKNOWN
+        assert [column.index for column in page.context["columns"]] == [0, 1]
+        assert 'name="role-0"' in page.text and 'name="role-1"' in page.text
+        assert "Амурская область" in page.text
+        client.post(url, {"action": "next", "role-0": "territory", "role-1": "value"})
+        series = client.get(reverse("userdata:series", args=[dataset.public_id]))
+        assert series.status_code == 200 and 'class="series-form' in series.text
+
     def test_long_table(self, client: Client) -> None:
         dataset = _chosen(client, "environment.csv", (FIXTURES / "environment.csv").read_bytes())
         url = reverse("userdata:table", args=[dataset.public_id])
@@ -260,3 +273,57 @@ class TestLargeTables:
         assert done.status_code == 204
         assert done["HX-Refresh"] == "true"
         assert "Длинная таблица" in client.get(url).text
+
+    def test_failed_background_profile_offers_recovery(
+        self, client: Client, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(tables, "SMALL_TABLE_BYTES", 1000)
+        ds = _chosen(client, "despair.csv", (FIXTURES / "despair.csv").read_bytes())
+        jobs.mark(_version(ds), profile_state=jobs.FAILED)
+        status = client.get(reverse("userdata:table-status", args=[ds.public_id]))
+        assert status.status_code == 204
+        assert status["HX-Refresh"] == "true"
+        page = client.get(reverse("userdata:table", args=[ds.public_id]))
+        assert reverse("userdata:upload") in page.text
+        assert "Загрузить другой файл" in page.text
+
+
+@pytest.mark.django_db
+def test_nested_choice_is_bound_to_the_region(client: Client) -> None:
+    ds = _chosen(client, "crime_wide.csv", (FIXTURES / "crime_wide.csv").read_bytes())
+    url = reverse("userdata:table", args=[ds.public_id])
+    page = client.get(url)
+    assert len(page.context["nested"]) == 2
+    response = client.post(
+        url,
+        {
+            "action": "next",
+            "nested-label-1": "Архангельская область",
+            "nested-1": "RU-TYU",
+            "nested-label-2": "Тюменская область",
+            "nested-2": "none",
+        },
+    )
+    assert response.url == url
+    assert _version(ds).recipe["nested"] == {"Тюменская область": "none"}
+    series = reverse("userdata:series", args=[ds.public_id])
+    client.get(series)
+    assert not _version(ds).report.get("extract", {}).get("series")
+    response = client.post(
+        url,
+        {
+            "action": "next",
+            "nested-label-1": "Архангельская область",
+            "nested-1": "RU-ARK",
+        },
+    )
+    assert response.url == series
+    page = client.get(url, {"edit_nested": "1"})
+    assert {q.label: q.choice for q in page.context["nested"]} == _version(ds).recipe["nested"]
+    client.post(
+        url, {"action": "omit-nested", "nested-label-2": "Тюменская область", "nested-2": "RU-TYU"}
+    )
+    assert _version(ds).recipe["nested"] == {
+        "Архангельская область": "RU-ARK",
+        "Тюменская область": "RU-TYU",
+    }

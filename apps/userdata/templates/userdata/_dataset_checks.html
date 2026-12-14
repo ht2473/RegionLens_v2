@@ -72,7 +72,7 @@
   {% if few_regions %}
     <div class="callout callout--info">
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
-      <div>{% translate "Регионов меньше 20: неравенство и соседство регионов по таблице не считаются. Карта, таблица и линии по годам работают." %}</div>
+      <div>{% translate "Для анализа неравенства и соседства нужно 20 регионов. Доступны карта, таблица и динамика." %}</div>
     </div>
   {% endif %}
 
@@ -81,7 +81,7 @@
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
       <div>
         <div class="callout__title">{% translate "Неполный последний год" %}</div>
-        <p>{% translate "Значения последнего года есть не у всех регионов; карта и рейтинг по умолчанию открываются за последний полный год." %}</p>
+        <p>{% translate "За последний год есть пропуски. Карта и рейтинг открываются за последний полный год." %}</p>
         <ul class="compact-list">
           {% for item in incomplete|slice:":5" %}
             <li><span{% with lang=item.series.full_title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ item.series.full_title }}</span>: <span class="numeric">{{ item.last|year }}</span> → <span class="numeric">{{ item.full|year }}</span></li>
@@ -91,6 +91,11 @@
     </div>
   {% endif %}
 
+  {% if omitted_nested %}
+    <div class="callout callout--info"><div>{% translate "Пропущены строки с неуточнённым составом территории" %}: {{ omitted_nested|join:", " }}.
+      {% if owner %}<a href="{% url 'userdata:table' dataset.public_id %}?edit_nested=1#nested">{% translate "Изменить состав областей" %}</a>{% endif %}
+    </div></div>
+  {% endif %}
   {% if alone_conflict %}
     <div class="callout callout--warning">
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
@@ -154,7 +159,7 @@
     {% if outside %}
       <details class="question-card question-card--quiet">
         <summary>{% blocktranslate trimmed with count=outside|length %}Строк вне справочника: {{ count }}{% endblocktranslate %}</summary>
-        <p>{% translate "Эти строки сохранены в таблице и в выгрузке, но на карту и в рейтинг не попадают: таких территорий нет в справочнике сайта." %}</p>
+        <p>{% translate "Этих территорий нет в справочнике. Строки останутся в таблице и выгрузке, но не попадут на карту и в рейтинг." %}</p>
         <ul class="compact-list">
           {% for label, reason in outside %}<li><span{% with lang=label|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ label }}</span>{% if reason %} — {{ reason }}{% endif %}</li>{% endfor %}
         </ul>

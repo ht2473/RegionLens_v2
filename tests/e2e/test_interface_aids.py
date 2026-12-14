@@ -90,6 +90,29 @@ class TestInstantFilter:
         expect(visible).to_have_count(1)
         expect(visible.first).to_contain_text("Приморский")
 
+    def test_region_order_and_search_survive_reload(
+        self, page: Page, site: Any, warehouse_committed: Any
+    ) -> None:
+        """Поиск сохраняет сортировку и не приписывает найденным регионам население округа."""
+        page.goto(f"{site.url}/ru/regions/")
+        page.wait_for_load_state("networkidle")
+        rows = page.locator(".region-entry:visible")
+        total = rows.count()
+        page.locator("[data-order=population]").click()
+        expect(rows.first).to_have_attribute("data-population", "0")
+        page.locator("[data-filter-input]").fill("Казань")
+        expect(rows).to_have_count(1)
+        expect(page.locator(".regions .toc-pills")).to_be_hidden()
+        expect(page.locator("[data-district-total]:visible")).to_have_count(0)
+        assert "order=population" in page.url and "q=" in page.url
+        page.reload()
+        page.wait_for_load_state("networkidle")
+        expect(rows).to_have_count(1)
+        page.locator(".regions-reset").click()
+        expect(rows).to_have_count(total)
+        expect(rows.first).to_have_attribute("data-population", "0")
+        expect(page.locator("[data-district-total]:visible").first).to_be_visible()
+
     def test_nothing_found_is_stated_explicitly(self, page: Page, site: Any) -> None:
         """Пустой результат отбора объявляется, а не показывается пустым местом."""
         page.goto(f"{site.url}/ru/regions/")
@@ -120,7 +143,7 @@ class TestSeriesCombobox:
         page.wait_for_load_state("networkidle")
 
         root = page.locator(".combobox").first
-        total = root.locator(".combobox__option").count()
+        total = root.locator("select option").count()
         if total == 0:
             pytest.skip("Склад не собран: список рядов пуст")
 
@@ -143,7 +166,7 @@ class TestSeriesCombobox:
         page.wait_for_load_state("networkidle")
 
         root = page.locator(".combobox").first
-        if root.locator(".combobox__option").count() < 2:
+        if root.locator("select option").count() < 2:
             pytest.skip("В складе меньше двух рядов, пригодных для картограммы")
 
         before = root.locator("select").input_value()

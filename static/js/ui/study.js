@@ -4,6 +4,8 @@
    и заметка правятся на месте, «Развернуть» во весь экран, мой регион своим цветом.
    Без сценариев все действия — формы с переходом обратно на страницу. */
 
+import * as toasts from "../lib/toasts.js";
+
 const STATUS_DELAY = 2500;
 const MINE_CLASS = "is-mine";
 // Пока ряд тянут из панели, у карточек видно место броска.
@@ -32,6 +34,56 @@ let waiting = 0;
 let unconfirmed = false;
 const failedConfigurations = new Set();
 
+const changedTimers = new WeakMap();
+
+/** Подтверждение у самой работы, даже когда шапка за пределами экрана. */
+function markChange(card, text) {
+  if (!card?.isConnected) return;
+  let message = card.querySelector("[data-change-summary]");
+  if (!message) {
+    message = document.createElement("p");
+    message.className = "study-change no-print";
+    message.dataset.changeSummary = "";
+    message.setAttribute("role", "status");
+    card.prepend(message);
+  }
+  message.textContent = text;
+  window.clearTimeout(changedTimers.get(card));
+  changedTimers.set(card, window.setTimeout(() => message.remove(), 6500));
+}
+
+function confirmMove(card) {
+  const position = order().indexOf(card.dataset.block) + 1;
+  save({ action: "reorder", order: order() }).then(ok => {
+    if (ok) markChange(card, root().dataset.labelPosition + " · " + position);
+  });
+}
+
+function settingChanges(form) {
+  const changes = [];
+  for (const select of form.querySelectorAll("select[name]")) {
+    const original = [...select.options].find(option => option.defaultSelected) || select.options[0];
+    const current = select.selectedOptions[0];
+    if (original && current && current !== original) {
+      changes.push(select.labels[0].textContent + " · " + original.text + " → " + current.text);
+    }
+  }
+  for (const field of form.querySelectorAll("fieldset")) {
+    const label = field.querySelector("legend")?.textContent.trim();
+    const radio = field.querySelector("input[type=radio]:checked");
+    if (radio && !radio.defaultChecked) {
+      changes.push(label + " · " + radio.labels[0].textContent.trim());
+    }
+    if (radio?.name === "regions" && radio.value !== "own") continue;
+    const boxes = [...field.querySelectorAll("input[type=checkbox]")];
+    const changed = boxes.filter(box => box.checked !== box.defaultChecked);
+    if (changed.length) {
+      changes.push(...changed.map(box => (box.checked ? "+ " : "− ") + box.labels[0].textContent.trim()));
+    }
+  }
+  return changes.join(" · ");
+}
+
 function status(state) {
   const page = root();
   const node = document.querySelector("[data-study-status]");
@@ -39,6 +91,7 @@ function status(state) {
     return;
   }
   node.textContent = page.dataset[state];
+  if (state === "labelFailed") toasts.show(page.dataset[state], "error");
   node.classList.toggle("is-failed", state === "labelFailed");
   page.querySelector("[data-study-reload]").hidden = state !== "labelFailed";
   window.clearTimeout(statusTimer);
@@ -124,10 +177,10 @@ function bindSortable() {
     Sortable.create(field, {
       group: { name: "study", pull: false, put: true },
       handle: "[data-grip]",
-      animation: 150,
+      animation: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150,
       onEnd: (event) => {
         if (event.from === event.to && event.oldIndex !== event.newIndex) {
-          save({ action: "reorder", order: order() });
+          confirmMove(event.item);
         }
       },
       onAdd: (event) => {
@@ -228,7 +281,12 @@ function settleNew() {
   if (panel) {
     panel.click();
   }
-  fresh.scrollIntoView({ behavior: "smooth", block: "center" });
+  markChange(fresh, root().dataset.labelAdded);
+  const rect = fresh.getBoundingClientRect();
+  const top = document.getElementById("breadcrumbs")?.getBoundingClientRect().bottom ?? 0;
+  if (rect.top < top || rect.top > window.innerHeight - 160) {
+    fresh.scrollIntoView({ block: "start" });
+  }
 }
 
 /* --- Меню карточки: ширина, порядок, развернуть ---------------------------------------- */
@@ -253,7 +311,9 @@ function onMenuSubmit(event) {
     if (label) {
       label.textContent = off ? label.dataset.outLabel : label.dataset.inLabel;
     }
-    save({ action: "report", block });
+    save({ action: "report", block }).then(ok => {
+      if (ok) markChange(card, root().dataset[off ? "labelExcluded" : "labelIncluded"]);
+    });
     return;
   }
   if (action === "resize") {
@@ -263,7 +323,9 @@ function onMenuSubmit(event) {
       label.textContent = wide ? label.dataset.wideLabel : label.dataset.narrowLabel;
     }
     refit();
-    save({ action: "resize", block });
+    save({ action: "resize", block }).then(ok => {
+      if (ok) markChange(card, root().dataset[wide ? "labelWide" : "labelNarrow"]);
+    });
     return;
   }
   const sibling = action === "up" ? card.previousElementSibling : card.nextElementSibling;
@@ -276,7 +338,7 @@ function onMenuSubmit(event) {
     sibling.after(card);
   }
   card.querySelector("[popovertarget]")?.focus();
-  save({ action: "reorder", order: order() });
+  confirmMove(card);
 }
 
 /** Название и пояснение из меню, настройки «Вида»: сохранить и перестроить карточку. */
@@ -304,6 +366,7 @@ function onChangeSubmit(event) {
     if (!ok || !card) {
       return;
     }
+    markChange(card, root().dataset.labelChanged);
     const slot = card.querySelector(".study-card__slot");
     if (slot) {
       window.htmx.ajax("GET", slot.getAttribute("hx-get"), { target: slot, swap: "innerHTML" });
@@ -331,6 +394,7 @@ async function applyCardSettings(form, values) {
   form.setAttribute("aria-busy", "true");
   submit.setAttribute("aria-disabled", "true");
   controls.forEach((input) => { input.disabled = true; });
+  const changes = settingChanges(form);
   const saved = await save(values);
   if (!form.isConnected) return;
   if (!saved) {
@@ -350,6 +414,7 @@ async function applyCardSettings(form, values) {
     finished = true;
     slot.removeEventListener("htmx:afterRequest", afterRefresh);
     feedback.textContent = successful ? labels.labelCardApplied : labels.labelCardStale;
+    if (successful && changes) markChange(card, changes);
     if (form.isConnected) {
       form.removeAttribute("aria-busy");
       submit.removeAttribute("aria-disabled");
@@ -405,7 +470,8 @@ function startInplace(button) {
   const multiline = kind === "text";
   const field = document.createElement(multiline ? "textarea" : "input");
   field.className = multiline ? "textarea inplace__field" : "input inplace__field";
-  field.value = multiline ? button.innerText.trim() : button.textContent.trim();
+  const original = multiline ? button.innerText.trim() : button.textContent.trim();
+  field.value = original;
   field.setAttribute("aria-label", button.getAttribute("aria-label") || "");
   field.maxLength = multiline ? 4000 : 200;
   if (multiline) {
@@ -426,7 +492,7 @@ function startInplace(button) {
     field.remove();
     button.hidden = false;
     button.focus();
-    if (!keep) {
+    if (!keep || value === original || (kind === "study-title" && !value)) {
       return;
     }
     const shown = value || button.dataset.default || "";
@@ -441,7 +507,10 @@ function startInplace(button) {
       }
       return;
     }
-    save({ action: "change", block: button.dataset.block, [kind]: value });
+    const card = button.closest(".study-card, .study-note");
+    save({ action: "change", block: button.dataset.block, [kind]: value }).then(ok => {
+      if (ok) markChange(card, root().dataset.labelChanged);
+    });
   };
   field.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -538,9 +607,21 @@ export function init() {
     if (picker && event.target.name === "territory") updateRegionLimit(picker);
     const form = event.target.closest("[data-card-settings]");
     if (form && event.target.matches("input[name], select[name]")) {
-      form.querySelector("[data-card-draft]").hidden = false;
+      const draft = form.querySelector("[data-card-draft]");
+      const changes = settingChanges(form);
+      draft.dataset.label ||= draft.textContent;
+      draft.textContent = draft.dataset.label + " " + changes;
+      draft.hidden = !changes;
+      form.querySelector("[data-card-reset]").hidden = !changes;
       form.querySelector("[data-card-error]").hidden = true;
     }
+  });
+  root().addEventListener("reset", event => {
+    const form = event.target.closest("[data-card-settings]");
+    if (!form) return;
+    form.querySelector("[data-card-draft]").hidden = true;
+    form.querySelector("[data-card-reset]").hidden = true;
+    queueMicrotask(() => updateRegionLimit(form.querySelector("[data-region-limit]")));
   });
   document.addEventListener("fullscreenchange", refit);
   document.body.addEventListener("htmx:afterSwap", (event) => {

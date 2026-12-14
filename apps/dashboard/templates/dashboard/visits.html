@@ -48,7 +48,7 @@
     </div>
   {% else %}
 
-    <section class="admin-tiles" aria-label="{% translate 'Итоги' %}">
+    <section id="visits-summary" class="admin-tiles visits-summary" tabindex="-1" aria-label="{% translate 'Итоги' %}">
       {% if recent %}
         <div class="admin-tile">
           <span class="admin-tile__value">{{ recent.visitors|ru_number:0 }}</span>
@@ -74,10 +74,12 @@
           {% endif %}
         </span>
       </div>
-      <div class="admin-tile {% if summary.general.not_found %}admin-tile--attention{% endif %}">
+      <div class="admin-tile">
         <span class="admin-tile__value">{{ summary.general.not_found|ru_number:0 }}</span>
         <span class="admin-tile__label">{% translate "Адресов с ответом 404" %}</span>
-        <span class="admin-tile__hint">{% translate "перечень — ниже" %}</span>
+        {% if summary.not_found %}
+          <a class="visits-link" href="#visits-404">{% translate "Частые адреса" %} ↓</a>
+        {% endif %}
       </div>
     </section>
 
@@ -201,21 +203,28 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="visits-404" tabindex="-1">
         <div class="card__header">
           <h2 class="card__title">{% translate "Не найдено (404)" %}</h2>
+          <a class="visits-link" href="#visits-summary">{% translate "К итогам" %} ↑</a>
         </div>
         <div class="admin-table-wrapper">
           <table class="admin-table">
             <caption class="visually-hidden">{% translate "Не найдено (404)" %}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{% translate "Адрес" %}</th>
+                <th scope="col" class="admin-table__numeric">{% translate "Запросов" %}</th>
+              </tr>
+            </thead>
             <tbody>
               {% for row in summary.not_found %}
                 <tr>
-                  <th scope="row"><code>{{ row.label|truncatechars:60 }}</code></th>
+                  <th scope="row"><code>{{ row.label }}</code></th>
                   <td class="admin-table__numeric">{{ row.hits|ru_number:0 }}</td>
                 </tr>
               {% empty %}
-                <tr><td class="text-muted">{% translate "Таких запросов не было" %}</td></tr>
+                <tr><td colspan="2" class="text-muted">{% translate "Таких запросов не было" %}</td></tr>
               {% endfor %}
             </tbody>
           </table>

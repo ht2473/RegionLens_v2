@@ -122,6 +122,15 @@
   --map-label-on-low: light-dark(#3a3631, #f0eae0);
   --map-label-on-high: light-dark(#ffffff, #1a1815);
   --map-label-on-high-halo: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.55));
+  /* Федеральные округа на главной до выбора показателя. */
+  --district-cfo: light-dark(#616e95, #99acd5);
+  --district-szfo: light-dark(#34847e, #60b6ac);
+  --district-yufo: light-dark(#b46947, #dc9170);
+  --district-skfo: light-dark(#925c76, #c888a8);
+  --district-pfo: light-dark(#a57830, #d7ad64);
+  --district-ufo: light-dark(#708348, #a3b978);
+  --district-sfo: light-dark(#397888, #659eb8);
+  --district-dfo: light-dark(#32835f, #62b58e);
   /* Карта-указатель паспорта: суша без данных и выбранный регион. */
   --map-land: light-dark(#ddd3c2, #3a342b);
   --map-focus: var(--accent);

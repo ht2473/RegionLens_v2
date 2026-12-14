@@ -18,7 +18,7 @@ from django.views.generic import TemplateView
 
 from apps.catalog.selectors import grouped_territories
 from apps.core.navigation import Crumb
-from apps.core.utils.redirects import is_local_path
+from apps.core.utils.redirects import safe_back
 from apps.core.views import BreadcrumbMixin
 
 from . import groups, studies
@@ -89,8 +89,7 @@ class GroupsView(BreadcrumbMixin, TemplateView):
 
 def _next(request: HttpRequest) -> str:
     """Куда вернуться после сохранения: только адрес этого сайта."""
-    target = request.POST.get("next") or request.GET.get("next") or ""
-    return target if is_local_path(request, target) else ""
+    return safe_back(request, "", field="next")
 
 
 class StudyGroupView(TemplateView):
@@ -114,9 +113,11 @@ class StudyGroupView(TemplateView):
         key = self.request.GET.get("series", "")
         back = f"{reverse('userdata:study', args=[study.public_id])}?{urlencode({'series': key})}"
         context.update(
+            page_title=_("Группа регионов"),
             study=study,
             series=key,
             own=list(groups.owned(self.request)),
+            weights=groups.weight_options(key),
             create_url=f"{reverse('userdata:groups')}?{urlencode({'next': back})}",
         )
         return context

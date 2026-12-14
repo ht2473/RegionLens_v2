@@ -47,6 +47,7 @@ def test_global_moran() -> None:
     found = spatial.global_moran(VALUES, WEIGHTS)
     assert found is not None
     same([found.value, found.expected], [expected["moran"], expected["expected"]])
+    assert abs(found.p_value - expected["p_two_sided"]) < P_TOLERANCE
 
 
 def test_local_moran() -> None:
@@ -54,15 +55,15 @@ def test_local_moran() -> None:
     expected = LIBRARIES["spatial"]
     names = {code: code for code in CODES}
     found = {entry.code: entry for entry in spatial.local_moran(VALUES, WEIGHTS, CODES, names)}
-    scale = len(CODES) / (len(CODES) - 1)
+    codes = expected["codes"]
+    scale = len(codes) / (len(codes) - 1)
     pairs = [
         (found[code], value, quadrant, p_value)
         for code, value, quadrant, p_value in zip(
-            CODES, expected["local"], expected["quadrant"], expected["local_p"], strict=True
+            codes, expected["local"], expected["quadrant"], expected["local_p"], strict=True
         )
-        if code in found
     ]
-    assert len(pairs) == len(CODES) - len(expected["islands"])
+    assert set(found) == set(CODES) - set(expected["islands"])
     same([entry.local_index for entry, *_ in pairs], [value * scale for _, value, *_ in pairs])
     for entry, _, quadrant, p_value in pairs:
         own, around = QUADRANTS[quadrant]

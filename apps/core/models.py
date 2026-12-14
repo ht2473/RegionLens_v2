@@ -77,6 +77,7 @@ class ServiceBeat(models.Model):
 
     service = models.CharField("служба", max_length=16, choices=Service.choices, unique=True)
     seen_at = models.DateTimeField("отметка")
+    last_success_at = models.DateTimeField("последний успех", null=True, blank=True)
     ok = models.BooleanField("исправна", default=True)
     detail = models.JSONField("подробности", default=dict, blank=True)
 
@@ -90,8 +91,9 @@ class ServiceBeat(models.Model):
     @classmethod
     def record(cls, service: str, *, ok: bool = True, **detail: object) -> ServiceBeat:
         """Записать отметку службы, заменив прежнюю."""
-        beat, _ = cls.objects.update_or_create(
-            service=service,
-            defaults={"seen_at": timezone.now(), "ok": ok, "detail": detail},
-        )
+        now = timezone.now()
+        defaults = {"seen_at": now, "ok": ok, "detail": detail}
+        if ok:
+            defaults["last_success_at"] = now
+        beat, _ = cls.objects.update_or_create(service=service, defaults=defaults)
         return beat

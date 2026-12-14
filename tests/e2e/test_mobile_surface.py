@@ -87,6 +87,70 @@ def test_tap_above_map_indicator_does_not_open_it(
     expect(picker).to_have_attribute("data-clicked", "")
 
 
+def test_home_indicator_and_return(
+    phone_context: BrowserContext, site: Any, warehouse_committed: Any
+) -> None:
+    page = phone_context.new_page()
+    # Отправка первого выбора не зависит от догрузки счётчиков и текстовых фильтров.
+    page.route("**/ui/forms*.js", lambda route: route.abort())
+    page.goto(f"{site.url}/ru/")
+    series = page.locator("#home-map-series")
+    year = page.locator("#home-map-year")
+    expect(year).to_have_count(0)
+    series.select_option("Y477110378:00")
+    expect(year).to_be_visible()
+    expect(page).to_have_url(re.compile(r"[?&]series=Y477110378(%3A|:)00"))
+    expect(series).to_have_value("Y477110378:00")
+    series.select_option("")
+    expect(year).to_have_count(0)
+    expect(series).to_have_value("")
+    page.go_back()
+    expect(year).to_be_visible()
+    expect(series).to_have_value("Y477110378:00")
+
+
+@pytest.mark.parametrize("width", [320, 768, 1536])
+def test_home_map_keeps_position(
+    page: Page, site: Any, warehouse_committed: Any, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{site.url}/ru/")
+    page.wait_for_selector("rl-map-viewer:defined")
+    page.evaluate("document.fonts.ready")
+    series = page.locator("#home-map-series")
+    series.focus()
+    page.evaluate("window.scrollTo(0, 100)")
+    page.evaluate(
+        """() => {
+            window.positions = [];
+            function measure() {
+                const controls = ["#home-map-series", ".live-map__canvas .geo-map"];
+                const row = controls.flatMap(selector => {
+                    const r = document.querySelector(selector).getBoundingClientRect();
+                    return [r.x, r.y, r.width, r.height];
+                });
+                positions.push([scrollY, ...row]);
+                window.measureFrame = requestAnimationFrame(measure);
+            }
+            measure();
+        }"""
+    )
+    for index in (1, 2, 0):
+        series.select_option(index=index)
+        page.wait_for_function(
+            """index => document.querySelector("#live-map").state?.series ===
+                document.querySelector("#home-map-series").options[index].value""",
+            arg=index,
+        )
+        expect(series).to_be_focused()
+        page.evaluate(
+            "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
+        )
+    frames = page.evaluate("() => { cancelAnimationFrame(measureFrame); return positions; }")
+    for frame in frames[1:]:
+        assert frame == pytest.approx(frames[0], abs=1)
+
+
 def test_region_picker_keeps_the_card_close_in_reach(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:
@@ -110,6 +174,25 @@ def test_region_picker_keeps_the_card_close_in_reach(
     expect(picker).to_be_focused()
 
 
+def test_home_district_returns_to_legend(
+    phone_context: BrowserContext, site: Any, warehouse_committed: Any
+) -> None:
+    page = phone_context.new_page()
+    page.goto(f"{site.url}/ru/")
+    legend = page.locator(".home-districts")
+    expect(legend.locator("a")).to_have_count(8)
+    legend.locator("summary").tap()
+    link = legend.locator('[data-district="FD-CFO"]')
+    link.tap()
+    viewer = page.locator("rl-map-viewer dialog:modal")
+    expect(viewer.locator("[data-map-area]")).to_have_value("FD-CFO")
+    expect(viewer.locator('.geo-map__regions a[tabindex="0"]')).to_have_count(18)
+    viewer.locator("[data-map-reset]").tap()
+    expect(viewer.locator("[data-map-area]")).to_have_value("")
+    viewer.get_by_role("button", name="Закрыть", exact=True).tap()
+    expect(link).to_be_focused()
+
+
 def test_open_larger_map_then_select_moscow(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:
@@ -130,6 +213,11 @@ def test_open_larger_map_then_select_moscow(
         viewer.get_by_role("button", name="Увеличить масштаб").tap()
     expect(viewer.locator("[data-map-reset]")).to_contain_text(re.compile(r"350\s*%"))
     assert scroll.evaluate("e => e.scrollWidth > e.clientWidth && e.scrollHeight > e.clientHeight")
+    start = scroll.evaluate("e => e.scrollLeft")
+    viewer.locator('[data-pan="left"]').tap()
+    assert scroll.evaluate("e => e.scrollLeft") < start
+    viewer.locator('[data-pan="right"]').tap()
+    assert scroll.evaluate("e => e.scrollLeft") > 0
     moscow = viewer.locator(".geo-map__inset a[data-region=RU-MOW] use").first
     moscow.scroll_into_view_if_needed()
     point = scroll.evaluate(
@@ -167,7 +255,10 @@ def test_cabinet_is_marked_in_the_mobile_header_and_menu(
     page.locator(".app-header__burger").tap()
     menu = page.locator("#mobile-nav")
     expect(menu.locator(".mobile-nav__account")).to_have_attribute("aria-current", "location")
-    assert menu.evaluate("e => e.getBoundingClientRect().height < innerHeight")
+    # Боковое меню доходит до края окна, элементы управления остаются доступны.
+    assert menu.evaluate("e => Math.abs(e.getBoundingClientRect().bottom - innerHeight) <= 1")
+    expect(menu.get_by_role("button", name="Закрыть меню")).to_be_in_viewport()
+    expect(menu.locator(".mobile-nav__link .nav-symbol").first).to_be_visible()
     menu.get_by_role("button", name="Закрыть меню").tap()
     page.goto(f"{site.url}/ru/")
     expect(shortcut).not_to_have_attribute("aria-current", "location")
@@ -418,6 +509,51 @@ def test_table_periods_keep_the_search(
     section.locator("[data-year-mode]").click()
     expect(section.locator("[data-year-mode]")).to_have_attribute("aria-expanded", "true")
     expect(section.locator("tbody tr:visible")).to_have_count(1)
+
+
+@pytest.mark.parametrize("width", [320, 1536])
+def test_full_table_keeps_year_and_position(
+    phone_context: BrowserContext, site: Any, warehouse_committed: Any, width: int
+) -> None:
+    """Выбранный год виден целиком, после смены периода выход возвращает к таблице."""
+    page = phone_context.new_page()
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto(f"{site.url}/ru/table/?year=2024&table_mode=all")
+    section = page.locator("[data-year-ready]")
+    expect(section).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    page.locator("[data-page-jump]").click()
+    wrapper = section.locator(".year-table-wrapper")
+    if width == 320:
+        expect(section.locator("[data-year-pager]")).to_be_visible()
+        left = wrapper.evaluate("e => e.scrollLeft")
+        section.locator('[data-year-step="-1"]').tap()
+        assert wrapper.evaluate("e => e.scrollLeft") < left
+        section.locator("[data-year-jump]").tap()
+    assert wrapper.evaluate("e => e.scrollWidth - e.clientWidth - e.scrollLeft") <= 1
+
+    opener = section.locator("[data-year-open]")
+    start = opener.bounding_box()
+    assert start
+    opener.click()
+    dialog = section.locator(".year-dialog")
+    expect(dialog).to_be_visible()
+    year = dialog.locator("[data-year-period]")
+    previous = year.locator("option").last.get_attribute("value")
+    assert previous and previous != year.input_value()
+    year.select_option(previous)
+    expect(dialog.locator("thead .is-current")).to_have_text(previous)
+    name = dialog.locator("[data-year-name]").first.inner_text()
+    dialog.locator("[data-year-search]").fill(name)
+    if width == 320:
+        dialog.locator("[data-dialog-close]").tap()
+    else:
+        page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    expect(opener).to_be_focused()
+    expect(section.locator("[data-year-search]")).to_have_value(name)
+    end = opener.bounding_box()
+    assert end and abs(start["y"] - end["y"]) < 48
 
 
 @pytest.mark.parametrize(("width", "height"), [(320, 568), (390, 776)])

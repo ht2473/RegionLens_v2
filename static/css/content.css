@@ -582,6 +582,7 @@ a.glossary__letter:hover {
 
 /* Шаг — с крупным номером слева. */
 .about-steps li {
+  max-inline-size: 64ch;
   position: relative;
   padding-left: var(--space-10);
   counter-increment: step;
@@ -1376,6 +1377,35 @@ a.glossary__letter:hover {
 
 :is(.reading-toc, .methodology__toc)[data-toc][data-toc-unpinned] {
   position: static;
+}
+
+
+/* --- Примеры кода ---------------------------------------------------------------- */
+
+.code-block {
+  overflow-x: auto;
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+}
+
+/* Строка кода в блоке — без подложки code из base.css. */
+.code-block code {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: inherit;
+}
+
+
+.feedback-intro {
+  margin: 0 0 var(--space-4);
+  line-height: var(--leading-snug);
 }
 
 }

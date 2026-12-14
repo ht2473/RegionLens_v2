@@ -2,17 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from datetime import datetime
-from functools import partial
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from django.contrib import messages
 from django.db.models import QuerySet
-from django.db.models.functions import Coalesce
 from django.forms import ModelForm
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView, UpdateView
@@ -20,18 +18,14 @@ from django.views.generic import TemplateView, UpdateView
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 
 from ..cabinet import CabinetViewMixin, settings_url
-from ..forms import ProfileForm
+from ..forms import PreferencesForm, ProfileForm
+from ..library import change_pin, library, update_preferences
 from ..models import User
 from ..region import my_region, region_choices, write_cookie
 from .settings import SettingsContextMixin
 
-if TYPE_CHECKING:  # pragma: no cover - только для проверки типов
-    from apps.workspace.tiles import Tile
-
 # Граница «нового по сохранённому» на время сеанса: обновление страницы её не сдвигает.
 UPDATES_SINCE_SESSION_KEY = "cabinet:updates-since"
-# Сколько плиток в «Продолжить»: последние виды, исследования и свои таблицы вместе.
-CONTINUE_TILES = 6
 
 
 class CabinetOverviewView(CabinetViewMixin, TemplateView):
@@ -40,15 +34,52 @@ class CabinetOverviewView(CabinetViewMixin, TemplateView):
     template_name = "accounts/overview.html"
     section_code = "overview"
 
+    def post(self, request: HttpRequest) -> HttpResponse:
+        """Применить или сбросить только свои настройки интерфейса."""
+        action = request.POST.get("action")
+        if action in {"pin", "unpin"}:
+            error = change_pin(self.current_user, request.POST.get("work", ""), pin=action == "pin")
+            if error:
+                messages.error(request, error)
+            else:
+                messages.success(
+                    request, _("Работа закреплена") if action == "pin" else _("Работа откреплена")
+                )
+            filters = request.GET.copy()
+            if action == "pin":
+                filters.pop("page", None)
+            return redirect(
+                reverse("accounts:dashboard", query=filters, fragment="overview-continue")
+            )
+        form = PreferencesForm(request.POST)
+        reset = request.POST.get("action") == "reset"
+        if not reset and not form.is_valid():
+            return self.render_to_response(self.get_context_data(preferences_form=form))
+        update_preferences(self.current_user, {} if reset else form.cleaned_data)
+        messages.success(request, _("Настройки сброшены") if reset else _("Настройки сохранены"))
+        return redirect("accounts:dashboard")
+
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Собрать блоки обзора."""
         from apps.catalog.brief import BAND_NOW, region_brief
-        from apps.workspace.selectors import favorites, saved_queries
-        from apps.workspace.tiles import dataset_tile, query_tile, study_tile
+        from apps.workspace.selectors import favorites
         from apps.workspace.updates import news_rows, saved_updates
 
         context = super().get_context_data(**kwargs)
         user = self.current_user
+        preferences = user.preferences
+        form = PreferencesForm(initial=preferences)
+        context.setdefault("preferences_form", form)
+        shortcuts = preferences.get("shortcuts", [])
+        context["shortcuts"] = [
+            (key, title) for key, title in form.shortcut_choices if key in shortcuts
+        ]
+        sections = ["region", "recent", "news"]
+        first = preferences.get("first")
+        if first in sections:
+            sections.remove(first)
+            sections.insert(0, first)
+        context["overview_sections"] = sections
         region = my_region(self.request)
         context["region"] = (
             region_brief(region, metrics=0, now=BAND_NOW) if region is not None else None
@@ -66,31 +97,7 @@ class CabinetOverviewView(CabinetViewMixin, TemplateView):
         context["has_marks"] = favorites(user).exists()
         context["updates_since"] = since
 
-        # Последние виды, исследования и таблицы — по времени последнего обращения.
-        recent = Coalesce("last_opened_at", "updated_at").desc()
-        views = list(saved_queries(user).order_by(recent, "-pk")[:CONTINUE_TILES])
-        tables = list(
-            user.datasets.select_related("current_version").order_by(recent, "-pk")[:CONTINUE_TILES]
-        )
-        studies = list(user.studies.order_by(recent, "-pk")[:CONTINUE_TILES])
-        candidates: list[tuple[datetime, Callable[[], Tile]]] = [
-            *(
-                (query.last_opened_at or query.updated_at, partial(query_tile, query))
-                for query in views
-            ),
-            *(
-                (study.last_opened_at or study.updated_at, partial(study_tile, study))
-                for study in studies
-            ),
-            *(
-                (table.last_opened_at or table.updated_at, partial(dataset_tile, table))
-                for table in tables
-            ),
-        ]
-        candidates.sort(key=lambda item: item[0], reverse=True)
-        context["continue_tiles"] = [build() for _moment, build in candidates[:CONTINUE_TILES]]
-        context["has_studies"] = bool(studies)
-        context["has_tables"] = bool(tables)
+        context.update(library(user, self.request.GET))
         context["panel_needs_code"] = user.has_panel_access and not user.two_factor_enabled
         if user.has_panel_access:
             from apps.dashboard.navigation import visible_sections

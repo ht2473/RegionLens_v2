@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 class ExportFormat(models.TextChoices):
     """Формат файла выгрузки."""
 
+    HTML = "html", _("Интерактивный отчёт (HTML)")
     CSV = "csv", _("Числа таблицей (CSV)")
     XLSX = "xlsx", _("Таблица Excel (XLSX)")
     PDF = "pdf", _("Документ PDF")
@@ -32,6 +33,7 @@ class ReportKind(models.TextChoices):
 
 # Типы содержимого для заголовка ответа при выдаче файла.
 CONTENT_TYPES: dict[str, str] = {
+    ExportFormat.HTML: "text/html; charset=utf-8",
     ExportFormat.CSV: "text/csv; charset=utf-8",
     ExportFormat.XLSX: ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
     ExportFormat.PDF: "application/pdf",
@@ -59,7 +61,7 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
             "Пропуски показаны явно, вместе со сводкой полноты данных."
         ),
         required=("series",),
-        formats=(ExportFormat.XLSX, ExportFormat.PDF),
+        formats=(ExportFormat.HTML, ExportFormat.XLSX, ExportFormat.PDF),
         icon="table",
     ),
     ReportDescriptor(
@@ -70,7 +72,7 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
             "сильные и слабые стороны, полнота данных."
         ),
         required=("territory",),
-        formats=(ExportFormat.PDF, ExportFormat.XLSX),
+        formats=(ExportFormat.HTML, ExportFormat.PDF, ExportFormat.XLSX),
         icon="map-pin",
     ),
     ReportDescriptor(
@@ -78,7 +80,7 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
         title=ReportKind.MONTHLY.label,
         summary=_("Значения выбранного ряда по субъектам и месяцам."),
         required=("series",),
-        formats=(ExportFormat.XLSX,),
+        formats=(ExportFormat.HTML, ExportFormat.XLSX),
         icon="table",
     ),
     ReportDescriptor(
@@ -90,7 +92,7 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
         ),
         # Без года — последний год с рейтингом.
         required=("series",),
-        formats=(ExportFormat.XLSX, ExportFormat.PDF),
+        formats=(ExportFormat.HTML, ExportFormat.XLSX, ExportFormat.PDF),
         icon="ranking",
     ),
 )
