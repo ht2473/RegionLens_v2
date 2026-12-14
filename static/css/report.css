@@ -132,14 +132,16 @@ th:first-child { z-index: 1; background: var(--surface-sunken); }
   nav select { padding-inline-start: var(--space-2); }
   nav button { padding-inline: var(--space-2); }
   .controls label { flex-basis: 8rem; }
-  .controls label:has(.sort) { flex-basis: 60%; }
+  .controls label:has(.sort) { flex-basis: 12rem; }
+  .controls .sort { padding-inline-start: var(--space-2); }
+  .controls .reset { padding-inline: var(--space-2); font-size: var(--text-sm); flex-grow: 1; }
   .controls label:has(input) { flex-grow: 2; }
   .controls:has(label[hidden]) label:has(input) { flex-basis: 100%; }
   .controls { align-items: stretch; }
   .controls label { display: flex; flex-direction: column; justify-content: end; }
   .controls label[hidden] { display: none; }
   .controls button { align-self: end; }
-  .controls :is(select, input) { height: calc(var(--control-touch) + var(--space-1)); }
+  .controls :is(select, input, button) { min-height: calc(var(--control-touch) + var(--space-1)); }
   .controls { gap: var(--space-2); }
 }
 @media print {
