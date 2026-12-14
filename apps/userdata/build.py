@@ -1240,8 +1240,8 @@ def _history(connection: duckdb.DuckDBPyConnection, version: DatasetVersion) -> 
             continue
         source = DataSource(path=owner.data_path, generation=f"u{owner.pk}-{owner.data_file}")
         reader = dataset_connection(source)
-        rows = reader.execute(HISTORY_VINTAGE_SQL, [version.number]).to_arrow_table()
-        editions = reader.execute(HISTORY_EDITIONS_SQL, [version.number]).to_arrow_table()
+        rows = reader.sql(HISTORY_VINTAGE_SQL, params=[version.number]).to_arrow_table()
+        editions = reader.sql(HISTORY_EDITIONS_SQL, params=[version.number]).to_arrow_table()
         connection.register("history_vintage", rows)
         connection.register("history_editions", editions)
         connection.execute("INSERT INTO fact_vintage SELECT * FROM history_vintage")
