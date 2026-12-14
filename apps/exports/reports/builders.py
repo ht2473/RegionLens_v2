@@ -102,6 +102,7 @@ def build_monthly_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         for region in region_directory()[:max_rows]
     ]
     return ReportDocument(
+        calculation={"series": key, "periods": periods, "source": observations[0]["source_code"]},
         title=spec.title,
         subtitle=gettext("Значения по субъектам и месяцам"),
         meta=[
@@ -119,6 +120,14 @@ def _field(row: dict[str, Any], key: str) -> str:
     if translation.get_language() == "en" and row.get(f"{key}_en"):
         return str(row[f"{key}_en"])
     return str(row.get(f"{key}_ru") or row.get(key) or "")
+
+
+def _labels(metadata: dict[str, Any]) -> dict[str, str]:
+    return {
+        key: str(metadata[key])
+        for key in ("full_title_ru", "full_title_en", "unit_name_ru", "unit_name_en")
+        if metadata.get(key)
+    }
 
 
 def _break_note(key: str, years: list[int], regions: list[dict[str, Any]]) -> list[str]:
@@ -197,6 +206,12 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
 
     period = _span(years)
     document = ReportDocument(
+        calculation={
+            "series": series_key,
+            **_labels(metadata),
+            "periods": years,
+            "regions": [row["territory_code"] for row in regions],
+        },
         title=_field(metadata, "full_title"),
         subtitle=gettext("Значения по субъектам Российской Федерации, %(period)s")
         % {"period": period},
@@ -349,6 +364,11 @@ def build_territory_report(parameters: dict[str, Any], *, max_rows: int) -> Repo
     ]
 
     return ReportDocument(
+        calculation={
+            "territory": territory.code,
+            "full_title_ru": territory.name_ru,
+            "full_title_en": territory.name_en,
+        },
         title=gettext("Паспорт региона: %(name)s") % {"name": territory.name},
         subtitle=gettext("Основные показатели и положение среди регионов"),
         meta=_meta_block(
@@ -439,6 +459,8 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
     )
     if district:
         rows_raw = [row for row in rows_raw if row.get("district_code") == district]
+        if not rows_raw:
+            raise ReportParameterError(gettext("По выбранным регионам нет строк"))
     rows_raw = rows_raw[:max_rows]
     forward = previous_year is None or previous_year < year
 
@@ -485,6 +507,14 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
 
     direction = gettext("по возрастанию значения") if ascending else gettext("по убыванию значения")
     return ReportDocument(
+        calculation={
+            "series": series_key,
+            **_labels(metadata),
+            "year": year,
+            "base": previous_year,
+            "order": "asc" if ascending else "desc",
+            "district": district,
+        },
         title=gettext("Рейтинг субъектов: %(title)s") % {"title": _field(metadata, "full_title")},
         subtitle=gettext("%(year)s год, %(direction)s") % {"year": year, "direction": direction},
         meta=_meta_block(

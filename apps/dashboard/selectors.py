@@ -402,6 +402,7 @@ def system_health(warehouse: dict[str, Any] | None = None) -> dict[str, Any]:
         "userdata": _check_userdata(),
         "disk": _check_disk(),
         "receipts": _check_receipts(),
+        "sources": _check_sources(),
     }
     if settings.USERDATA_JOB_WORKER:
         checks["worker"] = _check_worker()
@@ -427,6 +428,39 @@ def system_health(warehouse: dict[str, Any] | None = None) -> dict[str, Any]:
             state = "failed"
         check["state"] = state
     return checks
+
+
+def _check_sources() -> dict[str, Any]:
+    """Полная сверка архива и исходного набора не чаще раза в минуту."""
+    from apps.attest import release
+
+    title = _("Целостность источников")
+    if not release.enabled():
+        return {"ok": False, "title": title, "detail": _("Подпись выпуска не настроена")}
+    try:
+        key = f"sources:checked:{settings.ATTEST_RELEASE_SHA256}"
+        checked = release.current()
+        if not checked:
+            raise ValueError
+        if not cache.get(key):
+            release.check()
+            cache.set(key, True, 60)
+        return {
+            "ok": checked.valid_until > timezone.now() + timedelta(days=30),
+            "title": title,
+            "detail": _("Файлов в архиве: %(count)s · выпуск %(id)s · обновить до %(date)s")
+            % {
+                "count": checked.data["sources"]["count"],
+                "id": checked.digest[:12],
+                "date": checked.valid_until.strftime("%d.%m.%Y"),
+            },
+        }
+    except ValueError, TypeError, KeyError, OSError:
+        return {
+            "ok": False,
+            "title": title,
+            "detail": _("Проверьте подпись выпуска, список отзыва и файлы источников"),
+        }
 
 
 def _check_receipts() -> dict[str, Any]:

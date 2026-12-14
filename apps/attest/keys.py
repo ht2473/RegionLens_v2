@@ -18,6 +18,11 @@ def fingerprint(key: Ed25519PublicKey) -> str:
 def trusted(identifier: str) -> Ed25519PublicKey:
     if not re.fullmatch("[0-9a-f]{64}", identifier):
         raise ValueError("Некорректный отпечаток ключа")
+    from . import release
+
+    approved = release.current()
+    if approved:
+        approved.accept(identifier)
     path = Path(settings.ATTEST_DIR) / f"{identifier}.pub"
     key = serialization.load_pem_public_key(path.read_bytes())
     if not isinstance(key, Ed25519PublicKey) or fingerprint(key) != identifier:

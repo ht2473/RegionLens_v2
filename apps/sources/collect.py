@@ -129,6 +129,7 @@ def run(
     with collect_lock() as acquired:
         if not acquired:
             raise CollectBusyError("Идёт другой сбор источников")
+        _verify_sources()
         for code in codes:
             source = sync_source(code)
             if due_only and not source.is_due and not reparse:
@@ -148,6 +149,15 @@ def run(
     return outcomes
 
 
+def _verify_sources() -> None:
+    from apps.attest import release
+
+    try:
+        release.check()
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        raise ValueError("Не удалось подтвердить выпуск источников") from error
+
+
 def restore_journal(progress: Callable[[str], None] | None = None) -> int:
     """
     Завести журнал выпусков по разобранным файлам; вернуть число новых записей.
@@ -159,6 +169,7 @@ def restore_journal(progress: Callable[[str], None] | None = None) -> int:
     архив распакован после первого восстановления.
     """
     report = progress or logger.info
+    _verify_sources()
     known = set(Release.objects.values_list("sha256", flat=True))
     linked = _link_archive()
     sources: dict[str, Source] = {}

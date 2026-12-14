@@ -77,7 +77,10 @@ class DocumentView(View):
         elif back:
             response["Link"] = f'<{back}>; rel="describedby"'
         attest_response(
-            response, kind="custom" if is_user_key(series) else kind, export_format=export_format
+            response,
+            kind="custom" if is_user_key(series) else kind,
+            export_format=export_format,
+            calculation=None if is_user_key(series) else document.calculation,
         )
         return response
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 01:54+0000\n"
+"POT-Creation-Date: 2026-12-14 02:08+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -194,7 +194,7 @@ msgstr "Dynamics"
 #: apps/catalog/views/series.py:272
 #: apps/core/navigation.py:65
 #: apps/core/templates/core/partials/_live_map.html:122
-#: apps/exports/reports/builders.py:507
+#: apps/exports/reports/builders.py:537
 msgid "Рейтинг"
 msgstr "Ranking"
 
@@ -811,10 +811,10 @@ msgid "Нажмите «Сохранить» на странице расчёт�
 msgstr "Select Save on a results page. Data refreshes when you reopen it."
 
 #: apps/accounts/templates/accounts/partials/_overview_region.html:14
+#: apps/attest/templates/attest/verify.html:30
 #: apps/catalog/templates/catalog/partials/_similar.html:40
 #: apps/maps/templates/maps/partials/_geo_map.html:11
 #: apps/maps/templates/maps/partials/_map_regions.html:12
-#: apps/search/constants.py:22
 msgid "Регион"
 msgstr "Region"
 
@@ -2389,8 +2389,8 @@ msgstr "Indicators in the calculation"
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:344
 #: apps/analytics/templates/analytics/partials/_index_results.html:254
 #: apps/catalog/templates/catalog/partials/_series_results.html:35
-#: apps/exports/reports/builders.py:276
-#: apps/exports/reports/builders.py:591
+#: apps/exports/reports/builders.py:291
+#: apps/exports/reports/builders.py:621
 msgid "Единица"
 msgstr "Unit"
 
@@ -2550,9 +2550,9 @@ msgid "Рейтинг регионов по индексу"
 msgstr "Regional ranking by the index"
 
 #: apps/analytics/templates/analytics/partials/_index_results.html:192
-#: apps/exports/reports/builders.py:277
-#: apps/exports/reports/builders.py:446
-#: apps/exports/reports/builders.py:592
+#: apps/exports/reports/builders.py:292
+#: apps/exports/reports/builders.py:468
+#: apps/exports/reports/builders.py:622
 #: apps/rankings/templates/rankings/partials/_ranking_results.html:155
 msgid "Место"
 msgstr "Place"
@@ -2560,8 +2560,8 @@ msgstr "Place"
 #: apps/analytics/templates/analytics/partials/_index_results.html:193
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:207
 #: apps/analytics/templates/analytics/partials/_spatial_results.html:174
-#: apps/exports/reports/builders.py:447
-#: apps/exports/reports/builders.py:566
+#: apps/exports/reports/builders.py:469
+#: apps/exports/reports/builders.py:596
 msgid "Субъект"
 msgstr "Region"
 
@@ -2735,7 +2735,7 @@ msgstr "Mean"
 
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:250
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:267
-#: apps/exports/reports/builders.py:452
+#: apps/exports/reports/builders.py:474
 msgid "К среднему по стране"
 msgstr "To the national average"
 
@@ -2749,10 +2749,10 @@ msgid "Разложение индекса Тейла по федеральны�
 msgstr "Decomposition of the Theil index by federal district"
 
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:264
-#: apps/exports/reports/builders.py:357
-#: apps/exports/reports/builders.py:448
-#: apps/exports/reports/builders.py:498
-#: apps/surface/templates/surface/partials/_district.html:5
+#: apps/attest/templates/attest/verify.html:31
+#: apps/exports/reports/builders.py:377
+#: apps/exports/reports/builders.py:470
+#: apps/exports/reports/builders.py:528
 msgid "Федеральный округ"
 msgstr "Federal district"
 
@@ -3230,9 +3230,9 @@ msgstr "the value of the territory and the mean value of its neighbours"
 
 #: apps/analytics/templates/analytics/partials/_spatial_results.html:175
 #: apps/catalog/templates/catalog/territory_detail.html:248
-#: apps/exports/reports/builders.py:275
-#: apps/exports/reports/builders.py:450
-#: apps/exports/reports/builders.py:590
+#: apps/exports/reports/builders.py:290
+#: apps/exports/reports/builders.py:472
+#: apps/exports/reports/builders.py:620
 msgid "Значение"
 msgstr "Value"
 
@@ -3835,7 +3835,7 @@ msgid "По заданным условиям месячных значений 
 msgstr "No monthly values match these conditions"
 
 #: apps/api/views.py:194
-#: apps/exports/reports/builders.py:419
+#: apps/exports/reports/builders.py:439
 #: apps/rankings/templates/rankings/partials/_ranking_results.html:10
 msgid "Рейтинг по этому ряду не рассчитан"
 msgstr "No ranking has been calculated for this series"
@@ -3865,78 +3865,138 @@ msgstr "Data set version"
 msgid "Подпись подтверждает неизменность файла. Она не оценивает исходные данные и методику расчёта."
 msgstr "The signature confirms the file has not changed. It does not validate the source data or calculation method."
 
-#: apps/attest/templates/attest/verify.html:19
+#: apps/attest/templates/attest/verify.html:20
+msgid "Паспорт расчёта"
+msgstr "Calculation details"
+
+#: apps/attest/templates/attest/verify.html:29
+#: apps/dashboard/templates/dashboard/quality.html:61
+#: apps/dashboard/templates/dashboard/sources.html:124
+#: apps/userdata/templates/userdata/version.html:104
+msgid "Ряд"
+msgstr "Series"
+
+#: apps/attest/templates/attest/verify.html:33
+#: apps/exports/reports/builders.py:527
+msgid "Год сравнения"
+msgstr "Comparison year"
+
+#: apps/attest/templates/attest/verify.html:34
+#: apps/catalog/templates/catalog/partials/_series_results.html:11
+#: apps/dashboard/templates/dashboard/content.html:63
+#: apps/workspace/templates/workspace/saved.html:35
+msgid "Порядок"
+msgstr "Order"
+
+#: apps/attest/templates/attest/verify.html:34
+#: apps/exports/reports/builders.py:508
+msgid "по возрастанию значения"
+msgstr "lowest to highest"
+
+#: apps/attest/templates/attest/verify.html:34
+#: apps/exports/reports/builders.py:508
+msgid "по убыванию значения"
+msgstr "highest to lowest"
+
+#: apps/attest/templates/attest/verify.html:35
+msgid "Периоды"
+msgstr "Periods"
+
+#: apps/attest/templates/attest/verify.html:36
+#: apps/catalog/templates/catalog/territory_list.html:105
+#: apps/exports/templates/exports/partials/_export_button.html:13
+msgid "Регионов"
+msgstr "Regions"
+
+#: apps/attest/templates/attest/verify.html:39
+msgid "Для своих данных сохраняется только подтверждение выдачи."
+msgstr "For private data, only the proof of issue is stored."
+
+#: apps/attest/templates/attest/verify.html:41
+#: apps/attest/templates/attest/verify.html:49
+msgid "Выпуск источников"
+msgstr "Source release"
+
+#: apps/attest/templates/attest/verify.html:42
+msgid "Подписанная опись выпуска входит в ZIP."
+msgstr "The ZIP includes the signed release manifest."
+
+#: apps/attest/templates/attest/verify.html:46
 msgid "Сведения о подписи"
 msgstr "Signature details"
 
-#: apps/attest/templates/attest/verify.html:21
+#: apps/attest/templates/attest/verify.html:48
+msgid "Сборка базы"
+msgstr "Database build"
+
+#: apps/attest/templates/attest/verify.html:50
 msgid "Открытый ключ"
 msgstr "Public key"
 
-#: apps/attest/templates/attest/verify.html:22
+#: apps/attest/templates/attest/verify.html:51
 msgid "Отпечаток ключа"
 msgstr "Key fingerprint"
 
-#: apps/attest/templates/attest/verify.html:23
+#: apps/attest/templates/attest/verify.html:52
 msgid "В архиве — сведения о выдаче, их подпись Ed25519 и открытый ключ."
 msgstr "The archive contains the export receipt, its Ed25519 signature and the public key."
 
-#: apps/attest/templates/attest/verify.html:27
+#: apps/attest/templates/attest/verify.html:56
 msgid "Скачать подтверждение (ZIP)"
 msgstr "Download receipt (ZIP)"
 
-#: apps/attest/templates/attest/verify.html:31
+#: apps/attest/templates/attest/verify.html:60
 msgid "Запись не найдена"
 msgstr "No record found"
 
-#: apps/attest/templates/attest/verify.html:32
+#: apps/attest/templates/attest/verify.html:61
 msgid "Файл мог быть сохранён повторно, изменён или выдан до начала регистрации. Проверьте исходную выгрузку."
 msgstr "The file may have been saved again, edited or exported before registration began. Try the original download."
 
-#: apps/attest/templates/attest/verify.html:34
+#: apps/attest/templates/attest/verify.html:63
 msgid "Подпись записи не подтверждена. Скачайте отчёт заново или обратитесь в поддержку."
 msgstr "The signature could not be verified. Download the report again or contact support."
 
-#: apps/attest/templates/attest/verify.html:36
+#: apps/attest/templates/attest/verify.html:65
 msgid "Слишком много проверок. Повторите через несколько минут."
 msgstr "Too many checks. Try again in a few minutes."
 
-#: apps/attest/templates/attest/verify.html:38
+#: apps/attest/templates/attest/verify.html:67
 msgid "Для проверки нужны 64 шестнадцатеричных символа SHA-256."
 msgstr "Enter the 64 hexadecimal characters of the SHA-256 checksum."
 
-#: apps/attest/templates/attest/verify.html:40
+#: apps/attest/templates/attest/verify.html:69
 msgid "Проверка временно недоступна. Повторите позже."
 msgstr "Verification is temporarily unavailable. Please try again later."
 
-#: apps/attest/templates/attest/verify.html:47
+#: apps/attest/templates/attest/verify.html:76
 msgid "Файл отчёта"
 msgstr "Report file"
 
-#: apps/attest/templates/attest/verify.html:49
+#: apps/attest/templates/attest/verify.html:78
 msgid "Вычисляем контрольную сумму…"
 msgstr "Calculating checksum…"
 
-#: apps/attest/templates/attest/verify.html:50
+#: apps/attest/templates/attest/verify.html:79
 msgid "Не удалось прочитать файл. Выберите его ещё раз или вставьте SHA-256."
 msgstr "Cannot read this file. Select it again or paste the SHA-256 checksum."
 
-#: apps/attest/templates/attest/verify.html:53
+#: apps/attest/templates/attest/verify.html:82
 msgid "Ввести SHA-256 вручную"
 msgstr "Enter SHA-256 manually"
 
-#: apps/attest/templates/attest/verify.html:57
+#: apps/attest/templates/attest/verify.html:86
 #: apps/dashboard/templates/dashboard/partials/_health.html:42
 #: apps/userdata/templates/userdata/_calc_panel.html:203
 #: apps/userdata/templates/userdata/formula.html:187
 msgid "Проверить"
 msgstr "Check"
 
-#: apps/attest/templates/attest/verify.html:59
+#: apps/attest/templates/attest/verify.html:88
 msgid "К показателям"
 msgstr "View indicators"
 
-#: apps/attest/views.py:45
+#: apps/attest/views.py:46
 #: apps/core/navigation.py:223
 #: apps/exports/templates/exports/partials/_download_status.html:2
 msgid "Проверить файл"
@@ -4622,8 +4682,8 @@ msgid "Численность населения — за %(base)s год: Ро�
 msgstr "Population is for %(base)s: Rosstat does not publish regional population for later years."
 
 #: apps/catalog/selectors.py:48
-#: apps/exports/reports/builders.py:332
-#: apps/exports/reports/builders.py:346
+#: apps/exports/reports/builders.py:347
+#: apps/exports/reports/builders.py:361
 msgid "Основные показатели"
 msgstr "Key indicators"
 
@@ -4724,12 +4784,12 @@ msgid "Издатель исходных данных"
 msgstr "Original data publisher"
 
 #: apps/catalog/templates/catalog/dataset.html:88
-#: apps/exports/reports/builders.py:655
+#: apps/exports/reports/builders.py:685
 msgid "Обработка"
 msgstr "Processing"
 
 #: apps/catalog/templates/catalog/dataset.html:91
-#: apps/exports/reports/builders.py:659
+#: apps/exports/reports/builders.py:689
 msgid "Лицензия"
 msgstr "Licence"
 
@@ -4891,8 +4951,8 @@ msgstr "Without comparability breaks"
 #: apps/catalog/templates/catalog/indicator_list.html:72
 #: apps/exports/renderers/interactive.py:71
 #: apps/exports/renderers/overview.py:51
-#: apps/exports/reports/builders.py:108
-#: apps/exports/reports/builders.py:206
+#: apps/exports/reports/builders.py:109
+#: apps/exports/reports/builders.py:221
 msgid "Единица измерения"
 msgstr "Unit of measurement"
 
@@ -5062,7 +5122,7 @@ msgstr "higher is worse"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:35
 #: apps/catalog/templates/catalog/territory_detail.html:30
-#: apps/exports/reports/builders.py:286
+#: apps/exports/reports/builders.py:301
 msgid "Главное"
 msgstr "At a glance"
 
@@ -5144,7 +5204,7 @@ msgid "О ряде"
 msgstr "About the series"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:332
-#: apps/exports/reports/builders.py:211
+#: apps/exports/reports/builders.py:226
 msgid "Заполненность"
 msgstr "Fill rate"
 
@@ -5428,12 +5488,6 @@ msgstr "What now"
 #: apps/catalog/templates/catalog/partials/_region_card_panel.html:3
 msgid "Карточка региона"
 msgstr "Region card"
-
-#: apps/catalog/templates/catalog/partials/_series_results.html:11
-#: apps/dashboard/templates/dashboard/content.html:63
-#: apps/workspace/templates/workspace/saved.html:35
-msgid "Порядок"
-msgstr "Order"
 
 #: apps/catalog/templates/catalog/partials/_series_results.html:14
 msgid "по покрытию регионов"
@@ -5849,13 +5903,13 @@ msgid "Положение среди регионов"
 msgstr "Position among regions"
 
 #: apps/catalog/templates/catalog/territory_detail.html:250
-#: apps/exports/reports/builders.py:280
-#: apps/exports/reports/builders.py:594
+#: apps/exports/reports/builders.py:295
+#: apps/exports/reports/builders.py:624
 msgid "С Россией"
 msgstr "Versus Russia"
 
 #: apps/catalog/templates/catalog/territory_detail.html:251
-#: apps/exports/reports/builders.py:281
+#: apps/exports/reports/builders.py:296
 msgid "За пять лет"
 msgstr "Over five years"
 
@@ -5989,11 +6043,6 @@ msgstr "Select a federal district"
 #: apps/core/templates/core/partials/_live_map.html:90
 msgid "Федеральные округа"
 msgstr "Federal districts"
-
-#: apps/catalog/templates/catalog/territory_list.html:105
-#: apps/exports/templates/exports/partials/_export_button.html:13
-msgid "Регионов"
-msgstr "Regions"
 
 #: apps/catalog/templates/catalog/territory_list.html:135
 #: apps/catalog/templates/catalog/territory_list.html:144
@@ -7917,41 +7966,45 @@ msgstr "Visitors by day, pages and referrals from the server log"
 msgid "Панель управления"
 msgstr "Control panel"
 
-#: apps/dashboard/selectors.py:438
+#: apps/dashboard/selectors.py:437
+msgid "Целостность источников"
+msgstr "Source integrity"
+
+#: apps/dashboard/selectors.py:472
 msgid "Подпись выгрузок"
 msgstr "Export signing"
 
-#: apps/dashboard/selectors.py:461
+#: apps/dashboard/selectors.py:495
 msgid "Очередь обработки таблиц"
 msgstr "Table processing queue"
 
-#: apps/dashboard/selectors.py:524
+#: apps/dashboard/selectors.py:558
 msgid "Последняя сборка"
 msgstr "Latest build"
 
-#: apps/dashboard/selectors.py:540
+#: apps/dashboard/selectors.py:574
 msgid "Резервная копия"
 msgstr "Backup"
 
-#: apps/dashboard/selectors.py:562
+#: apps/dashboard/selectors.py:596
 msgid "Почта"
 msgstr "Mail"
 
-#: apps/dashboard/selectors.py:586
+#: apps/dashboard/selectors.py:620
 msgid "Письма об ошибках"
 msgstr "Error emails"
 
-#: apps/dashboard/selectors.py:602
+#: apps/dashboard/selectors.py:636
 msgid "Сбор источников"
 msgstr "Source collection"
 
-#: apps/dashboard/selectors.py:625
+#: apps/dashboard/selectors.py:659
 #: apps/dashboard/templates/dashboard/etl_run.html:62
-#: apps/exports/reports/builders.py:658
+#: apps/exports/reports/builders.py:688
 msgid "Версия набора"
 msgstr "Dataset version"
 
-#: apps/dashboard/selectors.py:647
+#: apps/dashboard/selectors.py:681
 msgid "Статистика посещений"
 msgstr "Visit statistics"
 
@@ -7960,23 +8013,23 @@ msgstr "Visit statistics"
 msgid "Нет готового файла склада"
 msgstr "No warehouse file available"
 
-#: apps/dashboard/selectors.py:597
+#: apps/dashboard/selectors.py:631
 msgid "адресаты не заданы (DJANGO_ADMINS)"
 msgstr "no recipients set (DJANGO_ADMINS)"
 
-#: apps/dashboard/selectors.py:612
+#: apps/dashboard/selectors.py:646
 msgid "Проверьте журнал источников"
 msgstr "Check the source log"
 
-#: apps/dashboard/selectors.py:631
-#: apps/dashboard/selectors.py:655
-#: apps/dashboard/selectors.py:679
-#: apps/dashboard/selectors.py:698
-#: apps/dashboard/selectors.py:731
+#: apps/dashboard/selectors.py:665
+#: apps/dashboard/selectors.py:689
+#: apps/dashboard/selectors.py:713
+#: apps/dashboard/selectors.py:732
+#: apps/dashboard/selectors.py:765
 msgid "Проверка не удалась"
 msgstr "Check failed"
 
-#: apps/dashboard/selectors.py:706
+#: apps/dashboard/selectors.py:740
 #: apps/dashboard/templates/dashboard/data.html:24
 #: apps/dashboard/templates/dashboard/index.html:74
 msgid "Аналитический склад"
@@ -7986,94 +8039,98 @@ msgstr "Analytical warehouse"
 msgid "Склад недоступен для чтения"
 msgstr "Cannot read the warehouse"
 
-#: apps/dashboard/selectors.py:440
+#: apps/dashboard/selectors.py:439
+msgid "Подпись выпуска не настроена"
+msgstr "Release signing is not configured"
+
+#: apps/dashboard/selectors.py:474
 msgid "Ключ подписи недоступен"
 msgstr "Signing key unavailable"
 
-#: apps/dashboard/selectors.py:477
+#: apps/dashboard/selectors.py:511
 msgid "В очереди — %(waiting)s, выполняется — %(active)s"
 msgstr "Queued · %(waiting)s, processing · %(active)s"
 
-#: apps/dashboard/selectors.py:479
+#: apps/dashboard/selectors.py:513
 msgid "Последняя отметка службы — %(age)s с назад"
 msgstr "Last signal from the worker · %(age)s seconds ago"
 
-#: apps/dashboard/selectors.py:507
+#: apps/dashboard/selectors.py:541
 msgid "таблиц: %(tables)s; %(size).1f МБ"
 msgstr "tables: %(tables)s; %(size).1f MB"
 
-#: apps/dashboard/selectors.py:509
+#: apps/dashboard/selectors.py:543
 msgid "за сутки собрано: %(built)s, не разобрано: %(failed)s; исследований: %(studies)s, действующих закрытых ссылок: %(shares)s"
 msgstr "built in the last day: %(built)s, failed: %(failed)s; studies: %(studies)s, active private links: %(shares)s"
 
-#: apps/dashboard/selectors.py:527
+#: apps/dashboard/selectors.py:561
 msgid "сборок не было"
 msgstr "no builds yet"
 
-#: apps/dashboard/selectors.py:533
+#: apps/dashboard/selectors.py:567
 msgid "Открыть журнал сборки"
 msgstr "Open the build log"
 
-#: apps/dashboard/selectors.py:542
+#: apps/dashboard/selectors.py:576
 msgid "копий не отмечено"
 msgstr "no backups recorded"
 
-#: apps/dashboard/selectors.py:568
+#: apps/dashboard/selectors.py:602
 msgid "писем ещё не отправлялось"
 msgstr "no emails sent yet"
 
-#: apps/dashboard/selectors.py:573
+#: apps/dashboard/selectors.py:607
 msgid "последнее письмо принято %(time)s"
 msgstr "last email accepted at %(time)s"
 
-#: apps/dashboard/selectors.py:575
+#: apps/dashboard/selectors.py:609
 msgid "письмо не ушло %(time)s"
 msgstr "email failed at %(time)s"
 
-#: apps/dashboard/selectors.py:580
+#: apps/dashboard/selectors.py:614
 msgid "Проверьте журнал отправки"
 msgstr "Check the mail log"
 
-#: apps/dashboard/selectors.py:596
+#: apps/dashboard/selectors.py:630
 msgid "только Sentry"
 msgstr "Sentry only"
 
-#: apps/dashboard/selectors.py:605
+#: apps/dashboard/selectors.py:639
 msgid "сбора ещё не было"
 msgstr "no collection yet"
 
-#: apps/dashboard/selectors.py:610
+#: apps/dashboard/selectors.py:644
 msgid "разобрано выпусков: %(count)s"
 msgstr "releases parsed: %(count)s"
 
-#: apps/dashboard/selectors.py:628
+#: apps/dashboard/selectors.py:662
 msgid "ещё не проверялась"
 msgstr "not checked yet"
 
-#: apps/dashboard/selectors.py:635
+#: apps/dashboard/selectors.py:669
 msgid "На момент проверки новых версий не было"
 msgstr "No new versions were available at the time of the check"
 
-#: apps/dashboard/selectors.py:650
+#: apps/dashboard/selectors.py:684
 msgid "ещё не пересчитывалась"
 msgstr "not computed yet"
 
-#: apps/dashboard/selectors.py:653
+#: apps/dashboard/selectors.py:687
 msgid "посетителей за всё время: %(count)s"
 msgstr "visitors of all time: %(count)s"
 
-#: apps/dashboard/selectors.py:673
-#: apps/dashboard/selectors.py:679
+#: apps/dashboard/selectors.py:707
+#: apps/dashboard/selectors.py:713
 msgid "База данных"
 msgstr "Database"
 
-#: apps/dashboard/selectors.py:690
-#: apps/dashboard/selectors.py:698
+#: apps/dashboard/selectors.py:724
+#: apps/dashboard/selectors.py:732
 msgid "Кэш"
 msgstr "Cache"
 
-#: apps/dashboard/selectors.py:721
-#: apps/dashboard/selectors.py:730
+#: apps/dashboard/selectors.py:755
+#: apps/dashboard/selectors.py:764
 msgid "Дисковое пространство"
 msgstr "Disk space"
 
@@ -8109,51 +8166,59 @@ msgstr "The current version of the data set is not marked"
 msgid "Без неё ссылка для цитирования собирается неполно"
 msgstr "Without it the citation is incomplete"
 
-#: apps/dashboard/selectors.py:447
+#: apps/dashboard/selectors.py:451
+msgid "Файлов в архиве: %(count)s · выпуск %(id)s · обновить до %(date)s"
+msgstr "Archived files: %(count)s · release %(id)s · renew by %(date)s"
+
+#: apps/dashboard/selectors.py:462
+msgid "Проверьте подпись выпуска, список отзыва и файлы источников"
+msgstr "Check the release signature, revocation list and source files"
+
+#: apps/dashboard/selectors.py:481
 msgid "Проверьте ключи службы подписи"
 msgstr "Check the signing service keys"
 
-#: apps/dashboard/selectors.py:473
+#: apps/dashboard/selectors.py:507
 msgid "Нет связи со службой обработки"
 msgstr "No signal from the processing service"
 
-#: apps/dashboard/selectors.py:592
+#: apps/dashboard/selectors.py:626
 msgid "Получателей — %(count)s"
 msgstr "Recipients · %(count)s"
 
-#: apps/dashboard/selectors.py:593
+#: apps/dashboard/selectors.py:627
 msgid "и Sentry"
 msgstr "and Sentry"
 
-#: apps/dashboard/selectors.py:593
+#: apps/dashboard/selectors.py:627
 msgid "одна ошибка — не чаще раза в час"
 msgstr "one error — at most once an hour"
 
-#: apps/dashboard/selectors.py:633
+#: apps/dashboard/selectors.py:667
 msgid "на сайте вышла %(version)s"
 msgstr "%(version)s is out on the site"
 
-#: apps/dashboard/selectors.py:675
+#: apps/dashboard/selectors.py:709
 msgid "сеансов: %(count)s"
 msgstr "sessions: %(count)s"
 
-#: apps/dashboard/selectors.py:693
+#: apps/dashboard/selectors.py:727
 msgid "запись и чтение выполняются"
 msgstr "writing and reading work"
 
-#: apps/dashboard/selectors.py:693
+#: apps/dashboard/selectors.py:727
 msgid "значение не читается"
 msgstr "the value is not read back"
 
-#: apps/dashboard/selectors.py:709
+#: apps/dashboard/selectors.py:743
 msgid "%(size)s МБ"
 msgstr "%(size)s MB"
 
-#: apps/dashboard/selectors.py:722
+#: apps/dashboard/selectors.py:756
 msgid "свободно %(free).1f ГБ из %(total).1f ГБ"
 msgstr "%(free).1f GB free of %(total).1f GB"
 
-#: apps/dashboard/selectors.py:724
+#: apps/dashboard/selectors.py:758
 msgid "занято %(share).0f %%"
 msgstr "%(share).0f %% used"
 
@@ -8185,15 +8250,15 @@ msgstr "It will be downloaded and checked at the next source collection; you can
 msgid "У рядов с пометкой «публикация прекращена» появились значения: %(count)s"
 msgstr "Series marked “publication discontinued” have new values: %(count)s"
 
-#: apps/dashboard/selectors.py:547
+#: apps/dashboard/selectors.py:581
 msgid "%(size).1f МБ"
 msgstr "%(size).1f MB"
 
-#: apps/dashboard/selectors.py:550
+#: apps/dashboard/selectors.py:584
 msgid "вывезена с сервера"
 msgstr "copied off the server"
 
-#: apps/dashboard/selectors.py:550
+#: apps/dashboard/selectors.py:584
 msgid "только на сервере"
 msgstr "on the server only"
 
@@ -8927,12 +8992,6 @@ msgstr "Any"
 msgid "Тип проверки"
 msgstr "Check type"
 
-#: apps/dashboard/templates/dashboard/quality.html:61
-#: apps/dashboard/templates/dashboard/sources.html:124
-#: apps/userdata/templates/userdata/version.html:104
-msgid "Ряд"
-msgstr "Series"
-
 #: apps/dashboard/templates/dashboard/quality.html:109
 msgid "Замечаний нет"
 msgstr "No findings"
@@ -9262,7 +9321,7 @@ msgstr "All"
 
 #: apps/dashboard/templates/dashboard/ticket_list.html:58
 #: apps/dashboard/templates/dashboard/ticket_list.html:84
-#: apps/exports/reports/builders.py:272
+#: apps/exports/reports/builders.py:287
 #: apps/feedback/forms.py:33
 #: apps/feedback/templates/feedback/feedback_sent.html:36
 msgid "Тема"
@@ -9793,23 +9852,15 @@ msgstr "Report"
 msgid "Таблица %(index)s"
 msgstr "Table %(index)s"
 
-#: apps/exports/reports/base.py:93
+#: apps/exports/reports/base.py:94
 msgid "Профиль — %(name)s"
 msgstr "Profile — %(name)s"
 
-#: apps/exports/reports/builders.py:486
-msgid "по возрастанию значения"
-msgstr "lowest to highest"
-
-#: apps/exports/reports/builders.py:486
-msgid "по убыванию значения"
-msgstr "highest to lowest"
-
-#: apps/exports/reports/builders.py:620
+#: apps/exports/reports/builders.py:650
 msgid "Ряд охватывает %(regions)s %% субъектов; заполненность наблюдений — %(coverage)s %%."
 msgstr "The series covers %(regions)s%% of regions. Data completeness is %(coverage)s%%."
 
-#: apps/exports/reports/builders.py:626
+#: apps/exports/reports/builders.py:656
 msgid "Отчёт сформирован"
 msgstr "Generated on"
 
@@ -9818,85 +9869,85 @@ msgstr "Generated on"
 msgid "У ряда нет помесячных данных"
 msgstr "There are no monthly data for this series"
 
-#: apps/exports/reports/builders.py:174
+#: apps/exports/reports/builders.py:183
 #: apps/exports/reports/builders.py:95
 msgid "Субъект Российской Федерации"
 msgstr "Federal subject"
 
-#: apps/exports/reports/builders.py:106
+#: apps/exports/reports/builders.py:107
 msgid "Значения по субъектам и месяцам"
 msgstr "Values by region and month"
 
-#: apps/exports/reports/builders.py:137
+#: apps/exports/reports/builders.py:146
 msgid "Разрывы сопоставимости (%(years)s). Для затронутых регионов сравнивайте данные до и после этих дат с осторожностью."
 msgstr "Breaks in comparability (%(years)s). For affected regions, compare data before and after these dates with caution."
 
-#: apps/exports/reports/builders.py:150
-#: apps/exports/reports/builders.py:415
+#: apps/exports/reports/builders.py:159
+#: apps/exports/reports/builders.py:435
 msgid "Ряд наблюдений не найден"
 msgstr "Series not found"
 
-#: apps/exports/reports/builders.py:164
+#: apps/exports/reports/builders.py:173
 msgid "За выбранный период значений нет"
 msgstr "No values for the selected period"
 
-#: apps/exports/reports/builders.py:258
+#: apps/exports/reports/builders.py:273
 msgid "Территория не найдена"
 msgstr "Region not found"
 
-#: apps/exports/reports/builders.py:278
-#: apps/exports/reports/builders.py:593
+#: apps/exports/reports/builders.py:293
+#: apps/exports/reports/builders.py:623
 msgid "Из"
 msgstr "Out of"
 
-#: apps/exports/reports/builders.py:279
+#: apps/exports/reports/builders.py:294
 msgid "Положение"
 msgstr "Standing"
 
-#: apps/exports/reports/builders.py:353
+#: apps/exports/reports/builders.py:373
 msgid "Основные показатели и положение среди регионов"
 msgstr "Key indicators and regional rankings"
 
-#: apps/exports/reports/builders.py:378
+#: apps/exports/reports/builders.py:398
 msgid "в %(year)s году — %(names)s"
 msgstr "%(year)s — %(names)s"
 
-#: apps/exports/reports/builders.py:384
+#: apps/exports/reports/builders.py:404
 msgid ". Их значения больше не обновятся."
 msgstr ". No further updates are expected."
 
-#: apps/exports/reports/builders.py:453
+#: apps/exports/reports/builders.py:475
 msgid "Изменение места"
 msgstr "Change in rank"
 
-#: apps/exports/reports/builders.py:577
+#: apps/exports/reports/builders.py:607
 msgid "Места по годам"
 msgstr "Rank by year"
 
-#: apps/exports/reports/builders.py:603
+#: apps/exports/reports/builders.py:633
 msgid "Публикация"
 msgstr "Publication status"
 
-#: apps/exports/reports/builders.py:611
+#: apps/exports/reports/builders.py:641
 msgid "Значения года"
 msgstr "Data for the year"
 
-#: apps/exports/reports/builders.py:645
-#: apps/exports/reports/builders.py:649
-#: apps/exports/reports/builders.py:665
+#: apps/exports/reports/builders.py:675
+#: apps/exports/reports/builders.py:679
+#: apps/exports/reports/builders.py:695
 #: apps/userdata/forms.py:111
 msgid "Источник данных"
 msgstr "Data source"
 
-#: apps/exports/reports/builders.py:665
+#: apps/exports/reports/builders.py:695
 msgid "Также"
 msgstr "Additional source"
 
-#: apps/exports/reports/builders.py:737
+#: apps/exports/reports/builders.py:767
 msgid "Источники значений: "
 msgstr "Data sources: "
 
-#: apps/exports/reports/builders.py:776
+#: apps/exports/reports/builders.py:806
 msgid "Значения не из набора «Если быть точным». %(list)s."
 msgstr "Values from sources other than the Tochno dataset. %(list)s."
 
@@ -9904,127 +9955,124 @@ msgstr "Values from sources other than the Tochno dataset. %(list)s."
 msgid "Неизвестный вид отчёта: %(kind)s"
 msgstr "Unknown report type: %(kind)s"
 
-#: apps/exports/reports/builders.py:172
+#: apps/exports/reports/builders.py:181
+#: apps/exports/reports/builders.py:463
 msgid "По выбранным регионам нет строк"
 msgstr "No rows for the selected regions"
 
-#: apps/exports/reports/builders.py:201
+#: apps/exports/reports/builders.py:216
 msgid "Значения по субъектам Российской Федерации, %(period)s"
 msgstr "Values by region of Russia, %(period)s"
 
-#: apps/exports/reports/builders.py:303
-#: apps/exports/reports/builders.py:314
+#: apps/exports/reports/builders.py:318
+#: apps/exports/reports/builders.py:329
 msgid "Сильные стороны"
 msgstr "Strengths"
 
-#: apps/exports/reports/builders.py:319
-#: apps/exports/reports/builders.py:327
+#: apps/exports/reports/builders.py:334
+#: apps/exports/reports/builders.py:342
 msgid "Слабые стороны"
 msgstr "Weaknesses"
 
-#: apps/exports/reports/builders.py:352
+#: apps/exports/reports/builders.py:372
 msgid "Паспорт региона: %(name)s"
 msgstr "Region profile · %(name)s"
 
-#: apps/exports/reports/builders.py:382
+#: apps/exports/reports/builders.py:402
 msgid "Росстат прекратил публикацию показателей: "
 msgstr "Rosstat has discontinued these indicators: "
 
-#: apps/exports/reports/builders.py:488
+#: apps/exports/reports/builders.py:518
 msgid "Рейтинг субъектов: %(title)s"
 msgstr "Regional ranking · %(title)s"
 
-#: apps/exports/reports/builders.py:489
+#: apps/exports/reports/builders.py:519
 msgid "%(year)s год, %(direction)s"
 msgstr "%(year)s, %(direction)s"
 
-#: apps/exports/reports/builders.py:723
-#: apps/exports/reports/builders.py:767
+#: apps/exports/reports/builders.py:753
+#: apps/exports/reports/builders.py:797
 msgid "предварительные"
 msgstr "preliminary"
 
-#: apps/exports/reports/builders.py:730
+#: apps/exports/reports/builders.py:760
 msgid "набор «Если быть точным» — %(years)s"
 msgstr "Tochno dataset — %(years)s"
 
-#: apps/exports/reports/builders.py:305
+#: apps/exports/reports/builders.py:320
 msgid "Показатели основного набора, по которым субъект входит в число 15 % лучших с учётом направленности показателя."
 msgstr "Core indicators for which this region ranks in the top 15%, taking the preferred direction of each indicator into account."
 
-#: apps/exports/reports/builders.py:321
+#: apps/exports/reports/builders.py:336
 msgid "Показатели основного набора, по которым субъект входит в число 15 % худших."
 msgstr "Core indicators for which this region ranks in the bottom 15%."
 
-#: apps/exports/reports/builders.py:334
+#: apps/exports/reports/builders.py:349
 msgid "Для каждого показателя взят последний год, за который рассчитано место. Первое место — лучшее с учётом направленности; у показателей без оценки и у величин, зависящих от размера региона, — наибольшее значение. Изменение за пять лет не приводится, если в этот срок источник менял методику или круг наблюдения. Изменение денежных показателей названо реальным — за вычетом роста цен, а в скобках — в рублях."
 msgstr "Each indicator uses the latest year with a ranking. First place represents the best result or, for neutral and size-dependent indicators, the highest value. Five-year changes are omitted if methods or coverage changed during that period. Monetary changes are adjusted for inflation, with nominal amounts in roubles in brackets."
 
-#: apps/exports/reports/builders.py:721
+#: apps/exports/reports/builders.py:751
 msgid "субъектов: %(count)s"
 msgstr "regions: %(count)s"
 
-#: apps/exports/reports/builders.py:769
+#: apps/exports/reports/builders.py:799
 msgid "расчёт RegionLens"
 msgstr "RegionLens calculation"
 
-#: apps/exports/reports/builders.py:210
+#: apps/exports/reports/builders.py:225
 msgid "Субъектов в таблице"
 msgstr "Regions in the table"
 
-#: apps/exports/reports/builders.py:218
+#: apps/exports/reports/builders.py:233
 msgid "Значения показателя"
 msgstr "Indicator values"
 
-#: apps/exports/reports/builders.py:288
+#: apps/exports/reports/builders.py:303
 msgid "Федеральный округ: %(name)s."
 msgstr "Federal district: %(name)s."
 
-#: apps/exports/reports/builders.py:290
+#: apps/exports/reports/builders.py:305
 msgid "Административный центр: %(name)s."
 msgstr "Administrative centre: %(name)s."
 
-#: apps/exports/reports/builders.py:292
+#: apps/exports/reports/builders.py:307
 msgid "Полнота данных: значения есть по %(filled)s рядам из %(total)s, пригодных для анализа."
 msgstr "Coverage is available for %(filled)s of %(total)s series suitable for analysis."
 
-#: apps/exports/reports/builders.py:356
+#: apps/exports/reports/builders.py:376
 msgid "Код субъекта"
 msgstr "Region code"
 
-#: apps/exports/reports/builders.py:358
+#: apps/exports/reports/builders.py:378
 msgid "Показателей в отчёте"
 msgstr "Indicators in this report"
 
-#: apps/exports/reports/builders.py:497
-msgid "Год сравнения"
-msgstr "Comparison year"
-
-#: apps/exports/reports/builders.py:499
+#: apps/exports/reports/builders.py:529
 msgid "Субъектов в рейтинге"
 msgstr "Regions ranked"
 
-#: apps/exports/reports/builders.py:207
-#: apps/exports/reports/builders.py:494
+#: apps/exports/reports/builders.py:222
+#: apps/exports/reports/builders.py:524
 msgid "не указана"
 msgstr "unspecified"
 
-#: apps/exports/reports/builders.py:220
+#: apps/exports/reports/builders.py:235
 msgid "Прочерк означает отсутствие наблюдения за год, а не нулевое значение. Строки соответствуют субъектам Российской Федерации без составных территорий: их включение привело бы к двойному учёту."
 msgstr "A dash means no observation is available for the year. Composite regions are excluded to avoid double counting."
 
-#: apps/exports/reports/builders.py:509
+#: apps/exports/reports/builders.py:539
 msgid "Положительное изменение места означает подъём в рейтинге относительно года сравнения."
 msgstr "A positive change means the region has moved up since the comparison year."
 
-#: apps/exports/services.py:50
+#: apps/exports/services.py:51
 msgid "Неизвестный вид выгрузки"
 msgstr "Unknown export type"
 
-#: apps/exports/services.py:52
+#: apps/exports/services.py:53
 msgid "Этот вид выгрузки не собирается в выбранном формате"
 msgstr "This export is unavailable in the selected format."
 
-#: apps/exports/services.py:57
+#: apps/exports/services.py:58
 msgid "Не заданы обязательные параметры: %(names)s"
 msgstr "Missing required parameters: %(names)s"
 
@@ -17751,8 +17799,3 @@ msgstr "Chart series and values"
 #: templates/partials/_timeline_values.html:5
 msgid "Показать все линии"
 msgstr "Show all lines"
-
-# --- Устаревшие переводы: строк с такими идентификаторами в коде нет ---
-
-#~ msgid "Регион или показатель"
-#~ msgstr "Region or indicator"

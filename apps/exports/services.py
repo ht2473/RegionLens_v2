@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import urllib.parse
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from django.utils.translation import gettext
@@ -28,6 +28,7 @@ class Document:
     payload: bytes
     filename: str
     content_type: str
+    calculation: dict[str, Any] = field(default_factory=dict)
 
     @property
     def disposition(self) -> str:
@@ -62,6 +63,7 @@ def build_document(
     if site_url:
         report.footer = f"{report.footer} · {site_url}"
     return Document(
+        calculation=report.calculation,
         payload=render(report, export_format),
         filename=download_name(kind, export_format, parameters),
         content_type=CONTENT_TYPES[export_format],

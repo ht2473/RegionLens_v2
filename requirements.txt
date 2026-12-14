@@ -213,6 +213,7 @@ cryptography==50.0.2 \
     --hash=sha256:fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb \
     --hash=sha256:fdd28f912fccfec1846a94e2e1e8f9b0012f557f0c46fe4f3eb0d7a87afcf90b
     # via
+    #   doc-provenance
     #   pdfminer-six
     #   regionlens
 defusedxml==0.7.1 \
@@ -252,6 +253,9 @@ djangorestframework==3.18.3 \
     # via
     #   drf-spectacular
     #   regionlens
+doc-provenance @ https://github.com/ht2473/doc-provenance/archive/c623eb00d1f188b11ad81c4fe8cf05d51d1dad03.zip \
+    --hash=sha256:cacab29ab6609f74f2b4843a35088aa610e202063d4d73b57280f09d6de90fb6
+    # via regionlens
 drf-spectacular==0.30.0 \
     --hash=sha256:006cf5921ebe20a9bd24f7c846261ebbf78780be5961b0d6e87afaa82afd62ff \
     --hash=sha256:53e79e7ba00e240441b63c32273754a5368e4c2ab44a19f2595277cc1cd559c9

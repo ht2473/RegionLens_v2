@@ -65,6 +65,9 @@ DATA_SOURCE_VERSION = "v20260313"
 # ---------------------------------------------------------------------------------------
 
 ATTEST_DIR = env.str("ATTEST_DIR", default="/run/regionlens-attest")
+ATTEST_RELEASE_DIR = env.str("ATTEST_RELEASE_DIR", default="")
+ATTEST_ROOT_SHA256 = env.str("ATTEST_ROOT_SHA256", default="")
+ATTEST_RELEASE_SHA256 = env.str("ATTEST_RELEASE_SHA256", default="")
 SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 # Прежние ключи при смене SECRET_KEY: подписанное ими (сеансы, ссылки из писем) действует,
 # пока не истечёт; новое подписывается новым ключом. После срока ссылок — убрать.

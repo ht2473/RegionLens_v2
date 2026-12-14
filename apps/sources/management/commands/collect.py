@@ -56,7 +56,10 @@ class Command(BaseCommand):
             self._verify()
             return
         if options["restore"]:
-            collect.restore_journal(self._report)
+            try:
+                collect.restore_journal(self._report)
+            except ValueError as error:
+                raise CommandError(str(error)) from error
             return
 
         codes = self._codes(options)
@@ -69,7 +72,7 @@ class Command(BaseCommand):
                 url=options["url"],
                 progress=self._report,
             )
-        except collect.CollectBusyError as error:
+        except (collect.CollectBusyError, ValueError) as error:
             raise CommandError(str(error)) from error
 
         if not options["reparse"] and (
@@ -137,6 +140,16 @@ class Command(BaseCommand):
 
     def _verify(self) -> None:
         """Сверить архив с описью."""
+        from apps.attest import release
+
+        try:
+            checked = release.check()
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            raise CommandError("Не удалось подтвердить выпуск источников") from error
+        if checked:
+            self.stdout.write(self.style.SUCCESS(f"Подпись выпуска подтверждена: {checked.digest}"))
+            self.stdout.write(f"Файлов: {checked.data['sources']['count']}")
+            return
         problems = archive.verify()
         for problem in problems:
             self.stdout.write(self.style.ERROR(f"  ✗ {problem}"))

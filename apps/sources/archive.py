@@ -39,7 +39,11 @@ class ArchivedFile:
     @property
     def absolute_path(self) -> Path:
         """Путь к файлу на диске."""
-        return archive_root() / self.path
+        root = archive_root().resolve()
+        target = (root / self.path).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError("Путь выходит за пределы архива")
+        return target
 
     @property
     def captured(self) -> datetime:
@@ -96,10 +100,14 @@ def store(
 
     Файл с тем же содержимым уже в архиве — возвращается прежняя запись.
     """
+    from apps.attest import release
+
     digest = sha256_of(content)
     existing = find(digest)
     if existing is not None:
         return existing, False
+    if release.enabled():
+        raise ValueError("Новый файл нужно добавить при подготовке подписанного выпуска")
 
     moment = captured_at or timezone.now()
     safe_name = re.sub(r"[^\w.\-]+", "_", Path(original_name).name) or "file"
@@ -137,8 +145,12 @@ def verify() -> list[str]:
         path = item.absolute_path
         if not path.exists():
             problems.append(f"{item.path}: файла нет")
-        elif sha256_of(path.read_bytes()) != item.sha256:
+        elif not path.is_file() or path.stat().st_size != item.size:
             problems.append(f"{item.path}: хэш не совпадает с описью")
+        else:
+            with path.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != item.sha256:
+                    problems.append(f"{item.path}: хэш не совпадает с описью")
     return problems
 
 

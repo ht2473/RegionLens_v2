@@ -30,5 +30,13 @@
     max-width: 100%;
   }
 
+  .file-check code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: var(--text-sm);
+    user-select: all;
+  }
+
+  .file-check summary, .file-check button { min-block-size: var(--control-touch); }
   .file-check button { justify-self: start; }
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import re
 from zipfile import ZipFile
 
@@ -18,7 +19,7 @@ from django.views.decorators.http import require_http_methods
 from apps.core.navigation import Crumb, build_breadcrumbs
 from apps.core.throttle import allow
 
-from . import keys
+from . import keys, release
 from .models import IssuedDocument
 from .services import verify
 
@@ -61,10 +62,18 @@ def check_file(request: HttpRequest) -> HttpResponse:
                     context["status"] = "unknown" if keys.configured() else "unavailable"
                 else:
                     public, issued, version = verify(record)
+                    assert record.receipt is not None
+                    passport = json.loads(bytes(record.receipt)).get("calculation", {})
+                    approved = release.current()
+                    matches = approved is not None and approved.digest == passport.get(
+                        "release_sha256"
+                    )
                     if "download" in request.POST:
-                        assert record.receipt is not None
                         buffer = io.BytesIO()
                         with ZipFile(buffer, "w") as archive:
+                            if approved and matches:
+                                for name, content in approved.files.items():
+                                    archive.writestr(name, content)
                             archive.writestr("receipt.json", bytes(record.receipt))
                             archive.writestr("receipt.sig", bytes(record.signature))
                             archive.writestr(
@@ -81,6 +90,8 @@ def check_file(request: HttpRequest) -> HttpResponse:
                         )
                     context.update(
                         status="verified",
+                        passport=passport,
+                        current_release=matches,
                         record=record,
                         issued=issued,
                         version=version,

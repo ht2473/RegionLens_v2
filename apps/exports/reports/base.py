@@ -66,6 +66,7 @@ class ReportDocument:
     meta: list[tuple[str, str]] = field(default_factory=list)
     sections: list[Section] = field(default_factory=list)
     footer: str = ""
+    calculation: dict[str, Any] = field(default_factory=dict)
 
     @property
     def row_count(self) -> int:
