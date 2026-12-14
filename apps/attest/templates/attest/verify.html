@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block extra_js %}<script type="module" src="{% static 'js/verify.js' %}"></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/verify.css' %}">{% endblock %}
+{% block content %}
+<div class="container page">
+  <article class="file-check">
+    <h1 class="page-head__title">{{ page_title }}</h1>
+    <p>{% translate "Узнайте, совпадает ли файл с выгрузкой RegionLens. На сервер уйдёт только контрольная сумма SHA-256." %}</p>
+    {% if status %}
+      <section class="file-check__result" role="status">
+        {% if status == "verified" %}
+          <h2 class="text-positive">{% translate "Файл совпадает с выгрузкой" %}</h2>
+          <p>RegionLens {{ version }} · {{ record.export_format|upper }} · {{ record.size|filesizeformat }}</p>
+          <p>{% translate "Первая зарегистрированная выдача" %} · {{ issued|date:"d.m.Y H:i T" }}</p>
+          {% if record.dataset_version %}<p>{% translate "Версия набора данных" %} · {{ record.dataset_version }}</p>{% endif %}
+          <p>{% translate "Подпись подтверждает неизменность файла. Она не оценивает исходные данные и методику расчёта." %}</p>
+          <details>
+            <summary>{% translate "Сведения о подписи" %}</summary>
+            <p>SHA-256 · {{ digest }}</p>
+            <p><a href="{% url 'attest:public-key' key_id %}" download>{% translate "Открытый ключ" %} (PEM)</a></p>
+            <p>{% translate "Отпечаток ключа" %} · {{ key_id }}</p>
+            <p>{% translate "В архиве — сведения о выдаче, их подпись Ed25519 и открытый ключ." %}</p>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="sha256" value="{{ digest }}">
+              <button class="button button--secondary" type="submit" name="download">{% translate "Скачать подтверждение (ZIP)" %}</button>
+            </form>
+          </details>
+        {% elif status == "unknown" %}
+          <h2>{% translate "Запись не найдена" %}</h2>
+          <p>{% translate "Файл мог быть сохранён повторно, изменён или выдан до начала регистрации. Проверьте исходную выгрузку." %}</p>
+        {% elif status == "failed" %}
+          <p>{% translate "Подпись записи не подтверждена. Скачайте отчёт заново или обратитесь в поддержку." %}</p>
+        {% elif status == "limit" %}
+          <p>{% translate "Слишком много проверок. Повторите через несколько минут." %}</p>
+        {% elif status == "invalid" %}
+          <p>{% translate "Для проверки нужны 64 шестнадцатеричных символа SHA-256." %}</p>
+        {% else %}
+          <p>{% translate "Проверка временно недоступна. Повторите позже." %}</p>
+        {% endif %}
+      </section>
+    {% endif %}
+    <form method="post" class="file-check__form" data-file-check>
+      {% csrf_token %}
+      <div hidden data-picker>
+        <label class="field__label" for="file">{% translate "Файл отчёта" %}</label>
+        <input class="input" type="file" id="file">
+        <p role="status" data-check-state data-reading="{% translate 'Вычисляем контрольную сумму…' %}"
+           data-error="{% translate 'Не удалось прочитать файл. Выберите его ещё раз или вставьте SHA-256.' %}"></p>
+      </div>
+      <details open>
+        <summary>{% translate "Ввести SHA-256 вручную" %}</summary>
+        <input class="input" aria-label="SHA-256" type="text" name="sha256" autocomplete="off"
+               maxlength="64" pattern="[0-9a-fA-F]{64}" required>
+      </details>
+      <button class="button button--primary" type="submit">{% translate "Проверить" %}</button>
+    </form>
+    <a href="{% url 'catalog:indicator-list' %}">{% translate "К показателям" %}</a>
+  </article>
+</div>
+{% endblock %}

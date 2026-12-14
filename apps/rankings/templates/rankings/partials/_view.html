@@ -3,7 +3,7 @@
 <div class="field view-field">
   <div class="field__head">
     <div class="field__label" id="surface-order-label">{% translate "Первое место" %}</div>
-    {% translate "Для показателей, где рост — к худшему (безработица, бедность), первым осмысленно ставить наименьшее значение." as order_hint %}
+    {% translate "Для безработицы и бедности лучше меньшее значение." as order_hint %}
     {% include "partials/_hint.html" with hint_id="hint-order" hint_text=order_hint hint_label=_("Какой порядок выбрать") %}
   </div>
   <div class="segmented" role="radiogroup" aria-labelledby="surface-order-label">

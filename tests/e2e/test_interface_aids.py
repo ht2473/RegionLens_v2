@@ -120,7 +120,7 @@ class TestSeriesCombobox:
         page.wait_for_load_state("networkidle")
 
         root = page.locator(".combobox").first
-        total = root.locator(".combobox__option").count()
+        total = root.locator("select option").count()
         if total == 0:
             pytest.skip("Склад не собран: список рядов пуст")
 
@@ -143,7 +143,7 @@ class TestSeriesCombobox:
         page.wait_for_load_state("networkidle")
 
         root = page.locator(".combobox").first
-        if root.locator(".combobox__option").count() < 2:
+        if root.locator("select option").count() < 2:
             pytest.skip("В складе меньше двух рядов, пригодных для картограммы")
 
         before = root.locator("select").input_value()

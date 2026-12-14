@@ -11,9 +11,9 @@ export function init() {
     link.setAttribute("aria-current", "true");
     root.classList.add("is-picked");
     const detail = root.querySelector("#dataset-detail");
-    if (detail.querySelector(".dataset-detail__back").getClientRects().length) {
+    if (detail?.querySelector(".dataset-detail__back")?.getClientRects().length) {
       detail.focus({ preventScroll: true });
-      detail.scrollIntoView();
+      detail.scrollIntoView({ block: "nearest" });
     }
   });
 }

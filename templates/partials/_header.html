@@ -40,6 +40,7 @@
                    href="{{ child.url }}"
                    {% if child.active %}aria-current="page"{% endif %}>
                   <span class="main-nav__dropdown-title">
+                    <svg class="nav-symbol" aria-hidden="true"><use href="#icon-{{ child.icon }}"></use></svg>
                     {{ child.title }}
                   </span>
                   {% if child.hint %}<span class="main-nav__dropdown-hint">{{ child.hint }}</span>{% endif %}

@@ -164,6 +164,7 @@ def export_account(user: User) -> dict[str, Any]:
         "profile": {
             "email": user.email,
             "full_name": user.full_name,
+            "preferences": user.preferences,
             "region": {"code": region.code, "name": region.name_ru} if region else None,
             "roles": user.role_names,
             "registered_at": _moment(user.created_at),

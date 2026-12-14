@@ -62,7 +62,8 @@
           {% if pair_first.year != year or pair_second.year != year %}
             <p class="chart-frame__subtitle">
               {% blocktranslate trimmed with requested=year|year %}
-                Срез {{ requested }}: при неполном покрытии берётся ближайший год с полными данными. Фактические годы показаны у X и Y.
+                За {{ requested }} год данных не хватает. Для каждой оси указан ближайший год с полными
+                данными.
               {% endblocktranslate %}
             </p>
           {% endif %}
@@ -92,8 +93,7 @@
         {{ scatter_option|json_script:"correlation-scatter-option" }}
         <div class="chart-frame__footer">
           {% blocktranslate trimmed %}
-            На диаграмме видно, держится ли связь на всех регионах или её создают несколько
-            выделяющихся; подписаны крайние.
+            Подписаны крайние точки. Проверьте, заметна ли связь без них.
           {% endblocktranslate %}
         </div>
       {% else %}
@@ -240,12 +240,11 @@
         {{ lag_option|json_script:"correlation-lag-option" }}
       {% endif %}
       <div class="chart-frame__footer">
-        <p>{% translate "Сдвиг 0 сравнивает показатели за один год. Пустое место означает, что коэффициент за этот сдвиг не рассчитан." %}</p>
+        <p>{% translate "Сдвиг 0 означает один и тот же год. Пустая ячейка означает, что расчёта нет." %}</p>
         {% if lag_rows.0.correlation.is_available %}
           <p>{% blocktranslate trimmed %}
-            Если связь заметно сильнее при сдвиге в несколько лет, чем при нулевом,
-            это довод в пользу того, что первый показатель предшествует второму, но не
-            доказательство: одновременное движение обоих вслед за третьим даёт ту же картину.
+            Более сильная связь со сдвигом не доказывает причинность. На оба показателя может влиять
+            третий.
           {% endblocktranslate %}</p>
         {% else %}
           <p>{% translate "Для сдвига 0 коэффициента нет. Сравнить с ним остальные сдвиги нельзя." %}</p>

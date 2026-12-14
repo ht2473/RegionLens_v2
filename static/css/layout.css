@@ -230,14 +230,23 @@ button.main-nav__link {
   color: var(--text-accent);
 }
 
+.nav-symbol {
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+}
+
 .main-nav__dropdown-title {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
 
 .main-nav__dropdown-hint {
   display: block;
+  padding-inline-start: calc(var(--space-5) + var(--space-2));
   font-size: var(--text-xs);
   color: var(--text-muted);
   line-height: var(--leading-snug);
@@ -288,7 +297,7 @@ button.main-nav__link {
 
 .breadcrumbs__current {
   color: var(--text-primary);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   max-width: 42ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -976,13 +985,13 @@ button.main-nav__link {
 .mobile-nav {
   inset: 0 0 auto auto;
   width: min(100%, 26rem);
-  height: auto;
+  height: 100dvh;
   max-width: none;
-  max-height: calc(100dvh - var(--space-4));
+  max-height: none;
   margin: 0;
-  padding: 0 var(--space-4) var(--space-4);
+  padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
   border: 0;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  border-radius: 0;
   background-color: var(--surface-base);
   color: var(--text-primary);
   overflow-y: auto;
@@ -994,13 +1003,11 @@ button.main-nav__link {
   background: var(--scrim);
 }
 
-@media (max-height: 480px) {
-  .mobile-nav {
-    height: 100%;
-    max-height: none;
-    border-radius: 0;
-  }
+@media (max-width: 559px) {
+  .mobile-nav { width: 100%; }
 }
+
+.mobile-nav[open] > * { flex-shrink: 0; }
 
 .mobile-nav[open] {
   display: flex;
@@ -1058,8 +1065,38 @@ button.main-nav__link {
 }
 
 .mobile-nav__group > summary {
-  display: list-item;
+  list-style: none;
   cursor: pointer;
+}
+
+.mobile-nav__group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-nav__chevron {
+  flex: none;
+  margin-inline-start: auto;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+}
+
+.mobile-nav__group[open] > summary .mobile-nav__chevron {
+  transform: rotate(180deg);
+}
+
+.mobile-nav__group[open] > summary,
+.mobile-nav__link.is-active .nav-symbol {
+  color: var(--text-accent);
+}
+
+.mobile-nav__account > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mobile-nav__quick .button {
+  white-space: normal;
+  text-align: center;
 }
 
 .mobile-nav__header {
@@ -1070,14 +1107,15 @@ button.main-nav__link {
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
   margin-inline: calc(-1 * var(--space-4));
-  padding: var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface-base);
 }
 
 .mobile-nav__list {
+  margin-block: var(--space-2) 0;
   list-style: none;
   padding: 0;
   display: flex;
@@ -1086,8 +1124,12 @@ button.main-nav__link {
 }
 
 .mobile-nav__link {
-  display: block;
-  padding: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-touch);
+  padding: var(--space-2) var(--space-3);
+  overflow-wrap: anywhere;
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-weight: var(--weight-medium);
@@ -1103,9 +1145,57 @@ button.main-nav__link {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);
 }
+
+
+.breadcrumbs-bar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.breadcrumbs-bar__row nav {
+  min-inline-size: 0;
+}
+
+.breadcrumbs-jump:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: var(--space-1);
+  min-block-size: var(--breadcrumbs-height);
+  padding: 0 var(--space-1);
+  color: var(--text-accent);
+  background: transparent;
+  border: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.breadcrumbs-jump svg {
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+}
+
+.breadcrumbs-jump.is-up svg {
+  transform: rotate(180deg);
+}
+
+.breadcrumbs-jump:hover span {
+  text-decoration: underline;
+}
+
+.mobile-nav__link.is-active, .mobile-nav__account[aria-current] {
+  box-shadow: inset var(--space-1) 0 var(--text-accent);
+  color: var(--text-accent);
+  font-weight: var(--weight-semibold);
+}
+
 
 }

@@ -33,6 +33,7 @@ urlpatterns += i18n_patterns(
     path("", include("apps.accounts.urls")),
     path("", include("apps.workspace.urls")),
     path("", include("apps.exports.urls")),
+    path("verify/", include("apps.attest.urls")),
     path("", include("apps.content.urls")),
     path("", include("apps.feedback.urls")),
     path("", include("apps.dashboard.urls")),

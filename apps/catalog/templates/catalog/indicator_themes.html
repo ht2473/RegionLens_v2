@@ -12,23 +12,26 @@
 {% block content %}
 <div class="container page catalog">
 
-  <header class="page-head">
+  <header class="page-head catalog-head">
+    <div>
     <h1 class="page-head__title">{% translate "Показатели" %}</h1>
-    <p class="page-head__lead">
+    <p class="page-head__meta">
       {% blocktranslate trimmed with count=featured_total themes=themes|length %}
-        {{ count }} основных показателей в {{ themes }} темах. У каждого — своя страница:
-        где больше и где меньше, как менялся и откуда данные.
+        Показатели по России · {{ count }} в {{ themes }} темах
       {% endblocktranslate %}
     </p>
 
-    {% include "search/_field.html" with examples=search_examples filter=True %}
+    </div>
+    <div class="catalog-search">
+    {% include "search/_field.html" with examples=search_examples filter=True fold_examples=True %}
     <p class="catalog__found" data-find-status aria-live="polite" hidden
        data-found="{% translate 'Показателей по запросу:' %}"
        data-empty="{% translate 'Среди основных показателей такого нет. Посмотрите подсказки под полем или полный перечень.' %}"></p>
+    </div>
     <p class="catalog__all">
       <a href="{% url 'catalog:indicator-list' %}?view=all">
         {% blocktranslate trimmed with total=total_series|ru_number:0 %}
-          Полный перечень — {{ total }} рядов с отборами
+          Все ряды · {{ total }}
         {% endblocktranslate %}
         <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
       </a>
@@ -46,11 +49,13 @@
   {% endif %}
 
   {# Оглавление тем закреплено под шапкой; текущую тему отмечает data-toc. #}
-  <nav class="toc-pills" data-toc aria-label="{% translate 'Темы' %}">
+  <div class="catalog-layout">
+  <nav class="catalog-index" data-toc data-toc-sticky data-toc-picker="{% translate 'Выберите тему' %}" aria-label="{% translate 'Темы' %}">
+    <h2 class="kicker">{% translate "Темы" %}</h2>
     <ul>
       {% for block in themes %}
         <li>
-          <a href="#theme-{{ block.theme.slug }}">
+          <a href="#theme-{{ block.theme.slug }}" data-toc-name="{{ block.theme.title }} · {{ block.rows|length }}">
             {{ block.theme.title }}<span class="toc-pills__count numeric">{{ block.rows|length }}</span>
           </a>
         </li>
@@ -58,6 +63,7 @@
     </ul>
   </nav>
 
+  <div class="catalog-contents">
   {% for block in themes %}
     <section class="page-section catalog-theme toc-target" id="theme-{{ block.theme.slug }}" data-find-section
              aria-labelledby="theme-{{ block.theme.slug }}-title">
@@ -121,12 +127,12 @@
 
   <p class="page-section__footnote catalog__footnote">
     {% blocktranslate trimmed %}
-      Числа на плитках — по России за последний год с данными. Цвет изменения — оценка,
-      а не направление: рост безработицы или бедности отмечен как ухудшение; изменение
-      процентных величин — в процентных пунктах. Названия здесь короткие; формулировка
-      сборника Росстата и методические оговорки — на странице показателя.
+      Значения по России за последний доступный год. Цвет показывает улучшение или ухудшение.
+      Изменения долей указаны в процентных пунктах. Источник и методика — на странице показателя.
     {% endblocktranslate %}
   </p>
+  </div>
+  </div>
 
 </div>
 {% endblock %}

@@ -647,8 +647,8 @@ a.leader-list__name:hover {
 
 .sparkline__line {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.75;
+  stroke: var(--series-2);
+  stroke-width: 2.25;
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -658,8 +658,8 @@ a.leader-list__name:hover {
    чертеже стала бы овалом. */
 .sparkline__end {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 6;
+  stroke: var(--series-1-ink);
+  stroke-width: 7;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
@@ -1007,8 +1007,13 @@ a.leader-list__name:hover {
   gap: var(--space-3);
 }
 
+.field__head:has(> .hint) {
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+
 .field__head > .hint {
-  margin-inline-start: auto;
+  margin-inline-start: 0;
 }
 
 /* --- «?»: пояснение по нажатию (partials/_hint.html) ---------------------------------------- */
@@ -2874,12 +2879,6 @@ rl-time-slider {
   min-inline-size: 0;
 }
 
-@media (min-width: 640px) {
-  .chart-frame__heading > .field__head > .hint {
-    margin-inline-start: 0;
-  }
-}
-
 .chart-frame__footer {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
@@ -4003,8 +4002,11 @@ rl-map-viewer .geo-map {
   gap: var(--space-2);
 }
 
-.map-viewer__zoom {
+.map-viewer__zoom,
+.map-viewer__pan:not([hidden]) {
+  display: flex;
   justify-content: center;
+  gap: var(--space-2);
 }
 
 .map-viewer__head .field,
@@ -4066,6 +4068,8 @@ rl-map-viewer .geo-map {
 }
 
 .map-viewer__scroll {
+  touch-action: none;
+  user-select: none;
   grid-row: 2;
   overflow: auto;
   overscroll-behavior: contain;
@@ -4979,20 +4983,7 @@ rl-combobox:defined > select {
   gap: var(--space-4);
 }
 
-/* На телефоне панель — лист во всю ширину; правило — после ширин отдельных панелей. */
 @media (max-width: 560px) {
-  .menu-popover:not([data-anchored]) {
-    position: fixed;
-    inset: auto 0 0 0;
-    width: 100%;
-    max-width: none;
-    max-height: 85dvh;
-    margin: 0;
-    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-    border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
   .language-menu__trigger,
   .language-menu__panel .menu-item {
     min-block-size: var(--control-touch);
@@ -5513,4 +5504,52 @@ button.chip__remove {
   cursor: pointer;
 }
 
+}
+
+/* На телефоне ширина нижнего листа едина для всех страниц, в том числе исследований. */
+@layer utilities {
+  .popover-head { display: none; }
+  @media (max-width: 560px) {
+    .menu-popover:not([data-anchored]) {
+      position: fixed;
+      inset: auto 0 0 0;
+      width: 100%;
+      max-width: none;
+      max-height: 85dvh;
+      margin: 0;
+      padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+      border-width: 1px 0 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .menu-popover:not([data-anchored]):popover-open::backdrop {
+      background: var(--scrim);
+    }
+
+    .popover-head {
+      position: sticky;
+      top: calc(-1 * var(--space-4));
+      z-index: 2;
+      background: var(--surface-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-top: calc(-1 * var(--space-3));
+      padding-block: var(--space-1);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .popover-head .icon-button {
+      flex: none;
+      width: var(--control-touch);
+      height: var(--control-touch);
+    }
+
+    .menu-popover:has(> .popover-head) {
+      scroll-padding-top: var(--space-16);
+    }
+  }
 }

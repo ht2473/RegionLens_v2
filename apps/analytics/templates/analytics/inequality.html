@@ -49,7 +49,7 @@
     <div class="filter-rail__title">
       <span class="field__head">
         {% translate "Единица наблюдения" %}
-        {% blocktranslate trimmed asvar hint_text %}Без взвешивания меры отвечают на вопрос о различии территорий, со взвешиванием по населению — о различии условий жизни людей. Ответы часто расходятся.{% endblocktranslate %}
+        {% blocktranslate trimmed asvar hint_text %}Без весов каждый регион учитывается одинаково. С весами сильнее влияют регионы с большим населением.{% endblocktranslate %}
         {% include "partials/_hint.html" with hint_id="hint-inequality-3" hint_text=hint_text %}
       </span>
     </div>
@@ -76,7 +76,7 @@
       <div class="field">
         <div class="field__head">
           <div class="field__label" id="inequality-composition-label">{% translate "Состав субъектов в динамике" %}</div>
-          {% blocktranslate trimmed asvar hint_text %}Когда в ряд входят новые субъекты, меры меняются от одного этого. На постоянном составе динамика сравнивает одни и те же регионы.{% endblocktranslate %}
+          {% blocktranslate trimmed asvar hint_text %}Выберите постоянный состав, чтобы сравнить одни и те же регионы во все годы.{% endblocktranslate %}
           {% include "partials/_hint.html" with hint_id="hint-inequality-2" hint_text=hint_text %}
         </div>
         <div class="stack stack--tight" role="radiogroup" aria-labelledby="inequality-composition-label">

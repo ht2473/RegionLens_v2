@@ -1,0 +1,7 @@
+{% load i18n %}
+<a class="menu-item" href="{% url 'attest:verify' %}">{% translate "Проверить файл" %}</a>
+<p class="field__hint" role="status" data-document-status hidden
+   data-unsigned="{% translate 'Файл скачан без подтверждения. Проверка подписи сейчас недоступна.' %}"
+   data-busy="{% translate 'Готовим файл…' %}"
+   data-failed="{% translate 'Не удалось скачать файл. Повторите попытку.' %}"
+   data-limit="{% translate 'Слишком много выгрузок. Повторите через несколько минут.' %}"></p>

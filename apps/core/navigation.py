@@ -52,26 +52,31 @@ EXPLORE_VIEWS: tuple[NavItem, ...] = (
     NavItem(
         title=_("Карта"),
         url_name="maps:choropleth",
+        icon="map",
         hint=_("Картограмма с выбором способа разбиения шкалы и года"),
     ),
     NavItem(
         title=_("Динамика"),
         url_name="compare:index",
+        icon="dynamics",
         hint=_("Линии по выбранным территориям, профиль и таблица различий"),
     ),
     NavItem(
         title=_("Рейтинг"),
         url_name="rankings:index",
+        icon="ranking",
         hint=_("Позиции регионов и их изменение год к году"),
     ),
     NavItem(
         title=_("Распределение"),
         url_name="surface:distribution",
+        icon="distribution",
         hint=_("Разброс значений по субъектам: гистограмма, квартили, положение"),
     ),
     NavItem(
         title=_("Таблица"),
         url_name="surface:table",
+        icon="table",
         hint=_("Все субъекты подряд, включая те, по которым значения нет"),
     ),
 )
@@ -117,26 +122,31 @@ MAIN_NAVIGATION: tuple[NavItem, ...] = (
             NavItem(
                 title=_("Интегральные индексы"),
                 url_name="analytics:index-builder",
+                icon="index",
                 hint=_("Собственная методика оценки: показатели, нормализация, веса"),
             ),
             NavItem(
                 title=_("Неравенство"),
                 url_name="analytics:inequality",
+                icon="inequality",
                 hint=_("Джини, Тейл с декомпозицией по округам, кривая Лоренца"),
             ),
             NavItem(
                 title=_("Корреляции"),
                 url_name="analytics:correlation",
+                icon="correlation",
                 hint=_("Связи между показателями с проверкой значимости"),
             ),
             NavItem(
                 title=_("Пространственный анализ"),
                 url_name="analytics:spatial",
+                icon="spatial",
                 hint=_("Индекс Морана и локальные пространственные кластеры"),
             ),
             NavItem(
                 title=_("Пересмотры статистики"),
                 url_name="analytics:revisions",
+                icon="revisions",
                 hint=_("Как менялись значения между выпусками сборников"),
             ),
         ),
@@ -210,6 +220,7 @@ FOOTER_NAVIGATION: tuple[tuple[Translatable, tuple[NavItem, ...]], ...] = (
             NavItem(title=_("Показатели"), url_name="catalog:indicator-list"),
             NavItem(title=_("Регионы"), url_name="catalog:territory-list"),
             NavItem(title=_("О наборе данных"), url_name="catalog:dataset"),
+            NavItem(title=_("Проверить файл"), url_name="attest:verify"),
             NavItem(title=_("Источники данных"), url_name="catalog:sources"),
         ),
     ),
@@ -293,6 +304,7 @@ def navigation_context(request: HttpRequest) -> dict[str, object]:
                 "title": child.title,
                 "url": child.resolve(),
                 "hint": child.hint,
+                "icon": child.icon,
                 # Иначе в разделе «Анализ» не видно, какой инструмент открыт.
                 "active": is_active(child),
             }

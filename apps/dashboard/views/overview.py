@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.conf import settings
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 
@@ -27,6 +29,17 @@ class IndexView(AdminViewMixin, TemplateView):
     template_name = "dashboard/index.html"
     section_code = "overview"
 
+    def _health_only(self) -> bool:
+        return (
+            self.request.headers.get("HX-Target") == "panel-health"
+            and MANAGE_DATA in self.current_user.panel_permissions
+        )
+
+    def get_template_names(self) -> list[str]:
+        if self._health_only():
+            return ["dashboard/partials/_health.html"]
+        return [self.template_name]
+
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Собрать сводку по доступным подсистемам."""
         context = super().get_context_data(**kwargs)
@@ -38,15 +51,34 @@ class IndexView(AdminViewMixin, TemplateView):
             "tickets": MANAGE_TICKETS in granted,
             "content": MANAGE_CONTENT in granted,
         }
+        if context["can"]["data"]:
+            warehouse = selectors.warehouse_state()
+            checks = selectors.system_health(warehouse)
+            if not context["can"]["content"]:
+                checks["visits"].pop("url", None)
+            priority = {"failed": 0, "warning": 1, "stale": 2, "unknown": 3, "ok": 4}
+            health = sorted(checks.values(), key=lambda check: priority[check["state"]])
+            context.update(
+                warehouse=warehouse,
+                health=health,
+                health_issues=[check for check in health if not check["ok"]],
+                external_notice=not checks["collect"]["ok"] or not checks["dataset"]["ok"],
+                checked_at=timezone.localtime(),
+                version=settings.PROJECT_VERSION,
+                expanded=self.request.GET.get("show") == "all",
+            )
+            if self._health_only():
+                return context
         context["metrics"] = selectors.overview_metrics()
         context["attention"] = [
             item
             for item in selectors.attention_items()
             if ATTENTION_PERMISSIONS.get(item["url_name"], MANAGE_DATA) in granted
         ]
-        context["roles"] = selectors.role_distribution()
-        context["warehouse"] = selectors.warehouse_state()
-        context["tickets"] = selectors.ticket_statistics()
-        context["content"] = selectors.content_counts()
-        context["health"] = list(selectors.system_health().values())
+        if context["can"]["users"]:
+            context["roles"] = selectors.role_distribution()
+        if context["can"]["tickets"]:
+            context["tickets"] = selectors.ticket_statistics()
+        if context["can"]["content"]:
+            context["content"] = selectors.content_counts()
         return context

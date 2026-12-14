@@ -36,7 +36,17 @@ class LiveMap extends HTMLElement {
     });
     this.panel = document.getElementById(this.dataset.cardPanel);
     this.card = this.querySelector(".live-map__card");
+    this.overviewTitle = this.slots["preview-name"]?.textContent;
 
+    // При возврате назад WebKit может восстановить поля следующего кадра.
+    // Выбор в форме должен совпадать с уже показанной картой.
+    this.syncSelection = () => {
+      if (this.slots["series-select"]) this.slots["series-select"].value = this.state.series;
+      if (this.slots["year-select"]) this.slots["year-select"].value = String(this.year);
+      if (this.slots.range) this.slots.range.value = String(this.year);
+    };
+    this.syncSelection();
+    window.addEventListener("pageshow", this.syncSelection);
     this.bind();
     this.revealChoice();
     this.fitBounds();
@@ -48,6 +58,7 @@ class LiveMap extends HTMLElement {
     this.stop();
     this.cardRequest?.abort();
     window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("pageshow", this.syncSelection);
     this.panelEvents?.abort();
   }
 
@@ -247,6 +258,14 @@ class LiveMap extends HTMLElement {
    */
   showCard(code) {
     this.hovered = code;
+    if (this.overviewTitle) {
+      const index = this.index.get(code);
+      this.slots["preview-name"].textContent = this.state.names[index] || this.overviewTitle;
+      const capital = this.slots["preview-capital"];
+      capital.textContent = this.state.capitals[index] || "";
+      capital.hidden = !capital.textContent;
+      return;
+    }
     const frame = this.frames[String(this.year)];
     const shown = code === null ? this.state.home : code;
     const position = shown === null ? -1 : this.index.get(shown);
@@ -294,12 +313,15 @@ class LiveMap extends HTMLElement {
     if (position === undefined || !this.panel) {
       return;
     }
+    this.stop();
+    const selectedYear = this.year;
     const viewer = opener?.closest(".map-viewer");
     this.cardRequest?.abort();
     const request = new AbortController();
     this.cardRequest = request;
     const body = this.panel.querySelector("[data-region-card-body]");
-    const url = `${this.state.cards[position]}?series=${encodeURIComponent(this.state.series)}`;
+    const url = new URL(this.state.cards[position], location.href);
+    if (this.state.series) url.searchParams.set("series", this.state.series);
     body.setAttribute("aria-busy", "true");
     try {
       const response = await fetch(url, {
@@ -314,6 +336,22 @@ class LiveMap extends HTMLElement {
         return;
       }
       body.innerHTML = markup;
+      const selection = body.querySelector("[data-card-selection]");
+      const frame = this.frames[String(selectedYear)];
+      if (selection && frame) {
+        const value = frame.values[position];
+        const label = this.querySelector(".live-map__head h1, .live-map__head .page-head__title");
+        const title = label?.textContent.trim() || String(selectedYear);
+        const figure = value ? [value, this.state.unit].join(" ") : this.dataset.labelMissing;
+        selection.querySelector("[data-card-figure]").textContent = [title, figure].join(" · ");
+        const compare = selection.querySelector("[data-card-compare]");
+        const url = new URL(compare.href);
+        url.searchParams.set("series", this.state.series);
+        url.searchParams.set("year", selectedYear);
+        url.searchParams.set("territory", code);
+        compare.href = url.href;
+        selection.hidden = false;
+      }
     } catch (error) {
       if (!request.signal.aborted && (!viewer || viewer.open)) {
         window.location.assign(this.state.links[position]);
@@ -461,6 +499,11 @@ class LiveMap extends HTMLElement {
 
     if (this.hovered !== null) {
       this.showCard(this.hovered);
+    }
+    for (const link of this.querySelectorAll("[data-live-link]")) {
+      const url = new URL(link.href);
+      url.searchParams.set("year", frame.year);
+      link.href = url.href;
     }
     this.remember(frame.year);
   }

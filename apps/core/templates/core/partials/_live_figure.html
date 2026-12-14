@@ -1,17 +1,9 @@
 {% load i18n formatting %}
 {# Карта в своей карточке, перебор годов и подпись с отметками разрывов. #}
 <figure class="live-map__figure">
-  <div class="field live-map__region-pick">
-    <label class="field__label" for="{{ live_map_id }}-region">{% translate "Найти регион" %}</label>
-    <select class="select" id="{{ live_map_id }}-region" data-live="region-select">
-      <option value="">{% translate "Выберите регион" %}</option>
-      {% for code, name in live.region_choices %}
-        <option value="{{ code }}">{{ name }}</option>
-      {% endfor %}
-    </select>
-  </div>
+  {% translate "Регионы России" as regions_title %}
   <div class="live-map__canvas">
-    {% include "maps/partials/_geo_map.html" with geo_map=live.geo_map geo_caption=live.series.short_title plain=True expand_map=True %}
+    {% include "maps/partials/_geo_map.html" with geo_map=live.geo_map geo_caption=live.series.short_title|default:regions_title plain=True expand_map=True region_picker=live.region_choices %}
   </div>
 
   {% if live.years|length > 1 %}
@@ -39,6 +31,7 @@
     </div>
   {% endif %}
 
+  {% if not live.overview %}
   <figcaption class="live-map__caption">
     {% if live.breaks %}
       <span class="live-map__break-key">
@@ -53,4 +46,5 @@
       Малые регионы вынесены во врезки.
     {% endblocktranslate %}
   </figcaption>
+  {% endif %}
 </figure>

@@ -44,7 +44,7 @@
       <div class="field">
         <div class="field__head">
           <label class="field__label" for="index-aggregation">{% translate "Свёртка" %}</label>
-          {% blocktranslate trimmed asvar hint_text %}Аддитивная свёртка допускает полное возмещение: провал по одному показателю покрывается избытком по другому. Геометрическая возмещение ограничивает.{% endblocktranslate %}
+          {% blocktranslate trimmed asvar hint_text %}При сложении высокий балл может полностью компенсировать низкий. При геометрическом среднем этот эффект слабее.{% endblocktranslate %}
           {% include "partials/_hint.html" with hint_id="hint-index-builder-1" hint_text=hint_text %}
         </div>
         <select class="select" id="index-aggregation" name="aggregation">

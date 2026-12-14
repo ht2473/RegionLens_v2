@@ -9,6 +9,10 @@
   {% include "surface/partials/_share.html" %}
   {% if series and year and series|exportable %}
     {# Одно меню «Скачать»; вид выгрузки — от представления. #}
-    {% export_button panel.export_kind series=series.key year=year ascending=ascending title=series.full_title %}
+    {% if panel.code == "compare" %}
+      {% export_button panel.export_kind series=series.key year=year periods=timeline_years regions=selected_codes title=series.full_title %}
+    {% else %}
+      {% export_button panel.export_kind series=series.key year=ranking_year|default:year ascending=ascending district=request.GET.district base=request.GET.base title=series.full_title %}
+    {% endif %}
   {% endif %}
 </div>

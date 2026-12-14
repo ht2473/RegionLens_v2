@@ -87,6 +87,25 @@ def test_tap_above_map_indicator_does_not_open_it(
     expect(picker).to_have_attribute("data-clicked", "")
 
 
+def test_home_indicator_and_return(
+    phone_context: BrowserContext, site: Any, warehouse_committed: Any
+) -> None:
+    page = phone_context.new_page()
+    page.goto(f"{site.url}/ru/")
+    series = page.locator("#home-map-series")
+    year = page.locator("#home-map-year")
+    expect(year).to_have_count(0)
+    series.select_option("Y477110378:00")
+    expect(year).to_be_visible()
+    expect(series).to_have_value("Y477110378:00")
+    series.select_option("")
+    expect(year).to_have_count(0)
+    expect(series).to_have_value("")
+    page.go_back()
+    expect(year).to_be_visible()
+    expect(series).to_have_value("Y477110378:00")
+
+
 def test_region_picker_keeps_the_card_close_in_reach(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:
@@ -130,6 +149,11 @@ def test_open_larger_map_then_select_moscow(
         viewer.get_by_role("button", name="Увеличить масштаб").tap()
     expect(viewer.locator("[data-map-reset]")).to_contain_text(re.compile(r"350\s*%"))
     assert scroll.evaluate("e => e.scrollWidth > e.clientWidth && e.scrollHeight > e.clientHeight")
+    start = scroll.evaluate("e => e.scrollLeft")
+    viewer.locator('[data-pan="left"]').tap()
+    assert scroll.evaluate("e => e.scrollLeft") < start
+    viewer.locator('[data-pan="right"]').tap()
+    assert scroll.evaluate("e => e.scrollLeft") > 0
     moscow = viewer.locator(".geo-map__inset a[data-region=RU-MOW] use").first
     moscow.scroll_into_view_if_needed()
     point = scroll.evaluate(
@@ -167,7 +191,10 @@ def test_cabinet_is_marked_in_the_mobile_header_and_menu(
     page.locator(".app-header__burger").tap()
     menu = page.locator("#mobile-nav")
     expect(menu.locator(".mobile-nav__account")).to_have_attribute("aria-current", "location")
-    assert menu.evaluate("e => e.getBoundingClientRect().height < innerHeight")
+    # Боковое меню доходит до края окна, элементы управления остаются доступны.
+    assert menu.evaluate("e => Math.abs(e.getBoundingClientRect().bottom - innerHeight) <= 1")
+    expect(menu.get_by_role("button", name="Закрыть меню")).to_be_in_viewport()
+    expect(menu.locator(".mobile-nav__link .nav-symbol").first).to_be_visible()
     menu.get_by_role("button", name="Закрыть меню").tap()
     page.goto(f"{site.url}/ru/")
     expect(shortcut).not_to_have_attribute("aria-current", "location")

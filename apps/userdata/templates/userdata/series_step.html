@@ -20,8 +20,7 @@
     <h1 class="page-head__title">{% translate "Проверка таблицы" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed %}
-        Проверьте, что сайт нашёл в таблице, и откройте результат. Название, единицу и вид
-        показателя можно поправить в «Изменить».
+        Проверьте показатели. В меню «Изменить» можно исправить название, единицу и вид.
       {% endblocktranslate %}
     </p>
   </header>
@@ -72,7 +71,7 @@
   {% if few_regions %}
     <div class="callout callout--info">
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
-      <div>{% translate "Регионов меньше 20. Карта, рейтинг и изменения по годам будут, а разрыв между регионами и сходство соседей — от 20 регионов." %}</div>
+      <div>{% translate "Карта, рейтинг и динамика доступны. Для анализа неравенства и соседства нужно 20 регионов." %}</div>
     </div>
   {% endif %}
 
@@ -300,7 +299,7 @@
         <p id="opening-series-hint" class="field__hint">{% translate "Остальные ряды тоже сохранятся. Их можно открыть со страницы таблицы." %}</p>
       </div>
     {% endif %}
-    <div class="form-sheet__actions wizard-actions">
+    <div class="form-sheet__actions wizard-actions" tabindex="-1" data-jump-label="{% translate 'К действиям' %}">
       <button class="button button--primary" type="submit">
         {% if built %}{% translate "Собрать заново и открыть" %}{% else %}{% translate "Собрать и открыть" %}{% endif %}
       </button>

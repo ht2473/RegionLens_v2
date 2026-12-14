@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import io
+import json
 import re
 from pathlib import Path
 
@@ -98,6 +99,36 @@ class TestDocumentModel:
         assert format_value(2060.57, Column("k", "K", COLUMN_NUMBER, decimals=0)) == "2 061"
         assert format_value(14250822.0, Column("k", "K", COLUMN_NUMBER, decimals=0)) == "14 250 822"
         assert format_value(1500.71, Column("k", "K", COLUMN_NUMBER, decimals=1)) == "1 500,7"
+
+
+def test_overview_keeps_period_and_units_separate() -> None:
+    from apps.exports.renderers.overview import overview
+
+    table = Table(
+        columns=[
+            Column("territory", "Регион"),
+            Column("2022", "2022", COLUMN_NUMBER),
+            Column("2023", "2023", COLUMN_NUMBER),
+        ],
+        rows=[
+            {"territory": "А", "2022": -3, "2023": 5},
+            {"territory": "Б", "2022": 0, "2023": 2},
+            {"territory": "В", "2022": None, "2023": 1},
+        ],
+        initial_period="2022",
+    )
+    doc = ReportDocument(title="Изменение", sections=[Section(tables=[table])])
+    preview = overview(doc)
+    assert preview is not None
+    assert preview.rows == [("Б", 0), ("А", -3)]
+    assert "2022" in preview.heading
+    sheet = load_workbook(io.BytesIO(render(doc, ExportFormat.XLSX))).worksheets[0]
+    assert len(sheet.conditional_formatting) == 1
+    assert sheet["B5"].value == 0
+    assert sheet["B6"].value == -3
+    assert sheet["A8"].hyperlink.location.endswith("!A1")
+    table.columns = [Column("title", "Показатель"), Column("value", "Значение", COLUMN_NUMBER)]
+    assert overview(doc) is None
 
 
 class TestRenderers:
@@ -197,3 +228,20 @@ class TestFonts:
 
         assert regular.startswith("RegionLens")
         assert bold
+
+
+def test_standalone_report_escapes_text_and_keeps_zero() -> None:
+    """Название из таблицы не исполняется. Нулевое значение отличается от пропуска."""
+    document = build_document()
+    hostile = "</script><script>window.injected=true</script>"
+    table = document.tables[0]
+    table.title = hostile
+    table.rows[0]["territory"] = hostile
+    table.rows[0]["y1"] = 0
+    html = render(document, ExportFormat.HTML).decode()
+    assert hostile not in html
+    assert "<script src=" not in html
+    data = html.split('<script id="data" type="application/json">')[1].split("</script>")[0]
+    row = json.loads(data)[0]["tables"][0]["data"][0]
+    assert row["label"] == hostile
+    assert row["values"][:2] == [None, 0]

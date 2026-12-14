@@ -554,10 +554,12 @@ class StudyReportView(View):
     def _answer(
         self, request: HttpRequest, public_id: str, kind: str, images: dict[str, list[bytes]]
     ) -> HttpResponse:
+        from apps.attest.services import attest_response
+
         from . import report
 
         study, owner = readable_study(request, public_id)
-        if not (owner or _downloads(request, study)) or kind not in {"docx", "xlsx"}:
+        if not (owner or _downloads(request, study)) or kind not in {"docx", "xlsx", "html"}:
             raise Http404
         if not _report_allowed(request):
             return HttpResponse(
@@ -565,7 +567,10 @@ class StudyReportView(View):
                 status=429,
                 content_type="text/plain; charset=utf-8",
             )
-        if kind == "xlsx":
+        if kind == "html":
+            body = report.interactive_report(request, study)
+            content_type = "text/html; charset=utf-8"
+        elif kind == "xlsx":
             body = report.excel(request, study)
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         else:
@@ -578,6 +583,7 @@ class StudyReportView(View):
             f"filename*=UTF-8''{quote(f'{name}.{kind}')}"
         )
         response["Cache-Control"] = "private, no-store"
+        attest_response(response, kind="study", export_format=kind)
         return response
 
 

@@ -6,6 +6,7 @@ import io
 from typing import Any
 
 import pytest
+from django.utils import translation
 
 from apps.exports.constants import ExportFormat, ReportKind
 from apps.exports.renderers import render
@@ -52,6 +53,24 @@ class TestSeriesReport:
         headers = [column.title for column in document.sections[0].tables[0].columns]
         assert headers[1:] == ["2018", "2019", "2020"]
 
+    def test_interactive_language_and_selection(self, series_key: str) -> None:
+        """Подписи, начальный год и состав строк совпадают с выбором в таблице."""
+        with translation.override("en"):
+            document = build_report(
+                ReportKind.SERIES,
+                {"series": series_key, "regions": "RU-MOW", "periods": "2013,2015", "year": 2013},
+                max_rows=MAX_ROWS,
+            )
+            html = render(document, ExportFormat.HTML).decode()
+        table = document.tables[0]
+        assert [col.title for col in table.columns[1:]] == ["2013", "2015"]
+        assert len(table.rows) == 1
+        assert table.initial_period == "2013"
+        assert '<html lang="en">' in html
+        assert "Search report" in html
+        assert "Значения по субъектам" not in html
+        assert document.footer.startswith("RegionLens") and "Kuzmin" not in document.footer
+
     def test_missing_values_stay_missing(self, warehouse: Any) -> None:
         """
         Пропуск остаётся пустой ячейкой.
@@ -90,7 +109,7 @@ class TestTerritoryReport:
 
         assert document.sections
         assert document.meta
-        assert "Кузьмин" in document.footer
+        assert document.footer.startswith("RegionLens") and "Кузьмин" not in document.footer
 
     def test_unknown_territory_is_rejected(self, warehouse: Any) -> None:
         """Несуществующая территория приводит к ошибке параметра."""
@@ -155,6 +174,7 @@ class TestRankingReport:
             if row["district_code"] == district.code
         ]
         assert [row["territory"] for row in main.rows] == [row["name_ru"] for row in expected]
+        assert {row["district"] for row in main.rows} == {district.name_ru}
         assert [row["change"] for row in main.rows] == [
             row["previous_rank_asc"] - row["rank_asc"] for row in expected
         ]

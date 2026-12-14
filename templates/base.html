@@ -81,12 +81,21 @@
       data-site-name="{{ project.name }}"
       data-scroll-back="{% translate 'Прокрутить назад' %}"
       data-scroll-forward="{% translate 'Прокрутить вперёд' %}">
-  <a class="skip-link" href="#main-content">{% translate "Перейти к содержимому" %}</a>
+  <a class="skip-link" href="#main-content" tabindex="0">{% translate "Перейти к содержимому" %}</a>
 
   {# Объявление программе чтения с экрана о заменённом фрагменте. #}
   <p class="visually-hidden" id="live-status" role="status" aria-live="polite"></p>
 
   {% include "partials/_icons.html" %}
+
+  <template id="popover-head">
+    <span class="popover-head">
+      <span></span>
+      <button class="icon-button" type="button" aria-label="{% translate 'Закрыть' %}">
+        <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </span>
+  </template>
 
   <div class="app-shell">
     {% include "partials/_header.html" %}

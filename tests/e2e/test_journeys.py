@@ -435,7 +435,7 @@ class TestAccountJourney:
         page.fill("input[name='username']", "newcomer@example.com")
         page.fill("input[name='password']", "Очень-Длинный-Пароль-2026")
         page.locator("main button[type='submit']").click()
-        page.wait_for_load_state("networkidle")
+        page.wait_for_url("**/cabinet/", wait_until="networkidle")
         assert page.url.endswith("/cabinet/")
 
     def test_login_and_open_cabinet(self, page: Page, site: Any, registered_user: Any) -> None:

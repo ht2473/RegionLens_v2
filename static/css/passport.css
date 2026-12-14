@@ -500,7 +500,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-1) var(--space-3);
-    padding: var(--space-3) 0;
+    padding: var(--space-3);
     border-bottom: 1px solid var(--border-subtle);
   }
 
@@ -516,7 +516,7 @@
 
   .facts-table__theme th {
     display: block;
-    padding-inline: 0;
+    padding-inline: var(--space-3);
   }
 
   .facts-table__standing,

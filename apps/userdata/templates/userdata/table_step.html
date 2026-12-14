@@ -62,9 +62,9 @@
       <div class="callout callout--warning" role="alert">
         <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
         {% if result.districts %}
-          <div>{% translate "В таблице федеральные округа, а не субъекты. Карта и анализ на сайте работают по субъектам РФ. Нужна таблица, где строки — субъекты." %}</div>
+          <div>{% translate "В таблице федеральные округа, а не субъекты РФ. Для карты нужны данные по регионам." %}</div>
         {% elif result.territories %}
-          <div>{% translate "Регионы найдены. Для карты нужен столбец с числовыми значениями. Проверьте роли столбцов или выберите другую таблицу." %}</div>
+          <div>{% translate "Регионы найдены. Укажите столбец с числами или выберите другую таблицу." %}</div>
         {% else %}
           <div>{% translate "Столбец с регионами не найден. Отметьте его в перечне столбцов ниже." %}</div>
         {% endif %}
@@ -126,7 +126,7 @@
         <legend class="question-card__title">{% translate "Регионы повторяются в нескольких строках" %}</legend>
         <p>
           {% blocktranslate trimmed with regions=result.repeats.regions total=result.repeats.total %}
-            Регионов с повторами: {{ regions }} из {{ total }}. Числа в повторах разные. На карте у региона одно значение.
+            Регионов с повторами: {{ regions }} из {{ total }}. Для карты нужно одно значение на регион.
           {% endblocktranslate %}
         </p>
         {% if result.repeats.municipal %}
@@ -262,7 +262,7 @@
     {% elif too_many %}
       <details class="question-card question-card--ask" open>
         <summary class="question-card__title">{% translate "Показателей слишком много" %}</summary>
-        <p class="field__error">{% blocktranslate trimmed with count=result.series|ru_number:0 limit=max_series|ru_number:0 %}Получается временных рядов: {{ count }}, больше {{ limit }}. Отметьте лишние столбцы как «пропустить» в таблице выше.{% endblocktranslate %}</p>
+        <p class="field__error">{% blocktranslate trimmed with count=result.series|ru_number:0 limit=max_series|ru_number:0 %}Получено {{ count }} рядов при лимите {{ limit }}. Пропустите лишние столбцы.{% endblocktranslate %}</p>
       </details>
     {% endif %}
 
@@ -344,7 +344,7 @@
       {% endif %}
     </section>
 
-    <div class="form-sheet__actions wizard-actions">
+    <div class="form-sheet__actions wizard-actions" tabindex="-1" data-jump-label="{% translate 'К действиям' %}">
       <button class="button button--primary" type="submit" name="action" value="next">{% translate "Дальше: показатели" %}</button>
       {% if result.territories.nested %}
         <button class="button button--secondary" type="submit" name="action" value="omit-nested" formnovalidate>{% translate "Дальше без областей, для которых нет ответа" %}</button>

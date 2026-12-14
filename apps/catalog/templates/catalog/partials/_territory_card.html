@@ -12,6 +12,10 @@
 </header>
 
 <div class="region-card__content">
+  <p class="region-card__selection" data-card-selection hidden>
+    <strong data-card-figure></strong>
+    <a href="{% url 'compare:index' %}" data-card-compare>{% translate "Сравнить регионы" %}</a>
+  </p>
 
 {% if passport %}
   <ul class="region-card__summary">
@@ -51,8 +55,7 @@
 {% if passport %}
   <p class="region-card__hint">
     {% blocktranslate trimmed with total=passport.total %}
-      В паспорте — все {{ total }} основных показателей по темам, сильные и слабые стороны,
-      изменения за пять лет и похожие регионы.
+      В паспорте — {{ total }} показателей, динамика и похожие регионы.
     {% endblocktranslate %}
   </p>
 {% endif %}

@@ -4,14 +4,17 @@ from __future__ import annotations
 
 from django.http import Http404, HttpRequest, HttpResponse
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views.generic import View
 
+from apps.attest.services import attest_response
 from apps.core.throttle import allow
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.routing import exportable, is_user_key
 
 from .constants import REPORT_KINDS_BY_CODE, ExportFormat
 from .reports import ReportParameterError
+from .reports.base import profile_name
 from .services import DocumentRequestError, build_document, default_parameters
 
 # Предел документов с одного адреса за окно в секундах.
@@ -44,22 +47,26 @@ class DocumentView(View):
             raise Http404("Ряд не найден")
 
         if not allow(request, "documents", limit=DOCUMENT_LIMIT, window=DOCUMENT_WINDOW):
-            return _refusal("Слишком много выгрузок подряд. Повторите через несколько минут.", 429)
+            return _refusal(
+                gettext("Слишком много выгрузок подряд. Повторите через несколько минут."), 429
+            )
 
         try:
             document = build_document(
                 kind,
                 export_format,
                 default_parameters(kind, request.GET),
+                profile=profile_name(request.user),
                 site_url=f"{request.scheme}://{request.get_host()}",
             )
         except (DocumentRequestError, ReportParameterError) as error:
             return _refusal(str(error), 400)
         except WarehouseNotBuiltError:
-            return _refusal("Данные ещё не загружены", 503)
+            return _refusal(gettext("Данные ещё не загружены"), 503)
 
         response = HttpResponse(document.payload, content_type=document.content_type)
         response["Content-Disposition"] = document.disposition
+        response["Cache-Control"] = "private, no-store"
         # С CSV передаём ссылку на книгу с реквизитами того же запроса.
         back = request.META.get("HTTP_REFERER", "")
         if export_format == ExportFormat.CSV:
@@ -69,6 +76,9 @@ class DocumentView(View):
             response["Link"] = f'<{metadata}>; rel="describedby"'
         elif back:
             response["Link"] = f'<{back}>; rel="describedby"'
+        attest_response(
+            response, kind="custom" if is_user_key(series) else kind, export_format=export_format
+        )
         return response
 
 

@@ -24,17 +24,24 @@
       {% if subject.regions %}
         <span>
           {% blocktranslate trimmed with regions=subject.regions total=territory_count year=year|year %}
-            в {{ year }} году — значения по {{ regions }} регионам из {{ total }}
+            {{ year }} · регионов с данными {{ regions }} из {{ total }}
           {% endblocktranslate %}
         </span>
       {% endif %}
     </p>
     {% if subject.origin and panel.code != "compare" %}
-      <p class="surface-head__origin">{{ subject.origin.text }}</p>
+      <details class="surface-head__origin" data-keep-open id="surface-origin">
+        <summary>
+          {% if subject.origin.is_preliminary %}{% translate "Предварительные данные" %}
+          {% elif subject.origin.is_computed %}{% translate "Расчёт RegionLens" %}
+          {% else %}{% translate "Уточнённые данные" %}{% endif %}
+        </summary>
+        {{ subject.origin.text }}
+      </details>
     {% endif %}
     <p class="surface-head__about">
       <a href="{{ series.detail_url }}">
-        {% if series.is_user %}{% translate "О таблице: источник, показатели, территории" %}{% else %}{% translate "О показателе: источник, разрывы, пересмотры" %}{% endif %}
+        {% if series.is_user %}{% translate "О таблице" %}{% else %}{% translate "Источник и пересмотры" %}{% endif %}
         <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
       </a>
     </p>

@@ -128,20 +128,33 @@ class TestFrames:
 class TestHomePage:
     """Витрина целиком."""
 
+    def test_region_overview(self, client: Client, warehouse: Any) -> None:
+        """При первом входе на карте нет предвыбранного показателя и его шкалы."""
+        content = client.get(reverse("core:home")).content.decode("utf-8")
+        state = _state(content)
+        assert not state["series"]
+        assert "year" not in state and "home-map-year" not in content
+        assert (
+            len(state["codes"]) == len(state["capitals"]) == Territory.objects.comparable().count()
+        )
+        assert "data-geo-map" in content
+
     def test_live_map_is_embedded(self, client: Client, warehouse: Any) -> None:
         """Карта нарисована сервером, кадр выбранного года встроен в разметку."""
-        response = client.get(reverse("core:home"))
+        response = client.get(reverse("core:home"), {"series": WAGE})
         content = response.content.decode("utf-8")
         assert "<rl-live-map" in content
         assert "data-geo-map" in content
         state = _state(content)
-        assert state["series"] == showcase.resolve_live_series(None).key  # type: ignore[union-attr]
+        assert state["series"] == WAGE
         assert state["year"] == state["years"][-1]
         assert state["framesUrl"].startswith(reverse("core:home-frames"))
 
     def test_year_from_address(self, client: Client, warehouse: Any) -> None:
         """Год из адреса открывает карту за этот год: вид экрана адресуем ссылкой."""
-        years = _state(client.get(reverse("core:home")).content.decode("utf-8"))["years"]
+        years = _state(client.get(reverse("core:home"), {"series": WAGE}).content.decode("utf-8"))[
+            "years"
+        ]
         early = years[0]
         content = client.get(reverse("core:home"), {"series": WAGE, "year": early}).content
         assert _state(content.decode("utf-8"))["year"] == early
@@ -170,10 +183,11 @@ class TestHomePage:
                 assert tile["change"].endswith("%")
 
     def test_search_field_replaces_header_search(self, client: Client, warehouse: Any) -> None:
-        """Поиск главной — поле на первом экране с примерами; кнопки поиска в шапке нет."""
+        """Поиск главной — поле на первом экране рядом со ссылками на каталоги."""
         content = client.get(reverse("core:home")).content.decode("utf-8")
         assert 'class="find-form"' in content
-        assert "find-form__hint" in content
+        assert reverse("catalog:territory-list") in content
+        assert reverse("catalog:indicator-list") in content
         assert "palette-trigger" not in content
 
     def test_questions_show_my_place(self, warehouse: Any) -> None:

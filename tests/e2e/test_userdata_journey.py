@@ -136,6 +136,10 @@ def test_journey_desktop(page: Page, own_data: Any, registered_user: Any) -> Non
     settings.locator('[name="marks"][value="symbols"]').check()
     expect(settings.locator("[data-map-scale-settings]")).to_be_hidden()
     expect(settings.locator("[data-card-draft]")).to_be_visible()
+    settings.locator("[data-card-reset]").click()
+    expect(settings.locator("[data-card-draft]")).to_be_hidden()
+    expect(settings.locator("[data-map-scale-settings]")).to_be_visible()
+    settings.locator('[name="marks"][value="symbols"]').check()
     apply = settings.get_by_role("button", name="Применить к карточке")
     edit = settings.get_attribute("action")
     assert edit is not None
@@ -523,3 +527,31 @@ def test_save_years_while_preview_is_pending(
     page.wait_for_url(re.compile(r"/own-data/[^/]+/\?show="))
     expect(page.locator("#dataset-detail")).to_contain_text(years[-2])
     assert pending
+
+
+def test_interactive_study_file(
+    phone_context: BrowserContext, own_data: Any, registered_user: Any, tmp_path: Path
+) -> None:
+    """После загрузки открывается автономный отчёт, исключённая заметка в нём отсутствует."""
+    open_session(phone_context, own_data, registered_user)
+    page = phone_context.new_page()
+    assert not _walk(page, own_data.url)
+    study = Study.objects.get(owner=registered_user)
+    study.blocks.extend(
+        [
+            {"id": "publicnote", "kind": "text", "text": "Включённая заметка"},
+            {"id": "hiddennote", "kind": "text", "text": "Скрытый текст", "report": False},
+        ]
+    )
+    study.save(update_fields=["blocks"])
+    page.reload()
+    page.locator('[popovertarget="study-report"]').first.tap()
+    with page.expect_download() as downloaded:
+        page.locator('#study-report a[href*="format=html"]').tap()
+    path = tmp_path / "study.html"
+    downloaded.value.save_as(path)
+    assert "Скрытый текст" not in path.read_text(encoding="utf-8")
+    page.goto(path.as_uri())
+    expect(page.locator("main")).to_contain_text("Включённая заметка")
+    expect(page.locator(".bars summary").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

@@ -55,6 +55,8 @@ class Tile:
     edit_url: str = ""
     delete_url: str = ""
     dom_id: str = ""
+    work_key: str = ""
+    pinned: bool = False
     vanished: tuple[str, ...] = ()
 
 

@@ -16,6 +16,7 @@ register = template.Library()
 
 # Пояснения к форматам: чем один отличается от другого для того, кто выбирает.
 FORMAT_HINTS: dict[str, Any] = {
+    ExportFormat.HTML: _("графики и таблицы без подключения к сети"),
     ExportFormat.CSV: _("для расчётов: разделитель — запятая, десятичный — точка"),
     ExportFormat.XLSX: _("таблица для Excel"),
     ExportFormat.PDF: _("готовый к печати документ"),
@@ -31,6 +32,10 @@ def export_button(
     year: Any = "",
     title: str = "",
     ascending: Any = False,
+    district: str = "",
+    base: Any = "",
+    periods: Any = (),
+    regions: Any = (),
 ) -> dict[str, Any]:
     """
     Меню выгрузки по параметрам текущей страницы: каждый пункт — ссылка на готовый файл.
@@ -42,18 +47,26 @@ def export_button(
         query["year"] = str(int(year))
     if ascending:
         query["ascending"] = "1"
-    base = {name: value for name, value in query.items() if value}
+    if district:
+        query["district"] = district
+    if base:
+        query["base"] = str(base)
+    if periods:
+        query["periods"] = ",".join(map(str, periods))
+    if regions:
+        query["regions"] = ",".join(regions)
+    params = {name: value for name, value in query.items() if value}
 
     options = [
         {
             "format": code,
             "label": label,
             "hint": FORMAT_HINTS.get(code, ""),
-            "url": reverse("exports:document") + "?" + urlencode({**base, "format": code}),
+            "url": reverse("exports:document") + "?" + urlencode({**params, "format": code}),
         }
         for code, label in available_formats(kind)
     ]
-    return {"export_options": options, "export_title": title}
+    return {"export_options": options, "export_title": title, "export_kind": kind}
 
 
 @register.filter

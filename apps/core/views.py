@@ -53,6 +53,14 @@ class HomeView(TemplateView):
 
     template_name = "core/home.html"
 
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        response = super().get(request, *args, **kwargs)
+        if request.headers.get("HX-Target") == showcase.LIVE_MAP_ID and not request.GET.get(
+            "series"
+        ):
+            response["HX-Push-Url"] = request.path
+        return response
+
     def get_template_names(self) -> list[str]:
         """Смена показателя на живой карте отдаёт только фрагмент карты."""
         if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
@@ -73,22 +81,25 @@ class HomeView(TemplateView):
         context["search_examples"] = SEARCH_EXAMPLES
 
         try:
-            item = showcase.resolve_live_series(self.request.GET.get("series"))
+            choices = showcase.live_series()
+            requested = self.request.GET.get("series")
+            item = next((choice for choice in choices if choice.key == requested), None)
             region = my_region(self.request)
             context["live"] = (
                 showcase.live_map(
                     item, self.request.GET.get("year"), region.code if region else None
                 )
                 if item
-                else None
+                else showcase.region_map()
             )
             context["live_choices"] = [
                 {"series": choice, "active": item is not None and choice.key == item.key}
-                for choice in showcase.live_series()
+                for choice in choices
             ]
+            if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
+                return context
             context["summary"] = warehouse_summary()
-            fragment = self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID
-            context["my_region_brief"] = None if fragment else _my_region_brief(self.request)
+            context["my_region_brief"] = _my_region_brief(self.request)
             context["questions"] = showcase.answered_questions(region.code if region else None)
             context["tiles"] = showcase.country_tiles()
             context["warehouse_ready"] = True

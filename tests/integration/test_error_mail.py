@@ -176,10 +176,11 @@ class TestDeployCheck:
         assert "core.W002" in self.ids(ADMINS=["Администратор"])
 
 
-def test_panel_names_recipients(admin_panel_client: Client) -> None:
-    """«Состояние служб» называет адресатов письма об ошибке."""
+def test_panel_counts_recipients(admin_panel_client: Client) -> None:
+    """«Состояние служб» показывает число получателей без раскрытия адресов."""
     with override_settings(ADMINS=[ADMIN]):
         health = admin_panel_client.get("/ru/manage/").context["health"]
     entry = next(item for item in health if str(item["title"]) == "Письма об ошибках")
     assert entry["ok"]
-    assert entry["detail"] == ADMIN
+    assert entry["detail"] == "Получателей — 1"
+    assert ADMIN not in entry["detail"]

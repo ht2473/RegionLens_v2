@@ -54,6 +54,13 @@ function place(panel) {
     (window.matchMedia(SHEET_MENU_QUERY).matches && !panel.hasAttribute("data-anchor-fixed"))
   ) {
     reset(panel);
+    if (invoker && !panel.querySelector(":scope > .popover-head")) {
+      const head = document.getElementById("popover-head")?.content.firstElementChild.cloneNode(true);
+      if (head) {
+        head.firstElementChild.textContent = panel.getAttribute("aria-label") || invoker.textContent.trim();
+        panel.prepend(head);
+      }
+    }
     return;
   }
   panel.dataset.anchored = "";
@@ -75,6 +82,18 @@ function follow() {
 
 export function init() {
   trackTapTargets();
+  document.addEventListener("click", event => {
+    const panel = event.target.closest(".popover-head button")?.closest(":popover-open");
+    if (panel) {
+      panel.hidePopover();
+      invokerOf(panel)?.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("focusin", event => {
+    document.querySelectorAll(".menu-popover:not([data-anchored]):popover-open").forEach(panel => {
+      if (!panel.contains(event.target) && event.target !== invokerOf(panel)) panel.hidePopover();
+    });
+  });
   // beforetoggle и toggle не всплывают — перехват на погружении покрывает и панели из HTMX.
   document.addEventListener(
     "beforetoggle",
@@ -114,6 +133,9 @@ export function init() {
     },
     { capture: true, passive: true }
   );
+  matchMedia(SHEET_MENU_QUERY).addEventListener("change", () => {
+    document.querySelectorAll(".menu-popover:popover-open").forEach(panel => panel.hidePopover());
+  });
   // При смене ширины окна привязанная панель закрывается; лист — нет: окно меняет
   // высоту, когда выезжает клавиатура.
   window.addEventListener("resize", () => {

@@ -1,6 +1,6 @@
 {% load i18n %}
 {# Навигация для узких экранов — <dialog>; закрытие кнопкой data-dialog-close, без формы. #}
-<dialog class="mobile-nav" id="mobile-nav" aria-label="{% translate 'Меню разделов' %}">
+<dialog class="mobile-nav" id="mobile-nav" data-dialog-light aria-label="{% translate 'Меню разделов' %}">
   <div class="mobile-nav__header">
     <span class="app-header__brand">{% translate "Меню разделов" %}</span>
     <button type="button" class="icon-button" data-dialog-close
@@ -12,7 +12,8 @@
   <div class="mobile-nav__quick">
     <button type="button" class="button button--secondary button--block"
             data-dialog-open="palette" aria-haspopup="dialog">
-      {% translate "Поиск по показателям и регионам" %}
+      <svg class="nav-symbol" aria-hidden="true"><use href="#icon-search"></use></svg>
+      {% translate "Поиск по регионам и показателям" %}
     </button>
     {% if request.user.is_authenticated %}
       <a class="mobile-nav__account" href="{% url 'accounts:dashboard' %}"
@@ -24,7 +25,7 @@
         </span>
       </a>
     {% else %}
-      <a class="button button--primary" href="{% url 'accounts:login' %}">{% translate "Войти" %}</a>
+      <a class="button button--primary" href="{% url 'accounts:login' %}"><svg class="nav-symbol" aria-hidden="true"><use href="#icon-user"></use></svg> {% translate "Войти" %}</a>
     {% endif %}
   </div>
 
@@ -32,26 +33,41 @@
     {% for item in main_navigation %}
       {% if item.url == explore_navigation.0.url %}
         <li>
-          <details class="mobile-nav__group"{% if item.active %} open{% endif %}>
-            <summary class="mobile-nav__link">{{ item.title }}</summary>
+          <details class="mobile-nav__group" name="mobile-sections"{% if item.active %} open{% endif %}>
+            <summary class="mobile-nav__link">
+              <svg class="nav-symbol" aria-hidden="true"><use href="#icon-{{ item.icon }}"></use></svg>
+              {{ item.title }}
+              <svg class="mobile-nav__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+            </summary>
             <ul class="mobile-nav__list mobile-nav__list--nested">
               {% for child in explore_navigation %}
                 <li><a class="mobile-nav__link{% if child.active %} is-active{% endif %}"
-                       href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+                       href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}>
+                    <svg class="nav-symbol" aria-hidden="true"><use href="#icon-{{ child.icon }}"></use></svg>
+                    {{ child.title }}
+                </a></li>
               {% endfor %}
             </ul>
           </details>
         </li>
       {% elif item.children %}
         <li>
-          <details class="mobile-nav__group"{% if item.active %} open{% endif %}>
-            <summary class="mobile-nav__link">{{ item.title }}</summary>
+          <details class="mobile-nav__group" name="mobile-sections"{% if item.active %} open{% endif %}>
+            <summary class="mobile-nav__link">
+              <svg class="nav-symbol" aria-hidden="true"><use href="#icon-{{ item.icon }}"></use></svg>
+              {{ item.title }}
+              <svg class="mobile-nav__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+            </summary>
             <ul class="mobile-nav__list mobile-nav__list--nested">
-              <li><a class="mobile-nav__link" href="{{ item.url }}">{% translate "Все инструменты анализа" %}</a></li>
+              <li><a class="mobile-nav__link" href="{{ item.url }}">
+                <svg class="nav-symbol" aria-hidden="true"><use href="#icon-layers"></use></svg>
+                {% translate "Все инструменты анализа" %}
+              </a></li>
               {% for child in item.children %}
                 <li>
                   <a class="mobile-nav__link {% if child.active %}is-active{% endif %}"
                      href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}>
+                    <svg class="nav-symbol" aria-hidden="true"><use href="#icon-{{ child.icon }}"></use></svg>
                     {{ child.title }}
                   </a>
                 </li>
@@ -62,7 +78,10 @@
       {% else %}
         <li>
           <a class="mobile-nav__link {% if item.active %}is-active{% endif %}" href="{{ item.url }}"
-             {% if item.active %}aria-current="page"{% endif %}>{{ item.title }}</a>
+             {% if item.active %}aria-current="page"{% endif %}>
+            <svg class="nav-symbol" aria-hidden="true"><use href="#icon-{{ item.icon }}"></use></svg>
+            {{ item.title }}
+          </a>
         </li>
       {% endif %}
     {% endfor %}
@@ -90,6 +109,7 @@
 
     {% if my_region %}
       <a class="mobile-nav__link" href="{% url 'catalog:territory-detail' my_region.slug %}">
+        <svg class="nav-symbol" aria-hidden="true"><use href="#icon-map-pin"></use></svg>
         {% blocktranslate trimmed with name=my_region.name %}Мой регион: {{ name }}{% endblocktranslate %}
       </a>
     {% endif %}
@@ -98,6 +118,7 @@
       {% if request.user.has_panel_access %}
         <a class="mobile-nav__link{% if nav_in_management %} is-active{% endif %}" href="{% url 'dashboard:index' %}"
            {% if nav_in_management %}aria-current="location"{% endif %}>
+          <svg class="nav-symbol" aria-hidden="true"><use href="#icon-sliders"></use></svg>
           {% translate "Панель управления" %}
         </a>
       {% endif %}
@@ -109,6 +130,7 @@
       </form>
     {% elif not private_showcase %}
       <a class="mobile-nav__link" href="{% url 'accounts:register' %}">
+        <svg class="nav-symbol" aria-hidden="true"><use href="#icon-user"></use></svg>
         {% translate "Зарегистрироваться" %}
       </a>
     {% endif %}

@@ -87,6 +87,7 @@ class _Place:
     abbreviation: str
     href: str
     card: str
+    capital: str
 
 
 def _places() -> list[_Place]:
@@ -96,13 +97,55 @@ def _places() -> list[_Place]:
             code=territory.code,
             name=territory.name,
             abbreviation=territory.short_code,
+            capital=territory.capital,
             href=reverse("catalog:territory-detail", kwargs={"slug": territory.slug}),
             card=reverse("catalog:territory-card", kwargs={"slug": territory.slug}),
         )
         for territory in Territory.objects.comparable().only(
-            "code", "slug", "name_ru", "name_en", "abbreviation", "display_order"
+            "code",
+            "slug",
+            "name_ru",
+            "name_en",
+            "abbreviation",
+            "display_order",
+            "capital_ru",
+            "capital_en",
         )
     ]
+
+
+def region_map() -> dict[str, Any] | None:
+    """Обзор без показателя. У всех регионов одинаковая заливка, шкалы значений нет."""
+    places = _places()
+    rows = [
+        {
+            "code": p.code,
+            "name": p.name,
+            "abbreviation": p.abbreviation,
+            "href": p.href,
+            "colour": "--map-land",
+            "mapped": None,
+        }
+        for p in places
+    ]
+    geo = build_map(rows)
+    if not geo:
+        return None
+    return {
+        "overview": True,
+        "geo_map": geo,
+        "region_choices": sorted(
+            ((p.code, p.name) for p in places), key=lambda p: p[1].casefold().replace("ё", "е")
+        ),
+        "state": {
+            "series": "",
+            "codes": [p.code for p in places],
+            "names": [p.name for p in places],
+            "capitals": [p.capital for p in places],
+            "links": [p.href for p in places],
+            "cards": [p.card for p in places],
+        },
+    }
 
 
 def live_frames(item: FeaturedSeries) -> dict[str, Any]:

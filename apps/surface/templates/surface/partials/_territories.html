@@ -8,7 +8,7 @@
   <span class="field__head">
     {% translate "Регионы" %}
     {% blocktranslate trimmed with limit=max_compare asvar limit_hint %}
-      Отметить можно до {{ limit }} регионов: девятая линия на графике уже неразличима.
+      Для сравнения можно выбрать до {{ limit }} регионов.
     {% endblocktranslate %}
     {% include "partials/_hint.html" with hint_id="hint-territories" hint_text=limit_hint hint_label=_("Сколько регионов можно отметить") %}
   </span>

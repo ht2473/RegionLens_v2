@@ -43,12 +43,12 @@ _STYLES = (
     ("Heading3", "Заголовок 3", 20, True, False, "", 200, 60, True, 2),
     ("Kicker", "Вид карточки", 16, False, False, "muted", 360, 20, True, None),
     ("Lead", "Число", 26, True, False, "", 60, 60, False, None),
-    ("Note", "Пояснение", 20, False, True, "", 0, 100, False, None),
+    ("Note", "Пояснение", 20, False, True, "", 0, 100, True, None),
     ("Meta", "Сведения", 17, False, False, "muted", 0, 60, False, None),
     ("Source", "Источник", 16, False, False, "muted", 60, 160, False, None),
     ("ListText", "Пункт списка", 20, False, False, "", 0, 40, False, None),
     ("TableText", "Текст таблицы", 17, False, False, "", 0, 0, False, None),
-    ("Figure", "Рисунок", 20, False, False, "", 60, 60, True, None),
+    ("Figure", "Рисунок", 20, False, False, "", 60, 60, False, None),
 )
 
 
@@ -107,6 +107,7 @@ class Word:
             f"</w:tblPr><w:tblGrid>{grid}</w:tblGrid>"
         ]
         colours = document_colours()
+        numeric_columns = {i for row in rows for i, cell in enumerate(row) if cell.numeric}
         for row in rows:
             cells = row + [Cell("")] * (width - len(row))
             head = all(cell.header for cell in row)
@@ -115,15 +116,19 @@ class Word:
                 parts.append("<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>")
             else:
                 parts.append("<w:trPr><w:cantSplit/></w:trPr>")
-            for cell in cells:
+            for index, cell in enumerate(cells):
                 shade = (
                     f'<w:shd w:val="clear" w:color="auto" w:fill="{colours.header}"/>'
                     if cell.header
                     else ""
                 )
-                align = '<w:jc w:val="right"/>' if cell.numeric else ""
+                align = (
+                    '<w:jc w:val="right"/>'
+                    if cell.numeric or (head and index in numeric_columns)
+                    else ""
+                )
                 parts.append(
-                    f"<w:tc><w:tcPr>{shade}</w:tcPr>"
+                    f'<w:tc><w:tcPr>{shade}<w:vAlign w:val="center"/></w:tcPr>'
                     f'<w:p><w:pPr><w:pStyle w:val="TableText"/>{align}</w:pPr>'
                     f"{_runs(cell.text, bold=cell.bold or cell.header)}</w:p></w:tc>"
                 )
@@ -163,7 +168,9 @@ class Word:
             "</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"
         )
 
-    def render(self, title: str, *, creator: str = "RegionLens", language: str = "ru-RU") -> bytes:
+    def render(
+        self, title: str, *, creator: str = "RegionLens", language: str = "ru-RU", credit: str = ""
+    ) -> bytes:
         """Собрать файл DOCX."""
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -174,7 +181,10 @@ class Word:
             archive.writestr("word/document.xml", self._document())
             archive.writestr("word/styles.xml", _styles(language))
             archive.writestr("word/settings.xml", _SETTINGS)
-            archive.writestr("word/footer1.xml", _FOOTER)
+            archive.writestr(
+                "word/footer1.xml",
+                _FOOTER.replace("{credit}", escape(_clean(credit)) + "   ·   " if credit else ""),
+            )
             archive.writestr("word/_rels/document.xml.rels", self._relations())
             for number, picture in enumerate(self.images, start=1):
                 archive.writestr(f"word/media/image{number}.png", picture.data)
@@ -358,7 +368,8 @@ _SETTINGS = (
 # Номер страницы внизу по центру — полем PAGE.
 _FOOTER = (
     f'{_XML}<w:ftr xmlns:w="{_W}"><w:p><w:pPr><w:pStyle w:val="Meta"/><w:jc w:val="center"/>'
-    '</w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve">'
+    '</w:pPr><w:r><w:t xml:space="preserve">{credit}</w:t></w:r>'
+    '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve">'
     ' PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>'
     '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>'
 )

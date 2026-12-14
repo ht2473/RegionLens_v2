@@ -43,6 +43,18 @@
   {% endif %}
   <div class="tile__foot">
     <p class="tile__meta">{{ tile.meta }}</p>
+    {% if tile.work_key %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="work" value="{{ tile.work_key }}">
+        <button class="button button--secondary button--sm work-pin" type="submit"
+                name="action" value="{% if tile.pinned %}unpin{% else %}pin{% endif %}"
+                aria-describedby="{{ tile.dom_id }}-title">
+          <svg aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+          {% if tile.pinned %}{% translate "Открепить" %}{% else %}{% translate "Закрепить" %}{% endif %}
+        </button>
+      </form>
+    {% endif %}
     {% if editable %}
       <div class="tile__actions">
         {% if tile.edit_url %}

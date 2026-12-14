@@ -511,7 +511,7 @@ class TestCrossHighlight:
         assert all(item["spark"] and item["spark"]["path"].startswith("M") for item in listed)
         page = plain.content.decode()
         assert "rank-spark--up" in page
-        assert "ниже появится график их мест" in page
+        assert "Отметьте регионы, чтобы увидеть график их мест по годам." in page
 
         marked = client.get(
             reverse("rankings:index"), {"series": series_key, "territory": codes[0]}
@@ -927,7 +927,7 @@ class TestExportFromTheCanvas:
         """Адреса файлов из меню выгрузки."""
         menu = content[content.index('id="export-menu"') :]
         menu = menu[: menu.index("</ul>")]
-        links = [html.unescape(item) for item in re.findall(r'href="([^"]*)" download', menu)]
+        links = [html.unescape(item) for item in re.findall(r'href="([^"]*)" data-document', menu)]
         assert links, "в меню выгрузки нет ни одного файла"
         return links
 
@@ -959,7 +959,7 @@ class TestExportFromTheCanvas:
         response = client.get(reverse("rankings:index"), {"series": series_key, "year": year})
         content = response.content.decode("utf-8")
         formats = {link.split("format=")[1].split("&")[0] for link in self._links(content)}
-        assert formats == {"csv", "xlsx", "pdf"}
+        assert formats == {"csv", "xlsx", "pdf", "html"}
         assert "после входа" not in content
 
     def test_guest_downloads_numbers(self, client: Client, series_key: str, year: int) -> None:

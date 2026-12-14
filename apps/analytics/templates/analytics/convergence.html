@@ -21,7 +21,7 @@
       <div class="field">
         <div class="field__head">
           <label class="field__label" for="convergence-last">{% translate "Конечный год" %}</label>
-          {% blocktranslate trimmed asvar hint_text %}Вывод о сближении сильно зависит от границ отрезка. Стоит проверить несколько периодов, прежде чем делать заключение.{% endblocktranslate %}
+          {% blocktranslate trimmed asvar hint_text %}Проверьте несколько периодов. Вывод о сближении зависит от начального и конечного года.{% endblocktranslate %}
           {% include "partials/_hint.html" with hint_id="hint-convergence-1" hint_text=hint_text %}
         </div>
         <select class="select" id="convergence-last" name="last">

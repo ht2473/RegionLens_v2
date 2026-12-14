@@ -4,7 +4,6 @@
 {# Форма обратной связи, открытая без входа; рядом — что происходит с обращением дальше. #}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/cabinet.css' %}">
   <link rel="stylesheet" href="{% static 'css/content.css' %}">
 {% endblock %}
 
@@ -15,8 +14,7 @@
     <h1 class="page-head__title">{% translate "Обратная связь" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed %}
-        Нашли ошибку в данных, не согласны с методикой расчёта или у вас есть
-        предложение — напишите. Ответ придёт на указанный адрес.
+        Сообщите об ошибке, задайте вопрос или предложите улучшение.
       {% endblocktranslate %}
     </p>
   </header>
@@ -25,7 +23,7 @@
 
     <section class="form-sheet" aria-label="{% translate 'Обращение' %}">
       {% if previous_ticket %}
-        <p class="cabinet-block__lead">
+        <p class="feedback-intro">
           {% translate "В продолжение обращения" %}
           <a href="{{ previous_ticket.cabinet_url }}">№ {{ previous_ticket.pk }} · {{ previous_ticket.subject }}</a>
         </p>
@@ -81,9 +79,7 @@
         <h2 class="feedback-aside__title" id="feedback-before">{% translate "Прежде чем писать" %}</h2>
         <p>
           {% blocktranslate trimmed %}
-            Часть вопросов уже разобрана. Расхождение значения с публикацией прошлых лет
-            обычно объясняется пересмотром статистики, а скачок на графике — сменой
-            методики счёта; такие годы отмечены на графиках.
+            Значение могло измениться после пересмотра данных. Смена методики отмечена на графике.
           {% endblocktranslate %}
         </p>
         <ul class="feedback-aside__links">

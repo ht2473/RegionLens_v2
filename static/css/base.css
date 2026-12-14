@@ -101,7 +101,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
   --page-sticky-top: var(
     --toc-bottom,
@@ -367,6 +366,11 @@ abbr[title] {
 /* --- Смена страниц: растворение средствами браузера, шапка остаётся на месте ------------------ */
 
 @media (prefers-reduced-motion: no-preference) {
+  dialog:modal, .menu-popover:popover-open {
+    transition: opacity var(--duration-fast) var(--ease-out);
+    @starting-style { opacity: 0; }
+  }
+
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--duration-fast);

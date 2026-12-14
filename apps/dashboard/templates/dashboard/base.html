@@ -24,15 +24,21 @@
     </div>
   </header>
 
-  <nav class="cabinet-tabs" aria-label="{% translate 'Разделы панели управления' %}">
-    {% for section in admin_sections %}
-      <a class="cabinet-tabs__tab" href="{{ section.url }}"
-         {% if section.active %}aria-current="page"{% endif %}
-         title="{{ section.hint }}">
-        {{ section.title }}
-      </a>
-    {% endfor %}
-  </nav>
+  <details class="fold admin-sections" data-fold-narrow open>
+    <summary>
+      {% translate "Разделы панели управления" %}
+      <svg class="fold__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+    </summary>
+    <nav class="cabinet-tabs" aria-label="{% translate 'Разделы панели управления' %}">
+      {% for section in admin_sections %}
+        <a class="cabinet-tabs__tab" href="{{ section.url }}"
+           {% if section.active %}aria-current="page"{% endif %}
+           title="{{ section.hint }}">
+          {{ section.title }}
+        </a>
+      {% endfor %}
+    </nav>
+  </details>
 
   <div class="admin__content">
     {% block admin_content %}{% endblock %}

@@ -20,9 +20,8 @@
       <h1 class="page-head__title">{% translate "Регионы" %}</h1>
       <p class="page-head__lead">
         {% blocktranslate trimmed with total=total_regions districts=districts|length %}
-          {{ total }} регионов России в {{ districts }} федеральных округах. У каждого —
-          паспорт: главное словами, сильные и слабые стороны, основные показатели
-          и место среди регионов.
+          Регионов — {{ total }}, федеральных округов — {{ districts }}. Выберите регион, чтобы открыть
+          его паспорт.
         {% endblocktranslate %}
       </p>
 

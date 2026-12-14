@@ -15,7 +15,7 @@
       {% blocktranslate trimmed with count=exclusions.count|ru_number:0 %}Значений вне расчётов: {{ count }}.{% endblocktranslate %}
     </p>
   {% else %}
-    <p class="page-section__lead">{% translate "Регион с ошибочными числами или год со сменой охвата можно убрать из карт, рейтингов и анализа. Значения останутся в таблице и в выгрузке с пометкой." %}</p>
+    <p class="page-section__lead">{% translate "Исключите регион или год из анализа, карты и рейтинга. В таблице и выгрузке значения останутся с пометкой." %}</p>
   {% endif %}
   <details class="question-card question-card--quiet"{% if exclusions.territories or exclusions.years %} open{% endif %}>
     <summary>{% translate "Выбрать регионы и годы" %}</summary>

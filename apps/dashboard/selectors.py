@@ -115,25 +115,29 @@ def role_distribution() -> list[dict[str, Any]]:
 def warehouse_state() -> dict[str, Any]:
     """Состояние аналитического склада: признак готовности и сводка; отказ — не ошибка."""
     path: Path = settings.DUCKDB_PATH
+    try:
+        size = path.stat().st_size
+    except OSError:
+        size = None
     state: dict[str, Any] = {
         "path": str(path),
-        "exists": path.exists(),
-        "size_mb": round(path.stat().st_size / 1024 / 1024, 1) if path.exists() else 0,
+        "exists": size is not None,
+        "size_mb": round((size or 0) / 1024 / 1024, 1),
         "summary": None,
         "error": "",
     }
 
-    if not path.exists():
-        state["error"] = "Склад не собран. Выполните: python manage.py etl_build --full"
+    if size is None:
+        state["error"] = gettext("Нет готового файла склада")
         return state
 
     try:
         state["summary"] = warehouse_summary()
-    except WarehouseNotBuiltError as error:
-        state["error"] = str(error)
+    except WarehouseNotBuiltError:
+        state["error"] = gettext("Нет готового файла склада")
     except Exception as error:
         logger.warning("Не удалось прочитать сводку склада: %s", error)
-        state["error"] = f"Склад недоступен для чтения: {error}"
+        state["error"] = gettext("Склад недоступен для чтения")
 
     return state
 
@@ -377,18 +381,18 @@ def ticket_statistics() -> dict[str, Any]:
 # ---------------------------------------------------------------------------------------
 
 
-def system_health() -> dict[str, Any]:
+def system_health(warehouse: dict[str, Any] | None = None) -> dict[str, Any]:
     """
     Состояние служб; отказ одной проверки не мешает остальным.
 
     Резервное копирование и почту описывают их отметки (``ServiceBeat``).
     """
     beats = {beat.service: beat for beat in ServiceBeat.objects.all()}
-    return {
+    checks = {
         "database": _check_database(),
         "cache": _check_cache(),
         "build": _check_last_build(),
-        "warehouse": _check_warehouse(),
+        "warehouse": _check_warehouse(warehouse),
         "backup": _check_backup(beats.get(ServiceBeat.Service.BACKUP)),
         "mail": _check_mail(beats.get(ServiceBeat.Service.MAIL)),
         "errors": _check_error_reports(),
@@ -397,6 +401,82 @@ def system_health() -> dict[str, Any]:
         "dataset": _check_dataset(beats.get(ServiceBeat.Service.DATASET)),
         "userdata": _check_userdata(),
         "disk": _check_disk(),
+        "receipts": _check_receipts(),
+    }
+    if settings.USERDATA_JOB_WORKER:
+        checks["worker"] = _check_worker()
+    intervals = {
+        "backup": BACKUP_STALE,
+        "visits": VISITS_STALE,
+        "collect": COLLECT_STALE,
+        "dataset": DATASET_STALE,
+    }
+    for key, check in checks.items():
+        check["key"] = key
+        beat = beats.get(key)
+        state = "ok" if check["ok"] else "warning"
+        if beat and not beat.ok:
+            state = "failed"
+            check["last_success"] = beat.last_success_at
+        elif beat and key in intervals and timezone.now() - beat.seen_at >= intervals[key]:
+            state = "stale"
+            check["hours"] = intervals[key] // timedelta(hours=1)
+        elif not beat and key in {"mail", "collect", "dataset", "visits", "backup"}:
+            state = "unknown"
+        elif not check["ok"] and key in {"worker", "database", "cache", "warehouse"}:
+            state = "failed"
+        check["state"] = state
+    return checks
+
+
+def _check_receipts() -> dict[str, Any]:
+    """Проверить ключи без регистрации тестовой выдачи и чтения файлов пользователей."""
+    from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+
+    from apps.attest import keys
+
+    title = _("Подпись выгрузок")
+    if not keys.configured():
+        return {"ok": False, "title": title, "detail": _("Ключ подписи недоступен")}
+    try:
+        private = keys.signer()
+        key_id = keys.fingerprint(private.public_key())
+        probe = b"RegionLens signing health check"
+        keys.trusted(key_id).verify(private.sign(probe), probe)
+    except OSError, ValueError, TypeError, UnsupportedAlgorithm, InvalidSignature:
+        return {"ok": False, "title": title, "detail": _("Проверьте ключи службы подписи")}
+    return {
+        "ok": True,
+        "title": title,
+        "detail": f"Ed25519 · {key_id[:16]}",
+        "url": reverse("attest:verify"),
+    }
+
+
+def _check_worker() -> dict[str, Any]:
+    """Проверка службы разборов без чтения заявок и пользовательских файлов."""
+    from apps.userdata import jobs
+
+    folder = jobs.queue_dir()
+    title = _("Очередь обработки таблиц")
+    try:
+        # Порог соответствует проверке контейнера в compose.prod.yml.
+        stamp = (folder / jobs.HEARTBEAT).stat().st_mtime
+        age = max(0, int(timezone.now().timestamp() - stamp))
+        waiting = active = 0
+        for path in folder.iterdir():
+            if path.suffix == jobs.REQUEST:
+                waiting += 1
+            elif path.suffix == jobs.CLAIMED:
+                active += 1
+    except OSError:
+        return {"ok": False, "title": title, "detail": _("Нет связи со службой обработки")}
+    return {
+        "ok": age < timedelta(minutes=1).total_seconds(),
+        "title": title,
+        "detail": _("В очереди — %(waiting)s, выполняется — %(active)s")
+        % {"waiting": waiting, "active": active},
+        "extra": _("Последняя отметка службы — %(age)s с назад") % {"age": age},
     }
 
 
@@ -450,7 +530,7 @@ def _check_last_build() -> dict[str, Any]:
         "ok": run.status != EtlRun.Status.FAILED,
         "title": title,
         "detail": f"{run.get_status_display()} · {timezone.localtime(moment):%d.%m.%Y %H:%M}",
-        "extra": run.error_message[:120] if run.status == EtlRun.Status.FAILED else "",
+        "extra": _("Открыть журнал сборки") if run.status == EtlRun.Status.FAILED else "",
         "url": reverse("dashboard:etl-run", kwargs={"pk": run.pk}),
     }
 
@@ -463,9 +543,12 @@ def _check_backup(beat: ServiceBeat | None) -> dict[str, Any]:
     detail = beat.detail or {}
     size = detail.get("size_bytes")
     extra: list[str] = []
-    if size:
+    if size and beat.ok:
         extra.append(str(_("%(size).1f МБ") % {"size": int(size) / 1024**2}))
-    extra.append(str(_("вывезена с сервера") if detail.get("offsite") else _("только на сервере")))
+    if beat.ok:
+        extra.append(
+            str(_("вывезена с сервера") if detail.get("offsite") else _("только на сервере"))
+        )
     return {
         "ok": beat.ok and timezone.now() - beat.seen_at < BACKUP_STALE,
         "title": title,
@@ -494,7 +577,7 @@ def _check_mail(beat: ServiceBeat | None) -> dict[str, Any]:
         "ok": beat.ok,
         "title": title,
         "detail": detail,
-        "extra": (beat.detail or {}).get("error", ""),
+        "extra": "" if beat.ok else _("Проверьте журнал отправки"),
     }
 
 
@@ -506,7 +589,7 @@ def _check_error_reports() -> dict[str, Any]:
         return {
             "ok": True,
             "title": title,
-            "detail": ", ".join(settings.ADMINS),
+            "detail": _("Получателей — %(count)s") % {"count": len(settings.ADMINS)},
             "extra": _("и Sentry") if sentry else _("одна ошибка — не чаще раза в час"),
         }
     if sentry:
@@ -526,7 +609,7 @@ def _check_collect(beat: ServiceBeat | None) -> dict[str, Any]:
     extra = (
         gettext("разобрано выпусков: %(count)s") % {"count": len(parsed)}
         if beat.ok
-        else "; ".join([*detail.get("errors", []), *detail.get("failed", [])])[:160]
+        else _("Проверьте журнал источников")
     )
     return {
         "ok": beat.ok and timezone.now() - beat.seen_at < COLLECT_STALE,
@@ -543,14 +626,13 @@ def _check_dataset(beat: ServiceBeat | None) -> dict[str, Any]:
     url = reverse("dashboard:data")
     if beat is None:
         return {"ok": False, "title": title, "detail": _("ещё не проверялась"), "url": url}
-    detail = beat.detail or {}
     newer = dataset_watch.newer_version()
     if not beat.ok:
-        extra = str(detail.get("error", ""))[:160]
+        extra = gettext("Проверка не удалась")
     elif newer:
         extra = gettext("на сайте вышла %(version)s") % {"version": newer}
     else:
-        extra = gettext("загружена последняя")
+        extra = gettext("На момент проверки новых версий не было")
     return {
         "ok": beat.ok and not newer and timezone.now() - beat.seen_at < DATASET_STALE,
         "title": title,
@@ -570,7 +652,7 @@ def _check_visits(beat: ServiceBeat | None) -> dict[str, Any]:
     if beat.ok:
         extra = gettext("посетителей за всё время: %(count)s") % {"count": detail.get("visitors")}
     else:
-        extra = str(detail.get("error", ""))[:160]
+        extra = gettext("Проверка не удалась")
     return {
         "ok": beat.ok and timezone.now() - beat.seen_at < VISITS_STALE,
         "title": title,
@@ -592,8 +674,9 @@ def _check_database() -> dict[str, Any]:
             "detail": version.split(",")[0],
             "extra": _("сеансов: %(count)s") % {"count": Session.objects.count()},
         }
-    except Exception as error:
-        return {"ok": False, "title": _("База данных"), "detail": str(error)}
+    except Exception:
+        logger.exception("Проверка службы: База данных")
+        return {"ok": False, "title": _("База данных"), "detail": _("Проверка не удалась")}
 
 
 def _check_cache() -> dict[str, Any]:
@@ -605,18 +688,19 @@ def _check_cache() -> dict[str, Any]:
         return {
             "ok": value == "ok",
             "title": _("Кэш"),
-            "detail": str(settings.CACHES["default"]["LOCATION"]),
+            "detail": str(settings.CACHES["default"]["BACKEND"]).rsplit(".", 1)[-1],
             "extra": (
                 _("запись и чтение выполняются") if value == "ok" else _("значение не читается")
             ),
         }
-    except Exception as error:
-        return {"ok": False, "title": _("Кэш"), "detail": str(error)}
+    except Exception:
+        logger.exception("Проверка службы: Кэш")
+        return {"ok": False, "title": _("Кэш"), "detail": _("Проверка не удалась")}
 
 
-def _check_warehouse() -> dict[str, Any]:
+def _check_warehouse(warehouse: dict[str, Any] | None) -> dict[str, Any]:
     """Проверить наличие и читаемость аналитического склада."""
-    state = warehouse_state()
+    state = warehouse if warehouse is not None else warehouse_state()
     return {
         "ok": state["exists"] and not state["error"],
         "title": _("Аналитический склад"),
@@ -639,8 +723,13 @@ def _check_disk() -> dict[str, Any]:
             % {"free": usage.free / 1024**3, "total": usage.total / 1024**3},
             "extra": _("занято %(share).0f %%") % {"share": used_share * 100},
         }
-    except Exception as error:
-        return {"ok": False, "title": _("Дисковое пространство"), "detail": str(error)}
+    except Exception:
+        logger.exception("Проверка службы: Дисковое пространство")
+        return {
+            "ok": False,
+            "title": _("Дисковое пространство"),
+            "detail": _("Проверка не удалась"),
+        }
 
 
 def content_counts() -> dict[str, Any]:

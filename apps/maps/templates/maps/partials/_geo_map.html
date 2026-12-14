@@ -5,10 +5,26 @@
 
 {% if expand_map %}
 <rl-map-viewer{% if map_focus %} data-map-focus="{{ map_focus }}"{% endif %}>
+  {% if region_picker %}
+    <div class="live-map__tools">
+      <select class="select live-map__region-pick" data-live="region-select" aria-label="{% translate 'Найти регион' %}">
+        <option value="">{% translate "Регион" %}</option>
+        {% for code, name in region_picker %}
+          <option value="{{ code }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+  {% endif %}
+  {% if surface_tools %}<div class="surface-map-tools">{% endif %}
   <button class="button button--secondary map-viewer__open no-print" type="button"
           aria-haspopup="dialog" data-map-open hidden>
+    <svg aria-hidden="true"><use href="#icon-expand"></use></svg>
     {% translate "Открыть карту" %}
   </button>
+  {% if region_picker %}</div>{% endif %}
+  {% if surface_tools %}
+    {% include "maps/partials/_map_regions.html" %}
+  </div>
+  {% endif %}
 {% endif %}
 <div class="geo-map-wrapper" data-map-overview>
   <svg class="geo-map" viewBox="{{ geo_map.view_box }}" role="group"
@@ -117,7 +133,7 @@
   <dialog class="map-viewer" aria-label="{% translate 'Карта' %}">
     <header class="map-viewer__head">
       <div class="map-viewer__head-row">
-        <strong>{% translate "Карта" %}</strong>
+        <strong>{% translate "Карта" %} <span data-viewer-period></span></strong>
         <button class="button button--secondary" type="button" data-dialog-close autofocus>
           {% translate "Закрыть" %}
         </button>
@@ -139,17 +155,22 @@
       <div class="map-viewer__zoom" role="group" aria-label="{% translate 'Масштаб карты' %}">
         <button class="button button--secondary" type="button" data-map-step="-1"
                 aria-label="{% translate 'Уменьшить масштаб' %}">−</button>
-        <button class="button button--secondary numeric" type="button" data-map-reset
-                aria-label="{% translate 'Показать всю карту' %}">{% translate "Вписать карту" %}</button>
+        <button class="button button--secondary numeric" type="button" data-map-reset>{% translate "Вписать карту" %}</button>
         <button class="button button--secondary" type="button" data-map-step="1"
                 aria-label="{% translate 'Увеличить масштаб' %}">+</button>
+      </div>
+      <div class="map-viewer__pan" role="group" aria-label="{% translate 'Перемещение по карте' %}" hidden>
+        <button class="button button--secondary" type="button" data-pan="left" aria-label="{% translate 'Посмотреть левее' %}">←</button>
+        <button class="button button--secondary" type="button" data-pan="up" aria-label="{% translate 'Посмотреть выше' %}">↑</button>
+        <button class="button button--secondary" type="button" data-pan="down" aria-label="{% translate 'Посмотреть ниже' %}">↓</button>
+        <button class="button button--secondary" type="button" data-pan="right" aria-label="{% translate 'Посмотреть правее' %}">→</button>
       </div>
       <details class="disclosure map-viewer__legend" hidden>
         <summary>{% translate "Условные обозначения" %}</summary>
         <div data-map-viewer-legend></div>
       </details>
     </div>
-    <div class="map-viewer__scroll" tabindex="0" role="region" aria-label="{% translate 'Область карты' %}">
+    <div class="map-viewer__scroll" aria-keyshortcuts="+ - 0" tabindex="0" role="region" aria-label="{% translate 'Область карты' %}">
       <div class="map-viewer__stage"></div>
     </div>
   </dialog>

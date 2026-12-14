@@ -97,6 +97,17 @@ function refresh(name, callback) {
 
 /* --------------------------------------------------------------------------------- */
 
+// Модуль выгрузки нужен лишь при выборе файла. При недоступной статике
+// ссылка сохраняет исходное поведение браузера.
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[data-document]");
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const menu = link.closest("[popover]");
+  if (!menu?.querySelector("[data-document-status]")) return;
+  event.preventDefault();
+  import("./ui/downloads.js").then(module => module.onDownload(link), () => location.assign(link.href));
+});
+
 theme.init();
 toasts.init();
 highlight.init();
@@ -108,7 +119,7 @@ filterRequests.init();
 loadBehaviours();
 defineElements();
 
-const surfaceTabRequests = new WeakSet();
+const surfaceTabRequests = new WeakMap();
 const surfaceYearAnchors = new WeakMap();
 const yearAnchorSelectors = [
   "[data-timeline-period-controls]",
@@ -131,7 +142,8 @@ document.addEventListener("change", (event) => {
 function restoreSurfaceYear(target, xhr) {
   const anchor = surfaceYearAnchors.get(xhr);
   if (!anchor || target?.id !== "surface-main") return;
-  const control = target.querySelector(anchor.selector);
+  const input = target.querySelector(anchor.selector);
+  const control = anchor.byField ? input?.closest(".view-field") || input : input;
   if (control?.getClientRects().length) {
     window.scrollBy({ top: control.getBoundingClientRect().top - anchor.top, behavior: "instant" });
   }
@@ -139,7 +151,7 @@ function restoreSurfaceYear(target, xhr) {
 document.body.addEventListener("htmx:beforeRequest", (event) => {
   const { elt, target: canvas, xhr } = event.detail;
   if (elt?.hasAttribute("data-surface-tab")) {
-    surfaceTabRequests.add(xhr);
+    surfaceTabRequests.set(xhr, window.scrollY);
   }
   if (canvas?.matches(".canvas:not([data-filter-result])")) {
     canvas.setAttribute("aria-busy", "true");
@@ -153,9 +165,15 @@ document.body.addEventListener("htmx:afterSettle", (event) => {
     restoreSurfaceYear(target, xhr);
     surfaceYearAnchors.delete(xhr);
   }
-  if (target?.id === "surface" && surfaceTabRequests.delete(xhr)) {
-    target.querySelector("[data-surface-tab][aria-current=page]")?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
+  if (target?.id === "surface" && surfaceTabRequests.has(xhr)) {
+    const current = target.querySelector("[data-surface-tab][aria-current=page]");
+    current?.focus({ preventScroll: true });
+    // Вернуть место вкладки до загрузки. Если вкладка уже скрыта, показать начало вида.
+    const top = surfaceTabRequests.get(xhr);
+    surfaceTabRequests.delete(xhr);
+    const header = document.getElementById("breadcrumbs")?.getBoundingClientRect().bottom ?? 0;
+    const y = current?.getBoundingClientRect().top + window.scrollY - top;
+    window.scrollTo({ top: y >= header && y < window.innerHeight ? top : 0, behavior: "instant" });
   }
 });
 
@@ -172,6 +190,16 @@ let keptOpen = [];
 document.body.addEventListener("htmx:beforeSwap", (event) => {
   keptOpen = [...document.querySelectorAll("details[data-keep-open][open][id]")].map((node) => node.id);
   const { target, xhr, requestConfig } = event.detail;
+  const control = requestConfig?.triggeringEvent?.target;
+  if (target?.id === "surface-main" && control?.id && control.closest("#surface-view")) {
+    const field = control.closest(".view-field") || control;
+    surfaceYearAnchors.set(xhr, {
+      selector: "#" + CSS.escape(control.id),
+      top: field.getBoundingClientRect().top,
+      byField: true,
+    });
+    return;
+  }
   if (target?.id !== "surface-main" || requestConfig?.triggeringEvent?.target?.id !== "surface-year") {
     return;
   }

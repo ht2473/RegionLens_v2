@@ -5,7 +5,7 @@
 <div class="field view-field">
   <div class="field__head">
     <div class="field__label" id="surface-mode-label">{% translate "Карта" %}</div>
-    {% translate "На плиточной карте все регионы одного размера: площадь не связана с величиной показателя, и малые регионы видны наравне с большими." as tiles_hint %}
+    {% translate "Все плитки одного размера, поэтому малые регионы легко найти." as tiles_hint %}
     {% include "partials/_hint.html" with hint_id="hint-map-mode" hint_text=tiles_hint hint_label=_("Чем отличаются виды карты") %}
   </div>
   <div class="segmented" role="radiogroup" aria-labelledby="surface-mode-label">
@@ -26,7 +26,7 @@
 <div class="field view-field">
   <div class="field__head">
     <div class="field__label" id="surface-marks-label">{% translate "Способ изображения" %}</div>
-    {% translate "Картограмма — заливка по классам. Она подходит для относительных величин: значений на жителя, долей, темпов. Сумму честнее показывать картодиаграммой: площадь круга равна значению, и крупный регион не кажется главным." as marks_hint %}
+    {% translate "Заливка подходит для долей и значений на жителя. Для сумм выберите круги. Их площадь пропорциональна значению." as marks_hint %}
     {% include "partials/_hint.html" with hint_id="hint-map-marks" hint_text=marks_hint hint_label=_("Чем картограмма отличается от картодиаграммы") %}
   </div>
   <div class="segmented" role="radiogroup" aria-labelledby="surface-marks-label">

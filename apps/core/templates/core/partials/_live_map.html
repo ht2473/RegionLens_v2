@@ -4,59 +4,62 @@
   добавляет карточки и перебор годов по готовым кадрам. Смена показателя заменяет блок
   целиком (HX-Target = live-map). Части _live_* общие со страницей показателя.
 {% endcomment %}
-<rl-live-map class="live-map" id="{{ live_map_id }}" data-state="live-map-state"
+<rl-live-map class="live-map{% if live.overview %} live-map--overview{% endif %}" id="{{ live_map_id }}" data-state="live-map-state"
              data-card-panel="region-card"
              data-label-play="{% translate 'Показать по годам' %}"
              data-label-pause="{% translate 'Пауза' %}"
              data-label-missing="{% translate 'нет данных за этот год' %}">
   <div class="live-map__search">
-    {% include "search/_field.html" with examples=search_examples %}
+    <h1 class="home-start">{% translate "Что хотите узнать о регионах?" %}</h1>
+    {% include "search/_field.html" %}
+    <div class="home-paths home-start__links">
+      <a href="{% url 'catalog:territory-list' %}">
+        <svg aria-hidden="true"><use href="#icon-map-pin"></use></svg>{% translate "Все регионы" %}
+      </a>
+      {% if live.overview %}
+        <a href="{% url 'catalog:indicator-list' %}">
+          <svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>{% translate "Все показатели" %}
+        </a>
+      {% else %}
+      <a href="{% url 'compare:index' %}?series={{ live.series.key|urlencode }}&amp;year={{ live.year|year }}" data-live-link>
+        <svg aria-hidden="true"><use href="#icon-compare"></use></svg>{% translate "Сравнить регионы" %}
+      </a>
+      {% endif %}
+    </div>
   </div>
 
+  {% if not live.overview %}
   <header class="page-head live-map__head">
     <p class="kicker">
       {% blocktranslate trimmed with count=live.frame.classes|length first=live.first_year last=live.last_year %}
         {{ count }} регионов · данные Росстата · {{ first }}–{{ last }}
       {% endblocktranslate %}
     </p>
-    <h1 class="page-head__title">
+    <h2 class="page-head__title">
       {{ live.series.short_title }}, <span data-live="year">{{ live.year }}</span>
-    </h1>
-    <p class="page-head__lead live-map__lead">
-      {% translate "Наибольшее значение" %} — <span data-live="highest-name">{{ live.frame.highest.name }}</span>:
-      <b class="numeric" data-live="highest-value">{{ live.frame.highest.value }}</b>;
-      {% translate "меньше всего" %} — <span data-live="lowest-name">{{ live.frame.lowest.name }}</span>:
-      <b class="numeric" data-live="lowest-value">{{ live.frame.lowest.value }}</b>.
-      <span data-live="country-line"{% if not live.frame.country %} hidden{% endif %}>
-        {% translate "По России" %} — <b class="numeric" data-live="country">{{ live.frame.country }}</b>
-        {{ live.series.unit_label }}.
-      </span>
+    </h2>
+    <p class="live-map__country{% if not live.home %} live-map__country--touch{% endif %}" data-live="country-line"{% if not live.frame.country %} hidden{% endif %}>
+      {% translate "По России" %} · <strong class="numeric" data-live="country">{{ live.frame.country }}</strong>
+      {{ live.series.unit_label }}
     </p>
   </header>
+  {% endif %}
 
   <div class="live-map__choices">
-    <p class="live-map__label live-map__choices-label" id="live-map-choices">{% translate "Показать на карте" %}</p>
-    <ul class="choice-list live-map__choice-links" aria-labelledby="live-map-choices">
-      {% for choice in live_choices %}
-        <li>
-          <a class="choice-chip" href="?series={{ choice.series.key }}"
-             hx-get="?series={{ choice.series.key }}" hx-target="#{{ live_map_id }}"
-             hx-swap="outerHTML" hx-push-url="true"
-             {% if choice.active %}aria-current="true"{% endif %}>{{ choice.series.short_title }}</a>
-        </li>
-      {% endfor %}
-    </ul>
-    <form class="live-map__pick" method="get" action="{% url 'core:home' %}" data-autosubmit
+    <form class="live-map__pick" autocomplete="off" method="get" action="{% url 'core:home' %}" data-autosubmit
           hx-get="{% url 'core:home' %}" hx-target="#{{ live_map_id }}" hx-sync="#{{ live_map_id }}:replace"
           hx-swap="outerHTML" hx-push-url="true">
       <div class="field">
-        <label class="field__label" for="home-map-series">{% translate "Показатель на карте" %}</label>
-        <select class="select" name="series" id="home-map-series">
+        {% if live.overview %}<svg class="home-layer" aria-hidden="true"><use href="#icon-layers"></use></svg>{% endif %}
+        <label class="field__label{% if live.overview %} visually-hidden{% endif %}" for="home-map-series">{% translate "Показатель на карте" %}</label>
+        <select class="select" name="series" id="home-map-series" data-live="series-select">
+          <option value=""{% if live.overview %} selected{% endif %}>{% if live.overview %}{% translate "Выберите показатель" %}{% else %}{% translate "Карта без показателя" %}{% endif %}</option>
           {% for choice in live_choices %}
             <option value="{{ choice.series.key }}"{% if choice.active %} selected{% endif %}>{{ choice.series.short_title }}</option>
           {% endfor %}
         </select>
       </div>
+      {% if not live.overview %}
       <div class="field">
         <label class="field__label" for="home-map-year">{% translate "Год" %}</label>
         <select class="select numeric" name="year" id="home-map-year" data-live="year-select">
@@ -65,15 +68,48 @@
           {% endfor %}
         </select>
       </div>
+      {% endif %}
       <button class="button button--secondary" type="submit" data-autosubmit-button>{% translate "Применить" %}</button>
     </form>
   </div>
 
+  {% if live.overview %}
+    <div class="home-preview">
+      <h2 data-live="preview-name">{% translate "Регионы России" %}</h2>
+      <p data-live="preview-capital" hidden></p>
+      <p class="field__hint">{% translate "Выберите регион на карте, чтобы открыть его карточку." %}</p>
+    </div>
+  {% else %}
   {% include "core/partials/_live_card.html" %}
+
+  <div class="home-insights">
+    <details class="disclosure" id="home-ends" data-keep-open>
+      <summary>{% translate "Где больше и где меньше" %}</summary>
+      <dl class="home-extremes">
+        <div>
+          <dt data-live="highest-name">{{ live.frame.highest.name }}</dt>
+          <dd><b class="numeric" data-live="highest-value">{{ live.frame.highest.value }}</b> {{ live.series.unit_label }}</dd>
+        </div>
+        <div>
+          <dt data-live="lowest-name">{{ live.frame.lowest.name }}</dt>
+          <dd><b class="numeric" data-live="lowest-value">{{ live.frame.lowest.value }}</b> {{ live.series.unit_label }}</dd>
+        </div>
+      </dl>
+    </details>
+    <div class="home-paths">
+      <a href="{% url 'rankings:index' %}?series={{ live.series.key|urlencode }}&amp;year={{ live.year|year }}" data-live-link>
+        <svg aria-hidden="true"><use href="#icon-ranking"></use></svg>{% translate "Рейтинг" %}
+      </a>
+      <a href="{% url 'surface:table' %}?series={{ live.series.key|urlencode }}&amp;year={{ live.year|year }}" data-live-link>
+        <svg aria-hidden="true"><use href="#icon-table"></use></svg>{% translate "Таблица" %}
+      </a>
+    </div>
+  </div>
 
   {% include "core/partials/_live_legend.html" %}
 
   {% include "core/partials/_live_note.html" %}
+  {% endif %}
 
   {% include "core/partials/_live_figure.html" %}
 

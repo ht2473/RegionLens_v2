@@ -53,6 +53,8 @@ class User(AbstractBaseUser, PermissionsMixin, PublicIdentifierModel, TimeStampe
         help_text=_("С него открываются главная страница и кабинет"),
     )
 
+    preferences = models.JSONField("настройки интерфейса", default=dict, db_default={}, blank=True)
+
     is_active = models.BooleanField(
         "учётная запись активна",
         default=True,

@@ -18,69 +18,44 @@
     </div>
   {% endif %}
 
-  {# --- Мой регион: та же полоса, что на главной -------------------------------------------- #}
-  {% if region %}
-    {% url 'accounts:settings' as settings_url %}
-    {% include "catalog/partials/_region_band.html" with brief=region change_url=settings_url|add:"#settings-profile" %}
-  {% else %}
-    <section class="page-section overview-region" aria-labelledby="overview-region">
-      <div class="page-section__head">
-        <h2 class="page-section__title" id="overview-region">{% translate "Мой регион" %}</h2>
+  <details class="disclosure overview-options" id="overview-options"{% if preferences_form.errors or request.GET.customise %} open{% endif %}>
+    <summary>{% translate "Настроить кабинет и таблицы" %}</summary>
+    <form method="post" class="stack" action="{% url 'accounts:dashboard' %}">
+      {% csrf_token %}
+      <p class="field__hint">{% translate "Настройки действуют на всех устройствах после входа." %}</p>
+      <div class="cabinet-columns">
+        {% for field in preferences_form %}
+          {% if field.name != "shortcuts" %}{% include "partials/_field.html" %}{% endif %}
+        {% endfor %}
       </div>
-      <form class="region-pick" method="post" action="{% url 'accounts:my-region' %}">
-        {% csrf_token %}
-        <input type="hidden" name="back" value="{% url 'accounts:dashboard' %}">
-        <label class="visually-hidden" for="overview-region-select">{% translate "Регион" %}</label>
-        <select class="select" id="overview-region-select" name="region" required>
-          <option value="">{% translate "Выберите регион" %}</option>
-          {% for territory in region_choices %}
-            <option value="{{ territory.code }}">{{ territory.name }}</option>
-          {% endfor %}
-        </select>
-        <button class="button button--primary" type="submit">{% translate "Это мой регион" %}</button>
-      </form>
-    </section>
+      <fieldset class="overview-picks">
+        <legend>{{ preferences_form.shortcuts.label }}</legend>
+        {% for option in preferences_form.shortcuts %}
+          <label class="checkbox">{{ option.tag }} <span>{{ option.choice_label }}</span></label>
+        {% endfor %}
+        {{ preferences_form.shortcuts.errors }}
+      </fieldset>
+      <div class="cabinet-form__actions cabinet-form__actions--start">
+        <button type="submit" class="button button--primary">{% translate "Применить" %}</button>
+        <button type="submit" name="action" value="reset" formnovalidate class="button button--secondary">{% translate "Вернуть стандартный вид" %}</button>
+      </div>
+    </form>
+  </details>
+  {% if shortcuts %}
+    <nav aria-label="{% translate 'Быстрые ссылки' %}" class="choice-list cabinet-shortcuts">
+      {% for route, label in shortcuts %}<a class="choice-chip" href="{% url route %}">{{ label }}</a>{% endfor %}
+    </nav>
   {% endif %}
 
-  {# --- Продолжить: последние виды, исследования и свои таблицы ----------------------------- #}
-  <section class="page-section" aria-labelledby="overview-continue">
-    <div class="page-section__head">
-      <h2 class="page-section__title" id="overview-continue">{% translate "Продолжить" %}</h2>
-    </div>
-    {% url 'userdata:index' as own_data_url %}
-    <ul class="choice-list cabinet-shortcuts">
-      <li><a class="choice-chip" href="{% url 'workspace:saved' %}">{% translate "Сохранённые виды и отметки" %}</a></li>
-      <li>
-        {% if has_studies %}
-          <a class="choice-chip" href="{{ own_data_url }}#desk-studies">{% translate "Исследования" %}</a>
-        {% else %}
-          <form method="post" action="{% url 'userdata:study-new' %}">
-            {% csrf_token %}
-            <button class="choice-chip" type="submit">{% translate "Новое исследование" %}</button>
-          </form>
-        {% endif %}
-      </li>
-      <li>
-        {% if has_tables %}
-          <a class="choice-chip" href="{{ own_data_url }}#desk-tables">{% translate "Мои таблицы" %}</a>
-        {% else %}
-          <a class="choice-chip" href="{% url 'userdata:upload' %}">{% translate "Загрузить таблицу" %}</a>
-        {% endif %}
-      </li>
-    </ul>
-    {% if continue_tiles %}
-      <ul class="tiles">
-        {% for tile in continue_tiles %}{% include "workspace/partials/_tile.html" %}{% endfor %}
-      </ul>
+  {% for section in overview_sections %}
+    {% if section == "region" %}
+      {% include "accounts/partials/_overview_region.html" %}
+    {% elif section == "recent" %}
+      {% include "accounts/partials/_overview_recent.html" %}
     {% else %}
-      <p class="cabinet-empty__text">
-        {% blocktranslate trimmed %}
-          Кнопка «Сохранить» есть на карте, в рейтинге, динамике и инструментах анализа:
-          сохраняются настройки, а расчёт при открытии выполняется на текущих данных.
-        {% endblocktranslate %}
-      </p>
+      {% include "accounts/partials/_overview_news.html" %}
     {% endif %}
-  </section>
+  {% endfor %}
 
   {% if panel_shortcuts and not panel_needs_code %}
     <section class="page-section" aria-labelledby="overview-panel">
@@ -95,50 +70,5 @@
       </ul>
     </section>
   {% endif %}
-
-  {# --- Новое по сохранённому: строка на регион или показатель и источник ------------------- #}
-  <section class="page-section" aria-labelledby="overview-news">
-    <div class="page-section__head">
-      <h2 class="page-section__title field__head" id="overview-news">
-        <span>{% translate "Новое по сохранённому" %}</span>
-        {% blocktranslate trimmed asvar news_hint with date=updates_since|date:"d.m.Y" %}
-          Новое — полученное после прошлого визита ({{ date }}); ниже — выпуски за 90 дней
-        {% endblocktranslate %}
-        {% include "partials/_hint.html" with hint_id="hint-overview-news" hint_text=news_hint hint_label=_("Что считается новым") %}
-      </h2>
-    </div>
-
-    {% if news_unavailable %}
-      <p class="cabinet-empty__text">
-        {% translate "Обновления временно недоступны. Попробуйте открыть кабинет позже." %}
-        <a href="{% url 'catalog:sources' %}">{% translate "Источники данных" %}</a>
-      </p>
-    {% elif news %}
-      <ul class="news-rows">
-        {% for row in news %}
-          <li class="news-row{% if row.is_new %} is-new{% endif %}">
-            <a class="news-row__subject" href="{{ row.href }}">{{ row.subject }}</a>
-            <span class="news-row__what">{{ row.what }}</span>
-            <span class="news-row__source" title="{{ row.source_title }}">{{ row.source }} · {{ row.release }}</span>
-            <span class="news-row__date">
-              {% if row.is_new %}<span class="badge badge--accent">{% translate "новое" %}</span>{% endif %}
-              <span class="numeric">{{ row.received|date:"d.m.Y" }}</span>
-            </span>
-          </li>
-        {% endfor %}
-      </ul>
-    {% elif region or has_marks %}
-      <p class="cabinet-empty__text">
-        {% translate "За последние 90 дней выпусков с новыми значениями по сохранённому не было." %}
-      </p>
-    {% else %}
-      <p class="cabinet-empty__text">
-        {% blocktranslate trimmed %}
-          Отметьте регионы и показатели кнопкой «Сохранить» — здесь появятся новые значения
-          по ним из новых версий набора данных и выпусков Росстата, Банка России и ФНС.
-        {% endblocktranslate %}
-      </p>
-    {% endif %}
-  </section>
 
 {% endblock %}

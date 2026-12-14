@@ -13,8 +13,7 @@
       {% endblocktranslate %}
     {% elif composition.changes %}
       {% blocktranslate trimmed %}
-        Состав меняется: по каждому году взяты все субъекты со значением, поэтому изменение мер
-        складывается из изменения различий и смены состава.
+        Состав регионов меняется по годам. Это тоже влияет на результат.
       {% endblocktranslate %}
     {% else %}
       {% blocktranslate trimmed with count=composition.constant %}

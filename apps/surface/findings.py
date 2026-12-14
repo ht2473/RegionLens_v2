@@ -107,7 +107,7 @@ def ranking_finding(movers: dict[str, list[dict[str, Any]]], period: list[int] |
     return gettext("С %(start)s по %(end)s год: %(parts)s.") % {
         "start": period[0],
         "end": period[1],
-        "parts": ", ".join(parts),
+        "parts": ", ".join(parts).removesuffix("."),
     }
 
 

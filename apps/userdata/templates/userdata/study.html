@@ -19,6 +19,13 @@
 <div class="container page study-page"
      data-study="{% if owner %}{% url 'userdata:study-edit' study.public_id %}{% endif %}"
      data-my-region="{{ my_region.code|default:'' }}"
+     data-label-added="{% translate 'Добавлено на поле' %}"
+     data-label-included="{% translate 'Включено в отчёт' %}"
+     data-label-excluded="{% translate 'Исключено из отчёта' %}"
+     data-label-wide="{% translate 'На всю ширину' %}"
+     data-label-narrow="{% translate 'На половину ширины' %}"
+     data-label-changed="{% translate 'Изменения сохранены' %}"
+     data-label-position="{% translate 'Позиция на поле' %}"
      data-label-saved="{% translate 'Сохранено' %}"
      data-label-saving="{% translate 'Сохраняем…' %}"
      data-label-card-applied="{% translate 'Карточка обновлена' %}"
@@ -105,7 +112,14 @@
           </span>
         </button>
       </form>
-      <a class="menu-item study-report__item" href="{{ report_url }}?format=xlsx">
+      <a class="menu-item study-report__item" href="{{ report_url }}?format=html" data-document>
+        <svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>
+        <span class="study-report__text">
+          {% translate "Интерактивный отчёт (HTML)" %}
+          <span class="study-report__hint">{% translate "показатели карточек по регионам и годам, заметки и источники" %}</span>
+        </span>
+      </a>
+      <a class="menu-item study-report__item" href="{{ report_url }}?format=xlsx" data-document>
         <svg aria-hidden="true"><use href="#icon-table"></use></svg>
         <span class="study-report__text">
           {% translate "Excel" %}
@@ -119,6 +133,7 @@
           <span class="study-report__hint">{% translate "поле исследования как на странице" %}</span>
         </span>
       </button>
+      {% include "exports/partials/_download_status.html" %}
       <p class="study-report__note" data-report-status role="status">{% translate "Карточки и заметки с пометкой «не в отчёте» в файлы и печать не входят." %}</p>
     </div>
   {% endif %}
@@ -189,7 +204,7 @@
           <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-empty"></use></svg>
           <p class="empty-state__title">{% translate "Поле пока пустое" %}</p>
           {% if owner %}
-            <p class="empty-state__hint">{% translate "Нажмите на показатель в панели «Данные» слева: откроется окно «Добавить карточку» с картой, рейтингом и ответами на вопросы. Показатель можно и перетащить сюда." %}</p>
+            <p class="empty-state__hint">{% translate "Выберите показатель в панели «Данные», затем добавьте карточку. На компьютере показатель можно перетащить сюда." %}</p>
           {% endif %}
         </div>
       {% endif %}

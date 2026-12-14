@@ -5,6 +5,7 @@ const SCALES = [1, 1.75, 2.5, 3.5, 5, 7];
 class MapViewer extends HTMLElement {
   connectedCallback() {
     if (this.opener) {
+      this.overviewObserver.observe(this.querySelector("[data-map-overview]"));
       return;
     }
     const overview = this.querySelector("[data-map-overview]");
@@ -18,12 +19,23 @@ class MapViewer extends HTMLElement {
     const smaller = dialog.querySelector('[data-map-step="-1"]');
     const larger = dialog.querySelector('[data-map-step="1"]');
     const reset = dialog.querySelector("[data-map-reset]");
-    const resetLabel = reset.getAttribute("aria-label");
+    const pan = dialog.querySelector(".map-viewer__pan");
     const overviewLabel = reset.textContent;
     const originalViewBox = map.getAttribute("viewBox");
     const { x, y, width, height } = map.viewBox.baseVal;
     const whole = { x, y, width, height: Number(map.dataset.mapHeight) || height };
     const insets = [...map.querySelectorAll(".geo-map__inset")];
+    // На узкой карте подписи врезок мельче основного текста в несколько раз.
+    // Крупные планы остаются в списке областей полноэкранного просмотра.
+    const fitOverview = () => {
+      if (!overview.contains(map)) return;
+      const compact = insets.length && overview.clientWidth < 640;
+      const box = compact ? [x, y, width, whole.height].join(" ") : originalViewBox;
+      if (map.getAttribute("viewBox") !== box) map.setAttribute("viewBox", box);
+    };
+    this.overviewObserver = new ResizeObserver(() => requestAnimationFrame(fitOverview));
+    this.overviewObserver.observe(overview);
+    fitOverview();
     const mainRegions = map.querySelector(".geo-map__regions");
     let activeInset = null;
     let view = whole;
@@ -36,6 +48,7 @@ class MapViewer extends HTMLElement {
     const index = owner?.querySelector("[data-map-index]");
     const legend = owner?.querySelector(".map-legend");
     const indexSlot = dialog.querySelector("[data-map-viewer-index]");
+    const indexParent = index?.parentNode;
     const indexDetails = index?.querySelector("details");
     const legendSlot = dialog.querySelector("[data-map-viewer-legend]");
     const legendBox = legendSlot.closest("details");
@@ -60,7 +73,9 @@ class MapViewer extends HTMLElement {
       const box = inset.querySelector(".geo-map__inset-frame").getBBox();
       return { x: box.x, y: box.y, width: box.width, height: box.height };
     };
-    this.resizeObserver = new ResizeObserver(() => zoom(step));
+    this.resizeObserver = new ResizeObserver(() => requestAnimationFrame(() => {
+      if (dialog.open) zoom(step);
+    }));
     indexDetails?.addEventListener("toggle", () => {
       if (indexDetails.open) legendBox.open = false;
     });
@@ -68,7 +83,30 @@ class MapViewer extends HTMLElement {
       if (legendBox.open && indexDetails) indexDetails.open = false;
     });
 
-    const zoom = (next, resetPosition = false) => {
+    const updatePan = () => {
+      if (pan.hidden) return;
+      const limits = {
+        left: scroll.scrollLeft,
+        right: scroll.scrollWidth - scroll.clientWidth - scroll.scrollLeft,
+        up: scroll.scrollTop,
+        down: scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop,
+      };
+      for (const button of pan.children) {
+        button.setAttribute("aria-disabled", String(limits[button.dataset.pan] <= 1));
+      }
+    };
+    scroll.addEventListener("scroll", updatePan, { passive: true });
+    pan.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-pan]");
+      if (!button || button.getAttribute("aria-disabled") === "true") return;
+      const direction = button.dataset.pan;
+      const axis = direction === "left" || direction === "right" ? "left" : "top";
+      const size = axis === "left" ? scroll.clientWidth : scroll.clientHeight;
+      const sign = direction === "left" || direction === "up" ? -1 : 1;
+      scroll.scrollBy({ [axis]: sign * size * 0.6 });
+    });
+    const zoom = (next, resetPosition = false, focus = null) => {
+      pan.hidden = next === 0;
       const viewport = scroll.getBoundingClientRect();
       const oldBox = map.getBoundingClientRect();
       const padding = Number.parseFloat(getComputedStyle(stage).paddingLeft);
@@ -78,7 +116,10 @@ class MapViewer extends HTMLElement {
       const base = fit(whole);
       const scale = SCALES[next];
       const nextWidth = fit(view) * scale;
-      if (nextWidth === renderedWidth && next === step && !resetPosition) return;
+      if (nextWidth === renderedWidth && next === step && !resetPosition) {
+        updatePan();
+        return;
+      }
       const ratio = nextWidth / (oldBox.width || nextWidth);
       renderedWidth = nextWidth;
       step = next;
@@ -93,14 +134,14 @@ class MapViewer extends HTMLElement {
       if (resetPosition || step === 0) {
         scroll.scrollTo(0, 0);
       } else {
-        scroll.scrollBy(
-          newBox.left - viewport.left + (viewport.left + scroll.clientWidth / 2 - oldBox.left) * ratio - scroll.clientWidth / 2,
-          newBox.top - viewport.top + (viewport.top + scroll.clientHeight / 2 - oldBox.top) * ratio - scroll.clientHeight / 2
-        );
+        const cx = focus?.clientX ?? viewport.left + scroll.clientWidth / 2;
+        const cy = focus?.clientY ?? viewport.top + scroll.clientHeight / 2;
+        scroll.scrollBy(newBox.left + (cx - oldBox.left) * ratio - cx,
+          newBox.top + (cy - oldBox.top) * ratio - cy);
       }
       const percentage = new Intl.NumberFormat(document.documentElement.lang, { style: "percent" }).format(scale);
       reset.textContent = step === 0 && !activeInset ? overviewLabel : `${percentage} · ${overviewLabel}`;
-      reset.setAttribute("aria-label", step === 0 && !activeInset ? resetLabel : `${percentage} · ${resetLabel}`);
+      updatePan();
       // aria-disabled сохраняет фокус на кнопке на границе шкалы.
       smaller.setAttribute("aria-disabled", String(step === 0));
       larger.setAttribute("aria-disabled", String(step === SCALES.length - 1));
@@ -162,29 +203,74 @@ class MapViewer extends HTMLElement {
       if (dialog.open && event.detail.centre) locate(event.detail.code);
     });
 
+    // Масштабирование относительно указателя или середины между пальцами.
+    const pointers = new Map();
     let drag;
+    let pinch;
     let dragged = false;
+    let wheel = 0;
+    let lastWheel = 0;
+    const moveStep = (delta, point) => zoom(Math.max(0, Math.min(SCALES.length - 1, step + delta)), false, point);
+    scroll.addEventListener("wheel", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY) return;
+      event.preventDefault();
+      if (event.timeStamp - lastWheel > 180 || wheel * event.deltaY < 0) wheel = 0;
+      lastWheel = event.timeStamp;
+      wheel += event.deltaMode ? event.deltaY * 40 : event.deltaY;
+      if (Math.abs(wheel) >= 70) {
+        moveStep(-Math.sign(wheel), event);
+        wheel = 0;
+      }
+    }, { passive: false });
+    scroll.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "0") reset.click();
+      else if (event.key === "+" || event.key === "=") moveStep(1);
+      else if (event.key === "-") moveStep(-1);
+      else return;
+      event.preventDefault();
+    });
+    const resume = () => {
+      const [a, b] = pointers.values();
+      drag = a && { x: a.clientX, y: a.clientY, left: scroll.scrollLeft, top: scroll.scrollTop };
+      pinch = b && { distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), step };
+    };
     scroll.addEventListener("dragstart", (event) => event.preventDefault());
     scroll.addEventListener("pointerdown", (event) => {
-      dragged = false;
-      if (event.pointerType === "mouse" && event.button === 0 && scroll.hasAttribute("data-map-pan")) {
-        drag = { x: event.clientX, y: event.clientY, left: scroll.scrollLeft, top: scroll.scrollTop };
-      }
+      if (event.button !== 0) return;
+      if (!pointers.size) dragged = false;
+      pointers.set(event.pointerId, event);
+      resume();
+      if (pinch) dragged = true;
     });
     scroll.addEventListener("pointermove", (event) => {
-      if (!drag) return;
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, event);
+      if (pinch) {
+        const [a, b] = pointers.values();
+        const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        const wanted = SCALES[pinch.step] * distance / Math.max(1, pinch.distance);
+        const next = SCALES.reduce((best, value, i) =>
+          Math.abs(value - wanted) < Math.abs(SCALES[best] - wanted) ? i : best, 0);
+        zoom(next, false, { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 });
+        return;
+      }
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (!dragged && Math.hypot(dx, dy) < 5) return;
-      if (!dragged) scroll.setPointerCapture(event.pointerId);
+      if (!scroll.hasPointerCapture(event.pointerId)) scroll.setPointerCapture(event.pointerId);
       dragged = true;
       scroll.setAttribute("data-map-dragging", "");
       scroll.scrollTo(drag.left - dx, drag.top - dy);
     });
     for (const type of ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"]) {
-      scroll.addEventListener(type, () => {
-        drag = null;
-        scroll.removeAttribute("data-map-dragging");
+      scroll.addEventListener(type, (event) => {
+        // При передаче захвата от контура к области прокрутки прежний
+        // элемент тоже получает lostpointercapture. Жест при этом продолжается.
+        if (type === "lostpointercapture" && event.target !== scroll) return;
+        if (!pointers.delete(event.pointerId)) return;
+        resume();
+        if (!pointers.size) scroll.removeAttribute("data-map-dragging");
       });
     }
     scroll.addEventListener("click", (event) => {
@@ -198,6 +284,7 @@ class MapViewer extends HTMLElement {
     this.opener.hidden = false;
     this.opener.addEventListener("click", () => {
       this.opener.focus({ preventScroll: true });
+      overview.style.height = overview.offsetHeight + "px";
       stage.append(map);
       if (index) {
         indexNext = index.nextSibling;
@@ -208,15 +295,21 @@ class MapViewer extends HTMLElement {
         legendSlot.append(legend);
         legendBox.hidden = false;
       }
+      const live = this.closest("rl-live-map");
+      live?.stop?.();
+      dialog.querySelector("[data-viewer-period]").textContent = index?.dataset.mapPeriod || live?.year || "";
       dialog.showModal();
       setView();
       if (this.dataset.mapFocus) locate(this.dataset.mapFocus);
       this.resizeObserver.observe(scroll);
     });
     dialog.addEventListener("close", () => {
+      pointers.clear();
+      scroll.removeAttribute("data-map-dragging");
       overview.append(map);
       this.resizeObserver.disconnect();
-      map.setAttribute("viewBox", originalViewBox);
+      overview.style.removeProperty("height");
+      fitOverview();
       for (const group of [mainRegions, ...insets]) {
         if (!group) continue;
         group.removeAttribute("inert");
@@ -227,7 +320,7 @@ class MapViewer extends HTMLElement {
         }
       }
       symbols.forEach(([circle, radius]) => circle.setAttribute("r", radius));
-      if (index) owner.insertBefore(index, indexNext);
+      if (index) indexParent.insertBefore(index, indexNext);
       if (legend) {
         owner.insertBefore(legend, legendNext);
         legendBox.open = false;
@@ -239,6 +332,7 @@ class MapViewer extends HTMLElement {
 
   disconnectedCallback() {
     this.resizeObserver?.disconnect();
+    this.overviewObserver?.disconnect();
   }
 }
 

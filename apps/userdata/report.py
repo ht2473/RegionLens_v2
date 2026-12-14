@@ -21,12 +21,21 @@ from django.http import Http404, HttpRequest
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
 from apps.core.templatetags.formatting import ru_number
 from apps.exports.renderers import xlsx
 from apps.exports.renderers.docx import Cell, Word
-from apps.exports.reports.base import COLUMN_NUMBER, Column, ReportDocument, Section, Table
+from apps.exports.reports.base import (
+    COLUMN_NUMBER,
+    Column,
+    ReportDocument,
+    Section,
+    Table,
+    profile_name,
+    project_credit,
+)
 from apps.warehouse import routing
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 
@@ -104,7 +113,11 @@ def word(request: HttpRequest, study: Study, images: dict[str, list[bytes]]) -> 
         document.heading(_("Источники"), 1)
         for number, source in enumerate(sources, start=1):
             document.item(source, f"{number}.")
-    return document.render(study.title)
+    return document.render(
+        study.title,
+        language="en-US" if get_language() == "en" else "ru-RU",
+        credit=project_credit(profile_name(request.user)),
+    )
 
 
 def _numbers_instead(document: Word, block: dict[str, Any], card: dict[str, Any]) -> None:
@@ -168,7 +181,8 @@ def _numbers_instead(document: Word, block: dict[str, Any], card: dict[str, Any]
 
 def _lead(study: Study) -> str:
     """Строка под названием: что это и когда собрано, общий год исследования."""
-    moment = date_format(timezone.localdate(), "DATE_FORMAT")
+    now = timezone.localtime()
+    moment = f"{date_format(now, 'DATE_FORMAT')} · {now:%H:%M %Z}"
     parts = [_("Исследование RegionLens, %(date)s") % {"date": moment}]
     if study.year:
         parts.append(_("общий год — %(year)s") % {"year": study.year})
@@ -443,6 +457,41 @@ class _CardReader(HTMLParser):
 # --- Excel -----------------------------------------------------------------------------------
 
 
+def interactive_report(request: HttpRequest, study: Study) -> bytes:
+    """Собрать автономный отчёт по включённым карточкам, разделяя разные единицы."""
+    from apps.analytics.selectors import region_rows
+    from apps.exports.renderers import interactive
+
+    from . import operations
+
+    regions = region_rows()
+    report = ReportDocument(
+        title=study.title, subtitle=_lead(study), footer=project_credit(profile_name(request.user))
+    )
+    if study.description:
+        report.sections.append(Section(paragraphs=[study.description]))
+    for block, card in _cards(request, study):
+        if block["kind"] == studies.TEXT:
+            report.sections.append(Section(paragraphs=[block.get("text", "")]))
+            continue
+        section = Section(heading=card.get("title") or card.get("target_title") or "")
+        if card.get("source"):
+            section.paragraphs.append(card["source"])
+        question = block.get("question", "")
+        if question in {"related", "neighbours"}:
+            section.paragraphs.append(_statistical_result(question, card))
+        for key in studies.series_keys(block):
+            table = _card_table([key], regions, operations.info_of)
+            if table and table.rows:
+                table.title = table.rows[0]["series"]
+                table.initial_period = str(card.get("year") or study.year or "")
+                section.tables.append(table)
+        if not section.tables:
+            section.paragraphs.append(_("Нет доступных значений для графика."))
+        report.sections.append(section)
+    return interactive.render(report)
+
+
 def excel(request: HttpRequest, study: Study) -> bytes:
     """Книга Excel: лист реквизитов и лист данных на каждую карточку с рядами."""
     from apps.analytics.selectors import region_rows
@@ -474,10 +523,11 @@ def excel(request: HttpRequest, study: Study) -> bytes:
         subtitle=_lead(study),
         meta=[
             (_("Карточек с данными"), str(len(tables))),
+            (_("Данные"), _("На момент выгрузки. Пустая ячейка означает, что значения нет.")),
             *((_("Источник"), source) for source in sources),
         ],
         sections=[Section(tables=tables)],
-        footer=_("Значения — как на складе в момент выгрузки; пустая клетка — значения нет."),
+        footer=project_credit(profile_name(request.user)),
     )
     return xlsx.render(report)
 

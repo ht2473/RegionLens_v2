@@ -6,9 +6,12 @@ import urllib.parse
 from dataclasses import dataclass
 from typing import Any
 
+from django.utils.translation import gettext
+
 from .constants import CONTENT_TYPES, REPORT_KINDS_BY_CODE, ExportFormat, ReportKind
 from .renderers import render
 from .reports import build_report
+from .reports.base import project_credit
 
 # Предел строк в документе — с запасом, против ошибки в построителе.
 MAX_ROWS = 5_000
@@ -34,20 +37,28 @@ class Document:
 
 
 def build_document(
-    kind: str, export_format: str, parameters: dict[str, Any], *, site_url: str = ""
+    kind: str,
+    export_format: str,
+    parameters: dict[str, Any],
+    *,
+    site_url: str = "",
+    profile: str = "",
 ) -> Document:
     """Собрать документ указанного вида и формата; отказы — исключениями построителя."""
     descriptor = REPORT_KINDS_BY_CODE.get(kind)
     if descriptor is None:
-        raise DocumentRequestError("Неизвестный вид выгрузки")
+        raise DocumentRequestError(gettext("Неизвестный вид выгрузки"))
     if export_format != ExportFormat.CSV and export_format not in descriptor.formats:
-        raise DocumentRequestError("Этот вид выгрузки не собирается в выбранном формате")
+        raise DocumentRequestError(gettext("Этот вид выгрузки не собирается в выбранном формате"))
 
     missing = [name for name in descriptor.required if not parameters.get(name)]
     if missing:
-        raise DocumentRequestError(f"Не заданы обязательные параметры: {', '.join(missing)}")
+        raise DocumentRequestError(
+            gettext("Не заданы обязательные параметры: %(names)s") % {"names": ", ".join(missing)}
+        )
 
     report = build_report(kind, parameters, max_rows=MAX_ROWS)
+    report.footer = project_credit(profile)
     if site_url:
         report.footer = f"{report.footer} · {site_url}"
     return Document(
@@ -74,7 +85,9 @@ def default_parameters(kind: str, source: Any) -> dict[str, Any]:
     if kind in {ReportKind.SERIES, ReportKind.MONTHLY, ReportKind.RANKING}:
         parameters["series"] = source.get("series", "")
     if kind == ReportKind.SERIES:
-        for name in ("first_year", "last_year"):
+        if str(source.get("year", "")).isdigit():
+            parameters["year"] = source.get("year")
+        for name in ("first_year", "last_year", "regions", "periods"):
             if source.get(name):
                 parameters[name] = source.get(name)
     if kind == ReportKind.RANKING:

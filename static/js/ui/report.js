@@ -3,6 +3,7 @@
    приходит ответом и сохраняется. Картинки — в светлой теме: отчёт печатают на белом.
    Без сценария форма уходит как есть — отчёт без картинок. */
 
+import { fileName, finishDownload, showFailure } from "./downloads.js";
 import { prepare } from "../lib/chart-options.js";
 import { download, svgToPng } from "../lib/image-export.js";
 import { token } from "../lib/tokens.js";
@@ -45,21 +46,26 @@ function chartPicture(chart) {
   if (!chart.instance || !window.echarts) {
     return null;
   }
-  const width = chart.instance.getWidth();
-  const height = chart.instance.getHeight();
+  // У печатной страницы своя ширина, в том числе при выгрузке с телефона.
+  const width = 800;
+  const height = Math.max(400, chart.instance.getHeight());
   const holder = document.createElement("div");
   holder.style.cssText = `position:absolute;left:-10000px;top:0;width:${width}px;height:${height}px`;
   document.body.appendChild(holder);
-  const copy = window.echarts.init(holder, null, { renderer: "canvas", width, height });
-  copy.setOption({ ...prepare(chart.options, chart), animation: false });
-  const url = copy.getDataURL({
-    type: "png",
-    pixelRatio: PIXEL_RATIO,
-    backgroundColor: token("--surface-raised", "#ffffff"),
-  });
-  copy.dispose();
-  holder.remove();
-  return url;
+  let copy;
+  try {
+    const options = prepare(chart.options, holder);
+    copy = window.echarts.init(holder, null, { renderer: "canvas", width, height: holder.clientHeight });
+    copy.setOption({ ...options, animation: false });
+    return copy.getDataURL({
+      type: "png",
+      pixelRatio: PIXEL_RATIO,
+      backgroundColor: token("--surface-raised", "#ffffff"),
+    });
+  } finally {
+    copy?.dispose();
+    holder.remove();
+  }
 }
 
 /** Малые графики одной картинкой: группы по округам, клетка — название, линия, значение. */
@@ -153,17 +159,6 @@ async function pictures(choropleth) {
   });
 }
 
-/** Имя файла из заголовка ответа: имя в UTF-8, иначе обычное. */
-function fileName(response, fallback) {
-  const header = response.headers.get("Content-Disposition") || "";
-  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header);
-  if (encoded) {
-    return decodeURIComponent(encoded[1]);
-  }
-  const plain = /filename="([^"]+)"/i.exec(header);
-  return plain ? plain[1] : fallback;
-}
-
 async function onSubmit(event) {
   const form = event.target.closest("form[data-report]");
   if (!form || !window.fetch || !window.FormData) {
@@ -202,16 +197,20 @@ async function onSubmit(event) {
       }
     });
     const response = await fetch(form.action, { method: "POST", body: data, credentials: "same-origin" });
-    if (!response.ok) {
-      throw new Error(await response.text());
+    if (!response.ok || !response.headers.has("Content-Disposition")) {
+      if (status) status.textContent = note;
+      showFailure(form.closest("[popover]"), response);
+      return;
     }
     const url = URL.createObjectURL(await response.blob());
     download(url, fileName(response, "regionlens-study.docx"));
+    finishDownload(form.closest("[popover]"), response);
     if (status) {
       status.textContent = note;
     }
   } catch (error) {
-    // Без картинок отчёт всё равно нужен: форма уходит обычным путём.
+    // Не повторять отправку молча: повторный запрос может удвоить нагрузку
+    // и выдать документ без рисунков.
     window.console.error("Отчёт с картинками не собрался", error);
     if (status) {
       status.textContent = note;
@@ -219,8 +218,7 @@ async function onSubmit(event) {
     if (submitter) {
       submitter.disabled = false;
     }
-    form.removeAttribute("data-report");
-    form.requestSubmit(submitter || undefined);
+    showFailure(form.closest("[popover]"));
   } finally {
     if (submitter) {
       submitter.disabled = false;
