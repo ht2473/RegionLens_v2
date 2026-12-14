@@ -52,6 +52,13 @@ jobs:
       - name: Установка зависимостей
         run: uv sync --frozen
 
+      - name: Сверка версий и контрольных сумм с uv.lock
+        run: |
+          uv export --locked --no-dev --no-emit-project --format requirements-txt \
+            --no-header --no-annotate > "$RUNNER_TEMP/locked.txt"
+          grep -Ev '^[[:space:]]*(#|$)' requirements.txt > "$RUNNER_TEMP/requirements.txt"
+          diff -u "$RUNNER_TEMP/locked.txt" "$RUNNER_TEMP/requirements.txt"
+
       - name: Линтер
         run: uv run ruff check --output-format=github .
 
