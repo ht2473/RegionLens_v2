@@ -299,6 +299,9 @@ class TestPanel:
         assert response.context["chart_option"]["series"][0]["data"]
         assert 'data-options="visits-option"' in content
         assert response.context["summary"]["pages"][0]["label"] in content
+        assert 'href="#visits-404"' in content
+        assert 'href="#visits-summary"' in content
+        assert "admin-tile--attention" not in content
         assert f'href="{reverse("dashboard:visits")}"' in content
 
     def test_open_to_any_panel_role(
