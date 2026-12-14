@@ -474,16 +474,21 @@ def interactive_report(request: HttpRequest, study: Study) -> bytes:
         if block["kind"] == studies.TEXT:
             report.sections.append(Section(paragraphs=[block.get("text", "")]))
             continue
-        section = Section(heading=card.get("title") or card.get("target_title") or "")
+        kind = card.get("target_title")
+        title = card.get("title")
+        heading = f"{kind} · {title}" if kind and title and title != kind else title or kind or ""
+        section = Section(heading=heading)
         if card.get("source"):
             section.paragraphs.append(card["source"])
         question = block.get("question", "")
         if question in {"related", "neighbours"}:
             section.paragraphs.append(_statistical_result(question, card))
-        for key in studies.series_keys(block):
+        keys = studies.series_keys(block)
+        for key in keys:
             table = _card_table([key], regions, operations.info_of)
             if table and table.rows:
-                table.title = table.rows[0]["series"]
+                if len(keys) > 1 or table.rows[0]["series"] != title:
+                    table.title = table.rows[0]["series"]
                 table.initial_period = str(card.get("year") or study.year or "")
                 section.tables.append(table)
         if not section.tables:
@@ -554,6 +559,8 @@ def _statistical_result(question: str, card: dict[str, Any]) -> str:
 
 def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) -> Table | None:
     """Данные карточки: субъект и показатель по строкам, годы по столбцам."""
+    from apps.catalog.indicator import describe_series
+    from apps.catalog.selectors import resolve_series
     from apps.warehouse.queries import region_panel
 
     panels: dict[str, dict[int, dict[str, float]]] = {}
@@ -565,12 +572,15 @@ def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) ->
     years = sorted({year for panel in panels.values() for year in panel})
     if not years:
         return None
+    # В HTML у каждого ряда своя таблица. В Excel один лист может содержать разные ряды.
+    series = resolve_series(keys[0]) if len(keys) == 1 else None
+    digits = describe_series(series).precision if series and series.key == keys[0] else 2
     columns = [
         Column("region", _("Субъект"), width=34),
         Column("code", _("Код"), width=10),
         Column("series", _("Показатель"), width=40),
         Column("unit", _("Единица"), width=16),
-        *(Column(str(year), str(year), COLUMN_NUMBER, width=12) for year in years),
+        *(Column(str(year), str(year), COLUMN_NUMBER, width=12, decimals=digits) for year in years),
     ]
     rows: list[dict[str, Any]] = []
     for key, panel in panels.items():

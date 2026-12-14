@@ -14,7 +14,6 @@
     return node;
   };
   const norm = text => String(text).toLowerCase().replaceAll("ё", "е").trim();
-  const fmt = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 12 });
   const limit = 10;
 
   function track(parent, value, low, high) {
@@ -34,18 +33,20 @@
     if (value) mark.style.width = Math.abs(value) / span * 100 + "%";
   }
 
-  function visual(table, title) {
+  function visual(table, title, section) {
     const article = document.getElementById("visual").content.firstElementChild.cloneNode(true);
     const find = selector => article.querySelector(selector);
     const id = "part-" + navigation.length;
     article.id = id;
     article.tabIndex = -1;
-    navigation.add(new Option(navigation.length + ". " + title, id));
+    const caption = section.tables.length > 1 && section.heading && section.heading !== title
+      ? section.heading + " · " + title : section.heading || title;
+    navigation.add(new Option(navigation.length + ". " + caption, id));
     const heading = find("h3");
     heading.textContent = title;
     heading.hidden = title === document.querySelector("h1").textContent ||
       (main.lastElementChild?.matches("h2") && title === main.lastElementChild.textContent);
-    article.setAttribute("aria-label", title);
+    article.setAttribute("aria-label", caption);
     find(".note").textContent = table.note;
     const period = find("select");
     const sort = find(".sort");
@@ -62,13 +63,11 @@
     let maximum = 0;
     for (const [id, row] of table.data.entries()) {
       row.id = String(id);
-      table.measureIndexes.forEach((column, i) => {
-        const value = row.values[i];
-        if (!Number.isFinite(value)) return;
+      for (const value of row.values) {
+        if (!Number.isFinite(value)) continue;
         minimum = Math.min(minimum, value);
         maximum = Math.max(maximum, value);
-        row.cells[column] = fmt.format(value);
-      });
+      }
     }
     table.periods.forEach((name, i) => period.add(new Option(name, String(i))));
     period.closest("label").hidden = period.length < 2;
@@ -115,7 +114,7 @@
         const summary = block(details, "summary");
         const line = block(summary, "span", null, "bar-head");
         block(line, "span", row.label);
-        block(line, "b", Number.isFinite(value) ? fmt.format(value) : labels.missing);
+        block(line, "b", Number.isFinite(value) ? row.cells[table.measureIndexes[index]] : labels.missing);
         track(summary, value, minimum, maximum);
         details.addEventListener("toggle", () => {
           if (!details.open || details.querySelector("dl")) return;
@@ -178,7 +177,8 @@
   for (const section of sections) {
     if (section.heading) block(main, "h2", section.heading);
     for (const table of section.tables) {
-      visual(table, table.title || section.heading || document.querySelector("h1").textContent);
+      const title = table.title || section.heading || document.querySelector("h1").textContent;
+      visual(table, title, section);
     }
     const notes = section.paragraphs.filter(Boolean);
     if (notes.length) block(main, "p", notes.join("\n"), "memo");

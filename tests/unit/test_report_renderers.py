@@ -245,3 +245,17 @@ def test_standalone_report_escapes_text_and_keeps_zero() -> None:
     row = json.loads(data)[0]["tables"][0]["data"][0]
     assert row["label"] == hostile
     assert row["values"][:2] == [None, 0]
+
+
+def test_interactive_precision_preserves_raw_measures() -> None:
+    """На графике и в таблице видна точность ряда, сортировка использует исходные числа."""
+    document = build_document()
+    table = document.tables[0]
+    table.columns[1] = Column("2025", "2025", COLUMN_NUMBER, decimals=0)
+    value = 74224.83333333333
+    table.rows[0]["2025"] = value
+    html = render(document, ExportFormat.HTML).decode()
+    data = html.split('<script id="data" type="application/json">')[1].split("</script>")[0]
+    row = json.loads(data)[0]["tables"][0]["data"][0]
+    assert row["cells"][1] == "74 225"
+    assert row["values"][0] == value

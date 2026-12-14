@@ -9,7 +9,7 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils.translation import gettext
 
-from ..reports.base import COLUMN_NUMBER, ReportDocument, Table, format_value
+from ..reports.base import ReportDocument, Table, format_value
 
 
 def _view(table: Table, unit: str) -> dict[str, Any]:
@@ -38,13 +38,7 @@ def _view(table: Table, unit: str) -> dict[str, Any]:
             {
                 "label": row.get(label, ""),
                 "values": [row.get(col.key) for col in measures],
-                "cells": [
-                    str(row[col.key])
-                    if (col.key == "year" or col.kind == COLUMN_NUMBER)
-                    and row.get(col.key) is not None
-                    else format_value(row.get(col.key), col)
-                    for col in columns
-                ],
+                "cells": [format_value(row.get(col.key), col) for col in columns],
             }
         )
     return {

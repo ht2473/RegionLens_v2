@@ -554,4 +554,9 @@ def test_interactive_study_file(
     page.goto(path.as_uri())
     expect(page.locator("main")).to_contain_text("Включённая заметка")
     expect(page.locator(".bars summary").first).to_be_visible()
+    menu = page.locator("nav select")
+    captions = [text.partition(". ")[2] for text in menu.locator("option").all_text_contents()[1:]]
+    assert len(set(captions)) > 1
+    menu.select_option(index=2)
+    expect(page.locator("article").nth(1)).to_be_focused()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
