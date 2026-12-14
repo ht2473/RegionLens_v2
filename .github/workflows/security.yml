@@ -58,7 +58,10 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           while read -r image; do
             echo "::group::${image}"
-            trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            if [[ "$image" != "regionlens:scan" ]]; then
+              docker pull "$image"
+            fi
+            trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
               --no-progress --format json --output report.json "$image"
             trivy convert --format table report.json
             high=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH")] | length' report.json)
