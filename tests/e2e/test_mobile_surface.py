@@ -508,6 +508,51 @@ def test_table_periods_keep_the_search(
     expect(section.locator("tbody tr:visible")).to_have_count(1)
 
 
+@pytest.mark.parametrize("width", [320, 1536])
+def test_full_table_keeps_year_and_position(
+    phone_context: BrowserContext, site: Any, warehouse_committed: Any, width: int
+) -> None:
+    """Выбранный год виден целиком, после смены периода выход возвращает к таблице."""
+    page = phone_context.new_page()
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto(f"{site.url}/ru/table/?year=2024&table_mode=all")
+    section = page.locator("[data-year-ready]")
+    expect(section).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    page.locator("[data-page-jump]").click()
+    wrapper = section.locator(".year-table-wrapper")
+    if width == 320:
+        expect(section.locator("[data-year-pager]")).to_be_visible()
+        left = wrapper.evaluate("e => e.scrollLeft")
+        section.locator('[data-year-step="-1"]').tap()
+        assert wrapper.evaluate("e => e.scrollLeft") < left
+        section.locator("[data-year-jump]").tap()
+    assert wrapper.evaluate("e => e.scrollWidth - e.clientWidth - e.scrollLeft") <= 1
+
+    opener = section.locator("[data-year-open]")
+    start = opener.bounding_box()
+    assert start
+    opener.click()
+    dialog = section.locator(".year-dialog")
+    expect(dialog).to_be_visible()
+    year = dialog.locator("[data-year-period]")
+    previous = year.locator("option").last.get_attribute("value")
+    assert previous and previous != year.input_value()
+    year.select_option(previous)
+    expect(dialog.locator("thead .is-current")).to_have_text(previous)
+    name = dialog.locator("[data-year-name]").first.inner_text()
+    dialog.locator("[data-year-search]").fill(name)
+    if width == 320:
+        dialog.locator("[data-dialog-close]").tap()
+    else:
+        page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    expect(opener).to_be_focused()
+    expect(section.locator("[data-year-search]")).to_have_value(name)
+    end = opener.bounding_box()
+    assert end and abs(start["y"] - end["y"]) < 48
+
+
 @pytest.mark.parametrize(("width", "height"), [(320, 568), (390, 776)])
 def test_table_header_does_not_cover_the_contents(
     phone_context: BrowserContext, site: Any, width: int, height: int

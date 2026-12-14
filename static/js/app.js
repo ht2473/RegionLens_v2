@@ -208,6 +208,7 @@ document.body.addEventListener("htmx:beforeSwap", (event) => {
   for (const selector of yearAnchorSelectors) {
     const control = target.querySelector(selector);
     const rect = control?.getBoundingClientRect();
+    if (control?.closest("dialog[open]")) continue;
     if (rect?.height && rect.bottom > stickyBottom && rect.top < window.innerHeight) {
       surfaceYearAnchors.set(xhr, { selector, top: rect.top });
       break;
