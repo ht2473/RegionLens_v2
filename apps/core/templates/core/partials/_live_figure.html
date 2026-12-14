@@ -15,7 +15,18 @@
         <svg class="live-map__pause-icon" aria-hidden="true"><use href="#icon-pause"></use></svg>
         <span data-live="play-label">{% translate "Показать по годам" %}</span>
       </button>
-      <output class="live-map__year numeric" data-live="year-output">{{ live.year }}</output>
+      {% if home_picker %}
+        <div class="home-period">
+          <label class="field__label visually-hidden" for="home-map-year">{% translate "Год" %}</label>
+          <select class="select numeric" name="year" form="home-picker" id="home-map-year" data-live="year-select">
+            {% for item in live.years %}
+              <option value="{{ item|year }}"{% if item == live.year %} selected{% endif %}>{{ item|year }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% else %}
+        <output class="live-map__year numeric" data-live="year-output">{{ live.year }}</output>
+      {% endif %}
       <div class="live-map__range">
         <span class="live-map__range-end numeric">{{ live.first_year }}</span>
         <div class="live-map__track">

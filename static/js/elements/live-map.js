@@ -102,6 +102,9 @@ class LiveMap extends HTMLElement {
       });
     }
 
+    const year = this.slots["year-select"];
+    year?.addEventListener("change", () => year.form.requestSubmit());
+
     const range = this.slots.range;
     if (range) {
       range.addEventListener("input", () => {

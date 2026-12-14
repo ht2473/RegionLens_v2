@@ -35,7 +35,8 @@ class MapViewer extends HTMLElement {
     };
     this.overviewObserver = new ResizeObserver(() => requestAnimationFrame(fitOverview));
     this.overviewObserver.observe(overview);
-    fitOverview();
+    // Во время замены блока в сетке ещё может оставаться предыдущая карта.
+    queueMicrotask(fitOverview);
     const mainRegions = map.querySelector(".geo-map__regions");
     let activeInset = null;
     let view = whole;

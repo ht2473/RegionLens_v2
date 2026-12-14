@@ -4,6 +4,8 @@
 
 .home {
   padding-top: var(--space-6);
+  /* При замене карты браузер может привязать прокрутку к следующему разделу. */
+  overflow-anchor: none;
 }
 
 .home__notice {
@@ -17,8 +19,8 @@
   grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
   grid-template-areas:
     "find    map"
-    "head    map"
     "choices map"
+    "head    map"
     "card    map"
     "links   map"
     "legend  map"
@@ -45,7 +47,7 @@
 
 .live-map__pick {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: var(--space-2);
 }
@@ -56,6 +58,9 @@
 }
 
 .live-map__pick .select {
+  padding-inline-start: 2.75rem;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   min-block-size: var(--control-touch);
   max-inline-size: 100%;
 }
@@ -319,9 +324,9 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "find"
-      "head"
       "choices"
       "map"
+      "head"
       "card"
       "links"
       "legend"
@@ -336,7 +341,6 @@
 
 @media (max-width: 720px) {
   .live-map {
-    grid-template-areas: "find" "head" "choices" "map" "card" "links" "legend" "note";
     row-gap: var(--space-4);
     margin-bottom: var(--space-12);
   }
@@ -377,7 +381,13 @@
   --map-border: var(--map-backdrop);
 }
 
-.live-map--overview .live-map__pick { grid-template-columns: minmax(0, 1fr); }
+.home-period .select {
+  min-inline-size: 5.25rem;
+  min-block-size: var(--control-touch);
+  font-weight: var(--weight-semibold);
+}
+.home rl-live-map:not(:defined) .live-map__time { display: flex; }
+.home rl-live-map:not(:defined) :is(.live-map__play, .live-map__range) { display: none; }
 
 .home-preview {
   grid-area: card;
@@ -455,7 +465,7 @@
   .home-preview { display: none; }
 }
 
-.live-map--overview .field:has(.home-layer) { position: relative; }
+.live-map__pick .field:has(.home-layer) { position: relative; }
 .home-layer {
   position: absolute;
   inset-inline-start: var(--space-3);
@@ -466,34 +476,26 @@
   height: 1.25rem;
   pointer-events: none;
 }
-.live-map--overview .live-map__pick .select {
-  padding-inline-start: 2.75rem;
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-}
 
 @media (max-width: 720px) {
-  .live-map--overview {
-    row-gap: 0;
-  }
+  .home .live-map__choices { margin-bottom: calc(-1 * var(--space-4)); }
 
-  .home .live-map--overview .live-map__search { margin-bottom: var(--space-2); }
-
-  .live-map--overview .live-map__choices {
+  .live-map__choices {
     padding: var(--space-2) var(--space-3);
     background-color: var(--surface-raised);
     border: 1px solid var(--border-subtle);
     border-bottom: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
-  .live-map--overview .live-map__pick .select {
+  .live-map__pick .select {
+    font-family: var(--font-narrow);
     padding-inline-start: var(--space-8);
     border-color: transparent;
     color: var(--text-accent);
     background-color: transparent;
   }
   .home-layer { inset-inline-start: var(--space-1); }
-  .live-map--overview .live-map__figure {
+  .live-map__figure {
     padding-top: 0;
     border-top: 0;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -504,6 +506,20 @@
     margin-block: var(--space-3) 0;
   }
   .home .live-map__tools .map-viewer__open { flex: 1 1 auto; }
+  .home .live-map__play { flex: 1 1 0; }
+  .home .live-map__time { gap: var(--space-2); }
+}
+
+@media (max-width: 370px) {
+  .home-layer { display: none; }
+  .live-map__pick .select {
+    padding-inline-start: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .home .live-map__play {
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
 }
 
 @media (min-width: 721px) {

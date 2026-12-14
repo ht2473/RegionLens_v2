@@ -106,6 +106,48 @@ def test_home_indicator_and_return(
     expect(series).to_have_value("Y477110378:00")
 
 
+@pytest.mark.parametrize("width", [320, 768, 1536])
+def test_home_map_keeps_position(
+    page: Page, site: Any, warehouse_committed: Any, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{site.url}/ru/")
+    page.wait_for_selector("rl-map-viewer:defined")
+    page.evaluate("document.fonts.ready")
+    series = page.locator("#home-map-series")
+    series.focus()
+    page.evaluate("window.scrollTo(0, 100)")
+    page.evaluate(
+        """() => {
+            window.positions = [];
+            function measure() {
+                const controls = ["#home-map-series", ".live-map__canvas .geo-map"];
+                const row = controls.flatMap(selector => {
+                    const r = document.querySelector(selector).getBoundingClientRect();
+                    return [r.x, r.y, r.width, r.height];
+                });
+                positions.push([scrollY, ...row]);
+                window.measureFrame = requestAnimationFrame(measure);
+            }
+            measure();
+        }"""
+    )
+    for index in (1, 2, 0):
+        series.select_option(index=index)
+        page.wait_for_function(
+            """index => document.querySelector("#live-map").state?.series ===
+                document.querySelector("#home-map-series").options[index].value""",
+            arg=index,
+        )
+        expect(series).to_be_focused()
+        page.evaluate(
+            "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
+        )
+    frames = page.evaluate("() => { cancelAnimationFrame(measureFrame); return positions; }")
+    for frame in frames[1:]:
+        assert frame == pytest.approx(frames[0], abs=1)
+
+
 def test_region_picker_keeps_the_card_close_in_reach(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:
