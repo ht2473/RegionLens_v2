@@ -615,18 +615,6 @@ wheels = [
 ]
 
 [[package]]
-name = "doc-provenance"
-version = "0.1.0"
-source = { url = "https://github.com/ht2473/doc-provenance/archive/c623eb00d1f188b11ad81c4fe8cf05d51d1dad03.zip" }
-dependencies = [
-    { name = "cryptography" },
-]
-sdist = { hash = "sha256:cacab29ab6609f74f2b4843a35088aa610e202063d4d73b57280f09d6de90fb6" }
-
-[package.metadata]
-requires-dist = [{ name = "cryptography", specifier = ">=45.0" }]
-
-[[package]]
 name = "drf-spectacular"
 version = "0.30.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1703,7 +1691,6 @@ dependencies = [
     { name = "django-filter" },
     { name = "django-parler" },
     { name = "djangorestframework" },
-    { name = "doc-provenance" },
     { name = "drf-spectacular", extra = ["sidecar"] },
     { name = "duckdb" },
     { name = "numpy" },
@@ -1759,7 +1746,6 @@ requires-dist = [
     { name = "django-filter", specifier = ">=26.1" },
     { name = "django-parler", specifier = ">=2.4" },
     { name = "djangorestframework", specifier = ">=3.18" },
-    { name = "doc-provenance", url = "https://github.com/ht2473/doc-provenance/archive/c623eb00d1f188b11ad81c4fe8cf05d51d1dad03.zip" },
     { name = "drf-spectacular", extras = ["sidecar"], specifier = ">=0.30" },
     { name = "duckdb", specifier = ">=1.4" },
     { name = "gunicorn", marker = "extra == 'production'", specifier = ">=23.0" },

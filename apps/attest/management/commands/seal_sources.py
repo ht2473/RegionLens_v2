@@ -10,10 +10,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from cryptography import x509
+from cryptography.exceptions import UnsupportedAlgorithm
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.serialization import pkcs7
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from provenance import ca, cms
-from provenance.errors import ProvenanceError
 
 from apps.attest import release
 
@@ -40,11 +43,16 @@ class Command(BaseCommand):
         if output.exists():
             raise CommandError("Выберите новый каталог для выпуска")
         try:
-            root = ca.load_certificate(authority / "root.crt")
-            identity = ca.Identity(
-                ca.load_key(signer / "signer.key", passphrase),
-                ca.load_certificate(signer / "signer.crt"),
+            (root,) = x509.load_pem_x509_certificates((authority / "root.crt").read_bytes())
+            root_id = root.fingerprint(hashes.SHA256()).hex()
+            (certificate,) = x509.load_pem_x509_certificates((signer / "signer.crt").read_bytes())
+            key = serialization.load_pem_private_key(
+                (signer / "signer.key").read_bytes(), passphrase.encode()
             )
+            if not isinstance(key, ec.EllipticCurvePrivateKey) or not isinstance(
+                key.curve, ec.SECP256R1
+            ):
+                raise ValueError("Для выпуска нужен ключ ECDSA P-256")
             crl = (authority / "crl.pem").read_bytes()
             data = {
                 "schema": release.SCHEMA,
@@ -58,14 +66,27 @@ class Command(BaseCommand):
             with TemporaryDirectory(dir=output.parent) as temp:
                 stage = Path(temp) / "release"
                 stage.mkdir()
-                ca.save_certificate(root, stage / "root.crt")
+                (stage / "root.crt").write_bytes(root.public_bytes(serialization.Encoding.PEM))
                 (stage / "revoked.crl").write_bytes(crl)
                 (stage / "release.json").write_bytes(payload)
-                (stage / "release.p7s").write_bytes(cms.sign(payload, identity))
-                checked = release.read(stage, ca.fingerprint(root), digest)
+                signature = (
+                    pkcs7.PKCS7SignatureBuilder()
+                    .set_data(payload)
+                    .add_signer(certificate, key, hashes.SHA256())
+                    .sign(
+                        serialization.Encoding.DER,
+                        [
+                            pkcs7.PKCS7Options.Binary,
+                            pkcs7.PKCS7Options.DetachedSignature,
+                            pkcs7.PKCS7Options.NoCapabilities,
+                        ],
+                    )
+                )
+                (stage / "release.p7s").write_bytes(signature)
+                checked = release.read(stage, root_id, digest)
                 stage.rename(output)
-        except (ProvenanceError, ValueError, OSError, TypeError, KeyError) as error:
+        except (UnsupportedAlgorithm, ValueError, OSError, TypeError, KeyError) as error:
             raise CommandError("Не удалось подписать выпуск и проверить его") from error
-        self.stdout.write(f"ATTEST_ROOT_SHA256={ca.fingerprint(root)}")
+        self.stdout.write(f"ATTEST_ROOT_SHA256={root_id}")
         self.stdout.write(f"ATTEST_RELEASE_SHA256={digest}")
         self.stdout.write(f"Обновить до {checked.valid_until:%d.%m.%Y %H:%M} UTC")

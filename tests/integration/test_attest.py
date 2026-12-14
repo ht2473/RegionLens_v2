@@ -5,12 +5,15 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from zipfile import ZipFile
 
 import pytest
-from cryptography.hazmat.primitives import serialization
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from django.http import HttpResponse
 from django.urls import reverse
@@ -93,6 +96,56 @@ def test_credit_uses_downloader_and_omits_email() -> None:
     assert profile_name(None) == ""
 
 
+DOCUMENT_SIGNING = x509.ObjectIdentifier("1.3.6.1.5.5.7.3.36")
+
+
+def _certificate(
+    key: ec.EllipticCurvePrivateKey,
+    issuer: ec.EllipticCurvePrivateKey,
+    purpose: x509.ObjectIdentifier = DOCUMENT_SIGNING,
+) -> x509.Certificate:
+    now = datetime.now(UTC)
+    ca = key is issuer
+    root = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Root")])
+    signer = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Release")])
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(root if ca else signer)
+        .issuer_name(root)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(days=1))
+        .not_valid_after(now + timedelta(days=100))
+        .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True)
+        .add_extension(
+            x509.KeyUsage(not ca, False, False, False, False, ca, ca, False, False),
+            critical=True,
+        )
+    )
+    if not ca:
+        builder = builder.add_extension(x509.ExtendedKeyUsage([purpose]), critical=False)
+    return builder.sign(issuer, hashes.SHA256())
+
+
+def _crl(
+    issuer: ec.EllipticCurvePrivateKey,
+    revoked: int | None = None,
+    offset: int = 0,
+) -> bytes:
+    now = datetime.now(UTC) + timedelta(days=offset)
+    builder = (
+        x509.CertificateRevocationListBuilder()
+        .issuer_name(x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Root")]))
+        .last_update(now)
+        .next_update(now + timedelta(days=90))
+    )
+    if revoked:
+        builder = builder.add_revoked_certificate(
+            x509.RevokedCertificateBuilder().serial_number(revoked).revocation_date(now).build()
+        )
+    return builder.sign(issuer, hashes.SHA256()).public_bytes(serialization.Encoding.PEM)
+
+
 @pytest.fixture
 def signed_release(
     tmp_path: Path, settings: Any, signing: Ed25519PrivateKey, monkeypatch: pytest.MonkeyPatch
@@ -100,7 +153,6 @@ def signed_release(
     import secrets
 
     from django.core.management import call_command
-    from provenance import ca
 
     from apps.attest import release
     from apps.dashboard.selectors import system_health
@@ -113,14 +165,22 @@ def signed_release(
     settings.DUCKDB_PATH.write_bytes(b"warehouse")
     item, _ = archive.store("test", "sample.csv", b"data")
     old = services.issue(b"old", "study", "xlsx")
-    root = ca.new_root("Root")
-    signer = ca.issue_signer(root, "Release")
-    ca.save_certificate(root.certificate, tmp_path / "root.crt")
-    ca.save_certificate(signer.certificate, tmp_path / "signer.crt")
+    issuer = ec.generate_private_key(ec.SECP256R1())
+    private = ec.generate_private_key(ec.SECP256R1())
+    root = _certificate(issuer, issuer)
+    signer = _certificate(private, issuer)
+    (tmp_path / "root.crt").write_bytes(root.public_bytes(serialization.Encoding.PEM))
+    (tmp_path / "signer.crt").write_bytes(signer.public_bytes(serialization.Encoding.PEM))
     phrase = secrets.token_urlsafe(32)
     monkeypatch.setenv("RELEASE_PASSPHRASE", phrase)
-    ca.save_key(signer.key, tmp_path / "signer.key", phrase)
-    ca.save_crl(ca.make_crl(root, [], days=90), tmp_path / "crl.pem")
+    (tmp_path / "signer.key").write_bytes(
+        private.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.BestAvailableEncryption(phrase.encode()),
+        )
+    )
+    (tmp_path / "crl.pem").write_bytes(_crl(issuer))
     key = keys.fingerprint(signing.public_key())
     args = [
         "seal_sources",
@@ -134,7 +194,7 @@ def signed_release(
     output = tmp_path / "release"
     call_command(*args, "--output", str(output))
     settings.ATTEST_RELEASE_DIR = output
-    settings.ATTEST_ROOT_SHA256 = ca.fingerprint(root.certificate)
+    settings.ATTEST_ROOT_SHA256 = root.fingerprint(hashes.SHA256()).hex()
     settings.ATTEST_RELEASE_SHA256 = release.sha256(output / "release.json")
     assert release.check()
     assert system_health()["sources"]["ok"]
@@ -142,6 +202,8 @@ def signed_release(
     return {
         "signer": signer,
         "root": root,
+        "issuer": issuer,
+        "private": private,
         "args": args,
         "item": item,
         "key": key,
@@ -190,10 +252,25 @@ def test_calculation_passport(
     assert b"sensitive" not in bytes(hidden.receipt)
 
 
+def test_cached_release_expires(
+    signed_release: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import Mock
+
+    from apps.attest import cms, release
+
+    valid = release.check()
+    assert valid is not None
+    clock = Mock()
+    clock.now.return_value = valid.valid_until
+    monkeypatch.setattr(cms, "datetime", clock)
+    with pytest.raises(ValueError):
+        release.current()
+
+
 def test_invalid_sources(signed_release: dict[str, Any], settings: Any) -> None:
     from django.core.management import call_command
     from django.core.management.base import CommandError
-    from provenance import ca
 
     from apps.attest import release
     from apps.warehouse.etl.pipeline import EtlError, Pipeline
@@ -204,10 +281,13 @@ def test_invalid_sources(signed_release: dict[str, Any], settings: Any) -> None:
     settings.ATTEST_ROOT_SHA256 = "0" * 64
     with pytest.raises(ValueError):
         release.check()
-    settings.ATTEST_ROOT_SHA256 = ca.fingerprint(root.certificate)
+    settings.ATTEST_ROOT_SHA256 = root.fingerprint(hashes.SHA256()).hex()
     sig = output / "release.p7s"
     raw = sig.read_bytes()
     sig.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+    with pytest.raises(ValueError):
+        release.check()
+    sig.write_bytes(raw + b"\x00")
     with pytest.raises(ValueError):
         release.check()
     sig.write_bytes(raw)
@@ -227,18 +307,14 @@ def test_invalid_sources(signed_release: dict[str, Any], settings: Any) -> None:
 def test_revocation(
     signed_release: dict[str, Any], settings: Any, client: Any, tmp_path: Path
 ) -> None:
-    from datetime import UTC, datetime
-
     from django.core.management import call_command
     from django.core.management.base import CommandError
-    from provenance import ca
 
     from apps.attest import release
 
     args = signed_release["args"]
     key = signed_release["key"]
     signer = signed_release["signer"]
-    root = signed_release["root"]
     url = reverse("attest:verify")
     query = {"sha256": signed_release["old"].sha256}
     revoked = tmp_path / "revoked"
@@ -250,9 +326,27 @@ def test_revocation(
     assert client.post(url, query).context["status"] == "failed"
     with pytest.raises(ValueError):
         keys.signer()
-    ca.save_crl(
-        ca.make_crl(root, [(signer.certificate.serial_number, datetime.now(UTC))]),
-        tmp_path / "crl.pem",
-    )
+    (tmp_path / "crl.pem").write_bytes(_crl(signed_release["issuer"], signer.serial_number))
     with pytest.raises(CommandError):
         call_command(*args, "--output", str(tmp_path / "invalid"))
+
+
+@pytest.mark.parametrize("reason", ["expired", "future", "wrong-issuer", "wrong-purpose"])
+def test_untrusted_release(signed_release: dict[str, Any], tmp_path: Path, reason: str) -> None:
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    issuer = signed_release["issuer"]
+    if reason == "wrong-purpose":
+        other = _certificate(
+            signed_release["private"], issuer, x509.ExtendedKeyUsageOID.SERVER_AUTH
+        )
+        (tmp_path / "signer.crt").write_bytes(other.public_bytes(serialization.Encoding.PEM))
+    else:
+        if reason == "wrong-issuer":
+            issuer = ec.generate_private_key(ec.SECP256R1())
+        offset = {"expired": -91, "future": 1}.get(reason, 0)
+        (tmp_path / "crl.pem").write_bytes(_crl(issuer, offset=offset))
+    with pytest.raises(CommandError):
+        call_command(*signed_release["args"], "--output", str(tmp_path / "invalid"))
+    assert not (tmp_path / "invalid").exists()

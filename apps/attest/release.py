@@ -6,15 +6,14 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from django.conf import settings
-from provenance import ca, cms, merkle
-from provenance.errors import ProvenanceError
 
+from apps.attest import cms
 from apps.sources import archive
 
 SCHEMA = "regionlens.sources.v1"
@@ -44,6 +43,19 @@ def sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _tree_root(leaves: list[bytes]) -> str:
+    """Корень непустого дерева SHA-256 по RFC 6962, без дублирования последнего листа."""
+    while len(leaves) > 1:
+        nodes = [
+            hashlib.sha256(b"\x01" + left + right).digest()
+            for left, right in zip(leaves[::2], leaves[1::2], strict=False)
+        ]
+        if len(leaves) % 2:
+            nodes.append(leaves[-1])
+        leaves = nodes
+    return leaves[0].hex()
+
+
 def sources(source: Path) -> dict[str, Any]:
     """Отдельный лист дерева на каждую запись CSV, в порядке получения."""
     manifest = archive.archive_root() / archive.MANIFEST_NAME
@@ -52,19 +64,20 @@ def sources(source: Path) -> dict[str, Any]:
     if not records or archive.verify() or digest != sha256(manifest):
         raise ValueError("Содержимое архива не сходится с описью")
     leaves = [
-        merkle.leaf_hash(
-            json.dumps(
+        hashlib.sha256(
+            b"\x00"
+            + json.dumps(
                 [getattr(row, field) for field in archive.MANIFEST_FIELDS],
                 separators=(",", ":"),
                 ensure_ascii=False,
             ).encode()
-        )
+        ).digest()
         for row in records
     ]
     return {
         "count": len(records),
         "manifest_sha256": digest,
-        "merkle_sha256": merkle.root(leaves).hex(),
+        "merkle_sha256": _tree_root(leaves),
         "parquet_sha256": sha256(source),
     }
 
@@ -75,24 +88,6 @@ def read(directory: Path, root_id: str, expected: str) -> Release:
     payload = files["release.json"]
     if hashlib.sha256(payload).hexdigest() != expected:
         raise ValueError("Подключён другой выпуск")
-    try:
-        root = ca.load_certificate(directory / "root.crt")
-        crl = ca.load_crl(directory / "revoked.crl")
-        if ca.fingerprint(root) != root_id or not ca.is_root(root):
-            raise ValueError("Корневой сертификат не совпадает с доверенным")
-        verified = cms.verify(
-            payload, files["release.p7s"], [root], crl=crl, require_fresh_crl=True
-        )
-    except ProvenanceError as error:
-        raise ValueError("Подпись выпуска не подтверждена") from error
-    now = datetime.now(UTC)
-    if crl.next_update_utc is None or crl.last_update_utc > now:
-        raise ValueError("Список отзыва недействителен")
-    expiry = min(
-        crl.next_update_utc, verified.certificate.not_valid_after_utc, root.not_valid_after_utc
-    )
-    if now >= expiry:
-        raise ValueError("Нужно обновить сертификат или список отзыва")
     data = json.loads(payload)
     if (
         data["schema"] != SCHEMA
@@ -101,7 +96,7 @@ def read(directory: Path, root_id: str, expected: str) -> Release:
         or not all(re.fullmatch("[0-9a-f]{64}", k) for k in data["keys"] + data["revoked"])
     ):
         raise ValueError("Неверный формат выпуска или список отзыва")
-    return Release(expected, data, expiry, files)
+    return Release(expected, data, cms.verify(files, root_id), files)
 
 
 def current() -> Release | None:

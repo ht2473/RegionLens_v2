@@ -28,6 +28,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.14-slim-trixie AS runtime
 
 # Библиотеки времени выполнения:
+#   openssl    — проверка подписи описи выпуска;
 #   libpq5     — клиент PostgreSQL для psycopg;
 #   fonts-dejavu-core — шрифт с кириллицей для PDF (во встроенных шрифтах reportlab её нет);
 #   curl       — проверка состояния контейнера;
@@ -42,6 +43,7 @@ RUN if [ -n "$DEBIAN_MIRROR" ]; then \
     fi \
     && apt-get update \
     && apt-get install --no-install-recommends -y \
+        openssl \
         libpq5 \
         fonts-dejavu-core \
         curl \
