@@ -374,7 +374,6 @@
 .live-map--overview {
   grid-template-areas: "find map" "choices map" "card map" "districts map";
   grid-template-rows: auto auto auto 1fr;
-  --map-backdrop: color-mix(in srgb, var(--brand-bar-3) 6%, var(--surface-raised));
   --map-border: var(--map-backdrop);
 }
 
@@ -382,7 +381,8 @@
 
 .home-preview {
   grid-area: card;
-  padding-block: var(--space-4);
+  min-block-size: 6.25rem;
+  padding-block-start: var(--space-3);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -394,12 +394,14 @@
 }
 .home-districts ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
   list-style: none;
   padding: 0;
   margin: 0;
 }
+.home-districts li { display: grid; }
 .home-districts a {
   display: flex;
   align-items: center;
@@ -408,18 +410,42 @@
   min-height: var(--control-touch);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   overflow-wrap: anywhere;
 }
 .home-districts svg { flex: none; }
+@media (min-width: 800px) and (max-width: 1180px) {
+  .home-districts ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 410px) {
+  .home-districts a { font-size: var(--text-sm); gap: var(--space-1); }
+}
 .home-districts a:is(:hover, :focus-visible, .is-current) {
   background: var(--surface-raised);
   text-decoration: underline;
 }
 .live-map--overview .geo-map__region.is-muted { opacity: 0.25; }
 
+@media (max-width: 350px) {
+  .home-districts a { font-family: var(--font-narrow); font-weight: var(--weight-semibold); }
+}
 .home-preview h2 { font-size: var(--text-xl); }
-.home-preview p { margin-block-start: var(--space-2); }
+.home-preview p {
+  margin-block-start: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+.home-preview [data-live="preview-capital"]:not([hidden]) + .field__hint { display: none; }
+.live-map__search .find-field input,
+.live-map__search .home-question,
+.live-map__tools .live-map__region-pick { font-weight: var(--weight-medium); }
+
+@media (min-width: 721px) {
+  .home-start__links a,
+  .home .live-map__tools .live-map__region-pick { font-size: var(--text-base); }
+}
 
 @media (max-width: 1180px) {
   .live-map--overview {
