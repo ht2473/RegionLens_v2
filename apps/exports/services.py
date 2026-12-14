@@ -20,6 +20,10 @@ MAX_ROWS = 5_000
 class DocumentRequestError(ValueError):
     """Документ не может быть собран: вид или формат неизвестен, параметры неполны."""
 
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.public_message = message
+
 
 @dataclass(frozen=True, slots=True)
 class Document:

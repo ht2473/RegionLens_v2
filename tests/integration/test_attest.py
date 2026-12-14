@@ -45,6 +45,18 @@ def signing(tmp_path: Path, settings: Any) -> Ed25519PrivateKey:
     return key
 
 
+def test_trusted_key_must_match_file_name(signing: Ed25519PrivateKey, tmp_path: Path) -> None:
+    public = signing.public_key()
+    identifier = keys.fingerprint(public)
+    assert keys.trusted(identifier) == public
+    other = keys.fingerprint(Ed25519PrivateKey.generate().public_key())
+    with pytest.raises(ValueError):
+        keys.trusted(other)
+    (tmp_path / f"{identifier}.pub").rename(tmp_path / f"{other}.pub")
+    with pytest.raises(ValueError):
+        keys.trusted(other)
+
+
 def test_receipt(client: Any, signing: Ed25519PrivateKey) -> None:
     from apps.dashboard.selectors import system_health
 

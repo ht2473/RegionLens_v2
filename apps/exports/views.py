@@ -60,7 +60,7 @@ class DocumentView(View):
                 site_url=f"{request.scheme}://{request.get_host()}",
             )
         except (DocumentRequestError, ReportParameterError) as error:
-            return _refusal(str(error), 400)
+            return _refusal(error.public_message, 400)
         except WarehouseNotBuiltError:
             return _refusal(gettext("Данные ещё не загружены"), 503)
 

@@ -79,6 +79,10 @@ TABLE_COLOURS = ("", "value")
 class StudyError(Exception):
     """Исследование не изменить: предел или неизвестная карточка."""
 
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.public_message = message
+
 
 def owned(request: HttpRequest) -> QuerySet[Study]:
     """Исследования того, кто спрашивает; без входа их нет."""

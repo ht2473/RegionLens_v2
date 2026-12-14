@@ -33,7 +33,7 @@ from django.views.generic import TemplateView, View
 from apps.catalog.selectors import MAX_COMPARE, grouped_territories
 from apps.core.navigation import Crumb
 from apps.core.throttle import allow, allow_key
-from apps.core.utils.redirects import safe_back
+from apps.core.utils.redirects import local_path, safe_back
 from apps.core.views import BreadcrumbMixin
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import year_counts
@@ -349,11 +349,13 @@ class StudyEditView(View):
             messages.error(request, gettext("Слишком много изменений подряд. Повторите позже."))
             return redirect(_url(study))
         try:
-            target = self.apply(request, study, action)
+            target = local_path(
+                request, self.apply(request, study, action), reverse("userdata:index")
+            )
         except studies.StudyError as error:
             if request.headers.get("X-Study"):
-                return HttpResponse(str(error), status=400, content_type="text/plain")
-            messages.error(request, str(error))
+                return HttpResponse(error.public_message, status=400, content_type="text/plain")
+            messages.error(request, error.public_message)
             target = _url(study, series=request.POST.get("series", ""))
         if request.headers.get("X-Study") and action in SILENT_ACTIONS:
             return HttpResponse(status=204)

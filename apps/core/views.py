@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
-from django.db import connection
+from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
@@ -297,23 +297,28 @@ def readyz(request: HttpRequest) -> JsonResponse:  # noqa: ARG001
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
-            cursor.fetchone()
+    except DatabaseError:
+        logger.exception("Проверка соединения с базой не прошла")
+        checks["database"] = {"ok": False}
+        checks["reference"] = {"ok": False, "skipped": True}
+    else:
         checks["database"] = {"ok": True}
-    except Exception as error:  # причина отказа важна в ответе проверки
-        checks["database"] = {"ok": False, "error": str(error)}
+        try:
+            territory_count = Territory.objects.count()
+        except DatabaseError:
+            logger.exception("Не удалось прочитать справочник территорий")
+            checks["reference"] = {"ok": False}
+        else:
+            checks["reference"] = {
+                "ok": territory_count > 0,
+                "territories": territory_count,
+                "hint": None if territory_count else "Выполните: python manage.py seed_reference",
+            }
 
-    territory_count = Territory.objects.count()
-    checks["reference"] = {
-        "ok": territory_count > 0,
-        "territories": territory_count,
-        "hint": None if territory_count else "Выполните: python manage.py seed_reference",
-    }
-
-    warehouse_path = settings.DUCKDB_PATH
+    warehouse_exists = settings.DUCKDB_PATH.is_file()
     checks["warehouse"] = {
-        "ok": warehouse_path.exists(),
-        "path": str(warehouse_path),
-        "hint": None if warehouse_path.exists() else "Выполните: python manage.py etl_build --full",
+        "ok": warehouse_exists,
+        "hint": None if warehouse_exists else "Выполните: python manage.py etl_build --full",
     }
 
     ready = all(check["ok"] for check in checks.values())

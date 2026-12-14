@@ -408,7 +408,14 @@ def launch(code: str) -> str:
     source = sync_source(code)
     if source.is_running:
         return "сбор этого источника уже идёт"
-    command = [sys.executable, "-X", "utf8", str(settings.BASE_DIR / "manage.py"), "collect", code]
+    command = [
+        sys.executable,
+        "-X",
+        "utf8",
+        str(settings.BASE_DIR / "manage.py"),
+        "collect",
+        SOURCES[code].code,
+    ]
     detached: dict[str, Any] = {"start_new_session": True}
     if sys.platform == "win32":
         flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS

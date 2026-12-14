@@ -23,7 +23,10 @@ def trusted(identifier: str) -> Ed25519PublicKey:
     approved = release.current()
     if approved:
         approved.accept(identifier)
-    path = Path(settings.ATTEST_DIR) / f"{identifier}.pub"
+    directory = Path(settings.ATTEST_DIR)
+    path = next((p for p in directory.glob("*.pub") if p.stem == identifier), None)
+    if path is None or path.is_symlink() or not path.is_file():
+        raise ValueError("Открытый ключ не найден")
     key = serialization.load_pem_public_key(path.read_bytes())
     if not isinstance(key, Ed25519PublicKey) or fingerprint(key) != identifier:
         raise ValueError("Открытый ключ не соответствует отпечатку")

@@ -56,6 +56,10 @@ from .base import (
 class ReportParameterError(ValueError):
     """Параметры задания не позволяют собрать отчёт."""
 
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.public_message = message
+
 
 def build_report(kind: str, parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
     """Собрать отчёт указанного вида по его параметрам."""

@@ -13,7 +13,7 @@ from django.contrib.auth.signals import user_login_failed
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.http.response import HttpResponseBase
 from django.shortcuts import redirect, resolve_url
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext
@@ -24,7 +24,7 @@ from django.views.generic import FormView, TemplateView
 from apps.core.mail import public_mail_allowed
 from apps.core.navigation import Crumb
 from apps.core.throttle import allow, allow_key
-from apps.core.utils.redirects import is_local_path
+from apps.core.utils.redirects import local_path
 from apps.core.views import BreadcrumbMixin
 
 from ..cabinet import CABINET_SECTIONS, CabinetViewMixin, settings_url
@@ -176,7 +176,7 @@ class LoginCodeView(BreadcrumbMixin, FormView):
             request.session[PENDING_LOGIN_SESSION_KEY] = pending
         if "application/json" in request.headers.get("Accept", ""):
             return JsonResponse(self._timer() or {})
-        return redirect(request.get_full_path())
+        return HttpResponseRedirect(reverse("accounts:login-code", query=request.GET))
 
     def form_valid(self, form: CodeForm) -> HttpResponse:
         """Проверить код и завершить вход."""
@@ -229,9 +229,7 @@ class LoginCodeView(BreadcrumbMixin, FormView):
         """Куда перейти после кода: сохранённый при вводе пароля адрес или ``next``."""
         request = self.request
         wanted = (self.pending or {}).get("next") or request.GET.get("next", "")
-        if is_local_path(request, str(wanted)):
-            return str(wanted)
-        return resolve_url(settings.LOGIN_REDIRECT_URL)
+        return local_path(request, str(wanted), resolve_url(settings.LOGIN_REDIRECT_URL))
 
 
 class LogoutView(auth_views.LogoutView):
