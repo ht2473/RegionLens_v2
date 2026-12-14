@@ -473,4 +473,10 @@
 
 .home .live-map__tools .map-viewer__open:hover { background: var(--accent-hover); }
 
+.home .page-section__head > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-8);
+}
+
 }

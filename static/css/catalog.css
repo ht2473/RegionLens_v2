@@ -409,4 +409,10 @@
   .catalog-index:not([data-toc-picker-ready]) { position: static; }
 }
 
+.catalog-head :is(.find-form__hint, .catalog__all) a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-8);
+}
+
 }
