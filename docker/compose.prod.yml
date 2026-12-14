@@ -9,6 +9,7 @@
 # не подставляется, и разбор описания обрывается даже у `logs` и `ps`.
 #
 # Службы:
+#   caddy-volumes — подготовка прав на тома прокси при запуске;
 #   caddy    — обратный прокси, сертификаты, статика, журнал обращений;
 #   web      — приложение (gunicorn), сборка склада из панели отдельным процессом,
 #              сбор источников и статистика посещений по таймерам хоста;
@@ -62,8 +63,36 @@ x-app: &app
 
 services:
   # --- Обратный прокси и сертификаты -----------------------------------------------------
+  # Caddy работает от UID 65532. При первом запуске тома журнала и сертификатов
+  # могут принадлежать root. После смены владельца повторный обход не нужен.
+  caddy-volumes:
+    image: ${REGIONLENS_IMAGE:-regionlens:latest}
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 16
+    mem_limit: 64m
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - caddy_logs:/var/log/caddy
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        for dir in /data /config /var/log/caddy; do
+          if [ "$$(stat -c %u "$$dir")" = 0 ]; then
+            chown -hR --from=0 65532:65532 "$$dir"
+          fi
+          test "$$(stat -c %u "$$dir")" = 65532
+        done
+
   caddy:
-    image: caddy:2-alpine
+    image: dhi.io/caddy:2
+    user: "65532:65532"
     container_name: regionlens-caddy
     restart: unless-stopped
     ports:
@@ -83,7 +112,11 @@ services:
       - caddy_logs:/var/log/caddy
       # Статику отдаёт прокси, минуя приложение.
       - static:/srv/static:ro
-    depends_on: [web]
+    depends_on:
+      web:
+        condition: service_started
+      caddy-volumes:
+        condition: service_completed_successfully
     networks: [edge]
     # Из привилегий ядра — только право занять порты 80 и 443; своя файловая система
     # только на чтение, запись — в тома сертификатов и журнала.
