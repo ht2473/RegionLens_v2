@@ -22,7 +22,33 @@ function showError(workspace, visible) {
   }
 }
 
+/* --- Отборы, применяемые сразу (data-autosubmit); поиск — по Enter; кнопка скрыта,
+   если поля поиска нет. ------------------------------------------------------------- */
+
+function enhanceAutoSubmit() {
+  document.querySelectorAll("form[data-autosubmit]").forEach((form) => {
+    if (form.dataset.autosubmitReady === "true") {
+      return;
+    }
+    form.dataset.autosubmitReady = "true";
+    if (!form.querySelector('input[type="search"], input[type="text"]')) {
+      form.querySelectorAll("[data-autosubmit-button]").forEach((button) => {
+        button.hidden = true;
+      });
+    }
+    form.addEventListener("change", (event) => {
+      if (event.target.matches("select, input[type='checkbox'], input[type='radio']")) {
+        form.requestSubmit();
+      }
+    });
+  });
+}
+
 export function init() {
+  // Первый выбор возможен до загрузки дополнительных модулей формы.
+  enhanceAutoSubmit();
+  document.body.addEventListener("htmx:afterSwap", enhanceAutoSubmit);
+
   document.body.addEventListener("htmx:beforeRequest", (event) => {
     const { target, xhr } = event.detail;
     const workspace = workspaceOf(target);

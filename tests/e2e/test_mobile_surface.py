@@ -91,12 +91,15 @@ def test_home_indicator_and_return(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:
     page = phone_context.new_page()
+    # Отправка первого выбора не зависит от догрузки счётчиков и текстовых фильтров.
+    page.route("**/ui/forms*.js", lambda route: route.abort())
     page.goto(f"{site.url}/ru/")
     series = page.locator("#home-map-series")
     year = page.locator("#home-map-year")
     expect(year).to_have_count(0)
     series.select_option("Y477110378:00")
     expect(year).to_be_visible()
+    expect(page).to_have_url(re.compile(r"[?&]series=Y477110378(%3A|:)00"))
     expect(series).to_have_value("Y477110378:00")
     series.select_option("")
     expect(year).to_have_count(0)

@@ -40,7 +40,7 @@ const BEHAVIOURS = {
   correlation: ["[data-pair-axis]", () => import("./ui/correlation.js")],
   clipboard: ["[data-copy], [data-select-all]", () => import("./ui/clipboard.js")],
   forms: [
-    "[data-count-of], [data-filter-input], [data-summary-of], form[data-autosubmit]",
+    "[data-count-of], [data-filter-input], [data-summary-of]",
     () => import("./ui/forms.js"),
   ],
   dataset: ["[data-dataset-browser]", () => import("./ui/dataset.js")],

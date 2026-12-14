@@ -1,5 +1,5 @@
 /* Надстройки над формами, работающими и без сценариев: счётчики, отбор по мере ввода,
-   значение в заголовке свёрнутого поля, отправка при выборе. enhance(root) идемпотентна. */
+   значение в заголовке свёрнутого поля. enhance(root) идемпотентна. */
 
 /* --- Счётчик отмеченного: заголовок рейля не приходит с фрагментами --------------- */
 
@@ -128,35 +128,12 @@ function enhanceSummaries(root) {
   });
 }
 
-/* --- Отборы, применяемые сразу (data-autosubmit); поиск — по Enter; кнопка скрыта,
-   если поля поиска нет. ------------------------------------------------------------- */
-
-function enhanceAutoSubmit(root) {
-  root.querySelectorAll("form[data-autosubmit]").forEach((form) => {
-    if (form.dataset.autosubmitReady === "true") {
-      return;
-    }
-    form.dataset.autosubmitReady = "true";
-    if (!form.querySelector('input[type="search"], input[type="text"]')) {
-      form.querySelectorAll("[data-autosubmit-button]").forEach((button) => {
-        button.hidden = true;
-      });
-    }
-    form.addEventListener("change", (event) => {
-      if (event.target.matches("select, input[type='checkbox'], input[type='radio']")) {
-        form.requestSubmit();
-      }
-    });
-  });
-}
-
 /* --------------------------------------------------------------------------------- */
 
 /** Обслужить формы в поддереве: при загрузке и в каждом новом фрагменте. */
 export function enhance(root = document) {
   enhanceFilters(root);
   enhanceSummaries(root);
-  enhanceAutoSubmit(root);
 }
 
 export function init() {
