@@ -1,6 +1,6 @@
 /* Автономный отчёт. */
 * { box-sizing: border-box; }
-html { color-scheme: light dark; scroll-padding-top: var(--space-16); }
+html { color-scheme: light dark; scroll-padding-top: calc(var(--nav-height, var(--space-16)) + var(--space-2)); }
 body {
   margin: 0;
   background: var(--surface-base);
@@ -16,9 +16,39 @@ nav, .controls, .bar-head {
   justify-content: space-between;
   gap: var(--space-3);
 }
-nav { position: sticky; top: 0; z-index: 1; background: var(--surface-base); padding-block: var(--space-2); }
-nav a { font-weight: bold; color: var(--text-primary); text-decoration: none; }
-nav select { max-width: 46%; }
+nav { position: sticky; top: 0; z-index: 2; background: var(--surface-base); padding-block: var(--space-2); }
+nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-touch);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+nav a svg { width: var(--space-4); height: var(--space-4); flex: none; }
+nav .choice { max-width: 46%; }
+.choice { display: block; position: relative; min-width: 0; }
+.choice select { display: block; width: 100%; }
+@media (forced-colors: none) {
+  .choice select {
+    appearance: none;
+    padding-inline-end: var(--space-8);
+    text-overflow: ellipsis;
+  }
+  .choice::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset-inline-end: var(--space-3);
+    top: 50%;
+    width: var(--space-2);
+    height: var(--space-2);
+    border: solid var(--text-secondary);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-70%) rotate(45deg);
+  }
+}
 header, article, .memo {
   background: var(--surface-raised);
   border: 1px solid var(--border-subtle);
@@ -98,7 +128,8 @@ th:first-child { z-index: 1; background: var(--surface-sunken); }
 @media (max-width: 480px) {
   main, nav { padding-inline: var(--space-2); }
   nav { gap: var(--space-1); }
-  nav select { max-width: 36%; padding-inline: var(--space-1); }
+  nav .choice { max-width: 36%; }
+  nav select { padding-inline-start: var(--space-2); }
   nav button { padding-inline: var(--space-2); }
   .controls label { flex-basis: 8rem; }
   .controls label:has(.sort) { flex-basis: 60%; }

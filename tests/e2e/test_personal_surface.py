@@ -66,6 +66,21 @@ def test_table_file(page: Page, site: Any, warehouse_committed: Any, tmp_path: P
         page.goto(file.as_uri())
         expect(page.locator(".bars summary")).to_have_count(1)
         expect(page.locator(".bar-head")).to_contain_text(name)
+        page.set_viewport_size({"width": 320, "height": 640})
+        for field in page.locator(".controls select:visible").all():
+            assert field.evaluate(
+                """field => {
+                    const box = field.getBoundingClientRect();
+                    const arrow = getComputedStyle(field.parentElement, '::after');
+                    return box.left >= 0 && box.right <= innerWidth &&
+                        parseFloat(arrow.right) > 0 &&
+                        parseFloat(getComputedStyle(field).paddingRight) >
+                            parseFloat(arrow.right) + parseFloat(arrow.width);
+                }"""
+            )
+        page.locator(".sort").select_option("desc")
+        page.locator("nav a").click()
+        expect(page.locator("h1")).to_be_in_viewport()
         page.locator(".bars summary").click()
         expect(page.locator(".history > div")).to_have_count(2)
         page.locator(".numbers summary").click()

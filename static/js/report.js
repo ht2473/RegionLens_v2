@@ -71,7 +71,7 @@
       });
     }
     table.periods.forEach((name, i) => period.add(new Option(name, String(i))));
-    period.parentElement.hidden = period.length < 2;
+    period.closest("label").hidden = period.length < 2;
     const requested = table.periods.indexOf(table.initialPeriod);
     const initial = requested < 0 ? period.length - 1 : requested;
     period.selectedIndex = initial;
@@ -184,7 +184,10 @@
     if (notes.length) block(main, "p", notes.join("\n"), "memo");
   }
   if (navigation.length > 2) {
-    document.querySelector("nav").insertBefore(navigation, document.getElementById("print"));
+    const choice = document.createElement("span");
+    choice.className = "choice";
+    choice.append(navigation);
+    document.getElementById("print").before(choice);
     navigation.addEventListener("change", () => {
       const target = document.getElementById(navigation.value);
       target?.focus({ preventScroll: true });
@@ -192,5 +195,9 @@
       navigation.selectedIndex = 0;
     });
   }
+  const nav = document.querySelector("nav");
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--nav-height", nav.offsetHeight + "px");
+  }).observe(nav);
   document.getElementById("print").addEventListener("click", () => window.print());
 })();

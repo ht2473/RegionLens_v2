@@ -9,7 +9,12 @@
 </head>
 <body>
   <nav>
-    <a href="#start">RegionLens ↑</a>
+    <a href="#start" aria-label="RegionLens · {% translate 'Наверх' %}">RegionLens
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+           stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8l5-5 5 5M8 3v10"/>
+      </svg>
+    </a>
     <button id="print" type="button">{% translate "Печать" %}</button>
   </nav>
   <main id="start">
@@ -47,14 +52,14 @@
     <article>
       <h3></h3>
       <div class="controls">
-        <label>{% translate "Период" %}<select></select></label>
+        <label>{% translate "Период" %}<span class="choice"><select></select></span></label>
         <label>{% translate "Найти в отчёте" %}<input type="search" autocomplete="off"></label>
         <label>{% translate "Порядок строк" %}
-          <select class="sort">
+          <span class="choice"><select class="sort">
             <option value="">{% translate "Как в отчёте" %}</option>
             <option value="desc">{% translate "Сначала большие" %}</option>
             <option value="asc">{% translate "Сначала меньшие" %}</option>
-          </select>
+          </select></span>
         </label>
         <button type="button" class="reset">{% translate "Сбросить" %}</button>
       </div>
