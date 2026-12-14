@@ -42,6 +42,22 @@
 прежний и при работающем сервере.
 
 
+## Обновление зависимостей
+
+Изменения версий вносите в `uv.lock` через `uv lock --upgrade-package ИМЯ`.
+После этого пересоберите `requirements.txt` из того же файла версий.
+
+```bash
+uv export --locked --no-dev --no-emit-project --format requirements-txt -o requirements.txt
+uv sync --frozen
+```
+
+В `requirements.txt` входят основные зависимости. Образ приложения собирается
+из `uv.lock` с дополнительной группой `production`, в которую входит Gunicorn.
+Проверка в [CI](../.github/workflows/ci.yml) сравнивает версии и контрольные суммы
+экспорта с `requirements.txt`. После обновления Playwright установите браузеры
+командой `uv run playwright install chromium webkit`.
+
 ## Исходные файлы выпусков
 
 Для повторного разбора выпусков нужен архив. В [выпуске данных](https://github.com/ht2473/RegionLens_v2/releases/tag/data-2026-11-19)

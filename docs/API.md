@@ -81,7 +81,7 @@ GET /api/v1/series/Y477110461:00/
 ### 3.4 Наблюдения
 
 ```
-GET /api/v1/observations/?series=Y477110461:00&year_from=2023&year_to=2023
+GET /api/v1/observations/?series=Y477110461:00&year_from=2023&year_to=2023&limit=1
 ```
 
 | Параметр | Обязателен | Значение |
@@ -94,7 +94,7 @@ GET /api/v1/observations/?series=Y477110461:00&year_from=2023&year_to=2023
 ```json
 {
   "count": 85,
-  "limit": 2,
+  "limit": 1,
   "offset": 0,
   "results": [
     {
@@ -104,7 +104,7 @@ GET /api/v1/observations/?series=Y477110461:00&year_from=2023&year_to=2023
       "value": 500.6,
       "quality": "observed",
       "source": "dataset",
-      "release": "2025",
+      "release": "2024",
       "flags": []
     }
   ]
@@ -118,7 +118,7 @@ GET /api/v1/observations/?series=Y477110461:00&year_from=2023&year_to=2023
 Если по условиям нет ни одного наблюдения — 404.
 
 Происхождение значения: `source` — `dataset` (набор «Если быть точным») или код
-внешнего источника (`rosstat_bulletin`, `rosstat_grp`, `cbr`, `fns_sme`; см. 3.7),
+внешнего источника (`rosstat_bulletin`, `rosstat_grp`, `cbr`, `fns_sme`, `fns_ndfl`, `minfin_debt`, см. 3.7),
 `release` — год сборника или код выпуска источника, `flags` — признаки:
 `preliminary` — предварительное, `computed` — рассчитано проектом (среднее месяцев,
 отношение, сумма субъектов), `frozen_denominator` — на жителя по численности последнего
@@ -129,7 +129,7 @@ GET /api/v1/observations/?series=Y477110461:00&year_from=2023&year_to=2023
 ### 3.5 Рейтинги
 
 ```
-GET /api/v1/rankings/?series=Y477110378:00&year=2023&order=desc
+GET /api/v1/rankings/?series=Y477110378:00&year=2025&order=desc
 ```
 
 | Параметр | Обязателен | Значение |
@@ -138,13 +138,13 @@ GET /api/v1/rankings/?series=Y477110378:00&year=2023&order=desc
 | `year` | нет | Год; по умолчанию последний, за который есть рейтинг |
 | `order` | нет | `desc` — от больших значений к меньшим (по умолчанию), `asc` — наоборот |
 
-Рейтинг приходит целиком, без разбиения на страницы:
+Сервер возвращает рейтинг целиком. В примере оставлена первая строка из 85.
 
 ```json
 {
   "series": "Y477110378:00",
-  "year": 2023,
-  "previous_year": 2022,
+  "year": 2025,
+  "previous_year": 2024,
   "order": "desc",
   "count": 85,
   "results": [
@@ -152,11 +152,11 @@ GET /api/v1/rankings/?series=Y477110378:00&year=2023&order=desc
       "territory_code": "RU-CHU",
       "name_ru": "Чукотский автономный округ",
       "district_code": "FD-DFO",
-      "value": 159070.9,
+      "value": 213756.83333333334,
       "rank": 1,
       "previous_rank": 1,
       "percentile": 1.0,
-      "ratio_to_country": 2.125
+      "ratio_to_country": 2.1335998376353316
     }
   ]
 }
@@ -201,7 +201,8 @@ GET /api/v1/releases/?source__code=fns_sme&status=parsed
 
 ## 4. Разбиение на страницы
 
-Справочники (территории, показатели, ряды) — по 50 записей, `page_size` до 500:
+Списки территорий, показателей, рядов, источников и выпусков содержат по 50 записей
+на странице. Параметр `page_size` позволяет получить до 500 записей за запрос.
 
 ```
 GET /api/v1/indicators/?page=2&page_size=100
@@ -259,24 +260,23 @@ curl "http://127.0.0.1:8000/api/v1/observations/?series=Y477110461:00&year_from=
 curl "http://127.0.0.1:8000/api/v1/observations/?series=Y477110418:00&territory=RU-MOW"
 ```
 
-Рейтинг субъектов по средней зарплате:
+Рейтинг субъектов по средней зарплате за 2025 год
 
 ```bash
-curl "http://127.0.0.1:8000/api/v1/rankings/?series=Y477110378:00&year=2023"
+curl "http://127.0.0.1:8000/api/v1/rankings/?series=Y477110378:00&year=2025"
 ```
 
-На Python:
+Пример для Python со стандартной библиотекой
 
 ```python
-import requests
+import json
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
-response = requests.get(
-    "http://127.0.0.1:8000/api/v1/observations/",
-    params={"series": "Y477110461:00", "year_from": 2023, "year_to": 2023, "limit": 100},
-    timeout=30,
-)
-response.raise_for_status()
-for row in response.json()["results"]:
+params = urlencode({"series": "Y477110461:00", "year_from": 2023, "year_to": 2023, "limit": 100})
+with urlopen(f"http://127.0.0.1:8000/api/v1/observations/?{params}", timeout=30) as response:
+    observations = json.load(response)
+for row in observations["results"]:
     print(row["territory_code"], row["value"], row["quality"])
 ```
 
