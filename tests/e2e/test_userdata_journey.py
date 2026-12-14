@@ -70,6 +70,9 @@ def _walk(page: Page, base: str, language: str = "ru") -> list[str]:
     page.wait_for_url("**/own-data/studies/**")
     expect(page.locator(".study-card .geo-map, .study-card .tile-map")).to_have_count(1)
     expect(page.locator(".study-card")).to_have_count(5)
+    # Карточки приходят отдельными запросами. Карта может появиться раньше графика.
+    expect(page.locator(".study-card__slot .study-card__waiting")).to_have_count(0)
+    expect(page.locator('rl-chart[data-options$="-timeline"]')).to_have_count(1)
     audit()
     _calc_dialog(page)
     audit()
