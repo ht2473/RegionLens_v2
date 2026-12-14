@@ -49,22 +49,26 @@ jobs:
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
 
       - name: Проверка образов
-        # Уязвимости высокой и критической важности, у которых уже есть исправление.
-        # Задача от них не падает: пакеты базового образа обновляет его автор, проект
-        # получает исправление со следующей выкладкой. Число по образам — в сводке.
+        # Сводка по пакетам с доступным исправлением. Один и тот же идентификатор
+        # может встретиться в нескольких пакетах одного образа.
         run: |
           {
-            echo "| Образ | Уязвимостей с исправлением (высокой и критической важности) |"
-            echo "|---|---|"
+            echo "| Образ | HIGH | CRITICAL | Компоненты |"
+            echo "|---|---:|---:|---|"
           } >> "$GITHUB_STEP_SUMMARY"
           while read -r image; do
             echo "::group::${image}"
             trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
               --no-progress --format json --output report.json "$image"
             trivy convert --format table report.json
-            count=$(jq '[.Results[]?.Vulnerabilities[]?] | length' report.json)
-            echo "| ${image} | ${count} |" >> "$GITHUB_STEP_SUMMARY"
+            high=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH")] | length' report.json)
+            critical=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' report.json)
+            packages=$(jq -r '[.Results[]?.Vulnerabilities[]?.PkgName] | unique | join(", ")' report.json)
+            echo "| $image | $high | $critical | ${packages:-—} |" >> "$GITHUB_STEP_SUMMARY"
             echo "::endgroup::"
+            if (( high + critical > 0 )); then
+              echo "::warning title=Trivy ($image)::HIGH — $high, CRITICAL — $critical. Подробности в сводке запуска."
+            fi
           done < images.txt
 
   # --- Анализ кода -------------------------------------------------------------------------
