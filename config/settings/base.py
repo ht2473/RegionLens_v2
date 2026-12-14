@@ -39,7 +39,7 @@ if _env_file.exists():
 PROJECT_NAME = "RegionLens"
 PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=False)
 PROJECT_TAGLINE = "Анализ и визуализация социально-экономических показателей регионов России"
-PROJECT_VERSION = "0.9.7"
+PROJECT_VERSION = "1.0.0"
 PROJECT_AUTHOR = "Кузьмин Евгений Олегович"
 PROJECT_AUTHOR_SHORT = "Кузьмин Е. О."
 PROJECT_AUTHOR_EN = "Evgeny Kuzmin"
