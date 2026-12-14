@@ -129,6 +129,25 @@ def test_region_picker_keeps_the_card_close_in_reach(
     expect(picker).to_be_focused()
 
 
+def test_home_district_returns_to_legend(
+    phone_context: BrowserContext, site: Any, warehouse_committed: Any
+) -> None:
+    page = phone_context.new_page()
+    page.goto(f"{site.url}/ru/")
+    legend = page.locator(".home-districts")
+    expect(legend.locator("a")).to_have_count(8)
+    legend.locator("summary").tap()
+    link = legend.locator('[data-district="FD-CFO"]')
+    link.tap()
+    viewer = page.locator("rl-map-viewer dialog:modal")
+    expect(viewer.locator("[data-map-area]")).to_have_value("FD-CFO")
+    expect(viewer.locator('.geo-map__regions a[tabindex="0"]')).to_have_count(18)
+    viewer.locator("[data-map-reset]").tap()
+    expect(viewer.locator("[data-map-area]")).to_have_value("")
+    viewer.get_by_role("button", name="Закрыть", exact=True).tap()
+    expect(link).to_be_focused()
+
+
 def test_open_larger_map_then_select_moscow(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:

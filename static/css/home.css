@@ -98,6 +98,18 @@
 .home-insights { grid-area: links; }
 .home-examples { margin-block-start: var(--space-2); }
 .home-examples .find-form__hint { padding-inline: 0; }
+.home-question {
+  align-items: center;
+  padding: 0;
+  gap: var(--space-1) var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.home-question a { min-block-size: 2rem; }
+@media (max-width: 360px) {
+  .home-question span { display: none; }
+  .find-field { padding-inline: var(--space-3); gap: var(--space-2); }
+  .find-field input::placeholder { font-size: var(--text-sm); }
+}
 .home-paths {
   display: flex;
   flex-wrap: wrap;
@@ -360,14 +372,10 @@
 }
 
 .live-map--overview {
-  grid-template-areas: "find map" "choices map" "card map";
-  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "find map" "choices map" "card map" "districts map";
+  grid-template-rows: auto auto auto 1fr;
   --map-backdrop: color-mix(in srgb, var(--brand-bar-3) 6%, var(--surface-raised));
-  --map-land: light-dark(
-    color-mix(in srgb, var(--brand-bar-3) 78%, var(--surface-raised)),
-    var(--brand-bar-3)
-  );
-  --map-border: color-mix(in srgb, var(--map-backdrop) 80%, transparent);
+  --map-border: var(--map-backdrop);
 }
 
 .live-map--overview .live-map__pick { grid-template-columns: minmax(0, 1fr); }
@@ -378,12 +386,44 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+.home-districts { grid-area: districts; min-width: 0; }
+.home-districts summary {
+  font-weight: var(--weight-semibold);
+  padding-block: var(--space-3);
+  cursor: pointer;
+}
+.home-districts ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.home-districts a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  min-height: var(--control-touch);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.home-districts svg { flex: none; }
+.home-districts a:is(:hover, :focus-visible, .is-current) {
+  background: var(--surface-raised);
+  text-decoration: underline;
+}
+.live-map--overview .geo-map__region.is-muted { opacity: 0.25; }
+
 .home-preview h2 { font-size: var(--text-xl); }
 .home-preview p { margin-block-start: var(--space-2); }
 
 @media (max-width: 1180px) {
   .live-map--overview {
-    grid-template-areas: "find" "choices" "map";
+    grid-template-areas: "find" "choices" "map" "districts";
     grid-template-rows: none;
   }
   .home-preview { display: none; }

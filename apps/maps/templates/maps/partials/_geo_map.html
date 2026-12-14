@@ -141,9 +141,12 @@
       <div data-map-viewer-index></div>
       {% if geo_map.insets %}
         <label class="field map-viewer__areas">
-          <span class="visually-hidden">{% translate "Врезки карты" %}</span>
+          <span class="visually-hidden">{% if live.districts %}{% translate "Область карты" %}{% else %}{% translate "Врезки карты" %}{% endif %}</span>
           <select class="select" data-map-area>
             <option value="">{% translate "Вся карта" %}</option>
+            {% for district in live.districts %}
+              <option value="{{ district.code }}">{{ district.name }}</option>
+            {% endfor %}
             {% for inset in geo_map.insets %}
               <option value="{{ forloop.counter0 }}">{% blocktranslate trimmed with name=inset.title %}Врезка: {{ name }}{% endblocktranslate %}</option>
             {% endfor %}

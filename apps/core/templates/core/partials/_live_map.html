@@ -12,6 +12,12 @@
   <div class="live-map__search">
     <h1 class="home-start">{% translate "Что хотите узнать о регионах?" %}</h1>
     {% include "search/_field.html" %}
+    {% if search_examples %}
+      <p class="find-form__hint home-question">
+        <span>{% translate "Например:" %}</span>
+        <a href="{% url 'search:results' %}?q={{ search_examples.0|urlencode }}">{{ search_examples.0|capfirst }}?</a>
+      </p>
+    {% endif %}
     <div class="home-paths home-start__links">
       <a href="{% url 'catalog:territory-list' %}">
         <svg aria-hidden="true"><use href="#icon-map-pin"></use></svg>{% translate "Все регионы" %}
@@ -79,6 +85,21 @@
       <p data-live="preview-capital" hidden></p>
       <p class="field__hint">{% translate "Выберите регион на карте, чтобы открыть его карточку." %}</p>
     </div>
+    {% if live.districts %}
+      <details class="home-districts" open>
+        <summary>{% translate "Федеральные округа" %}</summary>
+        <ul>
+          {% for district in live.districts %}
+            <li>
+              <a href="{% url 'catalog:territory-list' %}#district-{{ district.code }}" data-district="{{ district.code }}">
+                <svg width="16" height="16" aria-hidden="true"><rect width="16" height="16" rx="4" fill="var({{ district.colour }})"></rect></svg>
+                {{ district.name }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
   {% else %}
   {% include "core/partials/_live_card.html" %}
 

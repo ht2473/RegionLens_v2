@@ -548,6 +548,8 @@ nav.cabinet-shortcuts { margin-block-end: var(--space-6); }
   max-width: 36rem;
 }
 
+.region-pick :is(.select, .button) { min-height: var(--control-touch); }
+
 .region-pick .select {
   flex: 1 1 16rem;
   min-inline-size: 0;
@@ -601,12 +603,14 @@ nav.cabinet-shortcuts { margin-block-end: var(--space-6); }
 /* --- Обращения ---------------------------------------------------------------------------- */
 
 .tickets-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
   margin-bottom: var(--space-6);
 }
+
+.tickets-head .cabinet-empty__title { margin: 0; }
+.tickets-head .button { min-height: var(--control-touch); }
 
 .tickets-head__note {
   margin: 0;
@@ -887,7 +891,8 @@ nav.cabinet-shortcuts { margin-block-end: var(--space-6); }
 
 .works-search .filter-field { flex: 1 1 16rem; min-width: 0; }
 .works-search .select { width: auto; max-width: 100%; }
-.works-search :is(.select, .filter-field), .work-pin { min-height: var(--control-touch); }
+.works-search { align-items: stretch; }
+.works-search :is(.select, .filter-field, .button), .work-pin { min-height: var(--control-touch); }
 .works-pages { justify-content: center; }
 .work-pin[value="unpin"] { background: var(--surface-accent-soft); color: var(--text-accent); }
 .work-pin[value="unpin"] svg { fill: currentColor; }

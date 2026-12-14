@@ -88,6 +88,7 @@ class _Place:
     href: str
     card: str
     capital: str
+    district: str
 
 
 def _places() -> list[_Place]:
@@ -98,10 +99,14 @@ def _places() -> list[_Place]:
             name=territory.name,
             abbreviation=territory.short_code,
             capital=territory.capital,
+            district=territory.parent.code if territory.parent else "",
             href=reverse("catalog:territory-detail", kwargs={"slug": territory.slug}),
             card=reverse("catalog:territory-card", kwargs={"slug": territory.slug}),
         )
-        for territory in Territory.objects.comparable().only(
+        for territory in Territory.objects.comparable()
+        .with_district()
+        .only(
+            "parent__code",
             "code",
             "slug",
             "name_ru",
@@ -115,15 +120,27 @@ def _places() -> list[_Place]:
 
 
 def region_map() -> dict[str, Any] | None:
-    """Обзор без показателя. У всех регионов одинаковая заливка, шкалы значений нет."""
+    """До выбора показателя цвет обозначает федеральный округ."""
     places = _places()
+    codes = {place.district for place in places}
+    districts = [
+        {
+            "code": district.code,
+            "name": district.name.removesuffix(" федеральный округ").removesuffix(
+                " Federal District"
+            ),
+            "colour": f"--district-{district.code.removeprefix('FD-').lower()}",
+        }
+        for district in Territory.objects.federal_districts().filter(code__in=codes)
+    ]
+    colours = {item["code"]: item["colour"] for item in districts}
     rows = [
         {
             "code": p.code,
             "name": p.name,
             "abbreviation": p.abbreviation,
             "href": p.href,
-            "colour": "--map-land",
+            "colour": colours.get(p.district, "--map-land"),
             "mapped": None,
         }
         for p in places
@@ -133,12 +150,14 @@ def region_map() -> dict[str, Any] | None:
         return None
     return {
         "overview": True,
+        "districts": districts,
         "geo_map": geo,
         "region_choices": sorted(
             ((p.code, p.name) for p in places), key=lambda p: p[1].casefold().replace("ё", "е")
         ),
         "state": {
             "series": "",
+            "districts": {p.code: p.district for p in places},
             "codes": [p.code for p in places],
             "names": [p.name for p in places],
             "capitals": [p.capital for p in places],

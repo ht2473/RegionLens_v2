@@ -11,7 +11,7 @@
     <svg aria-hidden="true"><use href="#icon-search"></use></svg>
     <span class="visually-hidden">{% translate "Регион, показатель или вопрос" %}</span>
     <input type="search" name="q" value="{{ query|default:'' }}" autocomplete="off" spellcheck="false"
-           enterkeyhint="search" placeholder="{% translate 'Регион или показатель' %}"
+           enterkeyhint="search" placeholder="{% translate 'Регион, показатель или вопрос' %}"
            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-suggest"
            hx-get="{% url 'search:suggest' %}{% if filter %}?filter=1{% endif %}"
            hx-trigger="input changed delay:200ms, search"

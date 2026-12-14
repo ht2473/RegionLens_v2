@@ -140,16 +140,31 @@ class MapViewer extends HTMLElement {
           newBox.top + (cy - oldBox.top) * ratio - cy);
       }
       const percentage = new Intl.NumberFormat(document.documentElement.lang, { style: "percent" }).format(scale);
-      reset.textContent = step === 0 && !activeInset ? overviewLabel : `${percentage} · ${overviewLabel}`;
+      reset.textContent = view !== whole && step === 0 && area ? area.options[0].textContent :
+        step === 0 ? overviewLabel : `${percentage} · ${overviewLabel}`;
       updatePan();
       // aria-disabled сохраняет фокус на кнопке на границе шкалы.
       smaller.setAttribute("aria-disabled", String(step === 0));
       larger.setAttribute("aria-disabled", String(step === SCALES.length - 1));
     };
 
-    const setView = (inset = null) => {
+    const liveMap = this.closest("rl-live-map");
+    const districtOf = (link) => liveMap?.state?.districts?.[link.dataset.region];
+    const districtBox = (district) => {
+      const boxes = [...mainRegions.querySelectorAll("a[data-region]")]
+        .filter((link) => districtOf(link) === district)
+        .map((link) => link.querySelector("use").getBBox());
+      if (!boxes.length) return whole;
+      const pad = whole.width * 0.008;
+      const left = Math.max(x, Math.min(...boxes.map((b) => b.x)) - pad);
+      const top = Math.max(y, Math.min(...boxes.map((b) => b.y)) - pad);
+      const right = Math.min(x + width, Math.max(...boxes.map((b) => b.x + b.width)) + pad);
+      const bottom = Math.min(y + whole.height, Math.max(...boxes.map((b) => b.y + b.height)) + pad);
+      return { x: left, y: top, width: right - left, height: bottom - top };
+    };
+    const setView = (inset = null, district = "") => {
       activeInset = inset;
-      view = insetView(inset);
+      view = district ? districtBox(district) : insetView(inset);
       map.setAttribute("viewBox", [view.x, view.y, view.width, view.height].join(" "));
       for (const group of [mainRegions, ...insets]) {
         if (!group) continue;
@@ -158,7 +173,9 @@ class MapViewer extends HTMLElement {
         if (visible) group.removeAttribute("aria-hidden");
         else group.setAttribute("aria-hidden", "true");
         for (const link of group.querySelectorAll("a[data-region]")) {
-          link.setAttribute("tabindex", visible ? "0" : "-1");
+          const outside = Boolean(district && districtOf(link) !== district);
+          link.classList.toggle("is-muted", outside);
+          link.setAttribute("tabindex", visible && !outside ? "0" : "-1");
         }
       }
       zoom(0, true);
@@ -171,7 +188,7 @@ class MapViewer extends HTMLElement {
         setView(insets[insetIndex]);
         return;
       }
-      if (activeInset) {
+      if (activeInset || view !== whole) {
         area.value = "";
         setView();
       }
@@ -197,7 +214,8 @@ class MapViewer extends HTMLElement {
       setView();
     });
     area?.addEventListener("change", () => {
-      setView(area.value === "" ? null : insets[Number(area.value)]);
+      if (area.value.startsWith("FD-")) setView(null, area.value);
+      else setView(area.value === "" ? null : insets[Number(area.value)]);
     });
     owner?.addEventListener("map-region:pick", (event) => {
       if (dialog.open && event.detail.centre) locate(event.detail.code);
@@ -282,8 +300,10 @@ class MapViewer extends HTMLElement {
     }, true);
 
     this.opener.hidden = false;
-    this.opener.addEventListener("click", () => {
-      this.opener.focus({ preventScroll: true });
+    let trigger = this.opener;
+    const openMap = (button, district = "") => {
+      trigger = button;
+      trigger.focus({ preventScroll: true });
       overview.style.height = overview.offsetHeight + "px";
       stage.append(map);
       if (index) {
@@ -299,10 +319,24 @@ class MapViewer extends HTMLElement {
       live?.stop?.();
       dialog.querySelector("[data-viewer-period]").textContent = index?.dataset.mapPeriod || live?.year || "";
       dialog.showModal();
-      setView();
-      if (this.dataset.mapFocus) locate(this.dataset.mapFocus);
+      if (area) area.value = district;
+      setView(null, district);
+      if (!district && this.dataset.mapFocus) locate(this.dataset.mapFocus);
       this.resizeObserver.observe(scroll);
-    });
+    };
+    this.opener.addEventListener("click", () => openMap(this.opener));
+    const districts = liveMap?.querySelector(".home-districts");
+    if (districts && area) {
+      districts.open = matchMedia("(min-width: 1181px)").matches;
+      for (const link of districts.querySelectorAll("[data-district]")) {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          openMap(link, link.dataset.district);
+        });
+      }
+    }
     dialog.addEventListener("close", () => {
       pointers.clear();
       scroll.removeAttribute("data-map-dragging");
@@ -315,6 +349,7 @@ class MapViewer extends HTMLElement {
         group.removeAttribute("inert");
         group.removeAttribute("aria-hidden");
         for (const link of group.querySelectorAll("a[data-region]")) {
+          link.classList.remove("is-muted");
           if (group === mainRegions) link.removeAttribute("tabindex");
           else link.setAttribute("tabindex", "-1");
         }
@@ -326,7 +361,7 @@ class MapViewer extends HTMLElement {
         legendBox.open = false;
       }
       if (area) area.value = "";
-      this.opener.focus({ preventScroll: true });
+      trigger.focus({ preventScroll: true });
     });
   }
 

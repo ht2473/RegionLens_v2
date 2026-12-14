@@ -3,24 +3,20 @@
 
 {# «Обращения» в кабинете: отправленные из учётной записи, состояние и ответ. #}
 
-{% block cabinet_lead %}
-  <p class="cabinet__lead">
-    {% blocktranslate trimmed %}
-      Обращения, отправленные из учётной записи. Ответ приходит письмом и хранится здесь.
-    {% endblocktranslate %}
-  </p>
-{% endblock %}
-
 {% block cabinet_content %}
   <div class="tickets-head">
+    {% if not tickets %}
+      <h2 class="cabinet-empty__title">{% translate "Обращений пока нет" %}</h2>
+    {% endif %}
     <p class="tickets-head__note">
+      {% translate "Ответ придёт на почту и сохранится здесь." %}
       {% if waiting %}
         {% blocktranslate trimmed with count=waiting %}Ждут ответа: {{ count }}{% endblocktranslate %}
       {% endif %}
     </p>
     <a class="button button--primary" href="{% url 'feedback:create' %}">
       <svg aria-hidden="true"><use href="#icon-edit"></use></svg>
-      {% translate "Написать" %}
+      {% translate "Написать обращение" %}
     </a>
   </div>
 
@@ -59,14 +55,5 @@
         </span>
       </nav>
     {% endif %}
-  {% else %}
-    <section class="cabinet-empty">
-      <h2 class="cabinet-empty__title">{% translate "Обращений пока нет" %}</h2>
-      <p class="cabinet-empty__text">
-        {% blocktranslate trimmed %}
-          Отправьте обращение. Вопрос и ответ появятся здесь.
-        {% endblocktranslate %}
-      </p>
-    </section>
   {% endif %}
 {% endblock %}

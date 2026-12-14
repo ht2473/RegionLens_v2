@@ -261,6 +261,9 @@ class LiveMap extends HTMLElement {
     if (this.overviewTitle) {
       const index = this.index.get(code);
       this.slots["preview-name"].textContent = this.state.names[index] || this.overviewTitle;
+      for (const link of this.querySelectorAll("[data-district]")) {
+        link.classList.toggle("is-current", this.state.districts?.[code] === link.dataset.district);
+      }
       const capital = this.slots["preview-capital"];
       capital.textContent = this.state.capitals[index] || "";
       capital.hidden = !capital.textContent;

@@ -38,7 +38,7 @@
             <option value="{{ code }}"{% if works_kind == code %} selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
-        <button class="button button--secondary" type="submit">{% translate "Найти" %}</button>
+        <button class="button button--primary" type="submit">{% translate "Найти" %}</button>
         {% if works_query or works_kind %}
           <a href="{% url 'accounts:dashboard' %}#overview-continue">{% translate "Сбросить" %}</a>
         {% endif %}

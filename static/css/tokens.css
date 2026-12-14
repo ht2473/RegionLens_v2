@@ -123,6 +123,14 @@
   --map-label-on-high: light-dark(#ffffff, #1a1815);
   --map-label-on-high-halo: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.55));
   /* Карта-указатель паспорта: суша без данных и выбранный регион. */
+  --district-cfo: light-dark(#7851b6, #b091f4);
+  --district-szfo: light-dark(#007f94, #3cbdd0);
+  --district-yufo: light-dark(#cb5637, #ff8767);
+  --district-skfo: light-dark(#b63670, #ec6ea5);
+  --district-pfo: light-dark(#af710c, #edb44a);
+  --district-ufo: light-dark(#598129, #9cca59);
+  --district-sfo: light-dark(#366cc2, #6ea2ff);
+  --district-dfo: light-dark(#008262, #36c89e);
   --map-land: light-dark(#ddd3c2, #3a342b);
   --map-focus: var(--accent);
   /* Карта значками: суша со значением под кругами, круг (полупрозрачный — перекрытые видны)
