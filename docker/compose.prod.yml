@@ -91,7 +91,7 @@ services:
         done
 
   caddy:
-    image: dhi.io/caddy:2
+    image: dhi.io/caddy:2@sha256:4d3590f850490279af4df6cfd320565d7157bef746d3e732f09161b4254473e2
     user: "65532:65532"
     container_name: regionlens-caddy
     restart: unless-stopped

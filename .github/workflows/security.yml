@@ -58,11 +58,19 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           while read -r image; do
             echo "::group::${image}"
-            if [[ "$image" != "regionlens:scan" ]]; then
-              docker pull "$image"
+            options=(--severity HIGH,CRITICAL --ignore-unfixed --format json --output report.json)
+            if [[ "$image" == dhi.io/caddy:* ]]; then
+              # Доступ к реестру есть на машине сборки. В описи закреплён тот же образ.
+              sbom=.github/sbom/caddy.cdx.json
+              jq -e --arg image "$image" '.metadata.component.name == $image and
+                any(.components[]; .name == "stdlib")' "$sbom" >/dev/null
+              trivy sbom "${options[@]}" "$sbom"
+            else
+              if [[ "$image" != "regionlens:scan" ]]; then
+                docker pull "$image"
+              fi
+              trivy image --image-src docker --scanners vuln --no-progress "${options[@]}" "$image"
             fi
-            trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
-              --no-progress --format json --output report.json "$image"
             trivy convert --format table report.json
             high=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH")] | length' report.json)
             critical=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' report.json)

@@ -49,7 +49,24 @@ Valkey хранит только кэш и счётчики: при нехват
 ---
 
 Прокси запускается из `dhi.io/caddy:2` с UID и GID 65532. Перед загрузкой образа выполните
-`docker login dhi.io` на машине сборки.
+`docker login dhi.io` на машине сборки. В Compose закреплён дайджест для `linux/amd64`.
+Для переноса образа с сохранением дайджеста используйте Docker с хранилищем containerd.
+
+В GitHub Actions Trivy сверяет пакеты прокси и встроенные модули Go по
+[описи CycloneDX](../.github/sbom/caddy.cdx.json). Перед заменой образа укажите
+новый дайджест в Compose и обновите опись из корня проекта на машине сборки.
+
+```bash
+image=$(awk '/^    image: dhi.io\/caddy:/ {print $2}' docker/compose.prod.yml)
+docker pull --platform linux/amd64 "$image"
+trivy image --detection-priority comprehensive --format cyclonedx \
+  --output .github/sbom/caddy.cdx.json "$image"
+trivy image --detection-priority comprehensive --scanners vuln \
+  --severity HIGH,CRITICAL --ignore-unfixed "$image"
+```
+
+Сверьте результаты с проверкой описи в GitHub Actions. Если в описи отсутствует
+стандартная библиотека Go или идентификатор образа не совпадает, проверка завершится ошибкой.
 
 Перед запуском Caddy задача `caddy-volumes` проверяет владельцев томов
 `caddy_data`, `caddy_config` и `caddy_logs`. Для тома, принадлежащего root,
