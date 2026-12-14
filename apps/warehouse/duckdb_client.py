@@ -203,13 +203,18 @@ def close_dataset(path: Path) -> None:
             held[1].close()
 
 
+def open_build_file(path: Path) -> duckdb.DuckDBPyConnection:
+    """Склад и личные таблицы должны открываться и после отката на DuckDB 1.5."""
+    return duckdb.connect(str(path), config={"storage_compatibility_version": "v1.4.0"})
+
+
 @contextmanager
 def writable_connection(path: Path | None = None) -> Iterator[duckdb.DuckDBPyConnection]:
     """Открыть отдельное некэшируемое соединение на запись с пределом памяти сборки."""
     target = path or settings.DUCKDB_PATH
     target.parent.mkdir(parents=True, exist_ok=True)
 
-    connection = duckdb.connect(str(target), read_only=False)
+    connection = open_build_file(target)
     try:
         _configure(connection)
         connection.execute(f"SET memory_limit = '{settings.DUCKDB_BUILD_MEMORY_LIMIT}'")

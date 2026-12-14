@@ -34,7 +34,12 @@ from django.utils.translation import gettext as _
 
 from apps.core.templatetags.formatting import LARGE_VALUE_THRESHOLD, SMALL_VALUE_THRESHOLD
 from apps.warehouse import routing
-from apps.warehouse.duckdb_client import DataSource, close_dataset, dataset_connection
+from apps.warehouse.duckdb_client import (
+    DataSource,
+    close_dataset,
+    dataset_connection,
+    open_build_file,
+)
 from apps.warehouse.etl import marts
 from apps.warehouse.etl.dimensions import load_territories
 from apps.warehouse.etl.facts import build_revisions
@@ -809,7 +814,7 @@ def _write_file(
     path: Path, version: DatasetVersion, plan: list[dict[str, Any]], raw: pa.Table
 ) -> dict[str, Any]:
     """Файл DuckDB со схемой склада, наблюдениями и витринами; вернуть итоги сборки."""
-    connection = duckdb.connect(str(path))
+    connection = open_build_file(path)
     try:
         connection.execute(f"SET memory_limit = '{settings.USERDATA_PARSE_MEMORY}'")
         connection.execute("SET threads = 2")
