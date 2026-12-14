@@ -88,6 +88,7 @@ function enhanceFilters(root) {
       if (empty) {
         empty.hidden = shown !== 0;
       }
+      scope.dispatchEvent(new CustomEvent("filter:change", { detail: { shown } }));
     }
 
     input.addEventListener("input", apply);

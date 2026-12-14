@@ -50,6 +50,7 @@ const BEHAVIOURS = {
   loginTimer: ["[data-login-timer]", () => import("./ui/login-timer.js")],
   more: ["[data-more-toggle]", () => import("./ui/more.js")],
   print: ["[data-print]", () => import("./ui/print.js")],
+  regions: ["#territory-groups", () => import("./ui/regions.js")],
   report: ["form[data-report]", () => import("./ui/report.js")],
   revisionTrace: ["[data-revision-toggle]", () => import("./ui/revision-trace.js")],
   scroll: [

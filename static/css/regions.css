@@ -1,36 +1,103 @@
-/* Перечень регионов (/regions/): шапка с поиском и картой, округа плотным перечнем. */
+/* Справочник регионов. Цвет контура соответствует округу на карте. */
 
 @layer pages {
 
 .regions-head {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(44%, 30rem));
   align-items: start;
-  gap: var(--space-10);
-  margin-bottom: var(--space-12);
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
 }
 
 .regions-head__intro {
-  margin-bottom: 0;
+  margin: var(--space-4) 0 0;
 }
 
-/* Самые населённые — пилюлями под поиском. */
-.regions-quick {
-  margin-top: var(--space-8);
+.regions-summary {
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--text-secondary);
+}
+
+.regions-head .filter-field {
+  height: var(--space-12);
+}
+
+.regions-head .filter-field input {
+  font-size: var(--text-base);
+}
+
+.regions-controls,
+.regions-result,
+.regions-order,
+.regions-order a,
+.regions-reset,
+.regions-result a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.regions-controls {
+  margin-top: var(--space-3);
+}
+
+.regions-order {
+  padding: var(--space-1);
+  gap: 0;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.regions-order a,
+.regions-reset,
+.regions-result a,
+.regions-quick__title {
+  min-height: var(--control-touch);
+  font-weight: var(--weight-semibold);
+}
+
+.regions-order a {
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  gap: var(--space-1);
+}
+
+.regions-order a[aria-current] {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.regions-order a:hover {
+  color: var(--text-accent);
+}
+
+.regions-order svg,
+.region-entry__meta svg,
+.region-entry__arrow {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.regions-result {
+  margin: 0;
 }
 
 .regions-quick__title {
-  margin: 0 0 var(--space-3);
+  width: fit-content;
+  padding-block: var(--space-3);
+  cursor: pointer;
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--text-muted);
+  color: var(--text-accent);
 }
 
 .regions-quick .choice-chip.is-highlighted {
   border-color: var(--border-accent);
 }
-
-/* --- Карта: каждый регион ведёт в паспорт --------------------------------------------- */
 
 .regions-map {
   margin: 0;
@@ -46,7 +113,7 @@
 }
 
 .regions-map .geo-map-wrapper {
-  overflow: visible;
+  --map-border: var(--map-backdrop);
 }
 
 /* Подсветка — заливкой цвета выбранного (is-highlighted по data-territory). */
@@ -69,74 +136,88 @@
 /* --- Округа и регионы ------------------------------------------------------------------ */
 
 .regions-district {
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-10);
 }
 
 .region-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-  column-gap: var(--space-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--border-subtle);
 }
 
-/* Строка — ссылка на паспорт, растянутая на всю строку (::after). */
 .region-entry {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-3) var(--space-3);
-  margin-inline: calc(-1 * var(--space-3));
-  border-bottom: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  transition: background-color var(--duration-fast) var(--ease-out);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 5.5rem;
+  padding: var(--space-3);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
-.region-entry:hover,
-.region-entry.is-highlighted,
-.region-entry:has(.region-entry__name:focus-visible) {
-  background-color: var(--surface-sunken);
+.region-entry:is(:hover, .is-highlighted, :focus-within) {
+  border-color: var(--border-accent);
 }
 
-.region-entry:has(.region-entry__name:focus-visible) {
+.region-entry:has(:focus-visible) {
   box-shadow: var(--shadow-focus);
 }
 
+.region-entry__shape {
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-10);
+}
+
+.region-entry__body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .region-entry__name {
-  font-size: var(--text-base);
+  display: block;
   font-weight: var(--weight-semibold);
   line-height: var(--leading-snug);
   color: var(--text-primary);
-  outline: none;
 }
 
 .region-entry__name::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: var(--radius-md);
 }
 
-.region-entry:hover .region-entry__name {
+.region-entry__arrow {
+  flex: none;
+  margin-left: auto;
+  transform: rotate(-90deg);
+  color: var(--text-muted);
+}
+
+.region-entry:is(:hover, .is-highlighted, :focus-within) :is(.region-entry__name, .region-entry__arrow) {
   color: var(--text-accent);
-  text-decoration: none;
 }
 
 .region-entry__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-2);
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-1);
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
-.region-entry__meta > * + *::before {
-  content: "·";
-  margin-right: var(--space-2);
-  color: var(--text-muted);
+.region-entry__meta .numeric {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .region-entry__note {
@@ -144,41 +225,75 @@
   color: var(--attention);
 }
 
-/* --- Адаптация ------------------------------------------------------------------------- */
-
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .regions-head {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+    gap: 0;
+    margin-bottom: var(--space-3);
   }
-}
 
-/* На телефоне карта скрыта: цели слишком мелкие. */
-@media (max-width: 639px) {
+  .regions-head__intro {
+    margin: 0;
+    grid-area: 1 / 1;
+  }
+
+  .regions-head__intro .page-head__title {
+    max-width: 48%;
+    min-height: var(--control-touch);
+    display: flex;
+    align-items: center;
+  }
+
   .regions-map {
+    grid-area: 1 / 1;
+    justify-self: end;
+    max-width: 51%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    z-index: 1;
+  }
+
+  .regions-map :is([data-map-overview], figcaption) {
     display: none;
   }
 
-  .regions-district {
-    margin-bottom: var(--space-10);
+  .regions-map .map-viewer__open {
+    margin: 0;
+    padding-inline: var(--space-2);
+    min-height: var(--control-touch);
   }
 
-  /* Строка в одну линию; переносится только длинное название. */
+  .regions-order {
+    width: 100%;
+  }
+
+  .regions-order a {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .region-list {
+    gap: var(--space-2);
+  }
+
   .region-entry {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--space-3);
-    padding-block: var(--space-2);
+    min-height: 4.75rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .regions-order a {
+    padding-inline: var(--space-2);
   }
 
-  .region-entry__meta {
-    margin-left: auto;
-    font-size: var(--text-xs);
+  .region-entry {
+    gap: var(--space-2);
   }
 
-  .region-entry__note {
-    flex-basis: 100%;
+  .region-entry__shape {
+    width: var(--space-8);
+    height: var(--space-8);
   }
 }
 

@@ -18,16 +18,16 @@
   <div class="regions-head">
     <header class="page-head regions-head__intro">
       <h1 class="page-head__title">{% translate "Регионы" %}</h1>
-      <p class="page-head__lead">
-        {% blocktranslate trimmed with total=total_regions districts=districts|length %}
-          Регионов — {{ total }}, федеральных округов — {{ districts }}. Выберите регион, чтобы открыть
-          его паспорт.
+      <p class="regions-summary">
+        {% blocktranslate trimmed with total=total_regions count=districts|length %}
+          Регионов — {{ total }} · Округов — {{ count }}
         {% endblocktranslate %}
       </p>
-
       <form class="filter-form" method="get">
+        {% if selected_district %}<input type="hidden" name="district" value="{{ selected_district }}">{% endif %}
+        <input type="hidden" name="order" value="{% if by_people %}population{% else %}name{% endif %}">
         <label class="filter-field">
-          <svg aria-hidden="true"><use href="#icon-filter"></use></svg>
+          <svg aria-hidden="true"><use href="#icon-search"></use></svg>
           <span class="visually-hidden">{% translate "Отобрать регион" %}</span>
           <input type="search" name="q" value="{{ query }}" autocomplete="off"
                  data-filter-input="#territory-groups" data-filter-empty="#territory-empty"
@@ -35,26 +35,30 @@
                  hx-get="{% url 'search:suggest' %}?territories=1"
                  hx-trigger="input changed delay:200ms, search"
                  hx-target="#territory-matches" hx-sync="this:replace"
-                 placeholder="{% translate 'Отобрать: регион или его центр' %}">
+                 placeholder="{% translate 'Регион или его центр' %}">
         </label>
       </form>
       <div id="territory-matches" hidden>
         {% include "search/_territory_matches.html" with codes=matched_territory_codes %}
       </div>
-      <p class="field__hint filter-form__hint">
-        {% if query or selected_district %}
-          <a href="{% url 'catalog:territory-list' %}">
-            {% translate "Показать все регионы" %}
-            <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-          </a>
-        {% else %}
-          {% translate "Например: Казань, Тыва, Калининград." %}
+      <div class="regions-controls">
+        {% if population_year %}
+          <div class="regions-order" role="group" aria-label="{% translate 'Порядок внутри округа' %}">
+            <a href="{% querystring order='name' %}" data-order="name"{% if not by_people %} aria-current="true"{% endif %}>{% translate "По алфавиту" %}</a>
+            <a href="{% querystring order='population' %}" data-order="population"{% if by_people %} aria-current="true"{% endif %}>
+              <svg aria-hidden="true"><use href="#icon-arrow-down"></use></svg>{% translate "По населению" %}
+            </a>
+          </div>
         {% endif %}
+        <a class="regions-reset" href="{% url 'catalog:territory-list' %}"{% if not query and not selected_district %} hidden{% endif %}>{% translate "Показать все регионы" %}</a>
+      </div>
+      <p class="regions-result" role="status"{% if not query %} hidden{% endif %}>
+        {% translate "Найдено регионов" %} · <strong>{{ territories|length }}</strong>
+        <a href="#territory-groups"{% if not grouped %} hidden{% endif %}>{% translate "К результатам" %} ↓</a>
       </p>
-
       {% if largest %}
-        <div class="regions-quick">
-          <p class="regions-quick__title">{% translate "Самые населённые" %}</p>
+        <details class="regions-quick"{% if query %} hidden{% endif %}>
+          <summary class="regions-quick__title">{% translate "Самые населённые" %}</summary>
           <ul class="choice-list">
             {% for territory in largest %}
               <li>
@@ -63,7 +67,7 @@
               </li>
             {% endfor %}
           </ul>
-        </div>
+        </details>
       {% endif %}
     </header>
 
@@ -71,20 +75,21 @@
       <figure class="regions-map">
         {% translate "Карта регионов России" as regions_map_caption %}
         {% include "maps/partials/_geo_map.html" with geo_map=regions_map geo_caption=regions_map_caption plain=True expand_map=True %}
-        <figcaption>{% translate "Нажмите на регион — откроется его паспорт. Малые регионы — во врезках под картой." %}</figcaption>
+        <figcaption>{% translate "Цвет обозначает федеральный округ. Выберите регион, чтобы открыть его паспорт." %}</figcaption>
       </figure>
     {% endif %}
   </div>
 
-  {% if grouped|length > 1 %}
+  {% if region_sections|length > 1 %}
     <nav class="toc-pills" data-toc data-toc-picker="{% translate 'Выбрать округ' %}"
          aria-label="{% translate 'Федеральные округа' %}">
       <ul>
-        {% for group in grouped %}
-          <li>
+        {% for group in region_sections %}
+          <li{% if not group.count %} hidden{% endif %}>
             <a href="#district-{{ group.district.code|default:'none' }}"
                data-toc-name="{{ group.district.name|default:_('Без округа') }}">
-              {{ group.short_title }}<span class="toc-pills__count numeric">{{ group.territories|length }}</span>
+              <svg aria-hidden="true" width="10" height="10"><circle cx="5" cy="5" r="5" fill="var({{ group.colour }})"></circle></svg>
+              {{ group.short_title }}<span class="toc-pills__count numeric">{{ group.count }}</span>
             </a>
           </li>
         {% endfor %}
@@ -92,9 +97,9 @@
     </nav>
   {% endif %}
 
-  <div id="territory-groups">
-    {% for group in grouped %}
-      <section class="page-section regions-district toc-target" data-filter-group
+  <div id="territory-groups" tabindex="-1">
+    {% for group in region_sections %}
+      <section class="page-section regions-district toc-target" data-filter-group{% if not group.count %} hidden{% endif %}
                id="district-{{ group.district.code|default:'none' }}"
                aria-labelledby="district-{{ group.district.code|default:'none' }}-title">
         <div class="page-section__head">
@@ -102,7 +107,7 @@
             {{ group.district.name|default:_("Без округа") }}
           </h2>
           <p class="page-section__note">
-            {% translate "Регионов" %}: <span class="numeric" data-filter-count>{{ group.territories|length }}</span>{% if group.people_text %} · {% blocktranslate trimmed with people=group.people_text %}население {{ people }}{% endblocktranslate %}{% endif %}
+            {% translate "Регионов" %}: <span class="numeric" data-filter-count>{{ group.count }}</span>{% if group.people_text %}<span data-district-total{% if query %} hidden{% endif %}> · {% blocktranslate trimmed with people=group.people_text %}население {{ people }}{% endblocktranslate %}</span>{% endif %}
           </p>
         </div>
 
@@ -110,39 +115,42 @@
           {% for row in group.rows %}
             {% with territory=row.territory %}
               {# Код ISO участвует в поиске, но не показывается. #}
-              <li class="region-entry" data-filter-item data-territory="{{ territory.code }}"
+              <li class="region-entry" data-filter-item{% if not row.visible %} hidden{% endif %}
+                  data-name="{{ row.name_order }}" data-population="{{ row.people_order }}" data-territory="{{ territory.code }}"
                   data-filter-text="{{ territory.name }} {{ territory.capital }} {{ territory.code }} {{ territory.iso_code }}">
-                <a class="region-entry__name" href="{% url 'catalog:territory-detail' slug=territory.slug %}">{{ territory.name }}</a>
-                <span class="region-entry__meta">
-                  {% if territory.capital %}<span>{{ territory.capital }}</span>{% endif %}
-                  {% if row.people %}<span class="numeric">{{ row.people }}</span>{% endif %}
-                </span>
-                {% if territory.data_since_year %}
-                  <span class="region-entry__note">
-                    {% blocktranslate trimmed with year=territory.data_since_year|year %}
-                      данные с {{ year }} года
-                    {% endblocktranslate %}
-                  </span>
+                {% if row.icon and regions_map %}
+                  <svg class="region-entry__shape" aria-hidden="true" viewBox="{{ row.icon.box }}" fill-rule="evenodd">
+                    <use href="{{ row.icon.reference }}" fill="var({{ group.colour }})"></use>
+                  </svg>
                 {% endif %}
+                <div class="region-entry__body">
+                  <a class="region-entry__name" href="{% url 'catalog:territory-detail' slug=territory.slug %}">{{ territory.name }}</a>
+                  <span class="region-entry__meta">
+                    {% if territory.capital %}<span>{{ territory.capital }}</span>{% endif %}
+                    {% if row.people %}<span class="numeric"><svg aria-hidden="true"><use href="#icon-users"></use></svg>{{ row.people }}</span>{% endif %}
+                  </span>
+                  {% if territory.data_since_year %}
+                    <span class="region-entry__note">
+                      {% blocktranslate trimmed with year=territory.data_since_year|year %}
+                        данные с {{ year }} года
+                      {% endblocktranslate %}
+                    </span>
+                  {% endif %}
+                </div>
+                <svg class="region-entry__arrow" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
               </li>
             {% endwith %}
           {% endfor %}
         </ul>
       </section>
-    {% empty %}
-      <div class="empty-state">
-        <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-empty"></use></svg>
-        <p class="empty-state__title">{% translate "Регионы не найдены" %}</p>
-        <p class="empty-state__hint">{% translate "Измените условия поиска." %}</p>
-      </div>
     {% endfor %}
   </div>
 
   {# Показывается сценарием отбора, если ничего не подошло. #}
-  <div class="empty-state" id="territory-empty" hidden>
+  <div class="empty-state" id="territory-empty"{% if grouped %} hidden{% endif %}>
     <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-empty"></use></svg>
     <p class="empty-state__title">{% translate "Регионы не найдены" %}</p>
-    <p class="empty-state__hint">{% translate "Проверьте название — или найдите регион на карте выше." %}</p>
+    <p class="empty-state__hint">{% translate "Измените условия поиска." %}</p>
   </div>
 
   {% if population_year %}

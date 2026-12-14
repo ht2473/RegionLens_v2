@@ -123,6 +123,19 @@ class TestRegionList:
         # Самые населённые — быстрыми входами, по убыванию численности.
         assert response.context["largest"]
 
+    def test_population_order_and_filter(self, client: Client, warehouse: Any) -> None:
+        """Порядок численности задаёт сервер, очистка отбора возвращает все строки."""
+        url = reverse("catalog:territory-list")
+        response = client.get(url, {"order": "population", "q": "Казань"})
+        groups = response.context["region_sections"]
+        for group in groups:
+            values = [row["population"] for row in group["rows"]]
+            assert values == sorted(values, reverse=True)
+        visible = [row for group in groups for row in group["rows"] if row["visible"]]
+        assert len(visible) == 1
+        assert visible[0]["territory"].capital == "Казань"
+        assert sum(len(group["rows"]) for group in groups) > 1
+
     def test_server_filter_still_works(self, client: Client, warehouse: Any) -> None:
         """Без сценариев и по ссылке отбор выполняет сервер."""
         response = client.get(reverse("catalog:territory-list"), {"q": "zzz-нет-такого"})
