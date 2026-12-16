@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode
 
@@ -349,6 +350,41 @@ class TestTargetSize:
             failures.extend(f"{path}: {problem}" for problem in page.evaluate(TARGET_SCRIPT))
 
         assert not failures, "мелкие цели:\n  " + "\n  ".join(failures)
+
+    def test_build_details_after_refresh(
+        self, page: Page, site: Any, administrator: Any, settings: Any
+    ) -> None:
+        """На узком экране сведения о сборке сохраняются после обновления через HTMX."""
+        settings.PROJECT_BUILD = {
+            "revision": "abcd1234" * 5,
+            "built_at": datetime(2026, 1, 2, 15, 30, tzinfo=UTC),
+            "release": "v1.0.0",
+            "commits_since_release": 0,
+            "environment": "production",
+        }
+        client = login_with_code(Client(), administrator)
+        page.context.add_cookies(
+            [
+                {
+                    "name": "regionlens_sessionid",
+                    "value": client.cookies["regionlens_sessionid"].value,
+                    "url": site.url,
+                }
+            ]
+        )
+        page.set_viewport_size({"width": 390, "height": 844})
+        for language, label in (("ru", "Сборка приложения"), ("en", "Application build")):
+            path = reverse("dashboard:index").replace("/ru/", f"/{language}/", 1)
+            page.goto(f"{site.url}{path}")
+            panel = page.locator("#panel-health")
+            expect(panel).to_contain_text(label)
+            page.locator("#health-all").click()
+            expect(page.locator("#health-all")).to_have_attribute("aria-current", "true")
+            expect(panel.locator("code[title]")).to_have_text("abcd1234abcd")
+            expect(panel).to_contain_text("02.01.2026 18:30")
+            expect(panel).to_contain_text("v1.0.0")
+            expect(panel).to_contain_text("— 0")
+            assert not page.evaluate(REFLOW_SCRIPT)
 
     def test_signed_in_pages_too(self, page: Page, site: Any, administrator: Any) -> None:
         """Кабинет и панель управления — те же требования к разметке и целям."""

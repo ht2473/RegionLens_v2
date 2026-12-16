@@ -90,6 +90,18 @@ RUN DJANGO_SECRET_KEY=build-only \
     python manage.py collectstatic --noinput --clear \
     && python scripts/i18n_tools.py compile
 
+# Реквизиты сборки задаются после тяжёлых слоёв, чтобы не сбрасывать их кэш.
+ARG BUILD_REVISION=""
+ARG BUILD_CREATED=""
+ARG BUILD_RELEASE=""
+ARG BUILD_DISTANCE=""
+LABEL org.opencontainers.image.revision=$BUILD_REVISION \
+      org.opencontainers.image.created=$BUILD_CREATED
+ENV REGIONLENS_REVISION=$BUILD_REVISION \
+    REGIONLENS_BUILT_AT=$BUILD_CREATED \
+    REGIONLENS_RELEASE=$BUILD_RELEASE \
+    REGIONLENS_DISTANCE=$BUILD_DISTANCE
+
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \

@@ -317,7 +317,9 @@ class TestDeploymentFiles:
     def test_image_is_built_from_the_commit(self) -> None:
         text = (ROOT / "scripts" / "deploy.sh").read_text(encoding="utf-8")
 
-        assert "git archive --format=tar HEAD" in text
+        assert 'revision="$(git rev-parse --verify HEAD)"' in text
+        assert 'git archive --format=tar "$revision"' in text
+        assert "BUILD_REVISION=$revision" in text
 
     def test_application_is_not_the_database_superuser(self) -> None:
         """

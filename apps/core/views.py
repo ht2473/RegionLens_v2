@@ -323,7 +323,12 @@ def readyz(request: HttpRequest) -> JsonResponse:  # noqa: ARG001
 
     ready = all(check["ok"] for check in checks.values())
     return JsonResponse(
-        {"ready": ready, "version": settings.PROJECT_VERSION, "checks": checks},
+        {
+            "ready": ready,
+            "version": settings.PROJECT_VERSION,
+            "build": settings.PROJECT_BUILD,
+            "checks": checks,
+        },
         status=200 if ready else 503,
         json_dumps_params={"ensure_ascii": False},
     )

@@ -5,9 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from .base import *  # noqa: F403
-from .base import ALLOWED_HOSTS, CSP_POLICY, DATABASES, LOGGING, PROJECT_VERSION, env
+from .base import ALLOWED_HOSTS, CSP_POLICY, DATABASES, LOGGING, PROJECT_BUILD, PROJECT_VERSION, env
 
 DEBUG = False
+PROJECT_BUILD = {
+    **PROJECT_BUILD,
+    "environment": env.str("REGIONLENS_ENVIRONMENT", default="production"),
+}
 PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=True)
 
 # --- Обращения контейнера к самому себе -------------------------------------------------------

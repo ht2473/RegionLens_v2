@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 02:57+0000\n"
+"POT-Creation-Date: 2026-12-16 09:24+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -59,7 +59,7 @@ msgstr "Profile, sign-in and security, personal data"
 
 #: apps/accounts/cabinet.py:104
 #: apps/accounts/cabinet.py:106
-#: apps/accounts/views/auth.py:413
+#: apps/accounts/views/auth.py:411
 #: apps/accounts/views/security.py:136
 #: apps/core/navigation.py:243
 msgid "Личный кабинет"
@@ -194,7 +194,7 @@ msgstr "Dynamics"
 #: apps/catalog/views/series.py:272
 #: apps/core/navigation.py:65
 #: apps/core/templates/core/partials/_live_map.html:109
-#: apps/exports/reports/builders.py:537
+#: apps/exports/reports/builders.py:541
 msgid "Рейтинг"
 msgstr "Ranking"
 
@@ -620,9 +620,9 @@ msgstr "The link works once: it stops working after the password is changed. If 
 
 #: apps/accounts/templates/accounts/mail/password_reset_subject.txt:1
 #: apps/accounts/templates/accounts/password_reset.html:12
-#: apps/accounts/views/auth.py:443
-#: apps/accounts/views/auth.py:448
-#: apps/accounts/views/auth.py:481
+#: apps/accounts/views/auth.py:441
+#: apps/accounts/views/auth.py:446
+#: apps/accounts/views/auth.py:479
 msgid "Восстановление пароля"
 msgstr "Password recovery"
 
@@ -688,7 +688,7 @@ msgstr "Control panel shortcuts"
 
 #: apps/accounts/templates/accounts/overview.html:66
 #: apps/dashboard/templates/dashboard/index.html:11
-#: apps/dashboard/templates/dashboard/partials/_health.html:23
+#: apps/dashboard/templates/dashboard/partials/_health.html:37
 msgid "Требует внимания"
 msgstr "Needs attention"
 
@@ -780,7 +780,7 @@ msgstr "Find"
 
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:43
 #: apps/dashboard/templates/dashboard/user_list.html:55
-#: apps/exports/templates/exports/interactive.html:59
+#: apps/exports/templates/exports/interactive.html:64
 #: apps/surface/templates/surface/panels/_table.html:86
 msgid "Сбросить"
 msgstr "Reset"
@@ -801,7 +801,7 @@ msgstr "Next"
 #: apps/catalog/templates/catalog/partials/_series_results.html:142
 #: apps/content/templates/content/glossary.html:128
 #: apps/content/templates/content/glossary.html:140
-#: apps/exports/templates/exports/interactive.html:72
+#: apps/exports/templates/exports/interactive.html:77
 msgid "Ничего не найдено"
 msgstr "Nothing found"
 
@@ -822,8 +822,8 @@ msgid "Выберите регион"
 msgstr "Choose a region"
 
 #: apps/accounts/templates/accounts/password_change.html:6
-#: apps/accounts/views/auth.py:415
-#: apps/accounts/views/auth.py:421
+#: apps/accounts/views/auth.py:413
+#: apps/accounts/views/auth.py:419
 msgid "Смена пароля"
 msgstr "Change of password"
 
@@ -859,7 +859,7 @@ msgid "Введите почту для входа. Если адрес заре
 msgstr "Enter your sign-in email. If it is registered, we will send a password reset link."
 
 #: apps/accounts/templates/accounts/password_reset_complete.html:11
-#: apps/accounts/views/auth.py:523
+#: apps/accounts/views/auth.py:521
 msgid "Пароль изменён"
 msgstr "Password changed"
 
@@ -868,8 +868,8 @@ msgid "Теперь можно войти с новым паролем."
 msgstr "You can now sign in with the new password."
 
 #: apps/accounts/templates/accounts/password_reset_confirm.html:13
-#: apps/accounts/views/auth.py:493
-#: apps/accounts/views/auth.py:498
+#: apps/accounts/views/auth.py:491
+#: apps/accounts/views/auth.py:496
 msgid "Новый пароль"
 msgstr "New password"
 
@@ -887,7 +887,7 @@ msgstr "This link has expired or has already been used. Request a new one."
 
 #: apps/accounts/templates/accounts/password_reset_done.html:11
 #: apps/accounts/templates/accounts/register_done.html:11
-#: apps/accounts/views/auth.py:359
+#: apps/accounts/views/auth.py:357
 msgid "Письмо отправлено"
 msgstr "Message sent"
 
@@ -921,7 +921,7 @@ msgstr "Invitation"
 
 #: apps/accounts/templates/accounts/register.html:19
 #: apps/accounts/templates/accounts/register.html:70
-#: apps/accounts/views/auth.py:271
+#: apps/accounts/views/auth.py:269
 msgid "Принять приглашение"
 msgstr "Accept invitation"
 
@@ -930,9 +930,9 @@ msgid "Укажите имя и задайте пароль для входа в
 msgstr "Enter your name and set a password for RegionLens."
 
 #: apps/accounts/templates/accounts/register.html:22
-#: apps/accounts/views/auth.py:304
-#: apps/accounts/views/auth.py:309
-#: apps/accounts/views/auth.py:354
+#: apps/accounts/views/auth.py:302
+#: apps/accounts/views/auth.py:307
+#: apps/accounts/views/auth.py:352
 #: apps/dashboard/templates/dashboard/user_detail.html:107
 msgid "Регистрация"
 msgstr "Registration"
@@ -968,8 +968,8 @@ msgid "Создайте учётную запись, чтобы сохранят
 msgstr "Create an account to save results and work with your own tables."
 
 #: apps/accounts/templates/accounts/register_confirm.html:12
-#: apps/accounts/views/auth.py:376
-#: apps/accounts/views/auth.py:381
+#: apps/accounts/views/auth.py:374
+#: apps/accounts/views/auth.py:379
 msgid "Подтверждение регистрации"
 msgstr "Registration confirmation"
 
@@ -1259,15 +1259,15 @@ msgstr "After it is turned on, the site shows backup codes. Save them: without t
 msgid "Код не подошёл. Проверьте время на телефоне и введите новый код."
 msgstr "The code did not match. Check the time on your phone and enter a new code."
 
-#: apps/accounts/views/auth.py:286
+#: apps/accounts/views/auth.py:284
 msgid "Учётная запись готова. Войдите со своим паролем."
 msgstr "Your account is ready. Sign in with your password."
 
-#: apps/accounts/views/auth.py:390
+#: apps/accounts/views/auth.py:388
 msgid "Адрес почты подтверждён. Войдите с ним и своим паролем."
 msgstr "The email address is confirmed. Sign in with it and your password."
 
-#: apps/accounts/views/auth.py:428
+#: apps/accounts/views/auth.py:426
 msgid "Пароль изменён. Сеансы на других устройствах завершены."
 msgstr "Password changed. Sessions on other devices have been ended."
 
@@ -1275,15 +1275,15 @@ msgstr "Password changed. Sessions on other devices have been ended."
 msgid "Слишком много попыток ввода кода. Попробуйте через час."
 msgstr "Too many code attempts. Try again in an hour."
 
-#: apps/accounts/views/auth.py:332
+#: apps/accounts/views/auth.py:330
 msgid "Слишком много регистраций подряд. Попробуйте через час."
 msgstr "Too many registrations in a row. Try again in an hour."
 
-#: apps/accounts/views/auth.py:342
+#: apps/accounts/views/auth.py:340
 msgid "Письмо не ушло: почтовый узел не ответил. Попробуйте позже."
 msgstr "The email was not sent: the mail server did not respond. Try again later."
 
-#: apps/accounts/views/auth.py:459
+#: apps/accounts/views/auth.py:457
 msgid "Слишком много запросов восстановления. Попробуйте через час."
 msgstr "Too many reset requests. Try again in an hour."
 
@@ -2388,8 +2388,8 @@ msgstr "Indicators in the calculation"
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:344
 #: apps/analytics/templates/analytics/partials/_index_results.html:254
 #: apps/catalog/templates/catalog/partials/_series_results.html:35
-#: apps/exports/reports/builders.py:291
-#: apps/exports/reports/builders.py:621
+#: apps/exports/reports/builders.py:295
+#: apps/exports/reports/builders.py:625
 msgid "Единица"
 msgstr "Unit"
 
@@ -2549,9 +2549,9 @@ msgid "Рейтинг регионов по индексу"
 msgstr "Regional ranking by the index"
 
 #: apps/analytics/templates/analytics/partials/_index_results.html:192
-#: apps/exports/reports/builders.py:292
-#: apps/exports/reports/builders.py:468
-#: apps/exports/reports/builders.py:622
+#: apps/exports/reports/builders.py:296
+#: apps/exports/reports/builders.py:472
+#: apps/exports/reports/builders.py:626
 #: apps/rankings/templates/rankings/partials/_ranking_results.html:155
 msgid "Место"
 msgstr "Place"
@@ -2559,8 +2559,8 @@ msgstr "Place"
 #: apps/analytics/templates/analytics/partials/_index_results.html:193
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:207
 #: apps/analytics/templates/analytics/partials/_spatial_results.html:174
-#: apps/exports/reports/builders.py:469
-#: apps/exports/reports/builders.py:596
+#: apps/exports/reports/builders.py:473
+#: apps/exports/reports/builders.py:600
 msgid "Субъект"
 msgstr "Region"
 
@@ -2734,7 +2734,7 @@ msgstr "Mean"
 
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:250
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:267
-#: apps/exports/reports/builders.py:474
+#: apps/exports/reports/builders.py:478
 msgid "К среднему по стране"
 msgstr "To the national average"
 
@@ -2749,9 +2749,9 @@ msgstr "Decomposition of the Theil index by federal district"
 
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:264
 #: apps/attest/templates/attest/verify.html:31
-#: apps/exports/reports/builders.py:377
-#: apps/exports/reports/builders.py:470
-#: apps/exports/reports/builders.py:528
+#: apps/exports/reports/builders.py:381
+#: apps/exports/reports/builders.py:474
+#: apps/exports/reports/builders.py:532
 msgid "Федеральный округ"
 msgstr "Federal district"
 
@@ -3055,7 +3055,7 @@ msgstr "by the number of revised observations"
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:122
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:159
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:406
-#: apps/exports/templates/exports/interactive.html:76
+#: apps/exports/templates/exports/interactive.html:81
 msgid "Раздел"
 msgstr "Section"
 
@@ -3229,9 +3229,9 @@ msgstr "the value of the territory and the mean value of its neighbours"
 
 #: apps/analytics/templates/analytics/partials/_spatial_results.html:175
 #: apps/catalog/templates/catalog/territory_detail.html:248
-#: apps/exports/reports/builders.py:290
-#: apps/exports/reports/builders.py:472
-#: apps/exports/reports/builders.py:620
+#: apps/exports/reports/builders.py:294
+#: apps/exports/reports/builders.py:476
+#: apps/exports/reports/builders.py:624
 msgid "Значение"
 msgstr "Value"
 
@@ -3834,7 +3834,7 @@ msgid "По заданным условиям месячных значений 
 msgstr "No monthly values match these conditions"
 
 #: apps/api/views.py:194
-#: apps/exports/reports/builders.py:439
+#: apps/exports/reports/builders.py:443
 #: apps/rankings/templates/rankings/partials/_ranking_results.html:10
 msgid "Рейтинг по этому ряду не рассчитан"
 msgstr "No ranking has been calculated for this series"
@@ -3876,7 +3876,7 @@ msgid "Ряд"
 msgstr "Series"
 
 #: apps/attest/templates/attest/verify.html:33
-#: apps/exports/reports/builders.py:527
+#: apps/exports/reports/builders.py:531
 msgid "Год сравнения"
 msgstr "Comparison year"
 
@@ -3888,12 +3888,12 @@ msgid "Порядок"
 msgstr "Order"
 
 #: apps/attest/templates/attest/verify.html:34
-#: apps/exports/reports/builders.py:508
+#: apps/exports/reports/builders.py:512
 msgid "по возрастанию значения"
 msgstr "lowest to highest"
 
 #: apps/attest/templates/attest/verify.html:34
-#: apps/exports/reports/builders.py:508
+#: apps/exports/reports/builders.py:512
 msgid "по убыванию значения"
 msgstr "highest to lowest"
 
@@ -3985,7 +3985,7 @@ msgid "Ввести SHA-256 вручную"
 msgstr "Enter SHA-256 manually"
 
 #: apps/attest/templates/attest/verify.html:86
-#: apps/dashboard/templates/dashboard/partials/_health.html:42
+#: apps/dashboard/templates/dashboard/partials/_health.html:56
 #: apps/userdata/templates/userdata/_calc_panel.html:203
 #: apps/userdata/templates/userdata/formula.html:187
 msgid "Проверить"
@@ -4681,8 +4681,8 @@ msgid "Численность населения — за %(base)s год: Ро�
 msgstr "Population is for %(base)s: Rosstat does not publish regional population for later years."
 
 #: apps/catalog/selectors.py:48
-#: apps/exports/reports/builders.py:347
-#: apps/exports/reports/builders.py:361
+#: apps/exports/reports/builders.py:351
+#: apps/exports/reports/builders.py:365
 msgid "Основные показатели"
 msgstr "Key indicators"
 
@@ -4783,12 +4783,12 @@ msgid "Издатель исходных данных"
 msgstr "Original data publisher"
 
 #: apps/catalog/templates/catalog/dataset.html:88
-#: apps/exports/reports/builders.py:685
+#: apps/exports/reports/builders.py:689
 msgid "Обработка"
 msgstr "Processing"
 
 #: apps/catalog/templates/catalog/dataset.html:91
-#: apps/exports/reports/builders.py:689
+#: apps/exports/reports/builders.py:693
 msgid "Лицензия"
 msgstr "Licence"
 
@@ -4949,10 +4949,10 @@ msgid "Без разрывов сопоставимости"
 msgstr "Without comparability breaks"
 
 #: apps/catalog/templates/catalog/indicator_list.html:72
-#: apps/exports/renderers/interactive.py:71
+#: apps/exports/renderers/interactive.py:65
 #: apps/exports/renderers/overview.py:51
-#: apps/exports/reports/builders.py:109
-#: apps/exports/reports/builders.py:221
+#: apps/exports/reports/builders.py:113
+#: apps/exports/reports/builders.py:225
 msgid "Единица измерения"
 msgstr "Unit of measurement"
 
@@ -5122,7 +5122,7 @@ msgstr "higher is worse"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:35
 #: apps/catalog/templates/catalog/territory_detail.html:30
-#: apps/exports/reports/builders.py:301
+#: apps/exports/reports/builders.py:305
 msgid "Главное"
 msgstr "At a glance"
 
@@ -5165,7 +5165,7 @@ msgstr "Breakdown of the indicator"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:169
 #: apps/dashboard/templates/dashboard/index.html:16
-#: apps/userdata/study_views.py:530
+#: apps/userdata/study_views.py:532
 #: apps/userdata/templates/userdata/index.html:131
 #: apps/workspace/templates/workspace/query_form.html:39
 msgid "Открыть"
@@ -5204,7 +5204,7 @@ msgid "О ряде"
 msgstr "About the series"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:332
-#: apps/exports/reports/builders.py:226
+#: apps/exports/reports/builders.py:230
 msgid "Заполненность"
 msgstr "Fill rate"
 
@@ -5903,13 +5903,13 @@ msgid "Положение среди регионов"
 msgstr "Position among regions"
 
 #: apps/catalog/templates/catalog/territory_detail.html:250
-#: apps/exports/reports/builders.py:295
-#: apps/exports/reports/builders.py:624
+#: apps/exports/reports/builders.py:299
+#: apps/exports/reports/builders.py:628
 msgid "С Россией"
 msgstr "Versus Russia"
 
 #: apps/catalog/templates/catalog/territory_detail.html:251
-#: apps/exports/reports/builders.py:296
+#: apps/exports/reports/builders.py:300
 msgid "За пять лет"
 msgstr "Over five years"
 
@@ -6766,7 +6766,7 @@ msgstr "I give {consent}"
 #: apps/core/navigation.py:180
 #: apps/core/navigation.py:218
 #: apps/core/templates/core/privacy.html:116
-#: apps/userdata/report.py:526
+#: apps/userdata/report.py:531
 #: apps/userdata/templates/userdata/_study_panel.html:10
 msgid "Данные"
 msgstr "Data"
@@ -6990,7 +6990,7 @@ msgid "величина присутствует в источнике."
 msgstr "the quantity is present in the source."
 
 #: apps/core/templates/core/about.html:97
-#: apps/exports/templates/exports/interactive.html:73
+#: apps/exports/templates/exports/interactive.html:78
 #: apps/maps/templates/maps/partials/_leaders.html:15
 msgid "Нет данных"
 msgstr "No data"
@@ -8011,7 +8011,7 @@ msgstr "Source collection"
 
 #: apps/dashboard/selectors.py:659
 #: apps/dashboard/templates/dashboard/etl_run.html:62
-#: apps/exports/reports/builders.py:688
+#: apps/exports/reports/builders.py:692
 msgid "Версия набора"
 msgstr "Dataset version"
 
@@ -8668,7 +8668,7 @@ msgstr "Published"
 #: apps/dashboard/templates/dashboard/data.html:188
 #: apps/dashboard/templates/dashboard/index.html:98
 #: apps/dashboard/views/data.py:161
-#: apps/exports/templates/exports/interactive.html:50
+#: apps/exports/templates/exports/interactive.html:55
 #: apps/userdata/export.py:55
 msgid "Период"
 msgstr "Period"
@@ -8953,44 +8953,56 @@ msgstr "of them errors: %(count)s"
 msgid "Состояние служб"
 msgstr "Service status"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:7
+#: apps/dashboard/templates/dashboard/partials/_health.html:8
+msgid "Сборка приложения"
+msgstr "Application build"
+
+#: apps/dashboard/templates/dashboard/partials/_health.html:15
+msgid "Базовый выпуск"
+msgstr "Base release"
+
+#: apps/dashboard/templates/dashboard/partials/_health.html:16
+msgid "Коммитов после выпуска"
+msgstr "Commits since release"
+
+#: apps/dashboard/templates/dashboard/partials/_health.html:21
 msgid "Проверено"
 msgstr "Checked"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:16
+#: apps/dashboard/templates/dashboard/partials/_health.html:30
 msgid "Обновить"
 msgstr "Refresh"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:28
+#: apps/dashboard/templates/dashboard/partials/_health.html:42
 msgid "Все проверки"
 msgstr "All checks"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:39
+#: apps/dashboard/templates/dashboard/partials/_health.html:53
 #: apps/warehouse/models.py:171
 msgid "Ошибка"
 msgstr "Error"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:41
+#: apps/dashboard/templates/dashboard/partials/_health.html:55
 msgid "Нет отметки"
 msgstr "No record"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:43
+#: apps/dashboard/templates/dashboard/partials/_health.html:57
 msgid "В порядке"
 msgstr "OK"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:49
+#: apps/dashboard/templates/dashboard/partials/_health.html:63
 msgid "Последняя успешная проверка"
 msgstr "Last successful check"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:56
+#: apps/dashboard/templates/dashboard/partials/_health.html:70
 msgid "Если источник недоступен, на сайте останутся данные последней сборки."
 msgstr "If a source is unavailable, the site continues to use the last published dataset."
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:59
+#: apps/dashboard/templates/dashboard/partials/_health.html:73
 msgid "Все проверки пройдены"
 msgstr "All checks passed"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:40
+#: apps/dashboard/templates/dashboard/partials/_health.html:54
 msgid "Нет отметки %(hours)s ч и более"
 msgstr "No update for at least %(hours)s hours"
 
@@ -9332,7 +9344,7 @@ msgstr "All"
 
 #: apps/dashboard/templates/dashboard/ticket_list.html:58
 #: apps/dashboard/templates/dashboard/ticket_list.html:84
-#: apps/exports/reports/builders.py:287
+#: apps/exports/reports/builders.py:291
 #: apps/feedback/forms.py:33
 #: apps/feedback/templates/feedback/feedback_sent.html:36
 msgid "Тема"
@@ -9875,293 +9887,299 @@ msgstr "Table %(index)s"
 msgid "Профиль — %(name)s"
 msgstr "Profile — %(name)s"
 
-#: apps/exports/reports/builders.py:650
+#: apps/exports/reports/builders.py:654
 msgid "Ряд охватывает %(regions)s %% субъектов; заполненность наблюдений — %(coverage)s %%."
 msgstr "The series covers %(regions)s%% of regions. Data completeness is %(coverage)s%%."
 
-#: apps/exports/reports/builders.py:656
+#: apps/exports/reports/builders.py:660
 msgid "Отчёт сформирован"
 msgstr "Generated on"
 
-#: apps/exports/reports/builders.py:84
-#: apps/exports/reports/builders.py:87
+#: apps/exports/reports/builders.py:88
+#: apps/exports/reports/builders.py:91
 msgid "У ряда нет помесячных данных"
 msgstr "There are no monthly data for this series"
 
-#: apps/exports/reports/builders.py:183
-#: apps/exports/reports/builders.py:95
+#: apps/exports/reports/builders.py:187
+#: apps/exports/reports/builders.py:99
 msgid "Субъект Российской Федерации"
 msgstr "Federal subject"
 
-#: apps/exports/reports/builders.py:107
+#: apps/exports/reports/builders.py:111
 msgid "Значения по субъектам и месяцам"
 msgstr "Values by region and month"
 
-#: apps/exports/reports/builders.py:146
+#: apps/exports/reports/builders.py:150
 msgid "Разрывы сопоставимости (%(years)s). Для затронутых регионов сравнивайте данные до и после этих дат с осторожностью."
 msgstr "Breaks in comparability (%(years)s). For affected regions, compare data before and after these dates with caution."
 
-#: apps/exports/reports/builders.py:159
-#: apps/exports/reports/builders.py:435
+#: apps/exports/reports/builders.py:163
+#: apps/exports/reports/builders.py:439
 msgid "Ряд наблюдений не найден"
 msgstr "Series not found"
 
-#: apps/exports/reports/builders.py:173
+#: apps/exports/reports/builders.py:177
 msgid "За выбранный период значений нет"
 msgstr "No values for the selected period"
 
-#: apps/exports/reports/builders.py:273
+#: apps/exports/reports/builders.py:277
 msgid "Территория не найдена"
 msgstr "Region not found"
 
-#: apps/exports/reports/builders.py:293
-#: apps/exports/reports/builders.py:623
+#: apps/exports/reports/builders.py:297
+#: apps/exports/reports/builders.py:627
 msgid "Из"
 msgstr "Out of"
 
-#: apps/exports/reports/builders.py:294
+#: apps/exports/reports/builders.py:298
 msgid "Положение"
 msgstr "Standing"
 
-#: apps/exports/reports/builders.py:373
+#: apps/exports/reports/builders.py:377
 msgid "Основные показатели и положение среди регионов"
 msgstr "Key indicators and regional rankings"
 
-#: apps/exports/reports/builders.py:398
+#: apps/exports/reports/builders.py:402
 msgid "в %(year)s году — %(names)s"
 msgstr "%(year)s — %(names)s"
 
-#: apps/exports/reports/builders.py:404
+#: apps/exports/reports/builders.py:408
 msgid ". Их значения больше не обновятся."
 msgstr ". No further updates are expected."
 
-#: apps/exports/reports/builders.py:475
+#: apps/exports/reports/builders.py:479
 msgid "Изменение места"
 msgstr "Change in rank"
 
-#: apps/exports/reports/builders.py:607
+#: apps/exports/reports/builders.py:611
 msgid "Места по годам"
 msgstr "Rank by year"
 
-#: apps/exports/reports/builders.py:633
+#: apps/exports/reports/builders.py:637
 msgid "Публикация"
 msgstr "Publication status"
 
-#: apps/exports/reports/builders.py:641
+#: apps/exports/reports/builders.py:645
 msgid "Значения года"
 msgstr "Data for the year"
 
-#: apps/exports/reports/builders.py:675
 #: apps/exports/reports/builders.py:679
-#: apps/exports/reports/builders.py:695
+#: apps/exports/reports/builders.py:683
+#: apps/exports/reports/builders.py:699
 #: apps/userdata/forms.py:111
 msgid "Источник данных"
 msgstr "Data source"
 
-#: apps/exports/reports/builders.py:695
+#: apps/exports/reports/builders.py:699
 msgid "Также"
 msgstr "Additional source"
 
-#: apps/exports/reports/builders.py:767
+#: apps/exports/reports/builders.py:771
 msgid "Источники значений: "
 msgstr "Data sources: "
 
-#: apps/exports/reports/builders.py:806
+#: apps/exports/reports/builders.py:810
 msgid "Значения не из набора «Если быть точным». %(list)s."
 msgstr "Values from sources other than the Tochno dataset. %(list)s."
 
-#: apps/exports/reports/builders.py:70
+#: apps/exports/reports/builders.py:74
 msgid "Неизвестный вид отчёта: %(kind)s"
 msgstr "Unknown report type: %(kind)s"
 
-#: apps/exports/reports/builders.py:181
-#: apps/exports/reports/builders.py:463
+#: apps/exports/reports/builders.py:185
+#: apps/exports/reports/builders.py:467
 msgid "По выбранным регионам нет строк"
 msgstr "No rows for the selected regions"
 
-#: apps/exports/reports/builders.py:216
+#: apps/exports/reports/builders.py:220
 msgid "Значения по субъектам Российской Федерации, %(period)s"
 msgstr "Values by region of Russia, %(period)s"
 
-#: apps/exports/reports/builders.py:318
-#: apps/exports/reports/builders.py:329
+#: apps/exports/reports/builders.py:322
+#: apps/exports/reports/builders.py:333
 msgid "Сильные стороны"
 msgstr "Strengths"
 
-#: apps/exports/reports/builders.py:334
-#: apps/exports/reports/builders.py:342
+#: apps/exports/reports/builders.py:338
+#: apps/exports/reports/builders.py:346
 msgid "Слабые стороны"
 msgstr "Weaknesses"
 
-#: apps/exports/reports/builders.py:372
+#: apps/exports/reports/builders.py:376
 msgid "Паспорт региона: %(name)s"
 msgstr "Region profile · %(name)s"
 
-#: apps/exports/reports/builders.py:402
+#: apps/exports/reports/builders.py:406
 msgid "Росстат прекратил публикацию показателей: "
 msgstr "Rosstat has discontinued these indicators: "
 
-#: apps/exports/reports/builders.py:518
+#: apps/exports/reports/builders.py:522
 msgid "Рейтинг субъектов: %(title)s"
 msgstr "Regional ranking · %(title)s"
 
-#: apps/exports/reports/builders.py:519
+#: apps/exports/reports/builders.py:523
 msgid "%(year)s год, %(direction)s"
 msgstr "%(year)s, %(direction)s"
 
-#: apps/exports/reports/builders.py:753
-#: apps/exports/reports/builders.py:797
+#: apps/exports/reports/builders.py:757
+#: apps/exports/reports/builders.py:801
 msgid "предварительные"
 msgstr "preliminary"
 
-#: apps/exports/reports/builders.py:760
+#: apps/exports/reports/builders.py:764
 msgid "набор «Если быть точным» — %(years)s"
 msgstr "Tochno dataset — %(years)s"
 
-#: apps/exports/reports/builders.py:320
+#: apps/exports/reports/builders.py:324
 msgid "Показатели основного набора, по которым субъект входит в число 15 % лучших с учётом направленности показателя."
 msgstr "Core indicators for which this region ranks in the top 15%, taking the preferred direction of each indicator into account."
 
-#: apps/exports/reports/builders.py:336
+#: apps/exports/reports/builders.py:340
 msgid "Показатели основного набора, по которым субъект входит в число 15 % худших."
 msgstr "Core indicators for which this region ranks in the bottom 15%."
 
-#: apps/exports/reports/builders.py:349
+#: apps/exports/reports/builders.py:353
 msgid "Для каждого показателя взят последний год, за который рассчитано место. Первое место — лучшее с учётом направленности; у показателей без оценки и у величин, зависящих от размера региона, — наибольшее значение. Изменение за пять лет не приводится, если в этот срок источник менял методику или круг наблюдения. Изменение денежных показателей названо реальным — за вычетом роста цен, а в скобках — в рублях."
 msgstr "Each indicator uses the latest year with a ranking. First place represents the best result or, for neutral and size-dependent indicators, the highest value. Five-year changes are omitted if methods or coverage changed during that period. Monetary changes are adjusted for inflation, with nominal amounts in roubles in brackets."
 
-#: apps/exports/reports/builders.py:751
+#: apps/exports/reports/builders.py:755
 msgid "субъектов: %(count)s"
 msgstr "regions: %(count)s"
 
-#: apps/exports/reports/builders.py:799
+#: apps/exports/reports/builders.py:803
 msgid "расчёт RegionLens"
 msgstr "RegionLens calculation"
 
-#: apps/exports/reports/builders.py:225
+#: apps/exports/reports/builders.py:229
 msgid "Субъектов в таблице"
 msgstr "Regions in the table"
 
-#: apps/exports/reports/builders.py:233
+#: apps/exports/reports/builders.py:237
 msgid "Значения показателя"
 msgstr "Indicator values"
 
-#: apps/exports/reports/builders.py:303
+#: apps/exports/reports/builders.py:307
 msgid "Федеральный округ: %(name)s."
 msgstr "Federal district: %(name)s."
 
-#: apps/exports/reports/builders.py:305
+#: apps/exports/reports/builders.py:309
 msgid "Административный центр: %(name)s."
 msgstr "Administrative centre: %(name)s."
 
-#: apps/exports/reports/builders.py:307
+#: apps/exports/reports/builders.py:311
 msgid "Полнота данных: значения есть по %(filled)s рядам из %(total)s, пригодных для анализа."
 msgstr "Coverage is available for %(filled)s of %(total)s series suitable for analysis."
 
-#: apps/exports/reports/builders.py:376
+#: apps/exports/reports/builders.py:380
 msgid "Код субъекта"
 msgstr "Region code"
 
-#: apps/exports/reports/builders.py:378
+#: apps/exports/reports/builders.py:382
 msgid "Показателей в отчёте"
 msgstr "Indicators in this report"
 
-#: apps/exports/reports/builders.py:529
+#: apps/exports/reports/builders.py:533
 msgid "Субъектов в рейтинге"
 msgstr "Regions ranked"
 
-#: apps/exports/reports/builders.py:222
-#: apps/exports/reports/builders.py:524
+#: apps/exports/reports/builders.py:226
+#: apps/exports/reports/builders.py:528
 msgid "не указана"
 msgstr "unspecified"
 
-#: apps/exports/reports/builders.py:235
+#: apps/exports/reports/builders.py:239
 msgid "Прочерк означает отсутствие наблюдения за год, а не нулевое значение. Строки соответствуют субъектам Российской Федерации без составных территорий: их включение привело бы к двойному учёту."
 msgstr "A dash means no observation is available for the year. Composite regions are excluded to avoid double counting."
 
-#: apps/exports/reports/builders.py:539
+#: apps/exports/reports/builders.py:543
 msgid "Положительное изменение места означает подъём в рейтинге относительно года сравнения."
 msgstr "A positive change means the region has moved up since the comparison year."
 
-#: apps/exports/services.py:51
+#: apps/exports/services.py:55
 msgid "Неизвестный вид выгрузки"
 msgstr "Unknown export type"
 
-#: apps/exports/services.py:53
+#: apps/exports/services.py:57
 msgid "Этот вид выгрузки не собирается в выбранном формате"
 msgstr "This export is unavailable in the selected format."
 
-#: apps/exports/services.py:58
+#: apps/exports/services.py:62
 msgid "Не заданы обязательные параметры: %(names)s"
 msgstr "Missing required parameters: %(names)s"
 
-#: apps/exports/templates/exports/interactive.html:13
+#: apps/exports/templates/exports/interactive.html:12
+#: templates/partials/_breadcrumbs.html:23
+#: templates/partials/_breadcrumbs.html:24
+msgid "Наверх"
+msgstr "Top"
+
+#: apps/exports/templates/exports/interactive.html:18
 msgid "Печать"
 msgstr "Print"
 
-#: apps/exports/templates/exports/interactive.html:17
+#: apps/exports/templates/exports/interactive.html:22
 msgid "Интерактивный отчёт"
 msgstr "Interactive report"
 
-#: apps/exports/templates/exports/interactive.html:22
+#: apps/exports/templates/exports/interactive.html:27
 msgid "Об отчёте и источниках"
 msgstr "About this report and its sources"
 
-#: apps/exports/templates/exports/interactive.html:27
+#: apps/exports/templates/exports/interactive.html:32
 msgid "Для выбора периода и поиска откройте файл в браузере с поддержкой JavaScript."
 msgstr "Open the file in a browser with JavaScript to choose a period and search."
 
-#: apps/exports/templates/exports/interactive.html:51
+#: apps/exports/templates/exports/interactive.html:56
 msgid "Найти в отчёте"
 msgstr "Search report"
 
-#: apps/exports/templates/exports/interactive.html:52
+#: apps/exports/templates/exports/interactive.html:57
 #: apps/surface/templates/surface/panels/_view_table.html:4
 msgid "Порядок строк"
 msgstr "Order of the rows"
 
-#: apps/exports/templates/exports/interactive.html:54
+#: apps/exports/templates/exports/interactive.html:59
 msgid "Как в отчёте"
 msgstr "Original order"
 
-#: apps/exports/templates/exports/interactive.html:55
+#: apps/exports/templates/exports/interactive.html:60
 msgid "Сначала большие"
 msgstr "Highest first"
 
-#: apps/exports/templates/exports/interactive.html:56
+#: apps/exports/templates/exports/interactive.html:61
 msgid "Сначала меньшие"
 msgstr "Lowest first"
 
-#: apps/exports/templates/exports/interactive.html:63
-#: apps/exports/templates/exports/interactive.html:73
+#: apps/exports/templates/exports/interactive.html:68
+#: apps/exports/templates/exports/interactive.html:78
 msgid "Показать все строки"
 msgstr "Show all rows"
 
-#: apps/exports/templates/exports/interactive.html:65
+#: apps/exports/templates/exports/interactive.html:70
 msgid "Полная таблица"
 msgstr "Full table"
 
-#: apps/exports/templates/exports/interactive.html:66
+#: apps/exports/templates/exports/interactive.html:71
 msgid "Данные отчёта"
 msgstr "Report data"
 
-#: apps/exports/templates/exports/interactive.html:72
+#: apps/exports/templates/exports/interactive.html:77
 msgid "Найдено строк"
 msgstr "Rows found"
 
-#: apps/exports/templates/exports/interactive.html:74
+#: apps/exports/templates/exports/interactive.html:79
 msgid "Свернуть список"
 msgstr "Collapse list"
 
-#: apps/exports/templates/exports/interactive.html:74
+#: apps/exports/templates/exports/interactive.html:79
 msgid "Значения по строке"
 msgstr "Row details"
 
-#: apps/exports/templates/exports/interactive.html:75
+#: apps/exports/templates/exports/interactive.html:80
 msgid "Первое место соответствует самой короткой полосе"
 msgstr "The shortest bar represents first place"
 
-#: apps/exports/templates/exports/interactive.html:76
+#: apps/exports/templates/exports/interactive.html:81
 msgid "Перейти к разделу"
 msgstr "Go to section"
 
@@ -11818,7 +11836,7 @@ msgid "Связь с другими показателями"
 msgstr "Correlation with other indicators"
 
 #: apps/userdata/answers.py:66
-#: apps/userdata/study_views.py:657
+#: apps/userdata/study_views.py:659
 #: apps/userdata/templates/userdata/structure.html:17
 #: apps/userdata/templates/userdata/study.html:319
 msgid "Структура"
@@ -11829,7 +11847,7 @@ msgid "Вклад в изменение"
 msgstr "Contribution to change"
 
 #: apps/userdata/answers.py:68
-#: apps/userdata/group_views.py:117
+#: apps/userdata/group_views.py:116
 #: apps/userdata/lab.py:700
 #: apps/userdata/templates/userdata/study.html:330
 #: apps/userdata/templates/userdata/study_group.html:17
@@ -11891,12 +11909,12 @@ msgid "Значений в обоих годах слишком мало для 
 msgstr "Too few values in both years to compare."
 
 #: apps/userdata/answers.py:509
-#: apps/userdata/build.py:1048
+#: apps/userdata/build.py:1053
 msgid "Часть структуры удалена из таблицы."
 msgstr "A part of the structure was removed from the table."
 
 #: apps/userdata/answers.py:546
-#: apps/userdata/studies.py:267
+#: apps/userdata/studies.py:271
 msgid "Для структуры нужны хотя бы две части."
 msgstr "A structure needs at least two parts."
 
@@ -11977,7 +11995,7 @@ msgid "Нужны значения хотя бы по %(count)s регионам
 msgstr "Values for at least %(count)s regions are needed; there are %(found)s."
 
 #: apps/userdata/answers.py:434
-#: apps/userdata/build.py:1089
+#: apps/userdata/build.py:1094
 #: apps/userdata/calc_views.py:475
 msgid "Период пересекает смену методики в %(year)s году."
 msgstr "The period crosses a methodology change in %(year)s."
@@ -12022,21 +12040,21 @@ msgstr "%(title)s — own table"
 msgid "%(title)s — данные сайта"
 msgstr "%(title)s — site data"
 
-#: apps/userdata/build.py:1092
+#: apps/userdata/build.py:1097
 #: apps/userdata/calc_views.py:469
 msgid "Выберите отрасли за один и тот же период года."
 msgstr "Select industries with the same reporting period."
 
-#: apps/userdata/build.py:1094
+#: apps/userdata/build.py:1099
 #: apps/userdata/calc_views.py:464
 msgid "Выберите отрасль и итог за один и тот же период года."
 msgstr "Choose an industry and a total for the same reporting period."
 
-#: apps/userdata/build.py:612
+#: apps/userdata/build.py:617
 msgid "Пересчётов и свёрток получается %(count)s — больше %(limit)s. Отметьте их только у нужных показателей."
 msgstr "This gives %(count)s recalculations and folds — more than %(limit)s. Select them only for the indicators you need."
 
-#: apps/userdata/build.py:995
+#: apps/userdata/build.py:1000
 msgid "Нет значений показателей: %(names)s."
 msgstr "No values for indicators: %(names)s."
 
@@ -12642,7 +12660,7 @@ msgstr "Region groups"
 #: apps/userdata/group_views.py:71
 #: apps/userdata/study_views.py:104
 #: apps/userdata/study_views.py:349
-#: apps/userdata/study_views.py:505
+#: apps/userdata/study_views.py:507
 #: apps/workspace/views.py:133
 msgid "Слишком много изменений подряд. Повторите позже."
 msgstr "Too many changes in a row. Try again later."
@@ -12791,7 +12809,7 @@ msgid "Все расчёты и формула"
 msgstr "All calculations and a formula"
 
 #: apps/userdata/lab.py:890
-#: apps/userdata/studies.py:279
+#: apps/userdata/studies.py:283
 msgid "Такой карточки нет."
 msgstr "There is no such card."
 
@@ -12985,7 +13003,7 @@ msgid "расчёты делаются из своих таблиц"
 msgstr "calculations are made from your own tables"
 
 #: apps/userdata/lab.py:913
-#: apps/userdata/studies.py:274
+#: apps/userdata/studies.py:278
 msgid "Выберите группу регионов."
 msgstr "Choose a region group."
 
@@ -12994,7 +13012,7 @@ msgid "Выберите знаменатель из этой таблицы."
 msgstr "Choose a denominator from this table."
 
 #: apps/userdata/lab.py:924
-#: apps/userdata/studies.py:269
+#: apps/userdata/studies.py:273
 msgid "Для вкладов составляющих нужны хотя бы две части."
 msgstr "Contributions of components need at least two parts."
 
@@ -13654,12 +13672,12 @@ msgstr "How the indicators were computed"
 msgid "Исследование RegionLens, %(date)s"
 msgstr "RegionLens study, %(date)s"
 
-#: apps/userdata/report.py:551
+#: apps/userdata/report.py:556
 #: apps/userdata/templates/userdata/cards/_related.html:24
 msgid "Значимых связей с показателями основного набора нет."
 msgstr "There are no significant relationships with indicators of the main set."
 
-#: apps/userdata/report.py:570
+#: apps/userdata/report.py:580
 msgid "Код"
 msgstr "Code"
 
@@ -13671,7 +13689,7 @@ msgstr "common year: %(year)s"
 msgid "База — значение России за год или сумма полного состава регионов ряда."
 msgstr "The reference is the national value for the year or the sum across the full set of regions in the series."
 
-#: apps/userdata/report.py:490
+#: apps/userdata/report.py:495
 msgid "Нет доступных значений для графика."
 msgstr "No values are available for this chart."
 
@@ -13679,11 +13697,11 @@ msgstr "No values are available for this chart."
 msgid "Первые и последние %(count)s регионов"
 msgstr "The top and bottom %(count)s regions"
 
-#: apps/userdata/report.py:525
+#: apps/userdata/report.py:530
 msgid "Карточек с данными"
 msgstr "Cards with data"
 
-#: apps/userdata/report.py:526
+#: apps/userdata/report.py:531
 msgid "На момент выгрузки. Пустая ячейка означает, что значения нет."
 msgstr "As of export. A blank cell indicates a missing value."
 
@@ -13975,33 +13993,33 @@ msgstr "The link has been revoked."
 msgid "Действующих ссылок уже %(count)s — это предел. Отзовите ненужные."
 msgstr "There are already %(count)s active links — that is the limit. Revoke the ones you do not need."
 
-#: apps/userdata/studies.py:203
+#: apps/userdata/studies.py:207
 msgid "Этот вид в исследование не ставится."
 msgstr "This view cannot be added to a study."
 
-#: apps/userdata/studies.py:513
+#: apps/userdata/studies.py:517
 msgid "Такого региона нет."
 msgstr "There is no such region."
 
-#: apps/userdata/studies.py:106
+#: apps/userdata/studies.py:110
 msgid "Исследований уже %(count)s — это предел. Удалите ненужные."
 msgstr "There are already %(count)s studies — that is the limit. Delete the ones you no longer need."
 
-#: apps/userdata/studies.py:261
+#: apps/userdata/studies.py:265
 msgid "Нужен второй показатель."
 msgstr "A second indicator is needed."
 
-#: apps/userdata/studies.py:297
+#: apps/userdata/studies.py:301
 msgid "В исследовании уже %(count)s карточек и заметок — это предел."
 msgstr "The study already has %(count)s cards and notes — that is the limit."
 
-#: apps/userdata/studies.py:108
+#: apps/userdata/studies.py:112
 #: apps/userdata/templates/userdata/study.html:37
 #: apps/workspace/tiles.py:172
 msgid "Исследование"
 msgstr "Study"
 
-#: apps/userdata/studies.py:518
+#: apps/userdata/studies.py:522
 msgid "В исследовании уже %(count)s регионов — это предел."
 msgstr "The study already has %(count)s regions, which is the limit."
 
@@ -14013,19 +14031,19 @@ msgstr "Calculated from the value per km²."
 msgid "Посчитано по значению на жителя."
 msgstr "Calculated from the value per resident."
 
-#: apps/userdata/study_views.py:439
+#: apps/userdata/study_views.py:441
 msgid "Отметьте, что исследование нужно удалить."
 msgstr "Tick the box to confirm that the study should be deleted."
 
-#: apps/userdata/study_views.py:442
+#: apps/userdata/study_views.py:444
 msgid "Исследование «%(title)s» удалено."
 msgstr "The study “%(title)s” has been deleted."
 
-#: apps/userdata/study_views.py:375
+#: apps/userdata/study_views.py:377
 msgid "Такого действия нет."
 msgstr "There is no such action."
 
-#: apps/userdata/study_views.py:566
+#: apps/userdata/study_views.py:568
 msgid "Слишком много отчётов подряд. Повторите позже."
 msgstr "Too many reports in a row. Try again later."
 
@@ -14037,11 +14055,11 @@ msgstr "“%(table)s”, %(source)s"
 msgid "«%(table)s» — ваша таблица"
 msgstr "“%(table)s”, your table"
 
-#: apps/userdata/study_views.py:514
+#: apps/userdata/study_views.py:516
 msgid "Регион «%(name)s» добавлен в исследование «%(title)s»."
 msgstr "Region “%(name)s” added to the study “%(title)s”."
 
-#: apps/userdata/study_views.py:520
+#: apps/userdata/study_views.py:522
 msgid "Вид добавлен в исследование «%(title)s»."
 msgstr "The view has been added to the study “%(title)s”."
 
@@ -17627,11 +17645,6 @@ msgstr "Personal account sections"
 #: templates/partials/_breadcrumbs.html:5
 msgid "Вы находитесь здесь"
 msgstr "You are here"
-
-#: templates/partials/_breadcrumbs.html:23
-#: templates/partials/_breadcrumbs.html:24
-msgid "Наверх"
-msgstr "Top"
 
 #: templates/partials/_filter_error.html:2
 msgid "Применяем настройки…"

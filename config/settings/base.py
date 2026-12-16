@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 import environ
@@ -40,6 +41,15 @@ PROJECT_NAME = "RegionLens"
 PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=False)
 PROJECT_TAGLINE = "Анализ и визуализация социально-экономических показателей регионов России"
 PROJECT_VERSION = "1.0.0"
+_built_at = env.str("REGIONLENS_BUILT_AT", default="")
+_distance = env.str("REGIONLENS_DISTANCE", default="")
+PROJECT_BUILD = {
+    "revision": env.str("REGIONLENS_REVISION", default="") or None,
+    "built_at": datetime.fromisoformat(_built_at) if _built_at else None,
+    "release": env.str("REGIONLENS_RELEASE", default="") or None,
+    "commits_since_release": int(_distance) if _distance else None,
+    "environment": env.str("REGIONLENS_ENVIRONMENT", default="development"),
+}
 PROJECT_AUTHOR = "Кузьмин Евгений Олегович"
 PROJECT_AUTHOR_SHORT = "Кузьмин Е. О."
 PROJECT_AUTHOR_EN = "Evgeny Kuzmin"

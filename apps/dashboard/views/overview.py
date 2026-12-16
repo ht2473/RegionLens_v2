@@ -65,6 +65,7 @@ class IndexView(AdminViewMixin, TemplateView):
                 external_notice=not checks["collect"]["ok"] or not checks["dataset"]["ok"],
                 checked_at=timezone.localtime(),
                 version=settings.PROJECT_VERSION,
+                build=settings.PROJECT_BUILD,
                 expanded=self.request.GET.get("show") == "all",
             )
             if self._health_only():
