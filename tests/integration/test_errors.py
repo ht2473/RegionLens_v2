@@ -13,6 +13,12 @@ from django.views.defaults import server_error
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 
 
+@pytest.fixture(autouse=True, params=[False, True], ids=["public", "private"])
+def showcase_mode(request: pytest.FixtureRequest, settings: Any) -> None:
+    """Проверить страницы ошибок при открытом и закрытом доступе к витрине."""
+    settings.PRIVATE_SHOWCASE = request.param
+
+
 def test_missing_page_answers_in_site_frame(client: Client) -> None:
     """Неизвестный адрес — 404 в каркасе сайта со ссылками на регионы и показатели."""
     response = client.get("/ru/net-takoi-stranitsy/")
@@ -92,3 +98,16 @@ def test_null_character_in_form_is_refused(client: Client) -> None:
     response = client.post(reverse("accounts:my-region"), {"region": "a\x00b"})
 
     assert response.status_code == 400
+
+
+def test_invalid_form_before_authentication(django_assert_num_queries: Any) -> None:
+    """Ранний отказ на главной не требует сеанса и не отражает содержимое формы."""
+    client = Client(enforce_csrf_checks=True)
+    with django_assert_num_queries(0):
+        response = client.post(
+            "/", {"field": "form-marker\x00value"}, secure=True, HTTP_ACCEPT_LANGUAGE="en"
+        )
+
+    assert response.status_code == 400
+    assert b"Bad request" in response.content
+    assert b"form-marker" not in response.content
