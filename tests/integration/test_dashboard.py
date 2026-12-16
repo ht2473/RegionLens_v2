@@ -213,10 +213,12 @@ def test_service_status_fragment(admin_panel_client: Client, settings: Any, tmp_
     assert "Нет связи со службой обработки" in second.text
 
 
-def test_editor_cannot_request_service_checks(client: Client, editor: Any) -> None:
+def test_editor_cannot_request_service_checks(client: Client, editor: Any, settings: Any) -> None:
     from tests.conftest import login_with_code
 
+    settings.PROJECT_BUILD = {**settings.PROJECT_BUILD, "revision": "beef" * 10}
     login_with_code(client, editor)
     response = client.get(reverse("dashboard:index"), HTTP_HX_TARGET="panel-health")
+    assert "beefbeefbeef" not in response.text
     assert "panel-health" not in response.text
     assert "Состояние служб" not in response.text

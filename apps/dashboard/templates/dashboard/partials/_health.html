@@ -3,6 +3,20 @@
   <div class="admin-monitor__header">
     <div>
       <h2 class="card__title" id="health-title">{% translate "Состояние служб" %}</h2>
+      {% if build.revision %}
+        <p class="field__hint">
+          {% translate "Сборка приложения" %}
+          <code title="{{ build.revision }}">{{ build.revision|slice:":12" }}</code>
+          {% if build.built_at %}· <time datetime="{{ build.built_at|date:'c' }}">{{ build.built_at|date:"d.m.Y H:i T" }}</time>{% endif %}
+          · {{ build.environment }}
+        </p>
+        {% if build.release %}
+          <p class="field__hint">
+            {% translate "Базовый выпуск" %} {{ build.release }}
+            {% if build.commits_since_release != None %}· {% translate "Коммитов после выпуска" %} — {{ build.commits_since_release }}{% endif %}
+          </p>
+        {% endif %}
+      {% endif %}
       <p class="field__hint" role="status">
         RegionLens {{ version }} · {% translate "Проверено" %}
         <time class="numeric" datetime="{{ checked_at|date:'c' }}">{{ checked_at|date:"d.m.Y H:i:s T" }}</time>

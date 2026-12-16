@@ -136,6 +136,29 @@ switch_to() {
     wait_ready
 }
 
+record_deployment() {
+    # Записываем образ, с которого действительно запущены обе службы.
+    local action="$1" target="$2" previous="" id revision service container
+    id="$(docker image inspect --format '{{.Id}}' "$target")"
+    revision="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$target")"
+    for service in web userdata-worker; do
+        container="$($COMPOSE ps -q "$service")"
+        [ -n "$container" ] && [ "$(docker inspect --format '{{.Image}}' "$container")" = "$id" ] ||
+            fail "Служба $service не запущена на образе $target."
+    done
+    if [ -f "$DEPLOYED_FILE" ]; then
+        previous="$(cat "$DEPLOYED_FILE")"
+    fi
+    if [ "$previous" != "$target" ]; then
+        if [ -n "$previous" ]; then
+            printf '%s\n' "$previous" >"${DEPLOYED_FILE}.previous"
+        fi
+        printf '%s\n' "$target" >"$DEPLOYED_FILE"
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$action" \
+        "${previous:--}" "$target" "${revision:--}" "$id" >>"${DEPLOYED_FILE}.history"
+}
+
 finish() {
     step "Проверка готовности зависимостей"
     $COMPOSE exec -T web curl --silent http://127.0.0.1:8000/readyz
@@ -167,11 +190,8 @@ if [ "$MODE" = "apply" ]; then
         "${ROOT}/scripts/backup.sh" --quiet
     fi
 
-    if [ -f "$DEPLOYED_FILE" ]; then
-        cp "$DEPLOYED_FILE" "${DEPLOYED_FILE}.previous"
-    fi
     switch_to "$TAG"
-    echo "$TAG" >"$DEPLOYED_FILE"
+    record_deployment deploy "$TAG"
 
     if [ "$WITH_ETL" -eq 1 ]; then
         step "Пересборка аналитического склада"
@@ -179,10 +199,13 @@ if [ "$MODE" = "apply" ]; then
     fi
 
     step "Прежние образы"
-    # Остаются последние KEEP_IMAGES образов выкладки (ярлык «версия-дата-время»);
+    # Остаются последние KEEP_IMAGES образов выкладки и пара для отката;
     # прочие ярлыки не трогаются. Перечень Docker упорядочен от новых к старым.
-    docker image ls "$IMAGE_NAME" --format '{{.Tag}}' | grep -E '^[0-9.]+-[0-9]{8}-[0-9]{6}$' |
+    docker image ls "$IMAGE_NAME" --format '{{.Tag}}' | sed -nE '/^[0-9.]+-[0-9]{8}-[0-9]{6}(-[0-9a-f]{12})?$/p' |
         tail -n "+$((KEEP_IMAGES + 1))" | while read -r old; do
+        if grep -Fqx "${IMAGE_NAME}:${old}" "$DEPLOYED_FILE" "${DEPLOYED_FILE}.previous" 2>/dev/null; then
+            continue
+        fi
         docker image rm "${IMAGE_NAME}:${old}" >/dev/null && echo "Удалён ${IMAGE_NAME}:${old}" || true
     done
 
@@ -194,11 +217,9 @@ if [ "$MODE" = "apply-rollback" ]; then
     cd "$ROOT"
     [ -f "${DEPLOYED_FILE}.previous" ] || fail "Прежняя выкладка не записана: откатываться не к чему."
     previous="$(cat "${DEPLOYED_FILE}.previous")"
-    current="$(cat "$DEPLOYED_FILE" 2>/dev/null || true)"
     docker image inspect "$previous" >/dev/null 2>&1 || fail "Образа $previous на сервере уже нет."
     switch_to "$previous"
-    echo "$previous" >"$DEPLOYED_FILE"
-    [ -z "$current" ] || echo "$current" >"${DEPLOYED_FILE}.previous"
+    record_deployment rollback "$previous"
     finish
     exit 0
 fi
@@ -303,6 +324,13 @@ build_args=()
 build_from_commit=0
 if [ "${DEPLOY_WORKTREE:-0}" != "1" ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     build_from_commit=1
+    revision="$(git rev-parse --verify HEAD)"
+    TAG="${TAG}-${revision:0:12}"
+    build_args+=(--build-arg "BUILD_REVISION=$revision" --build-arg "BUILD_CREATED=$(date -u +%FT%TZ)")
+    if release="$(git describe --match 'v[0-9]*' --abbrev=0 "$revision" 2>/dev/null)"; then
+        distance="$(git rev-list --count "$release..$revision")"
+        build_args+=(--build-arg "BUILD_RELEASE=$release" --build-arg "BUILD_DISTANCE=$distance")
+    fi
     echo "Коммит: $(git log -1 --format='%h %s')"
     if [ -n "$(git status --porcelain)" ]; then
         echo "В рабочей папке есть незакоммиченные изменения — в образ они не войдут." >&2
@@ -312,7 +340,7 @@ fi
 build_image() {
     # shellcheck disable=SC2086 — ключи намеренно разворачиваются в отдельные слова.
     if [ "$build_from_commit" -eq 1 ]; then
-        git archive --format=tar HEAD |
+        git archive --format=tar "$revision" |
             docker build --platform linux/amd64 "${build_args[@]}" ${DEPLOY_BUILD_ARGS:-} \
                 -f docker/Dockerfile -t "$TAG" -
     else

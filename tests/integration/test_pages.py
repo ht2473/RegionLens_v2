@@ -345,6 +345,15 @@ class TestServiceEndpoints:
         assert set(payload["checks"]) == {"database", "reference", "warehouse"}
         assert payload["checks"]["reference"]["ok"] is True
 
+    def test_build_details_are_internal(self, client: Client, settings: Any) -> None:
+        """Реквизиты сборки видны в проверке готовности, в подвале остаётся версия."""
+        revision = "a1234567" * 5
+        settings.PROJECT_BUILD = {**settings.PROJECT_BUILD, "revision": revision}
+        payload = client.get("/readyz").json()
+        assert payload["version"] == settings.PROJECT_VERSION
+        assert payload["build"]["revision"] == revision
+        assert revision[:12] not in client.get(reverse("core:about")).text
+
     @pytest.mark.parametrize("dependency", ["database", "reference"])
     def test_readyz_handles_database_errors(self, dependency: str, rf: RequestFactory) -> None:
         """Сбой базы или справочника даёт 503 без текста исключения в ответе."""

@@ -50,9 +50,12 @@ PUBLIC_RECENT_VIEWS = frozenset(
 def project_metadata(request: HttpRequest) -> dict[str, Any]:
     """Добавить в контекст шаблона сведения о проекте, авторе и источнике данных."""
     english = get_language() == "en"
+    # Страница 400 может понадобиться до выполнения AuthenticationMiddleware.
+    user = getattr(request, "user", None)
+    can_view = not settings.PRIVATE_SHOWCASE or (user is not None and user.is_authenticated)
     return {
         "private_showcase": settings.PRIVATE_SHOWCASE,
-        "can_view_showcase": not settings.PRIVATE_SHOWCASE or request.user.is_authenticated,
+        "can_view_showcase": can_view,
         "remember_public_page": (
             not settings.PRIVATE_SHOWCASE
             and request.resolver_match is not None
