@@ -38,7 +38,7 @@ licence_ru = "Открытые данные Банка России, свобо�
 licence_en = "Bank of Russia open data, free use with attribution"
 page_url = "https://www.cbr.ru/statistics/data-service/"
 check_every = timedelta(days=1)
-parser_version = 2
+parser_version = 3
 
 API_URL = "https://www.cbr.ru/dataservice"
 # Первый год данных сервиса по субъектам.
@@ -67,7 +67,8 @@ MEASURES: tuple[MeasureSpec, ...] = (
     MeasureSpec("mortgage_volume", 21, 45, 35, "млн руб."),
     MeasureSpec("mortgage_debt", 21, 46, 35, "млн руб."),
     MeasureSpec("mortgage_overdue", 21, 47, 35, "млн руб."),
-    # Срок и ставка публикуются только по кредитам в рублях.
+    # Вес для рублёвых срока и ставки. Разрез 35 включает и валютные кредиты.
+    MeasureSpec("mortgage_volume_rub", 21, 45, 36, "млн руб."),
     MeasureSpec("mortgage_term", 21, 48, 36, "месяцев"),
     MeasureSpec("mortgage_rate", 15, 34, 36, "% годовых"),
     MeasureSpec("retail_volume", 20, 41, 35, "млн руб."),
@@ -143,6 +144,12 @@ def fetch(candidate: Candidate) -> bytes:
         ]
         name = f"dataEx_{publication}_{element}.json"
         files[name] = _get(f"{API_URL}/dataEx?{urllib.parse.urlencode(parameters)}")
+        # Архивные снимки могут содержать меньше показателей, чем текущий запрос.
+        rows = json.loads(files[name]).get("RawData", [])
+        received = {row["indicator_id"] for row in rows if row.get("measure_2_id") == element}
+        missing = sorted(set(indicators) - received)
+        if missing:
+            raise SheetFormatError(f"{name}: нет запрошенных показателей {missing}")
     return bundle(files)
 
 
@@ -179,6 +186,9 @@ def parse(files: Path) -> ParsedRelease:
             for row in data[(spec.publication, spec.element)].get("RawData", [])
             if row.get("indicator_id") == spec.indicator and row.get("measure_2_id") == spec.element
         ]
+        if not rows and spec.measure == "mortgage_volume_rub":
+            # Архив до расширения запроса: сохраняем месяцы, годовых весов нет.
+            continue
         if not rows:
             raise SheetFormatError(f"{spec.measure}: в ответе сервиса нет данных")
         found_units = {units.get(row.get("unit_id")) for row in rows}

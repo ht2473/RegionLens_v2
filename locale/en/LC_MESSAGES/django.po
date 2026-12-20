@@ -4346,8 +4346,8 @@ msgid "годовой итог, делённый на среднегодовую
 msgstr "annual total divided by the average population for the same year"
 
 #: apps/catalog/monthly.py:186
-msgid "среднее двенадцати месяцев, взвешенное по объёму выдачи"
-msgstr "twelve-month average weighted by lending volume"
+msgid "среднее двенадцати месяцев, взвешенное по объёму рублёвых выдач"
+msgstr "twelve-month average weighted by ruble lending volume"
 
 #: apps/catalog/monthly.py:223
 #: apps/userdata/monthly.py:154
@@ -4669,8 +4669,8 @@ msgid "Годовое значение — сумма двенадцати ме�
 msgstr "The annual value is the sum of twelve months."
 
 #: apps/catalog/provenance.py:321
-msgid "Годовое значение — среднее двенадцати месяцев, взвешенное по объёму выданных кредитов."
-msgstr "The annual value is the twelve-month average weighted by the volume of loans granted."
+msgid "Годовое значение — среднее двенадцати месяцев, взвешенное по объёму выданных кредитов в рублях."
+msgstr "The annual value is the twelve-month average weighted by the volume of loans granted in rubles."
 
 #: apps/catalog/provenance.py:325
 msgid "Годовое значение — сведения реестра на 10 января следующего года, как на конец года."

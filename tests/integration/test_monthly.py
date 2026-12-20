@@ -113,6 +113,7 @@ def _cbr_rows(revision: float = 1.0) -> list[dict[str, Any]]:
     base = {
         "mortgage_count": 100.0,
         "mortgage_volume": 300.0,
+        "mortgage_volume_rub": 290.0,
         "mortgage_debt": 5_000.0,
         "mortgage_overdue": 50.0,
         "mortgage_term": 200.0,

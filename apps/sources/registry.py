@@ -73,7 +73,7 @@ class SourceSeries:
     precision: int
     measure: str = ""
     ratio: Ratio | None = None
-    weights: str = ""
+    weight_measure: str = ""
     flow: bool = False
     country_sum: bool = False
     minimum_years: int | None = None
@@ -210,7 +210,7 @@ def _series(item: dict[str, Any], units: dict[str, Unit]) -> SourceSeries:
         ratio=Ratio(ratio["numerator"], ratio["denominator"], float(ratio["factor"]))
         if ratio
         else None,
-        weights=values.get("weights", ""),
+        weight_measure=values.get("weight_measure", ""),
         flow=bool(values.get("flow")),
         country_sum=values.get("country") == "sum_regions",
         minimum_years=item.get("minimum_years"),

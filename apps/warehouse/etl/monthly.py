@@ -301,6 +301,27 @@ def _measure_months(frame: pd.DataFrame, item: SourceSeries) -> pd.DataFrame:
         }
     ).reset_index(drop=True)
     months.loc[months["hidden"], "level"] = np.nan
+    if item.weight_measure:
+        weights = frame[
+            (frame["measure"] == item.weight_measure) & (frame["period_kind"] == "month")
+        ]
+        # Левое соединение сохраняет месячные значения и в выпусках без весов.
+        months = months.merge(
+            pd.DataFrame(
+                {
+                    "territory_code": weights["territory_code"].astype(str),
+                    "year": weights["year"].astype(int),
+                    "month": weights["period"].astype(int),
+                    "weight": pd.to_numeric(weights["value"], errors="coerce").mask(
+                        weights["hidden"]
+                    ),
+                    "weight_preliminary": weights["preliminary"].astype(bool),
+                }
+            ),
+            on=["territory_code", "year", "month"],
+            how="left",
+            validate="one_to_one",
+        )
     if item.country_sum:
         months = _districts_as_sum(_country_as_sum(months))
     return months
@@ -441,18 +462,14 @@ def _annual_direct(item: SourceSeries, months: dict[str, pd.DataFrame]) -> pd.Da
             value=lambda data: data["level"], year=lambda data: data["year"] - 1
         )
     else:
-        rows = _weighted_mean(frame, months[item.weights])
+        rows = _weighted_mean(frame)
     return rows[["territory_code", "year", "value", "hidden", "computed", "frozen", "preliminary"]]
 
 
-def _weighted_mean(frame: pd.DataFrame, weights: pd.DataFrame) -> pd.DataFrame:
+def _weighted_mean(frame: pd.DataFrame) -> pd.DataFrame:
     """Среднее двенадцати месяцев с весами; год без полного набора месяцев не считается."""
-    merged = frame.merge(
-        weights[["territory_code", "year", "month", "level"]].rename(columns={"level": "weight"}),
-        on=["territory_code", "year", "month"],
-    )
-    merged = merged.dropna(subset=["level", "weight"])
-    merged = merged[merged["weight"] > 0]
+    merged = frame[frame["level"].notna() & (frame["weight"] > 0)].copy()
+    merged["preliminary"] |= merged["weight_preliminary"].astype(bool)
     merged["product"] = merged["level"] * merged["weight"]
     grouped = merged.groupby(["territory_code", "year"]).agg(
         months=("month", "nunique"),

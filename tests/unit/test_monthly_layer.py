@@ -13,6 +13,7 @@ import pytest
 from django.utils import translation
 
 from apps.catalog.monthly import MonthlySpec, compare, monthly_spec, period_text, value_text
+from apps.sources import cbr
 from apps.sources.base import PARSED_COLUMNS
 from apps.sources.registry import POPULATION, registry
 from apps.sources.territories import district_members, region_codes
@@ -67,8 +68,14 @@ class TestRegistry:
                 assert denominator == "Y477150037:00"
             else:
                 assert denominator == POPULATION or denominator in book.by_key, item.key
-            if item.weights:
-                assert item.weights in book.by_key, item.key
+
+    def test_weights_are_source_measures(self) -> None:
+        for item in registry().series:
+            if item.annual == "weighted_mean":
+                assert item.source == cbr.code
+                assert item.weight_measure in {spec.measure for spec in cbr.MEASURES}
+            else:
+                assert not item.weight_measure
 
     def test_featured_project_series_are_known(self) -> None:
         book = registry()
@@ -208,11 +215,31 @@ class TestAnnual:
         volume = {(REGION, 2025, month): (3.0 if month == 1 else 1.0) for month in range(1, 13)}
         rate = {(REGION, 2025, month): (10.0 if month == 1 else 6.0) for month in range(1, 13)}
         annual = self._annual(
-            ("RL_MORTGAGE_VOLUME:00", "RL_MORTGAGE_RATE:00"),
-            _frame(_rows("mortgage_volume", volume), _rows("mortgage_rate", rate)),
+            ("RL_MORTGAGE_VOLUME:00", "RL_MORTGAGE_RATE:00", "RL_MORTGAGE_TERM:00"),
+            _frame(
+                _rows("mortgage_volume", dict.fromkeys(volume, 5.0)),
+                _rows("mortgage_volume_rub", volume),
+                _rows("mortgage_rate", rate),
+                _rows("mortgage_term", {key: value * 20 for key, value in rate.items()}),
+            ),
         )
         # (3 × 10 + 11 × 6) / 14
         assert annual["RL_MORTGAGE_RATE:00"]["value"].iloc[0] == pytest.approx(96 / 14)
+
+        assert annual["RL_MORTGAGE_TERM:00"]["value"].iloc[0] == pytest.approx(20 * 96 / 14)
+        assert annual["RL_MORTGAGE_VOLUME:00"]["value"].iloc[0] == 60
+
+    @pytest.mark.parametrize("weight", [None, 0.0, -1.0])
+    def test_incomplete_ruble_weights(self, weight: float | None) -> None:
+        rate = dict.fromkeys(((REGION, 2025, month) for month in range(1, 13)), 8.0)
+        volume = dict.fromkeys(rate, 100.0)
+        rows = [_rows("mortgage_rate", rate), _rows("mortgage_volume", volume)]
+        if weight is not None:
+            rows.append(_rows("mortgage_volume_rub", {**volume, (REGION, 2025, 2): weight}))
+        items = _series("RL_MORTGAGE_RATE:00")
+        months = monthly.build_months(_frame(*rows), items, pd.DataFrame())
+        assert len(months["RL_MORTGAGE_RATE:00"]) == 12
+        assert monthly.build_annual(months, items, pd.DataFrame())["RL_MORTGAGE_RATE:00"].empty
 
     def test_regional_debt_uses_next_january(self) -> None:
         key = "RL_REGION_DEBT:00"

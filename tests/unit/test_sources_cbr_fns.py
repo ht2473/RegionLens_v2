@@ -80,7 +80,9 @@ class TestCbr:
 
     def test_all_measures_and_regions(self, parsed: Any) -> None:
         frame = parsed.frame
-        assert set(frame["measure"]) == {spec.measure for spec in cbr.MEASURES}
+        assert set(frame["measure"]) == {spec.measure for spec in cbr.MEASURES} - {
+            "mortgage_volume_rub"
+        }
         for measure, info in parsed.report["tables"].items():
             assert info["regions"] == len(region_codes()), measure
             assert info["unmatched"] == [], measure
@@ -94,6 +96,22 @@ class TestCbr:
             (2026, 1),
             (2026, 7),
         }
+
+    def test_ruble_volume_is_separate(self, tmp_path: Path) -> None:
+        def change(name: str, payload: Any) -> None:
+            if name == "dataEx_21_36.json":
+                with zipfile.ZipFile(CBR_FILE) as archive:
+                    totals = json.loads(archive.read("dataEx_21_35.json"))["RawData"]
+                payload["RawData"].extend(
+                    {**row, "measure_2_id": 36, "value": 123.0}
+                    for row in totals
+                    if row["indicator_id"] == 45
+                )
+
+        frame = cbr.parse(_cbr_files(tmp_path, change)).frame
+        rubles = frame.loc[frame["measure"] == "mortgage_volume_rub", "value"]
+        assert not rubles.empty and (rubles == 123).all()
+        assert (frame.loc[frame["measure"] == "mortgage_volume", "value"] != 123).any()
 
     def test_okrug_rows(self, parsed: Any) -> None:
         """«…, в том числе Ненецкий автономный округ» — сам округ: вместе с областью — итог."""
@@ -134,7 +152,7 @@ class TestCbr:
     def test_queries_group_indicators(self) -> None:
         queries = cbr.queries()
         assert (21, 35, (44, 45, 46, 47)) in queries
-        assert (21, 36, (48,)) in queries
+        assert (21, 36, (45, 48)) in queries
         assert (15, 36, (34,)) in queries
         assert sum(len(indicators) for _pub, _element, indicators in queries) == len(cbr.MEASURES)
 
@@ -164,6 +182,18 @@ class TestCbr:
         assert candidate.release_code == "2026-09-08"
         assert candidate.published_on == date(2026, 9, 8)
         assert candidate.file_name == "cbr-dataservice-2026-09-08.zip"
+
+    def test_new_snapshot_requires_ruble_volume(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def old_response(url: str) -> bytes:
+            if "datasetsEx" in url:
+                return b"{}"
+            query = dict(pair.split("=") for pair in url.split("?")[1].split("&"))
+            with zipfile.ZipFile(CBR_FILE) as archive:
+                return archive.read(f"dataEx_{query['publicationId']}_{query['m2_ids']}.json")
+
+        monkeypatch.setattr(cbr, "_get", old_response)
+        with pytest.raises(SheetFormatError, match=r"dataEx_21_36.*45"):
+            cbr.fetch(cbr.identify(CBR_FILE.name))
 
     def test_identify(self) -> None:
         candidate = cbr.identify("cbr-dataservice-2026-09-08.zip")
