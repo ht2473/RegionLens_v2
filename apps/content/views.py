@@ -13,6 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import RedirectView, TemplateView
 
 from apps.core.navigation import Crumb
+from apps.core.search import MAX_TERMS, MIN_TERM_LENGTH, normalize, terms
 from apps.core.views import BreadcrumbMixin
 
 from . import selectors
@@ -57,15 +58,34 @@ class GlossaryView(BreadcrumbMixin, TemplateView):
         query = self.request.GET.get("q", "").strip()
         category = self.request.GET.get("category", "").strip()
 
-        groups = selectors.terms_by_letter(query=query, category=category)
-
+        if category not in GlossaryCategory.values:
+            category = ""
+        groups = selectors.terms_by_letter(category=category)
+        words = terms(query)
+        total = 0
+        for group in groups:
+            group["visible"] = False
+            for term in group["terms"]:
+                term.search_text = normalize(
+                    " ".join(
+                        f"{row.term} {row.synonyms} {row.short_definition}"
+                        for row in term.translations.all()
+                    )
+                )
+                term.matches_query = all(word in term.search_text for word in words)
+                if term.matches_query:
+                    group["visible"] = True
+                    total += 1
+        context["visible_letters"] = {group["letter"] for group in groups if group["visible"]}
+        context["word_limit"] = MAX_TERMS
+        context["word_length"] = MIN_TERM_LENGTH
         context["page_title"] = _("Глоссарий")
         context["groups"] = groups
         context["alphabet"] = selectors.alphabet_index(groups)
         context["categories"] = GlossaryCategory.choices
         context["query"] = query
         context["selected_category"] = category
-        context["total"] = sum(len(group["terms"]) for group in groups)
+        context["total"] = total
         return context
 
 

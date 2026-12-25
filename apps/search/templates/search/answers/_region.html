@@ -10,7 +10,7 @@
     <ul class="stat-grid card-row answer__tiles">
       {% for metric in brief.metrics %}
         <li class="stat-tile">
-          <a class="stat-tile__title" href="{% url 'rankings:index' %}?series={{ metric.series.key }}&amp;territory={{ brief.territory.code }}">{{ metric.series.short_title }}</a>
+          <a class="stat-tile__title" href="{% url 'rankings:index' %}?series={{ metric.series.key }}&amp;territory={{ brief.territory.code }}&amp;year={{ metric.current.year|year }}">{{ metric.series.short_title }}</a>
           <p class="stat-tile__value">
             <span class="numeric">{{ metric.current.value|ru_number:metric.series.precision }}</span>
             <span class="stat-tile__unit">{{ metric.series.unit_label }}, {{ metric.current.year|year }}</span>

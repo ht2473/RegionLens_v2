@@ -5,8 +5,7 @@
 /* --- Ответ ---------------------------------------------------------------------------- */
 
 .answer {
-  max-width: 56rem;
-  margin-bottom: var(--space-12);
+  min-width: 0;
   padding: var(--space-6);
   background-color: var(--surface-raised);
   border: 1px solid var(--border-subtle);
@@ -87,10 +86,18 @@
 
 .answer-lines__item .answer__spark {
   width: 10rem;
-  height: 2.25rem;
+  height: auto;
 }
 
-/* В плитке ход не шире самой плитки: четыре плитки в ответе уже 12rem. */
+.answer:has(.answer__tiles) {
+  grid-column: 1 / -1;
+}
+
+.answer__tiles .stat-tile {
+  padding-inline: var(--space-3);
+}
+
+/* В плитке ход не шире самой плитки. */
 .answer__tiles .answer__spark {
   flex-shrink: 1;
   width: 100%;
@@ -131,7 +138,7 @@
 
 .result-list {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -141,7 +148,7 @@
 .result-list__item {
   display: grid;
   justify-items: start;
-  gap: 2px;
+  gap: var(--space-1);
   max-width: var(--measure);
 }
 
@@ -179,4 +186,70 @@
   }
 }
 
+
+.search .page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.search__field { grid-column: auto; }
+.search__field .find-form { max-width: none; margin: 0; }
+.search__field .find-form__hint { padding-inline: 0; margin-bottom: 0; }
+.search-start, .search-layout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+}
+.search-start a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+.search-start a:hover { border-color: var(--border-accent); text-decoration: none; }
+.search-start svg { width: var(--space-6); height: var(--space-6); color: var(--accent-ink); }
+.search-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-8); }
+.search-layout:not(:has(.results-group)),
+.search-layout:has(.answer__tiles, .answer__chart, .data-table-wrapper) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.search-matches { min-width: 0; display: grid; gap: var(--space-8); }
+.search-matches .results-group { margin: 0; min-width: 0; }
+.search-matches .page-section__title { font-size: var(--text-2xl); }
+.search-matches .page-section__head { margin-bottom: var(--space-4); }
+.search-matches .result-list__item + li { border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); }
+.search-matches .result-list__item { overflow-wrap: anywhere; }
+.search-layout:has(.answer__tiles, .answer__chart, .data-table-wrapper) .search-matches {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--filter-rail-width)), 1fr));
+}
+.search .answer__value > .numeric { color: var(--atlas-ink); }
+.answer-list li > span { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: var(--space-2); }
+.answer-list li::marker { color: var(--text-muted); }
+.answer-list a { text-decoration: none; }
+.answer-list a:hover { text-decoration: underline; }
+.answer-list .numeric { margin-left: auto; }
+.answer__spark { height: auto; max-width: 100%; }
+.answer__spark .sparkline { height: var(--space-10); }
+.understood {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-4);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .search-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .search .page-head, .search-start { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .search-start a { padding: var(--space-4); }
+  .search-layout { gap: var(--space-6); }
+}
 }

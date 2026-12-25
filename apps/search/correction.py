@@ -34,9 +34,9 @@ class Lexicon:
             for name in sorted(names)
             if len(parts := words(name)) > 1
         }
-        place_words = {part for name in names for part in words(name)}
-        self.place_stems = {stem(part) for part in place_words}
-        self.forms = forms | place_words | STOP_WORDS
+        self.place_words = {part for name in names for part in words(name)}
+        self.place_stems = {stem(part) for part in self.place_words}
+        self.forms = forms | self.place_words | STOP_WORDS
         self.by_length: dict[int, list[str]] = defaultdict(list)
         for form in sorted(self.forms):
             if form.isalpha() and len(form) >= _SPELL_MIN - 1:
@@ -45,7 +45,11 @@ class Lexicon:
     @lru_cache(maxsize=4096)  # noqa: B019 - словарь заменяется только при обновлении каталога
     def spelling(self, token: str, *, complete: bool) -> str:  # noqa: PLR0911 - виды написаний
         """Однозначное исправление слова или первоначальное написание."""
-        if token in self.forms:
+        # Поиск мест сам распознаёт падежи. Не превращаем «в Татарстане» в «в татарстан».
+        if token in self.forms or (
+            token.endswith("е")
+            and (token[:-1] in self.place_words or stem(token) in self.place_stems)
+        ):
             return token
         if _LATIN.search(token) and _CYRILLIC.search(token):
             mixed = token.translate(_HOMOGLYPHS)

@@ -194,10 +194,6 @@ function watch(toc) {
     const observer = new ResizeObserver(() => requestAnimationFrame(syncOffset));
     [toc, document.getElementById("breadcrumbs")].forEach((element) => element && observer.observe(element));
   }
-  const filtered = toc.nextElementSibling;
-  if (picker && filtered?.id === "glossary-groups") {
-    new MutationObserver(schedule).observe(filtered, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
-  }
   syncOffset();
   update();
 }

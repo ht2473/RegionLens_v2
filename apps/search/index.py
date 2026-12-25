@@ -245,20 +245,20 @@ def _glossary_index(stamp: str) -> Index:  # noqa: ARG001 - отпечаток �
 
 
 def methodology_index() -> Index:
-    """Указатель разделов методики: заголовок, краткое содержание."""
+    """Указатель разделов по заголовкам, описаниям и связанным терминам."""
     from apps.content.selectors import content_stamp
 
-    return _methodology_index(content_stamp()[1])
+    return _methodology_index(content_stamp())
 
 
 @lru_cache(maxsize=2)
-def _methodology_index(stamp: str) -> Index:  # noqa: ARG001 - отпечаток — ключ кэша
+def _methodology_index(stamp: tuple[str, str]) -> Index:  # noqa: ARG001 - отпечаток — ключ кэша
     """Построить указатель разделов методики для отпечатка ``stamp``."""
     from apps.content.models import MethodologySection
 
     index = Index()
     for section in MethodologySection.objects.filter(is_published=True).prefetch_related(
-        "translations"
+        "translations", "terms__translations"
     ):
         texts = {
             field_name: " ".join(
@@ -267,5 +267,12 @@ def _methodology_index(stamp: str) -> Index:  # noqa: ARG001 - отпечато�
             )
             for field_name in ("title", "summary")
         }
-        index.add(section.code, [(texts["title"], 3.0), (texts["summary"], 1.0)])
+        names = " ".join(
+            str(term.safe_translation_getter(field_name, language_code=code) or "")
+            for term in section.terms.all()
+            if term.is_published
+            for field_name in ("term", "synonyms")
+            for code in ("ru", "en")
+        )
+        index.add(section.code, [(texts["title"], 3.0), (texts["summary"], 1.0), (names, 2.0)])
     return index

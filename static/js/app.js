@@ -62,6 +62,7 @@ const BEHAVIOURS = {
   ],
   sheet: ["[data-rail-open]", () => import("./ui/sheet.js")],
   study: ["[data-study]", () => import("./ui/study.js")],
+  glossary: ["[data-glossary-search]", () => import("./ui/glossary.js")],
   toc: ["[data-toc]", () => import("./ui/toc.js")],
   yearTable: ["[data-year-table]", () => import("./ui/year-table.js")],
   upload: [

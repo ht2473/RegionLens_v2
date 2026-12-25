@@ -1,0 +1,22 @@
+{% load i18n formatting %}
+<figure class="reading-example reading-example--series">
+  <svg viewBox="0 0 168 48" aria-hidden="true">
+    {% if missing %}
+      <path d="M5 38 31 26 57 30 M111 19 137 24 163 10"></path>
+      <circle cx="57" cy="30" r="3"></circle><circle cx="111" cy="19" r="3"></circle>
+    {% else %}
+      <path d="M5 38 35 26 65 30 M103 19 133 24 163 10"></path>
+      <circle cx="65" cy="30" r="3"></circle><circle cx="103" cy="19" r="3"></circle>
+      <path class="reading-example__break" d="M84 3V45"></path>
+    {% endif %}
+  </svg>
+  <figcaption>
+    {% if missing %}
+      <b>{% translate "Пропуск" %}</b>
+      {% translate "За год нет значения. Линия прерывается." %}
+    {% else %}
+      <b>{% if year %}{% translate "Схема" %} · {{ year|add:"-1"|year }} · {{ year|year }}{% else %}{% translate "Разрыв сопоставимости" %}{% endif %}</b>
+      {% translate "Пунктир отделяет годы с разными правилами расчёта." %}
+    {% endif %}
+  </figcaption>
+</figure>

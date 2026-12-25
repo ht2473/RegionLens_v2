@@ -51,7 +51,7 @@ EMPLOYMENT = "Y477110421:00"
 CONVERGENCE_YEARS = 10
 MAP_CLASSES = 5
 # Редакция примеров: кэш расчётов не знает о правке кода.
-RESULT_REVISION = 2
+RESULT_REVISION = 3
 
 DIRECTIONS = {
     "clustered": gettext_lazy("соседние регионы похожи"),
@@ -67,6 +67,7 @@ class Example:
     subject: str
     lines: tuple[str, ...]
     url: str = ""
+    break_year: int | None = None
 
 
 def examples_for(request: HttpRequest) -> dict[str, Example]:
@@ -152,6 +153,7 @@ def _breaks(region: Territory) -> Example | None:  # noqa: ARG001 - разрыв
         last = found[-1]
         return Example(
             subject=item.short_title,
+            break_year=last["year"],
             lines=(
                 _("Разрыв в %(year)s году: %(kind)s.")
                 % {"year": last["year"], "kind": str(last["label"]).lower()},

@@ -9,7 +9,7 @@ from django.urls import reverse
 from apps.catalog.models import Territory
 from apps.catalog.monthly import now_rows
 from apps.catalog.passport import build_passport
-from apps.core.charts import sparkline_path
+from apps.core.charts import annual_spark
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import featured_snapshot
 
@@ -44,8 +44,8 @@ def region_brief(
         metrics=[
             {
                 **entry,
-                "position": positions.get(entry["series"].key),
-                "spark": sparkline_path([point["value"] for point in entry["sparkline"]]),
+                "position": (position := positions.get(entry["series"].key)),
+                "spark": annual_spark(entry["sparkline"], position.break_years if position else ()),
             }
             for entry in snapshot
         ],

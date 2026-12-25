@@ -6,6 +6,9 @@
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/answers.css' %}">
+  <link rel="stylesheet" href="{% static 'css/region-summary.css' %}">
+  <link rel="stylesheet" href="{% static 'css/country-trend.css' %}">
   <link rel="stylesheet" href="{% static 'css/search.css' %}">
 {% endblock %}
 
@@ -14,162 +17,177 @@
 
   <header class="page-head">
     <h1 class="page-head__title">{% translate "Поиск" %}</h1>
-    {% include "search/_field.html" with query=query examples=examples %}
-    {% if reading.corrected %}
-      <p class="find-form__hint">
-        {% blocktranslate trimmed with corrected=reading.corrected %}Поиск по запросу «{{ corrected }}»{% endblocktranslate %}
-        <a href="{{ original_url }}">{% translate "Искать исходный запрос" %}</a>
-      </p>
-    {% endif %}
+    <div class="search__field">
+      {% include "search/_field.html" with query=query examples=examples %}
+      {% if reading.corrected %}
+        <p class="find-form__hint">
+          {% blocktranslate trimmed with corrected=reading.corrected %}Поиск по запросу «{{ corrected }}»{% endblocktranslate %}
+          <a href="{{ original_url }}">{% translate "Искать исходный запрос" %}</a>
+        </p>
+      {% endif %}
+    </div>
   </header>
+  {% if not query %}
+    <nav class="search-start" aria-label="{% translate 'Разделы сайта' %}">
+      <a href="{% url 'catalog:territory-list' %}"><svg aria-hidden="true"><use href="#icon-map-pin"></use></svg>{% translate "Регионы" %}</a>
+      <a href="{% url 'catalog:indicator-list' %}"><svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>{% translate "Показатели" %}</a>
+      <a href="{% url 'content:glossary' %}"><svg aria-hidden="true"><use href="#icon-book"></use></svg>{% translate "Глоссарий" %}</a>
+    </nav>
+  {% elif not reading %}
+    <p role="status">{% translate "Введите хотя бы два символа." %}</p>
+  {% endif %}
 
   {% if query and reading %}
-    {% if answer %}
-      <section class="answer" aria-labelledby="answer-title">
-        <div class="understood">
-          <span class="understood__label">{% translate "Понято как" %}</span>
-          {% for chip in chips %}
-            <span class="understood__part">
-              <span class="chip{% if chip.role == 'kind' %} chip--accent{% endif %}">
-                {{ chip.label }}
-                {% if chip.remove %}
-                  <a class="chip__remove" href="{{ chip.remove }}"
-                     aria-label="{% blocktranslate trimmed with name=chip.label %}Убрать: {{ name }}{% endblocktranslate %}">×</a>
+    <div class="search-layout">
+      {% if answer %}
+        <section class="answer" aria-labelledby="answer-title">
+          <div class="understood">
+            <span class="understood__label">{% translate "Понято как" %}</span>
+            {% for chip in chips %}
+              <span class="understood__part">
+                <span class="chip{% if chip.role == 'kind' %} chip--accent{% endif %}">
+                  {{ chip.label }}
+                  {% if chip.remove %}
+                    <a class="chip__remove" href="{{ chip.remove }}"
+                       aria-label="{% blocktranslate trimmed with name=chip.label %}Убрать: {{ name }}{% endblocktranslate %}">×</a>
+                  {% endif %}
+                </span>
+                {% if chip.options %}
+                  {# «или» не отрывается от первого варианта, запятая — от предыдущего. #}
+                  <span class="understood__or">{% translate "или" %}</span>&nbsp;{% for option in chip.options %}<a class="understood__option" href="{{ option.href }}">{{ option.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
                 {% endif %}
               </span>
-              {% if chip.options %}
-                {# «или» не отрывается от первого варианта, запятая — от предыдущего. #}
-                <span class="understood__or">{% translate "или" %}</span>&nbsp;{% for option in chip.options %}<a class="understood__option" href="{{ option.href }}">{{ option.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
-              {% endif %}
-            </span>
-          {% endfor %}
-        </div>
-        {% if reading.catalog %}
-          <p class="answer__note">{% translate "Показатель из полного перечня рядов: числа как в источнике, без оценки «лучше» или «хуже»." %}</p>
-        {% endif %}
-        {% include answer.template with a=answer %}
-        <p class="answer__more">
-          <a class="button button--secondary button--sm" href="{{ answer.link }}">
-            {{ answer.link_label }}
-            <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-          </a>
-        </p>
-      </section>
-    {% else %}
-      {# Ответа в данных нет: без придуманного текста — ближайшее найденное и методика. #}
-      <section class="answer answer--none" aria-labelledby="answer-title">
-        <h2 class="answer__title" id="answer-title">
-          {% if place_options %}{% translate "Уточните территорию." %}
-          {% elif series_options %}{% translate "Уточните показатель." %}
-          {% else %}{% translate "В данных ответа нет" %}{% endif %}
-        </h2>
-        <p class="answer__note">
-          {% if invalid_date %}
-            {% translate "Проверьте дату в запросе." %}
-          {% elif missing and reading.month %}
-            {% translate "За указанный месяц данных нет." %}
-          {% elif missing and reading.year %}
-            {% blocktranslate trimmed with year=reading.year %}За {{ year }} год данных нет.{% endblocktranslate %}
-            {% if fallback %}<a href="{{ fallback.href }}">{% blocktranslate trimmed with year=fallback.year %}Посмотреть данные за {{ year }} год{% endblocktranslate %}</a>{% endif %}
-          {% elif reading.city %}
-            {% translate "Данные по запрошенному городу не найдены. Ниже можно открыть данные по региону." %}
-          {% elif reading.unknown_region %}
-            {% translate "Укажите название региона." %}
-          {% elif reading.departures %}
-            {% translate "Число выбывших не найдено. Миграционный прирост показывает разницу между прибывшими и выбывшими." %}
-          {% elif reading.unrelated %}
-            {% translate "Этот вопрос выходит за рамки региональной статистики RegionLens." %}
-          {% elif reading.why %}
-            {% translate "Сайт показывает числа и их изменение, но не объясняет причины." %}
-          {% elif reading.composite %}
-            {% translate "Выберите несколько показателей и сравните регионы по сводному индексу." %}
-            <a href="{% url 'analytics:index-builder' %}">{% translate "Интегральные индексы" %}</a>.
-          {% elif not place_options and not series_options %}
-            {% translate "Вопрос не похож ни на один из показателей и терминов сайта." %}
+            {% endfor %}
+          </div>
+          {% if reading.catalog %}
+            <p class="answer__note">{% translate "Показатель из полного перечня рядов: числа как в источнике, без оценки «лучше» или «хуже»." %}</p>
           {% endif %}
-          {% if found %}{% translate "Ближе всего — ниже." %}{% endif %}
-          <a href="{% url 'content:methodology' %}">{% translate "Как устроены данные" %}</a>
-        </p>
-        {% if place_options or series_options %}
-          <ul class="result-list">
-            {% for option in place_options %}<li><a href="{{ option.href }}">{{ option.label }}</a></li>{% endfor %}
-            {% for option in series_options %}<li><a href="{{ option.href }}">{{ option.label }}</a></li>{% endfor %}
-          </ul>
-        {% endif %}
-        {% if not found %}
-          <p class="answer__note">
-            {% translate "Назовите показатель, регион или год — примеры под полем." %}
-            <a href="{% url 'catalog:indicator-list' %}">{% translate "Все показатели по темам" %}</a>
+          {% include answer.template with a=answer %}
+          <p class="answer__more">
+            <a class="button button--secondary button--sm" href="{{ answer.link }}">
+              {{ answer.link_label }}
+              <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            </a>
           </p>
+        </section>
+      {% else %}
+        {# Ответа в данных нет: без придуманного текста — ближайшее найденное и методика. #}
+        <section class="answer answer--none" aria-labelledby="answer-title">
+          <h2 class="answer__title" id="answer-title">
+            {% if place_options %}{% translate "Уточните территорию." %}
+            {% elif series_options %}{% translate "Уточните показатель." %}
+            {% else %}{% translate "В данных ответа нет" %}{% endif %}
+          </h2>
+          <p class="answer__note">
+            {% if invalid_date %}
+              {% translate "Проверьте дату в запросе." %}
+            {% elif missing and reading.month %}
+              {% translate "За указанный месяц данных нет." %}
+            {% elif missing and reading.year %}
+              {% blocktranslate trimmed with year=reading.year %}За {{ year }} год данных нет.{% endblocktranslate %}
+              {% if fallback %}<a href="{{ fallback.href }}">{% blocktranslate trimmed with year=fallback.year %}Посмотреть данные за {{ year }} год{% endblocktranslate %}</a>{% endif %}
+            {% elif reading.city %}
+              {% translate "Данные по запрошенному городу не найдены. Ниже можно открыть данные по региону." %}
+            {% elif reading.unknown_region %}
+              {% translate "Укажите название региона." %}
+            {% elif reading.departures %}
+              {% translate "Число выбывших не найдено. Миграционный прирост показывает разницу между прибывшими и выбывшими." %}
+            {% elif reading.unrelated %}
+              {% translate "Этот вопрос выходит за рамки региональной статистики RegionLens." %}
+            {% elif reading.why %}
+              {% translate "Сайт показывает числа и их изменение, но не объясняет причины." %}
+            {% elif reading.composite %}
+              {% translate "Выберите несколько показателей и сравните регионы по сводному индексу." %}
+              <a href="{% url 'analytics:index-builder' %}">{% translate "Интегральные индексы" %}</a>.
+            {% elif not place_options and not series_options %}
+              {% translate "Вопрос не похож ни на один из показателей и терминов сайта." %}
+            {% endif %}
+            {% if found %}{% translate "Ближе всего — ниже." %}{% endif %}
+            <a href="{% url 'content:methodology' %}">{% translate "Как устроены данные" %}</a>
+          </p>
+          {% if place_options or series_options %}
+            <ul class="result-list">
+              {% for option in place_options %}<li><a href="{{ option.href }}">{{ option.label }}</a></li>{% endfor %}
+              {% for option in series_options %}<li><a href="{{ option.href }}">{{ option.label }}</a></li>{% endfor %}
+            </ul>
+          {% endif %}
+          {% if not found %}
+            <p class="answer__note">
+              {% translate "Назовите показатель, регион или год — примеры под полем." %}
+              <a href="{% url 'catalog:indicator-list' %}">{% translate "Все показатели по темам" %}</a>
+            </p>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <div class="search-matches">
+        {% if groups.series %}
+          <section class="page-section results-group" aria-labelledby="results-series">
+            <div class="page-section__head">
+              <h2 class="page-section__title" id="results-series">{% translate "Показатели" %}</h2>
+            </div>
+            <ul class="result-list">
+              {% for row in groups.series %}
+                <li class="result-list__item">
+                  <a class="result-list__title" href="{{ row.href }}">{{ row.title }}</a>
+                  <span class="result-list__meta">
+                    {% if row.subtitle %}{{ row.subtitle }} · {% endif %}{% if row.unit %}{{ row.unit }} · {% endif %}{{ row.years }}
+                  </span>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
         {% endif %}
-      </section>
-    {% endif %}
 
-    {% if groups.series %}
-      <section class="page-section results-group" aria-labelledby="results-series">
-        <div class="page-section__head">
-          <h2 class="page-section__title" id="results-series">{% translate "Показатели" %}</h2>
-        </div>
-        <ul class="result-list">
-          {% for row in groups.series %}
-            <li class="result-list__item">
-              <a class="result-list__title" href="{{ row.href }}">{{ row.title }}</a>
-              <span class="result-list__meta">
-                {% if row.subtitle %}{{ row.subtitle }} · {% endif %}{% if row.unit %}{{ row.unit }} · {% endif %}{{ row.years }}
-              </span>
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
+        {% if groups.regions %}
+          <section class="page-section results-group" aria-labelledby="results-regions">
+            <div class="page-section__head">
+              <h2 class="page-section__title" id="results-regions">{% translate "Регионы" %}</h2>
+            </div>
+            <ul class="result-list">
+              {% for row in groups.regions %}
+                <li class="result-list__item">
+                  <a class="result-list__title" href="{{ row.href }}">{{ row.name }}</a>
+                  {% if row.parent %}<span class="result-list__meta">{{ row.parent }}</span>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
 
-    {% if groups.regions %}
-      <section class="page-section results-group" aria-labelledby="results-regions">
-        <div class="page-section__head">
-          <h2 class="page-section__title" id="results-regions">{% translate "Регионы" %}</h2>
-        </div>
-        <ul class="result-list">
-          {% for row in groups.regions %}
-            <li class="result-list__item">
-              <a class="result-list__title" href="{{ row.href }}">{{ row.name }}</a>
-              {% if row.parent %}<span class="result-list__meta">{{ row.parent }}</span>{% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
+        {% if groups.terms %}
+          <section class="page-section results-group" aria-labelledby="results-terms">
+            <div class="page-section__head">
+              <h2 class="page-section__title" id="results-terms">{% translate "Термины" %}</h2>
+            </div>
+            <ul class="result-list">
+              {% for row in groups.terms %}
+                <li class="result-list__item">
+                  <a class="result-list__title" href="{{ row.href }}">{{ row.title }}</a>
+                  <span class="result-list__meta">{{ row.text }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
 
-    {% if groups.terms %}
-      <section class="page-section results-group" aria-labelledby="results-terms">
-        <div class="page-section__head">
-          <h2 class="page-section__title" id="results-terms">{% translate "Термины" %}</h2>
-        </div>
-        <ul class="result-list">
-          {% for row in groups.terms %}
-            <li class="result-list__item">
-              <a class="result-list__title" href="{{ row.href }}">{{ row.title }}</a>
-              <span class="result-list__meta">{{ row.text }}</span>
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
-
-    {% if groups.pages %}
-      <section class="page-section results-group" aria-labelledby="results-pages">
-        <div class="page-section__head">
-          <h2 class="page-section__title" id="results-pages">{% translate "Страницы" %}</h2>
-        </div>
-        <ul class="result-list">
-          {% for row in groups.pages %}
-            <li class="result-list__item">
-              <a class="result-list__title" href="{{ row.href }}">{{ row.title }}</a>
-              {% if row.text %}<span class="result-list__meta">{{ row.text }}</span>{% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
+        {% if groups.pages %}
+          <section class="page-section results-group" aria-labelledby="results-pages">
+            <div class="page-section__head">
+              <h2 class="page-section__title" id="results-pages">{% translate "Страницы" %}</h2>
+            </div>
+            <ul class="result-list">
+              {% for row in groups.pages %}
+                <li class="result-list__item">
+                  <a class="result-list__title" href="{{ row.href }}">{{ row.title }}</a>
+                  {% if row.text %}<span class="result-list__meta">{{ row.text }}</span>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      </div>
+    </div>
   {% endif %}
 
 </div>

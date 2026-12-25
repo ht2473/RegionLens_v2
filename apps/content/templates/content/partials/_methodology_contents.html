@@ -1,10 +1,18 @@
-<ol class="methodology__toc-list">
+{% load i18n %}
+<label class="filter-field method-filter" data-filter-enhanced hidden>
+  <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+  <span class="visually-hidden">{% translate "Найти раздел" %}</span>
+  <input type="search" placeholder="{% translate 'Найти раздел' %}" autocomplete="off"
+         data-filter-input="#{{ list_id }}" data-filter-empty="#{{ list_id }}-empty">
+</label>
+<p class="method-empty" id="{{ list_id }}-empty" role="status" hidden>{% translate "Раздел не найден" %}</p>
+<ol class="methodology__toc-list" id="{{ list_id }}">
   {% for block in blocks %}
-    <li>
+    <li data-filter-group>
       <span class="methodology__toc-block">{{ block.title }}</span>
       <ul>
         {% for section in block.sections %}
-          <li><a href="#{{ section.anchor }}">{{ section.title }}</a></li>
+          <li data-filter-item data-filter-text="{{ block.title }} {{ section.title }} {{ section.summary }}"><a href="#{{ section.anchor }}">{{ section.title }}</a></li>
         {% endfor %}
       </ul>
     </li>

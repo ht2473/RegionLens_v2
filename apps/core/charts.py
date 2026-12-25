@@ -283,16 +283,26 @@ SPARK_HEIGHT = 32
 SPARK_YEARS = 12
 
 
-def annual_spark(points: list[dict[str, Any]], break_years: Sequence[int]) -> dict[str, Any] | None:
+def annual_spark(
+    points: list[dict[str, Any]],
+    break_years: Sequence[int],
+    *,
+    period: tuple[int, int] | None = None,
+) -> dict[str, Any] | None:
     """У миниатюры свой календарь. Пропущенный год и разрыв прерывают линию."""
     known = {point["year"]: point["value"] for point in points if point["value"] is not None}
     if not known:
         return None
-    end = max(known)
-    start = min(year for year in known if year > end - SPARK_YEARS)
+    if period is None:
+        end = max(known)
+        start = min(year for year in known if year > end - SPARK_YEARS)
+    else:
+        start, end = period
     years = range(start, end + 1)
     interrupted = [y for y in break_years if start < y <= end]
-    spark = sparkline_path([known.get(y) for y in years], breaks={y - start for y in interrupted})
+    spark = sparkline_path(
+        [known.get(y) for y in years], max_points=None, breaks={y - start for y in interrupted}
+    )
     if not spark:
         return None
     marks = [f"{(y - start - 0.5) * spark['width'] / (end - start):.2f}" for y in interrupted]

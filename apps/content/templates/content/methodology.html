@@ -19,14 +19,15 @@
 <div class="container page">
 
   <header class="page-head section-landscape">
-    <img src="{% static 'img/atlas/kr.svg' %}" alt="">
+    <img src="{% static 'img/atlas/topics/method.svg' %}" alt="">
     <h1 class="page-head__title">{% translate "Методика расчётов" %}</h1>
     <p class="page-head__lead">
-      {% blocktranslate trimmed %}
-        Как рассчитаны показатели и оценки на сайте: формула, условия применения,
-        ограничения и ссылка на инструмент.
-      {% endblocktranslate %}
+      {% translate "Как читать показатели, сравнивать регионы и учитывать пропуски в данных." %}
     </p>
+    <div class="reference-paths">
+      <a href="{% url 'content:glossary' %}"><svg aria-hidden="true"><use href="#icon-book"></use></svg>{% translate "Глоссарий" %}</a>
+      <a href="{% url 'catalog:sources' %}"><svg aria-hidden="true"><use href="#icon-layers"></use></svg>{% translate "Источники данных" %}</a>
+    </div>
   </header>
 
   {% if blocks %}
@@ -41,7 +42,7 @@
         <details class="fold" data-fold-narrow open>
           <summary>{% translate "Содержание" %} <svg class="fold__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></summary>
           <div class="methodology__toc-title">{% translate "Содержание" %}</div>
-          {% include "content/partials/_methodology_contents.html" %}
+          {% include "content/partials/_methodology_contents.html" with list_id="method-list" %}
         </details>
       </nav>
       <dialog class="methodology__toc-dialog" id="methodology-contents" data-toc-dialog
@@ -54,14 +55,14 @@
           </button>
         </header>
         <nav class="methodology__toc-scroll" aria-labelledby="methodology-contents-title">
-          {% include "content/partials/_methodology_contents.html" %}
+          {% include "content/partials/_methodology_contents.html" with list_id="method-dialog-list" %}
         </nav>
       </dialog>
 
       <div class="methodology__body">
         {% for block in blocks %}
           <section class="methodology__block">
-            <h2 class="methodology__block-title">{{ block.title }}</h2>
+            <h2 class="methodology__block-title"><span class="chapter-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span> {{ block.title }}</h2>
 
             {% if block.code == "data" %}
               <p class="methodology__block-note">
@@ -88,6 +89,12 @@
                   <p class="methodology__summary">{{ section.summary }}</p>
                 {% endif %}
 
+                {% if section.code == "missing-values" %}
+                  {% include "content/_series_key.html" with missing=True only %}
+                {% elif section.example.break_year %}
+                  {% include "content/_series_key.html" with year=section.example.break_year only %}
+                {% endif %}
+
                 {% with lines=section.formula|formula_lines %}
                   {% if lines %}
                     <div class="methodology__formulas" role="group" aria-label="{% translate 'Формула' %}">
@@ -109,6 +116,7 @@
                   </p>
                 {% endif %}
 
+                {% if section.example or section.limitation_list %}<div class="methodology__notes">{% endif %}
                 {% if section.example %}
                   <div class="methodology__example">
                     <div class="methodology__aside-title">{% translate "Пример" %} · {{ section.example.subject }}</div>
@@ -123,6 +131,7 @@
                   </div>
                 {% endif %}
 
+                {% if section.example or section.limitation_list %}</div>{% endif %}
                 {% if section.body %}
                   <details class="methodology__details" data-fold>
                     <summary>

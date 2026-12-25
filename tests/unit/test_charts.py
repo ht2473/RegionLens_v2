@@ -522,3 +522,18 @@ class TestStructureAndWaterfall:
         assert option["xAxis"]["min"] == 10000.0
         assert bases == [10000.0, 16500.0, 10000.0]
         assert [bar["value"] for bar in bars] == [7000.0, 500.0, 6500.0]
+
+
+def test_requested_spark_keeps_calendar_and_method_breaks() -> None:
+    """Указанный интервал длиннее миниатюры, ноль и пропуски остаются на оси."""
+    from apps.core.charts import annual_spark
+
+    spark = annual_spark(
+        [{"year": 2001, "value": 0}, {"year": 2024, "value": 10}, {"year": 2025, "value": 11}],
+        [2025],
+        period=(2001, 2025),
+    )
+    assert spark is not None
+    assert (spark["start"], spark["end"]) == (2001, 2025)
+    assert spark["path"].count("M") == 3
+    assert spark["breaks"] == [2025]

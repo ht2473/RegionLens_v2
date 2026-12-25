@@ -117,11 +117,35 @@ def _timeline(key: str, code: str) -> list[dict[str, Any]]:
     return series_timeline(key, code)
 
 
-def _spark(values: dict[int, Any], first: int, last: int) -> dict[str, Any] | None:
-    """Малая линия по значениям с пропусками между годами."""
-    from apps.core.charts import sparkline_path
+def _breaks(key: str, codes: list[str]) -> dict[str, list[int]]:
+    """Учесть смену состава субъектов только для страны и явно указанных регионов."""
+    from apps.catalog.constants import BreakKind
+    from apps.catalog.models import SeriesBreak
 
-    return sparkline_path([values.get(year) for year in range(first, last + 1)])
+    result: dict[str, set[int]] = {code: set() for code in codes}
+    rows = SeriesBreak.objects.filter(series__key=key).values_list(
+        "year", "kind", "territory__code"
+    )
+    for year, kind, territory in rows:
+        for code in codes:
+            if territory == code or (
+                not territory and (code == "RU" or kind != BreakKind.TERRITORY)
+            ):
+                result[code].add(year)
+    return {code: sorted(years) for code, years in result.items()}
+
+
+def _spark(
+    values: dict[int, float], breaks: list[int], last: int, first: int | None = None
+) -> dict[str, Any] | None:
+    """Сохранить запрошенный период, включая пропущенные годы."""
+    from apps.core.charts import annual_spark
+
+    return annual_spark(
+        [{"year": year, "value": value} for year, value in values.items() if year <= last],
+        breaks,
+        period=(first, last) if first is not None else None,
+    )
 
 
 def _values(rows: list[dict[str, Any]]) -> dict[int, float]:
@@ -210,7 +234,7 @@ def _value(reading: Reading) -> dict[str, Any] | None:
         "value": _number(item, value),
         "country": frame["country"] if frame else "",
         "position": position,
-        "spark": _spark(values, min(values), year),
+        "spark": _spark(values, _breaks(item.key, [code])[code], year),
         "first_year": min(values),
         "link": _url("rankings:index", series=item.key, territory=code, year=year),
         "link_label": _("Место среди регионов"),
@@ -304,6 +328,7 @@ def _compare(reading: Reading) -> dict[str, Any] | None:  # noqa: PLR0911 - ва
         first = reading.first_year or (
             year - reading.duration if year and reading.duration else None
         )
+        breaks = _breaks(item.key, codes)
         lines = [
             {
                 "territory": territory,
@@ -311,8 +336,8 @@ def _compare(reading: Reading) -> dict[str, Any] | None:  # noqa: PLR0911 - ва
                 if year is not None and year in rows[territory.code]
                 else "",
                 "year": year,
-                "spark": _spark(rows[territory.code], first or min(rows[territory.code]), year)
-                if year and rows[territory.code]
+                "spark": _spark(rows[territory.code], breaks[territory.code], year, first)
+                if year and year in rows[territory.code]
                 else None,
             }
             for territory in ordered
@@ -392,11 +417,7 @@ def _trend(reading: Reading) -> dict[str, Any] | None:
         return _missing()
     before = values.get(first_year)
     change, direction = change_between(item, values[last_year], before)
-    breaks = [
-        mark["year"]
-        for mark in _frames(item)["breaks"]
-        if first_year < int(mark["year"]) <= last_year
-    ]
+    breaks = [year for year in _breaks(item.key, [code])[code] if first_year < year <= last_year]
     return {
         "template": "search/answers/_trend.html",
         "item": item,
@@ -411,7 +432,7 @@ def _trend(reading: Reading) -> dict[str, Any] | None:
         "start_missing": before is None and bool(reading.first_year or reading.duration),
         "start": first_year,
         "breaks": breaks,
-        "spark": _spark(values, first_year, last_year),
+        "spark": _spark(values, breaks, last_year, first_year),
         "link": _url(
             "compare:index",
             series=item.key,

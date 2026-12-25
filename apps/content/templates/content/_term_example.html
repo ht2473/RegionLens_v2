@@ -1,0 +1,31 @@
+{% load i18n %}
+{% if slug == "comparability-break" %}
+  {% include "content/_series_key.html" only %}
+{% elif slug == "beta-convergence" %}
+  <figure class="reading-example">
+    <figcaption>{% translate "Пример · темп роста" %}</figcaption>
+    <svg viewBox="0 0 220 70" aria-hidden="true">
+      <path class="reading-example__axis" d="M5 3V65H216"></path>
+      <path d="M16 10 206 57"></path>
+      <circle cx="23" cy="16" r="3"></circle><circle cx="52" cy="11" r="3"></circle>
+      <circle cx="70" cy="30" r="3"></circle><circle cx="99" cy="28" r="3"></circle>
+      <circle cx="139" cy="47" r="3"></circle><circle cx="176" cy="41" r="3"></circle>
+      <circle cx="198" cy="56" r="3"></circle>
+    </svg>
+    <span>{% translate "Логарифм начального уровня" %} →</span>
+  </figure>
+{% else %}
+  <figure class="reading-example">
+    <div class="reading-example__numbers numeric{% if slug == 'interquartile-range' %} reading-example__numbers--range{% endif %}">
+      <span>2</span><span>4</span><b>6</b><span>8</span><span>10</span>
+    </div>
+    <figcaption>
+      {% if slug == "median" %}
+        {% translate "В этом ряду медиана равна 6." %}
+      {% else %}
+        Q₁ = 4 · Q₃ = 8<br>
+        {% translate "Размах" %} · 8 − 4 = <b>4</b>
+      {% endif %}
+    </figcaption>
+  </figure>
+{% endif %}

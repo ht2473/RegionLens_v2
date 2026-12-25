@@ -56,6 +56,40 @@ class TestTableOfContents:
             expect(page.locator(f'[data-toc] a.is-current[href="{anchor}"]')).to_have_count(1)
             expect(page.locator("[data-toc] a.is-current")).to_have_count(1)
 
+    def test_lookup_in_mobile_contents(
+        self, page: Page, site: Any, methodology_seeded: None
+    ) -> None:
+        """Отбор в оглавлении и переход из мобильного окна к нужному расчёту."""
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{site.url}/ru/methodology/")
+        page.locator("[data-dialog-open=methodology-contents]").click()
+        dialog = page.locator("#methodology-contents")
+        dialog.locator("input").fill("Джини")
+        expect(dialog.locator('a[href="#m-inequality"]')).to_be_visible()
+        expect(dialog.locator('a[href="#m-aggregation"]')).to_be_hidden()
+        dialog.locator('a[href="#m-inequality"]').click()
+        expect(dialog).to_be_hidden()
+        expect(page).to_have_url(re.compile("#m-inequality$"))
+        expect(page.locator("#m-inequality h3")).to_be_in_viewport()
+
+    def test_clear_glossary_after_reload(self, page: Page, site: Any) -> None:
+        """Снятие фильтра после перехода по ссылке возвращает все буквы и термины."""
+        call_command("seed_content", verbosity=0)
+        page.goto(f"{site.url}/ru/glossary/")
+        field = page.locator("[data-glossary-search]")
+        total = page.locator(".glossary__term").count()
+        page.wait_for_load_state("networkidle")
+        field.fill("Джини")
+        expect(page.locator("[data-glossary-count]")).to_have_text("1")
+        expect(page.locator(".glossary__letter:visible")).to_have_count(1)
+        expect(page).to_have_url(re.compile(r"glossary/\?q="))
+        page.reload()
+        page.wait_for_load_state("networkidle")
+        field.fill("")
+        expect(page.locator(".glossary__term:visible")).to_have_count(total)
+        expect(page.locator("[data-glossary-count]")).to_have_text(str(total))
+        expect(page).to_have_url(f"{site.url}/ru/glossary/")
+
 
 class TestInstantFilter:
     """Отбор в готовом перечне без обращения к серверу."""
