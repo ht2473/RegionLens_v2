@@ -55,8 +55,8 @@ INDICATOR_MAP_ID = "indicator-map"
 FALLBACK_LEADERS = 5
 
 # Цвет середины регионов на графике — как у подписи под ним и хода на плитках.
-MEDIAN_COLOUR = "var(--accent)"
-MEDIAN_INK = "var(--accent-ink)"
+MEDIAN_COLOUR = "var(--series-2)"
+MEDIAN_INK = "var(--atlas-ink)"
 
 
 class SeriesDetailView(BreadcrumbMixin, DetailView):
@@ -185,6 +185,7 @@ def _series_context(
     context["notes"] = list(notes[:NOTES_LIMIT])
     context["notes_total"] = notes.count()
     context["links"] = _deep_links(series)
+    context["year_links"] = ("ranking", "map", "distribution", "table", "dynamics")
     context["territories_total"] = Territory.objects.comparable().count()
     return context
 
@@ -212,6 +213,16 @@ def _warehouse_context(
         "neighbours": theme_neighbours(item),
         "month": month_block(series.key),
     }
+    if live:
+        context["map_state"] = showcase.map_state(live)
+    # Обе карты заменяются вместе. Совпадающие контуры передаём один раз,
+    # при разном покрытии сохраняем собственные контуры помесячной карты.
+    month = context["month"]
+    if live and month and month.get("geo_map"):
+        shapes = {shape["path"]: shape["id"] for shape in live["geo_map"]["definitions"]}
+        for shape in month["geo_map"]["definitions"]:
+            if reference := shapes.get(shape["path"]):
+                shape["shared"] = reference
     if live is None:
         # Живой карты нет, если ни за один год не ранжировано 60 субъектов.
         context.update(_fallback_leaders(series, statistics))
@@ -320,12 +331,15 @@ def _timeline_chart(
     if not years:
         return None
 
+    years = list(range(years[0], years[-1] + 1))
+    cuts = [years.index(y) for y in country_break_years(breaks) if y in years]
     country_values = {row["year"]: row["value"] for row in country}
     lower = {row["year"]: row["p25_value"] for row in statistics}
     upper = {row["year"]: row["p75_value"] for row in statistics}
     median = {row["year"]: row["median_value"] for row in statistics}
 
-    corridor = {
+    corridor: dict[str, list[Any]] = {
+        "break_indices": cuts,
         "lower": [lower.get(year) for year in years],
         "band": [
             (upper[year] - lower[year])
@@ -340,11 +354,13 @@ def _timeline_chart(
             "name": str(_("Россия")),
             "values": [country_values.get(year) for year in years],
             "country": True,
+            "break_indices": cuts,
         },
         {
             "name": str(_("Середина регионов")),
             "values": [median.get(year) for year in years],
             "primary": True,
+            "break_indices": cuts,
             "colour": MEDIAN_COLOUR,
             "ink": MEDIAN_INK,
         },

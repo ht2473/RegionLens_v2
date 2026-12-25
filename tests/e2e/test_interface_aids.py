@@ -353,13 +353,13 @@ class TestHeaderMenus:
         expect(box).to_be_hidden()
         assert field.get_attribute("aria-expanded") == "false"
 
+    @pytest.mark.usefixtures("warehouse_committed")
     def test_indicators_field_filters_tiles(self, page: Page, site: Any) -> None:
         """В «Показателях» набранное отбирает плитки тем же разбором, что и поиск."""
         page.goto(f"{site.url}/ru/indicators/")
         tiles = page.locator("[data-find-key]")
         total = tiles.count()
-        if total == 0:
-            pytest.skip("Склад не собран: плиток нет")
+        assert total > 0
         field = page.locator("[data-find] input[name='q']")
         field.click()
         field.press_sequentially("зарплата", delay=30)

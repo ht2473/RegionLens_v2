@@ -6,6 +6,7 @@ import {
   chartBreakYears,
   describe,
   describeWords,
+  draw,
   fixTextMeasure,
   isNarrow,
   prepare,
@@ -278,7 +279,7 @@ class RegionChart extends HTMLElement {
       renderer: "canvas",
       useCoarsePointer: coarse && !options.pick,
     });
-    this.instance.setOption(prepared);
+    draw(this.instance, prepared);
     this.scatter?.highlight();
     this.showBreakYears();
     if (coarse) {
@@ -306,7 +307,7 @@ class RegionChart extends HTMLElement {
     const prepared = prepare(this.options, this);
     this.scatter?.sync(prepared);
     this.timeline?.sync(prepared);
-    this.instance.setOption(prepared, true);
+    draw(this.instance, prepared, true);
     this.scatter?.highlight();
     this.showBreakYears();
     this.timeline?.updateLines();
@@ -492,7 +493,7 @@ class RegionChart extends HTMLElement {
         const prepared = prepare(this.options, holder);
         this.timeline?.sync(prepared);
         if (contributions) prepared.grid.top = 120;
-        image.setOption({ ...singleQuotedFonts(prepared), animation: false });
+        draw(image, { ...singleQuotedFonts(prepared), animation: false });
         if (kind === "svg") {
           const drawing = image.renderToSVGString();
           if (drawing) {

@@ -1,0 +1,9 @@
+{% load i18n formatting %}
+<nav class="catalog-modes" aria-label="{% translate 'Каталог показателей' %}">
+  <a href="{% url 'catalog:indicator-list' %}"{% if not full %} aria-current="page"{% endif %}>
+    {% translate "По темам" %} <span class="numeric">{{ featured_total }}</span>
+  </a>
+  <a href="{% url 'catalog:indicator-list' %}?view=all" data-all-series{% if full %} aria-current="page"{% endif %}>
+    {% translate "Все ряды" %} <span class="numeric">{{ total_series|ru_number:0 }}</span>
+  </a>
+</nav>

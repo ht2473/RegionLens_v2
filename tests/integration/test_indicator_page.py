@@ -188,6 +188,36 @@ class TestIndicatorPage:
         assert "indicator-head" in content
         assert "app-header" not in content
 
+    def test_catalog_accepts_the_exact_variant_key(self, client: Client, warehouse: Any) -> None:
+        """Поиск по ключу разреза возвращает только его."""
+        series = _series(LABOUR_FORCE_CODE)
+        response = client.get(reverse("catalog:indicator-list"), {"q": series.key.lower()})
+        assert list(response.context["series_list"]) == [series]
+
+    def test_calendar_keeps_gaps_and_breaks(self, warehouse: Any) -> None:
+        """Нулевые значения видны, линия и коридор прерваны на общем разрыве."""
+        from types import SimpleNamespace
+
+        from apps.catalog.views.series import _timeline_chart
+        from apps.core.charts import annual_spark
+
+        item = featured_set().by_key()[WAGE]
+        points = [{"year": year, "value": val} for year, val in [(2019, -1), (2021, 0), (2022, 1)]]
+        mini = annual_spark(points, [2022])
+        assert mini and mini["path"].count("M") == 3 and len(mini["marks"]) == 1
+        stats = [
+            {"year": row["year"], "p25_value": -2, "p75_value": 1, "median_value": 0}
+            for row in points
+        ]
+        cuts = [SimpleNamespace(year=2022, territory_id=None, get_kind_display=lambda: "Разрыв")]
+        chart = _timeline_chart(item, points, stats, cuts)
+        assert chart and chart["xAxis"]["data"] == ["2019", "2020", "2021", "2022"]
+        lines = [row for row in chart["series"] if row.get("triggerLineEvent")]
+        assert [row["data"] for row in lines[:2]] == [[-1, None, 0, None], [None, None, None, 1]]
+        bands = [row for row in chart["series"] if row.get("areaStyle")]
+        assert len(bands) == 2 and bands[0]["stack"] != bands[1]["stack"]
+        assert all(row["stackStrategy"] == "all" for row in bands)
+
     def test_sparse_series_lists_extremes_without_map(self, client: Client, warehouse: Any) -> None:
         """Двадцать субъектов — меньше порога ранжирования: карты нет, крайние — перечнем."""
         response = _page(client, _series(PARTIAL_COVERAGE_CODE))

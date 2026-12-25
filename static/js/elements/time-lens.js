@@ -6,6 +6,19 @@ export class TimeLens {
     this.panel = map.querySelector("[data-lens]");
     this.select = this.panel.querySelector("select");
     this.slider = this.panel.querySelector("input");
+    this.right = this.panel.querySelector("#lens-right");
+    this.right.addEventListener("change", () => this.map.setYear(Number(this.right.value)));
+    this.region = this.map.slots["region-select"];
+    this.originalLabel = this.region.options[0].text;
+    this.panel.querySelector("[data-lens-reset]").addEventListener("click", () => {
+      this.pin("");
+      this.region.focus({ preventScroll: true });
+    });
+    this.tip = map.querySelector("[data-lens-tip]");
+    this.years = document.createElement("div");
+    this.years.className = "lens-years numeric";
+    this.years.hidden = true;
+    map.querySelector("[data-map-overview]").before(this.years);
     this.svg = map.querySelector("[data-geo-map]");
     this.button.disabled = false;
     this.button.addEventListener("click", () => this.open(!this.active));
@@ -23,15 +36,30 @@ export class TimeLens {
     this.slider.addEventListener("change", () => this.remember());
     const params = new URL(location.href).searchParams;
     if (params.get("lens")) {
+      const selected = params.get("lensRegion");
+      if (map.index.has(selected)) this.selected = selected;
       this.slider.value = params.get("split") || "50";
-      this.open(true, Number(params.get("lens")));
+      const left = Number(params.get("lens"));
+      // У другого показателя последний год может совпасть с прежним годом слева.
+      this.open(true, left === map.year ? undefined : left);
     }
   }
 
   async open(active, year) {
     this.request?.abort();
     this.map.stop();
+    this.map.requestedYear = this.map.year;
     this.active = active;
+    this.map.classList.toggle("is-lens", active);
+    this.tip.hidden = !active;
+    this.years.hidden = !active;
+    this.right.value = this.map.year;
+    this.region.options[0].text = active ? this.map.card.dataset.countryName : this.originalLabel;
+    this.region.value = active ? this.selected || "" : "";
+    if (!active) {
+      this.selected = null;
+      this.map.highlight(null);
+    }
     this.panel.hidden = !active;
     this.button.setAttribute("aria-pressed", String(active));
     const mapLink = this.map.querySelector("#atlas-map");
@@ -52,6 +80,9 @@ export class TimeLens {
     this.request = new AbortController();
     const { signal } = this.request;
     this.select.disabled = true;
+    this.right.disabled = true;
+    this.panel.querySelector("[data-lens-left]").textContent = "…";
+    this.panel.querySelector("[data-lens-right]").textContent = "…";
     this.panel.setAttribute("aria-busy", "true");
     try {
       const [response] = await Promise.all([fetch(url, { signal }), this.map.load()]);
@@ -68,19 +99,21 @@ export class TimeLens {
     } finally {
       if (this.request.signal === signal) {
         this.select.disabled = false;
+        this.right.disabled = false;
         this.panel.removeAttribute("aria-busy");
       }
     }
     if (signal.aborted || !this.map.isConnected) return;
     this.draw();
+    this.map.highlight(this.selected || null);
     this.paint();
-    this.remember();
   }
 
   reset() {
     this.handle?.remove();
     if (!this.layer) return;
     this.layer.remove();
+    this.years.replaceChildren();
     this.layer = null;
     this.map.querySelector("[data-scale-year]").hidden = false;
     this.map.querySelector("[data-scale-pair]").hidden = true;
@@ -116,7 +149,11 @@ export class TimeLens {
     this.handle.onkeydown = (event) => {
       const by = event.shiftKey ? 10 : 1;
       const value = Number(this.slider.value);
-      const positions = { ArrowRight: value + by, ArrowLeft: value - by, Home: 0, End: 100 };
+      const positions = {
+        ArrowRight: value + by, ArrowUp: value + by,
+        ArrowLeft: value - by, ArrowDown: value - by,
+        Home: 0, End: 100,
+      };
       if (!Object.hasOwn(positions, event.key)) return;
       event.stopPropagation();
       event.preventDefault();
@@ -125,10 +162,9 @@ export class TimeLens {
       this.remember();
     };
     const parent = this.svg.parentElement;
-    const dialog = parent.closest("dialog");
-    const years = this.placeHandle(parent);
-    if (dialog) dialog.querySelector("[data-viewer-period]").textContent = years;
+    this.placeHandle(parent);
     this.handle.onpointerdown = (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
       event.stopPropagation();
       this.handle.setPointerCapture(event.pointerId);
       this.map.stop();
@@ -146,7 +182,7 @@ export class TimeLens {
     if (!this.layer) return "";
     parent.append(this.handle);
     this.split();
-    return this.select.value + " / " + this.map.year;
+    return this.describe();
   }
 
   split() {
@@ -179,32 +215,82 @@ export class TimeLens {
       }
     }
     this.map.paintLegend(scale.legend);
-    this.panel.querySelector("[data-lens-year]").textContent = this.map.year;
+    this.right.value = this.map.year;
+    this.remember();
+    this.years.replaceChildren(...[frame.year, this.map.year].map((year) => {
+      const label = document.createElement("span");
+      label.textContent = year;
+      return label;
+    }));
     this.panel.querySelector("[data-lens-equal]").hidden = frame.year !== this.map.year;
-    const [lo, hi] = [frame.year, this.map.year].sort((a, b) => a - b);
-    this.panel.querySelector("[data-lens-break]").hidden = !Array.from(
-      this.map.querySelectorAll(".live-map__break")
-    ).some((mark) => Number(mark.dataset.year) > lo && Number(mark.dataset.year) <= hi);
+    const second = this.map.frames[this.map.year];
+    this.map.reveal("missing", Boolean(frame.missing || second.missing));
+    this.map.setSlotText("missing-count", [frame.missing, second.missing].join(" / "));
+    this.map.shapes.forEach((shapes, code) => {
+      const i = this.map.index.get(code);
+      const text = this.map.state.names[i] + " · " + this.values(i);
+      shapes.forEach((shape) => shape.setAttribute("aria-label", text));
+    });
     this.describe();
+  }
+
+  values(index) {
+    return [this.select.value, this.map.year].map((year) => {
+      const frame = this.map.frames[year];
+      const value = index === undefined ? frame.country : frame.values[index];
+      return year + " · " + (value || "—");
+    }).join(" / ") + " " + this.map.state.unit;
+  }
+
+  pin(code) {
+    this.selected = code || null;
+    this.region.value = code || "";
+    this.map.highlight(this.selected);
+    this.map.showCard(null);
+    this.remember();
   }
 
   describe() {
     if (!this.layer) return;
-    const index = this.map.index.get(this.map.hovered ?? this.map.state.home);
+    const code = this.selected || this.map.hovered;
+    const index = this.map.index.get(code);
+    const scale = this.scales[this.map.year];
+    if (!scale) return;
     const name = index === undefined ? this.map.card.dataset.countryName : this.map.state.names[index];
-    const label = (year) => {
+    const value = (year) => {
       const frame = this.map.frames[year];
-      const value = index === undefined ? frame?.country : frame?.values[index];
-      return year + " · " + (value ? value + " " + this.map.state.unit : "—");
+      return index === undefined ? frame.country : frame.values[index];
     };
-    this.panel.querySelector("[data-lens-values]").textContent =
-      name + "   " + label(this.select.value) + "   /   " + label(this.map.year);
+    const left = value(this.select.value);
+    const right = value(this.map.year);
+    this.panel.querySelector("[data-lens-name]").textContent = name;
+    this.panel.querySelector("[data-lens-left]").textContent = left || "—";
+    this.panel.querySelector("[data-lens-right]").textContent = right || "—";
+    this.panel.querySelector("[data-lens-break]").hidden = !scale.breakAll && !scale.breakRegions.includes(code);
+    this.panel.querySelector("[data-lens-missing]").hidden = Boolean(left && right);
+    this.panel.querySelector("[data-lens-reset]").hidden = !this.selected;
+    const link = this.panel.querySelector("[data-lens-region]");
+    link.hidden = !this.selected;
+    if (this.selected) link.href = this.map.state.links[this.map.index.get(this.selected)];
+    for (const [shape, position] of this.fills) {
+      shape.classList.toggle("is-highlighted", position === index);
+    }
+    const dialog = this.svg.closest("dialog");
+    if (dialog) {
+      const title = this.map.slots["series-select"].selectedOptions[0].text;
+      const text = title + " · " + name + "\n" + this.values(index);
+      dialog.querySelector("[data-viewer-period]").textContent = text;
+      return text;
+    }
   }
 
   remember() {
     clearTimeout(this.pendingSplit);
     const url = new URL(location.href);
+    if (this.active && this.selected) url.searchParams.set("lensRegion", this.selected);
+    else url.searchParams.delete("lensRegion");
     if (this.active) {
+      url.searchParams.set("year", this.map.year);
       url.searchParams.set("lens", this.select.value);
       url.searchParams.set("split", this.slider.value);
     } else {

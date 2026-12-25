@@ -8,22 +8,7 @@
 
   {% if home_picker and live.years|length > 1 %}
     <p role="alert" data-lens-error hidden>{% translate "Не удалось загрузить годы. Откройте линзу ещё раз." %}</p>
-    <div class="time-lens" data-lens hidden>
-      <div class="time-lens__controls">
-        <select id="lens-year" class="select numeric" aria-label="{% translate 'Год слева' %}">
-          {% for item in live.years %}<option>{{ item|year }}</option>{% endfor %}
-        </select>
-        <input type="range" min="0" max="100" value="50" aria-label="{% translate 'Граница между годами' %}">
-        <strong class="numeric" data-lens-year>{{ live.year }}</strong>
-      </div>
-      <p data-lens-values></p>
-      <p class="field__hint">{% translate "Оба года показаны в одной шкале. Передвиньте разделитель, чтобы увидеть изменения." %}</p>
-      <p class="field__hint" data-lens-break hidden>{% translate "Между годами есть разрыв сопоставимости." %}</p>
-      <p class="field__hint" data-lens-equal hidden>{% translate "Выбран один и тот же год. Измените год слева или справа." %}</p>
-      {% if live.series.role == "home" and live.series.key == "Y477110378:00" %}
-        <p class="field__hint">{% translate "Зарплата указана в ценах каждого года, без поправки на инфляцию." %}</p>
-      {% endif %}
-    </div>
+    <p class="lens-tip" hidden data-lens-tip>{% translate "Двигайте разделитель по карте. Нажмите на регион, чтобы закрепить оба значения." %}</p>
   {% endif %}
 
   {% if live.years|length > 1 %}

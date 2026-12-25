@@ -1,0 +1,28 @@
+@layer pages {
+/* Временной ряд по стране в каталоге и на странице показателя. */
+.country-spark {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+.country-spark .sparkline { grid-column: 1 / -1; width: 100%; }
+.country-spark > :last-child { text-align: end; }
+.country-spark__gap {
+  stroke: var(--attention);
+  stroke-dasharray: 3 2;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.country-change {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+.country-change strong { font-size: var(--text-base); }
+.country-change__break { color: var(--attention); font-weight: var(--weight-medium); }
+}

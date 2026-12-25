@@ -55,6 +55,56 @@ PRIMARY_WIDTH = 3
 # ---------------------------------------------------------------------------------------
 
 
+def _corridor(corridor: dict[str, list[Any]]) -> list[dict[str, Any]]:
+    """Область между квартилями по сопоставимым отрезкам календаря."""
+    series: list[dict[str, Any]] = []
+
+    series.append(
+        {
+            "name": str(_("Нижняя граница")),
+            "type": "line",
+            "data": corridor["lower"],
+            "lineStyle": {"opacity": 0},
+            "stack": "corridor",
+            "stackStrategy": "all",
+            "symbol": "none",
+            "silent": True,
+            "tooltip": {"show": False},
+            "legendHoverLink": False,
+        }
+    )
+    series.append(
+        {
+            "name": str(_("Половина субъектов")),
+            "type": "line",
+            "data": corridor["band"],
+            "lineStyle": {"opacity": 0},
+            "areaStyle": {"color": CORRIDOR_COLOUR, "opacity": 0.75},
+            "stack": "corridor",
+            "stackStrategy": "all",
+            "symbol": "none",
+            "silent": True,
+            "tooltip": {"show": False},
+        }
+    )
+
+    # Общие границы разрывают и заливку квартилей. Отрезки одной пары
+    # складываются вместе даже при отрицательной нижней границе.
+    if corridor.get("break_indices"):
+        lower, band = series
+        series = []
+        for n, pair in enumerate(
+            zip(
+                _segments(lower, corridor["break_indices"]),
+                _segments(band, corridor["break_indices"]),
+                strict=True,
+            )
+        ):
+            series.extend({**part, "stack": f"corridor-{n}"} for part in pair)
+
+    return series
+
+
 def timeline_option(
     years: Sequence[int | str],
     lines: list[dict[str, Any]],
@@ -71,38 +121,9 @@ def timeline_option(
     Линия — ``{"name", "values"}`` с необязательными ``country``, ``primary``, ``muted``
     и ``colour``; коридор — прозрачная нижняя область и закрашенная над ней.
     """
-    series: list[dict[str, Any]] = []
-
-    if corridor:
-        series.append(
-            {
-                "name": str(_("Нижняя граница")),
-                "type": "line",
-                "data": corridor["lower"],
-                "lineStyle": {"opacity": 0},
-                "stack": "corridor",
-                "symbol": "none",
-                "silent": True,
-                "tooltip": {"show": False},
-                "legendHoverLink": False,
-            }
-        )
-        series.append(
-            {
-                "name": str(_("Половина субъектов")),
-                "type": "line",
-                "data": corridor["band"],
-                "lineStyle": {"opacity": 0},
-                "areaStyle": {"color": CORRIDOR_COLOUR, "opacity": 0.75},
-                "stack": "corridor",
-                "symbol": "none",
-                "silent": True,
-                "tooltip": {"show": False},
-            }
-        )
-
+    series = _corridor(corridor) if corridor else []
     # Цвета отсчитываются после рядов коридора — так же, как их назначает библиотека.
-    palette_index = len(series)
+    palette_index = 2 if corridor else 0
     for line in lines:
         muted = bool(line.get("muted"))
         primary = bool(line.get("primary"))
@@ -148,7 +169,11 @@ def timeline_option(
             entry["labelLayout"] = {"moveOverlap": "shiftY"}
         if (breaks or year_mark is not None) and line is lines[0]:
             entry["markLine"] = time_marks(breaks or [], year_mark)
-        series.extend(_segments(entry, line.get("break_indices", ())))
+        parts = _segments(entry, line.get("break_indices", ()))
+        if len(parts) > 1:
+            for part in parts:
+                part["segmentGroup"] = len(series)
+        series.extend(parts)
 
     return {
         "grid": layout.grid(axis_name=bool(unit), end_labels=end_labels),
@@ -237,6 +262,22 @@ def _territory_links(lines: list[dict[str, Any]]) -> dict[str, Any]:
 SPARK_WIDTH = 120
 SPARK_HEIGHT = 32
 SPARK_YEARS = 12
+
+
+def annual_spark(points: list[dict[str, Any]], break_years: Sequence[int]) -> dict[str, Any] | None:
+    """У миниатюры свой календарь. Пропущенный год и разрыв прерывают линию."""
+    known = {point["year"]: point["value"] for point in points if point["value"] is not None}
+    if not known:
+        return None
+    end = max(known)
+    start = min(year for year in known if year > end - SPARK_YEARS)
+    years = range(start, end + 1)
+    interrupted = [y for y in break_years if start < y <= end]
+    spark = sparkline_path([known.get(y) for y in years], breaks={y - start for y in interrupted})
+    if not spark:
+        return None
+    marks = [f"{(y - start - 0.5) * spark['width'] / (end - start):.2f}" for y in interrupted]
+    return {**spark, "start": start, "end": end, "breaks": interrupted, "marks": marks}
 
 
 def sparkline_path(
@@ -340,6 +381,8 @@ def strip_option(
             {
                 "type": "scatter",
                 "symbolSize": STRIP_POINT,
+                "itemStyle": {"opacity": 1, "borderColor": "var(--text-muted)", "borderWidth": 1},
+                "z": 6,
                 "data": data,
                 "labelLayout": {"hideOverlap": True},
                 "emphasis": {"scale": 1.4},

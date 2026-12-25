@@ -50,13 +50,13 @@
           </div>
         </div>
 
-        <a class="indicator-more" href="{% url 'rankings:index' %}?series={{ item.key }}">
-          {% blocktranslate trimmed with count=live.frame.classes|length %}Весь рейтинг из {{ count }} регионов{% endblocktranslate %}
+        <a class="indicator-more" data-live-link href="{% url 'rankings:index' %}?series={{ item.key }}&amp;year={{ live.year|year }}">
+          {% translate "Весь рейтинг" %}
           <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
         </a>
       </div>
     </div>
 
-    {{ live.state|json_script:"indicator-map-state" }}
+    {{ map_state|json_script:"indicator-map-state" }}
   </rl-live-map>
 </section>

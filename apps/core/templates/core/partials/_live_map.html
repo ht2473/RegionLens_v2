@@ -14,26 +14,27 @@
              data-label-missing="{% translate 'нет данных за этот год' %}">
 {% endif %}
   {% if report %}<link rel="stylesheet" href="{% static 'css/atlas-report.css' %}">{% else %}<link rel="stylesheet" href="{% static 'css/live-map.css' %}">{% endif %}
+  {% if live.overview %}<link rel="stylesheet" href="{% static 'css/home-districts.css' %}">{% endif %}
   <div class="atlas-head">
     <h2 class="page-section__title" id="atlas-heading">{% if report %}{% translate "Регионы России" %}{% else %}{% translate "Россия на карте" %}{% endif %}</h2>
     <nav class="atlas-views" aria-label="{% translate 'Исследовать показатель' %}"
          hx-target="#live-map" hx-sync="#live-map:replace" hx-swap="outerHTML settle:0ms focus-scroll:false" hx-push-url="true">
       {% with key=live.series.key|default:default_series.key %}
-        <a id="atlas-map" href="{% url 'core:home' %}{% querystring display=None lens=None split=None %}#atlas" hx-get="{% url 'core:home' %}"{% if not report %} aria-current="true"{% endif %}>
+        <a id="atlas-map" href="{% url 'core:home' %}{% querystring display=None lens=None split=None lensRegion=None %}#atlas" hx-get="{% url 'core:home' %}"{% if not report %} aria-current="true"{% endif %}>
           <svg aria-hidden="true"><use href="#icon-map"></use></svg>{% translate "Карта" %}
         </a>
-        <a id="atlas-ranking" href="{% querystring series=key display='ranking' lens=None split=None %}#atlas" hx-get="{% url 'core:home' %}"{% if report.view == 'ranking' %} aria-current="true"{% endif %}>
+        <a id="atlas-ranking" href="{% querystring series=key display='ranking' lens=None split=None lensRegion=None %}#atlas" hx-get="{% url 'core:home' %}"{% if report.view == 'ranking' %} aria-current="true"{% endif %}>
           <svg aria-hidden="true"><use href="#icon-ranking"></use></svg>{% translate "Рейтинг" %}
         </a>
-        <a id="atlas-distribution" href="{% querystring series=key display='distribution' lens=None split=None %}#atlas" hx-get="{% url 'core:home' %}"{% if report.view == 'distribution' %} aria-current="true"{% endif %}>
+        <a id="atlas-distribution" href="{% querystring series=key display='distribution' lens=None split=None lensRegion=None %}#atlas" hx-get="{% url 'core:home' %}"{% if report.view == 'distribution' %} aria-current="true"{% endif %}>
           <svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>{% translate "Распределение" %}
         </a>
-        <a id="atlas-table" href="{% querystring series=key display='table' lens=None split=None %}#atlas" hx-get="{% url 'core:home' %}"{% if report.view == 'table' %} aria-current="true"{% endif %}>
+        <a id="atlas-table" href="{% querystring series=key display='table' lens=None split=None lensRegion=None %}#atlas" hx-get="{% url 'core:home' %}"{% if report.view == 'table' %} aria-current="true"{% endif %}>
           <svg aria-hidden="true"><use href="#icon-table"></use></svg>{% translate "Таблица" %}
         </a>
         {% if live_choices %}
           {% if live.overview or report %}
-            <a class="lens-button" id="atlas-lens" href="{% querystring series=key display=None lens='1' split=None %}#atlas" hx-get="{% url 'core:home' %}">
+            <a class="lens-button" id="atlas-lens" href="{% querystring series=key display=None lens=lens_start|default:'1' year=lens_end|default:None split=None %}#atlas" hx-get="{% url 'core:home' %}">
               <svg aria-hidden="true"><use href="#icon-compare"></use></svg>{% translate "Линза времени" %}
             </a>
           {% elif live.years|length > 1 %}
@@ -125,6 +126,39 @@
     {% endif %}
   {% else %}
   {% include "core/partials/_live_card.html" %}
+  {% if live.years|length > 1 %}
+    <section class="time-lens" data-lens hidden aria-label="{% translate 'Линза времени' %}">
+      <div class="time-lens__place">
+        <h3 data-lens-name></h3>
+        <button type="button" class="button button--ghost button--sm" data-lens-reset hidden>{% translate "Сбросить" %}</button>
+      </div>
+      <p class="time-lens__unit">{{ live.series.unit_label }}</p>
+      <div class="time-lens__controls" data-lens-values aria-live="polite">
+        <label>
+          {% translate "Слева" %}
+          <select id="lens-year" class="select numeric" aria-label="{% translate 'Год слева' %}">
+            {% for item in live.years %}<option>{{ item|year }}</option>{% endfor %}
+          </select>
+          <strong class="numeric" data-lens-left></strong>
+        </label>
+        <label>
+          {% translate "Справа" %}
+          <select id="lens-right" class="select numeric" aria-label="{% translate 'Год справа' %}">
+            {% for item in live.years %}<option>{{ item|year }}</option>{% endfor %}
+          </select>
+          <strong class="numeric" data-lens-right></strong>
+        </label>
+      </div>
+      <input type="range" min="0" max="100" value="50" hidden aria-label="{% translate 'Граница между годами' %}">
+      <p data-lens-break hidden>{% translate "Методика изменилась. Значения этих лет нельзя сравнивать напрямую." %}</p>
+      <p data-lens-equal hidden>{% translate "Выбран один и тот же год. Измените год слева или справа." %}</p>
+      <p data-lens-missing hidden>{% translate "Прочерк означает отсутствие данных за год." %}</p>
+      {% if live.series.key == "Y477110378:00" %}
+        <p>{% translate "Зарплата указана в ценах каждого года, без поправки на инфляцию." %}</p>
+      {% endif %}
+      <a data-lens-region hidden>{% translate "Паспорт региона" %} →</a>
+    </section>
+  {% endif %}
 
   <div class="home-insights">
     <details class="disclosure" id="home-ends" data-keep-open>
@@ -152,7 +186,7 @@
 
   {% include "core/partials/_live_legend.html" %}
 
-  {% include "core/partials/_live_note.html" %}
+  {% include "core/partials/_live_note.html" with home_picker=True %}
   {% endif %}
 
   {% include "core/partials/_live_figure.html" with home_picker=True %}

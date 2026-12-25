@@ -1,5 +1,6 @@
 /* Выбор периода и выделение линий динамики кнопками и касанием по графику. */
 
+import { joinSegments } from "./chart-options.js";
 import { auto, number } from "./format.js";
 import { token } from "./tokens.js";
 
@@ -9,7 +10,7 @@ export function timelineInspector(chart, options) {
   const panel = chart.parentElement.querySelector("[data-timeline-controls]");
   const controls = chart.parentElement.querySelector("[data-timeline-period-controls]");
   const periods = options.xAxis.data;
-  const series = options.series.filter((line) => line.triggerLineEvent);
+  const series = joinSegments(options.series.filter((line) => line.triggerLineEvent));
   const select = controls.querySelector("select");
   const rows = panel.querySelector("[data-timeline-rows]");
   const before = controls.querySelector("[data-period-before]");
@@ -77,7 +78,7 @@ export function timelineInspector(chart, options) {
     before.disabled = index <= 0;
     after.disabled = index === periods.length - 1;
     lines.forEach(({ line, output }) => {
-      const value = line.data[index] ?? null;
+      const value = line.data[index];
       output.textContent = digits === null ? auto(value) : number(value, digits);
     });
   }
@@ -85,8 +86,15 @@ export function timelineInspector(chart, options) {
   function choosePeriod(position) {
     if (position === index || !periods[position]) return;
     if (!range || !window.htmx) {
-      showPeriod(position);
-      if (chart.instance) chart.redraw();
+      showYear(periods[position]);
+      if (chart.dataset.options === "indicator-timeline-option") {
+        const map = chart.closest("#indicator-page")?.querySelector("rl-live-map");
+        const year = Number(periods[position]);
+        if (map?.state?.years.includes(year)) {
+          map.stop();
+          map.setYear(year);
+        }
+      }
       return;
     }
     if (controls.hasAttribute("aria-busy")) {
@@ -180,5 +188,11 @@ export function timelineInspector(chart, options) {
     };
   }
 
-  return { sync, updateLines, selectFromPlot };
+  function showYear(year) {
+    const position = periods.indexOf(String(year));
+    if (position < 0 || position === index) return;
+    showPeriod(position);
+    if (chart.instance) chart.redraw();
+  }
+  return { sync, updateLines, selectFromPlot, showYear };
 }

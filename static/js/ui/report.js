@@ -4,7 +4,7 @@
    Без сценария форма уходит как есть — отчёт без картинок. */
 
 import { fileName, finishDownload, showFailure } from "./downloads.js";
-import { prepare } from "../lib/chart-options.js";
+import { draw, prepare } from "../lib/chart-options.js";
 import { download, svgToPng } from "../lib/image-export.js";
 import { token } from "../lib/tokens.js";
 
@@ -56,7 +56,7 @@ function chartPicture(chart) {
   try {
     const options = prepare(chart.options, holder);
     copy = window.echarts.init(holder, null, { renderer: "canvas", width, height: holder.clientHeight });
-    copy.setOption({ ...options, animation: false });
+    draw(copy, { ...options, animation: false });
     return copy.getDataURL({
       type: "png",
       pixelRatio: PIXEL_RATIO,

@@ -33,9 +33,10 @@ class Journey extends HTMLElement {
       if (source.matches(".atlas-views a")) {
         const target = new URL(source.href).searchParams;
         for (const [key, value] of new URL(location.href).searchParams) {
-          if (!["display", "lens", "split"].includes(key)) event.detail.parameters[key] = value;
+          if (!["display", "lens", "split", "lensRegion"].includes(key)) event.detail.parameters[key] = value;
         }
-        for (const key of ["series", "display", "lens"]) {
+        for (const key of ["series", "display", "lens", "year"]) {
+          if (key === "year" && !source.matches("#atlas-lens")) continue;
           if (target.has(key)) event.detail.parameters[key] = target.get(key);
         }
         return;
@@ -43,7 +44,7 @@ class Journey extends HTMLElement {
       if (!["home-picker", "pair-form"].includes(source.id)) return;
       const params = new URL(location.href).searchParams;
       const pair = event.detail.elt.id === "pair-form";
-      const keys = ["route", "place", "lens", "split", "questions"];
+      const keys = ["route", "place", "lens", "split", "lensRegion", "questions"];
       for (const key of keys) {
         if (params.has(key)) event.detail.parameters[key] = params.get(key);
       }

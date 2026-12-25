@@ -126,7 +126,9 @@ class SeriesListView(BreadcrumbMixin, ListView):
 
         sort = self.request.GET.get("sort", DEFAULT_SORT)
         ordering = SORT_OPTIONS.get(sort, SORT_OPTIONS[DEFAULT_SORT])
-        return queryset.order_by(*ordering)
+        if get_language() == "en":
+            ordering = tuple(field.replace("name_ru", "name_en") for field in ordering)
+        return queryset.order_by(*ordering, "key")
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Дополнить контекст фасетами и текущими параметрами выборки."""
@@ -138,6 +140,13 @@ class SeriesListView(BreadcrumbMixin, ListView):
         context["only_ready"] = self.request.GET.get("ready") == "1"
         context["only_comparable"] = self.request.GET.get("comparable") == "1"
         context["sort"] = self.request.GET.get("sort", DEFAULT_SORT)
+        context["short_query"] = 0 < len(context["query"]) < MIN_QUERY_LENGTH
+        context["territories_total"] = Territory.objects.comparable().count()
+        if self.request.headers.get("HX-Request"):
+            return context
+        context["featured_total"] = Series.objects.filter(
+            key__in=[item.key for item in featured_set().series]
+        ).count()
         context["sections"] = _section_facets()
         context["unit_kinds"] = _unit_facets()
         context["total_series"] = Series.objects.count()
@@ -156,6 +165,8 @@ def _search_series(queryset: QuerySet[Series], query: str) -> QuerySet[Series]:
     from apps.search.parse import parse
     from apps.search.results import catalog_matches
 
+    if ":" in query and queryset.filter(key__iexact=query).exists():
+        return queryset.filter(key__iexact=query)
     exact = queryset.filter(search_q(query, *SERIES_SEARCH_FIELDS))
     if exact.exists():
         return exact
@@ -393,6 +404,7 @@ def _themes_context(request: HttpRequest) -> dict[str, Any]:
     )
     context.update(
         page_title=_("Показатели"),
+        hide_header_search=True,
         breadcrumbs=build_breadcrumbs(request, Crumb(title=_("Показатели"))),
         themes=themes,
         search_examples=SEARCH_EXAMPLES,

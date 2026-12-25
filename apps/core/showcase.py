@@ -15,7 +15,7 @@ from apps.catalog.models import SeriesBreak, Territory
 from apps.catalog.passport import Position, ordinal
 from apps.catalog.provenance import origin_of_year
 from apps.catalog.real_terms import Values, deflators, real_between
-from apps.core.charts import sparkline_path
+from apps.core.charts import annual_spark
 from apps.core.templatetags.formatting import NBSP, ru_number
 from apps.maps.cartogram import build_map
 from apps.maps.classification import classify, histogram, sequential_palette
@@ -46,7 +46,7 @@ LIVE_MAP_ID = "live-map"
 FRAMES_MAX_AGE = 24 * 3600
 
 # Редакция устройства кадров в ключе кэша: при правке их состава старые не находятся.
-FRAMES_LAYOUT = 5
+FRAMES_LAYOUT = 6
 
 # Сколько регионов в перечнях «больше всего» и «меньше всего» рядом с картой.
 FRAME_LEADERS = 5
@@ -220,6 +220,9 @@ def lens_scales(item: FeaturedSeries, frames: dict[str, Any], base: int) -> dict
         if row["value"] is not None:
             by_year.setdefault(row["year"], {})[row["territory_code"]] = row["value"]
 
+    breaks = list(
+        SeriesBreak.objects.filter(series__key=item.key).values_list("year", "territory__code")
+    )
     pairs = {}
     left = by_year.get(base, {})
     for year in frames["years"]:
@@ -230,7 +233,11 @@ def lens_scales(item: FeaturedSeries, frames: dict[str, Any], base: int) -> dict
         if scale is None:
             continue
         palette = sequential_palette(scale.class_count)
+        start, stop = sorted((base, year))
+        affected = {code for cut, code in breaks if start < cut <= stop}
         pairs[str(year)] = {
+            "breakAll": None in affected,
+            "breakRegions": sorted(code for code in affected if code),
             "left": [scale.class_of(left.get(code)) for code in frames["codes"]],
             "right": [scale.class_of(right.get(code)) for code in frames["codes"]],
             "palette": palette,
@@ -384,6 +391,15 @@ def _timeline_breaks(series_key: str, years: list[int]) -> list[dict[str, Any]]:
         }
         for year, kinds in sorted(found.items())
     ]
+
+
+def map_state(live: dict[str, Any]) -> dict[str, Any]:
+    """Названия уже есть в списке регионов, ссылки — на карте, столицы нужны только округам."""
+    return {
+        key: value
+        for key, value in live["state"].items()
+        if key not in {"capitals", "names", "links"}
+    }
 
 
 def live_map(
@@ -682,7 +698,11 @@ def country_tiles(*, headline_only: bool = True) -> list[dict[str, Any]]:
         current = metric["current"]
         break_year = current["year"] if current["year"] in broken.get(item.key, ()) else None
         change, direction, nominal = "", 0, ""
-        if break_year is None:
+        if (
+            break_year is None
+            and not item.is_growth_index
+            and current["previous_year"] == current["year"] - 1
+        ):
             change, direction = _change(item, current)
             real = real_year_change(
                 item,
@@ -700,7 +720,11 @@ def country_tiles(*, headline_only: bool = True) -> list[dict[str, Any]]:
                 "series": item,
                 "value": ru_number(current["value"], item.precision),
                 "year": current["year"],
-                "previous_year": current["previous_year"],
+                "previous_year": (
+                    current["previous_year"]
+                    if current["previous_year"] == current["year"] - 1
+                    else None
+                ),
                 "change": change,
                 # У денежного ряда ``change`` — реальное изменение, это — в рублях.
                 "nominal": nominal,
@@ -709,7 +733,7 @@ def country_tiles(*, headline_only: bool = True) -> list[dict[str, Any]]:
                 "origin": (
                     origin_of_year(item.key, current["year"]) if current.get("flags") else None
                 ),
-                "spark": sparkline_path([point["value"] for point in metric["sparkline"]]),
+                "spark": annual_spark(metric["sparkline"], sorted(broken.get(item.key, ()))),
                 "href": reverse("maps:choropleth") + f"?series={item.key}",
             }
         )

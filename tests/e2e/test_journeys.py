@@ -372,6 +372,11 @@ class TestAnalysisPages:
             timeout=CHART_TIMEOUT,
         )
         assert values.count() == len(before)
+        expect(page.locator('[data-summary="year"]')).to_have_text(earliest or "")
+        expect(page.locator('[data-summary="top-name"]')).to_have_text(rows.first.inner_text())
+        assert f"year={earliest}" in page.locator(".indicator-map [data-live-link]").get_attribute(
+            "href"
+        )
 
         rows.first.click()
         expect(page.locator("#region-card")).to_be_visible()

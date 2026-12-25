@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, timedelta
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
@@ -68,7 +69,7 @@ class HomeView(TemplateView):
                 if "year" in query:
                     query["year"] = str(live["year"])
             else:
-                for field in ("series", "year", "lens", "split", "display"):
+                for field in ("series", "year", "lens", "split", "lensRegion", "display"):
                     query.pop(field, None)
             url = request.path + (f"?{query.urlencode()}" if query else "")
             if request.headers.get("HX-Trigger", "").startswith("atlas-"):
@@ -111,6 +112,16 @@ class HomeView(TemplateView):
             context["default_series"] = default_series
             if not item and display in showcase.REPORTS:
                 item = default_series
+            if not item and default_series and not requested:
+                # При первом входе из карты округов начинаем с двух сопоставимых лет.
+                frames = showcase.live_frames(default_series)
+                years = frames["years"]
+                cuts = {mark["year"] for mark in frames["breaks"]}
+                for right, left in pairwise(reversed(years)):
+                    if right == left + 1 and right not in cuts:
+                        context["lens_start"] = left
+                        context["lens_end"] = right
+                        break
             region = my_region(self.request)
             context["live_choices"] = [
                 {"series": choice, "active": item is not None and choice.key == item.key}
@@ -141,13 +152,9 @@ class HomeView(TemplateView):
                 else showcase.region_map()
             )
             if context["live"] and item:
-                # Названия и ссылки уже есть в списке регионов и на самой карте.
-                context["map_state"] = {
-                    k: v
-                    for k, v in context["live"]["state"].items()
-                    if k not in {"capitals", "names", "links"}
-                }
+                context["map_state"] = showcase.map_state(context["live"])
             if item and context["live"] and display in showcase.REPORTS:
+                context["lens_end"] = context["live"]["year"]
                 context["report"] = showcase.atlas_report(context["live"], display)
             if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
                 return context

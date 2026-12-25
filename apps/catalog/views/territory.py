@@ -17,7 +17,7 @@ from apps.catalog.passport import Position, build_passport, position_for
 from apps.catalog.portrait import portrait
 from apps.catalog.selectors import resolve_series, series_options
 from apps.core.atlas import panorama
-from apps.core.charts import SPARK_YEARS, sparkline_path, timeline_option
+from apps.core.charts import annual_spark, timeline_option
 from apps.core.navigation import Crumb
 from apps.core.views import BreadcrumbMixin
 from apps.maps.locator import locator_map
@@ -54,19 +54,8 @@ ALL_THEMES = "all"
 
 
 def _metric_spark(points: list[dict[str, Any]], position: Position | None) -> dict[str, Any] | None:
-    """У миниатюры свой календарь. Пропущенный год и разрыв прерывают линию."""
-    known = {point["year"]: point["value"] for point in points if point["value"] is not None}
-    if not known:
-        return None
-    end = max(known)
-    start = max(min(known), end - SPARK_YEARS + 1)
-    years = range(start, end + 1)
-    interrupted = [y for y in position.break_years if start < y <= end] if position else []
-    spark = sparkline_path([known.get(y) for y in years], breaks={y - start for y in interrupted})
-    if not spark:
-        return None
-    marks = [f"{(y - start - 0.5) * spark['width'] / (end - start):.2f}" for y in interrupted]
-    return {**spark, "start": start, "end": end, "breaks": interrupted, "marks": marks}
+    """Применить к миниатюре разрывы выбранного региона."""
+    return annual_spark(points, position.break_years if position else ())
 
 
 class TerritoryDetailView(BreadcrumbMixin, DetailView):

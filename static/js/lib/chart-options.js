@@ -197,62 +197,77 @@ function unscroll(prepared, element) {
   return prepared;
 }
 
-// Полоса точек: поля холста по горизонтали (прикидка: ось значений библиотека ставит сама),
-// высота подписей оси под полем и наименьшая высота холста.
-const SWARM_MARGIN = 56;
-const SWARM_AXIS = 44;
-const SWARM_MIN_HEIGHT = 140;
-
 /**
- * Разложить точки полосы без перекрытий (служебный раздел swarm): точки с близкими
- * значениями сдвигаются вверх и вниз — ближайший свободный сдвиг, считая от середины.
- * Сдвиг считается в диаметрах точки по настоящей ширине холста, высота холста — под полосу.
- *
- * @param {object} prepared настройки, уже приведённые к теме
- * @param {HTMLElement} element холст
- * @returns {object} те же настройки со сдвигами точек
+ * Разложить точки в пикселях. Ширина оси отличается от ширины холста, а границы
+ * шкалы библиотека округляет, поэтому берём координаты уже построенной оси.
+ * Горизонталь не трогаем. По вертикали выбираем ближайший свободный сдвиг.
  */
-function swarm(prepared, element) {
+function swarm(chart, series) {
+  const placed = [];
+  const points = series.data.map((item) => ({
+    item,
+    x: chart.convertToPixel({ xAxisIndex: 0 }, item.value[0]),
+    radius: ((item.symbolSize ?? series.symbolSize) +
+      (item.itemStyle.borderWidth ?? series.itemStyle.borderWidth)) / 2,
+    // Сокращение территории должно помещаться целиком, в том числе у края оси.
+    labelWidth: item.label ? item.label.fontSize * item.label.formatter.length : 0,
+  }));
+  // Отмеченные регионы размещаем у края группы, подпись направляем наружу.
+  points.sort((a, b) => Number(!!a.labelWidth) - Number(!!b.labelWidth) || a.x - b.x);
+  let reach = 0;
+  for (const { item, x, radius, labelWidth } of points) {
+    if (labelWidth) {
+      const nearby = placed.filter((p) => Math.abs(x - p.x) < labelWidth / 2 + p.halfWidth + 2);
+      const above = Math.max(0, ...nearby.map((p) => p.top + radius + 1));
+      const below = Math.min(0, ...nearby.map((p) => p.bottom - radius - 1));
+      const y = above <= -below ? above : below;
+      const space = item.label.fontSize + item.label.distance + 3;
+      item.label.position = y < 0 ? "bottom" : "top";
+      item.value[1] = y;
+      placed.push({
+        x, halfWidth: labelWidth / 2,
+        top: y + radius + (y < 0 ? 0 : space),
+        bottom: y - radius - (y < 0 ? space : 0),
+      });
+      reach = Math.max(reach, Math.abs(y) + radius + space);
+      continue;
+    }
+    const blocked = [];
+    for (const point of placed) {
+      const distance = radius + point.radius + 1;
+      const dx = x - point.x;
+      if (dx >= distance) continue;
+      const rise = Math.sqrt(distance ** 2 - dx ** 2);
+      blocked.push([point.y - rise, point.y + rise]);
+    }
+    const candidates = [0, ...blocked.flat()].sort((a, b) => Math.abs(a) - Math.abs(b));
+    const y = candidates.find((c) => blocked.every(([bottom, top]) => c <= bottom || c >= top));
+    placed.push({ x, y, radius, top: y + radius, bottom: y - radius, halfWidth: radius });
+    item.value[1] = y;
+    reach = Math.max(reach, Math.abs(y) + radius);
+  }
+  return reach + 4;
+}
+
+/** У полосы точек окончательная высота зависит от плотности регионов на оси. */
+export function draw(chart, prepared, replace = false) {
   const spec = prepared.swarm;
   delete prepared.swarm;
-  const series = spec && prepared.series ? prepared.series[spec.series] : null;
-  if (!series || !element || !element.clientWidth) {
-    return prepared;
+  const series = spec && prepared.series?.[spec.series];
+  if (!series?.data?.length) {
+    chart.setOption(prepared, replace);
+    return;
   }
-  // Диаметр с зазором, точек.
-  const size = (series.symbolSize || 8) + 2;
-  const data = series.data || [];
-  const values = data.map((item) => item.value[0]);
-  const low = Math.min(...values);
-  const span = Math.max(...values) - low || 1;
-  const width = Math.max(element.clientWidth - SWARM_MARGIN, 120) / size;
-  const across = values.map((value) => ((value - low) / span) * width);
-
-  const placed = [];
-  across
-    .map((_, index) => index)
-    .sort((a, b) => across[a] - across[b])
-    .forEach((index) => {
-      const x = across[index];
-      const near = placed.filter((point) => Math.abs(point.x - x) < 1);
-      const candidates = [0];
-      near.forEach((point) => {
-        const rise = Math.sqrt(1 - (point.x - x) ** 2);
-        candidates.push(point.y + rise, point.y - rise);
-      });
-      candidates.sort((a, b) => Math.abs(a) - Math.abs(b));
-      const y =
-        candidates.find((c) => near.every((point) => (point.x - x) ** 2 + (point.y - c) ** 2 > 0.999)) ?? 0;
-      placed.push({ x, y });
-      data[index].value = [values[index], y];
-    });
-
-  const reach = Math.max(1, ...placed.map((point) => Math.abs(point.y))) + 0.8;
-  prepared.yAxis = Object.assign({}, prepared.yAxis, { min: -reach, max: reach });
-  const grid = prepared.grid || {};
-  const height = 2 * reach * size + (grid.top || 0) + (grid.bottom || 0) + SWARM_AXIS;
-  element.style.height = `${Math.max(Math.ceil(height), SWARM_MIN_HEIGHT)}px`;
-  return prepared;
+  const element = chart.getDom();
+  if (chart.getWidth() !== element.clientWidth) chart.resize();
+  chart.setOption({ ...prepared, animation: false }, replace);
+  const reach = swarm(chart, series);
+  const grid = prepared.grid;
+  // Запас под деления и единицу измерения.
+  const height = Math.ceil(2 * reach + grid.top + grid.bottom + 44);
+  element.style.height = `${Math.max(height, 140)}px`;
+  chart.resize({ height: "auto" });
+  chart.setOption({ yAxis: { min: -reach, max: reach }, series: prepared.series });
 }
 
 /**
@@ -399,6 +414,28 @@ export function prepare(options, element) {
       delete series.valueLabelDigits;
     }
   }
+  if (prepared.series?.some((part) => part.segmentGroup != null)) {
+    const precision = element?.parentElement?.querySelector("[data-timeline-controls]")?.dataset.precision;
+    // В подсказке одна строка на показатель независимо от числа разрывов.
+    prepared.tooltip.formatter = (points) => {
+      const shown = new Map();
+      for (const point of points) {
+        const part = prepared.series[point.seriesIndex];
+        if (!part.triggerLineEvent) continue;
+        const key = part.segmentGroup ?? point.seriesIndex;
+        if (!shown.has(key) || point.data != null) shown.set(key, point);
+      }
+      const node = document.createElement("div");
+      node.textContent = points[0]?.axisValueLabel || "";
+      for (const point of shown.values()) {
+        const row = document.createElement("div");
+        const value = precision ? format.number(point.data, Number(precision)) : format.auto(point.data);
+        row.textContent = point.seriesName + " · " + value;
+        node.append(row);
+      }
+      return node;
+    };
+  }
   if (prepared.lagReadout) {
     const { years, targetYear, label, missing } = prepared.lagReadout;
     prepared.tooltip.formatter = (points) => {
@@ -453,7 +490,6 @@ export function prepare(options, element) {
   delete prepared.scatterWindow;
 
   unscroll(prepared, element);
-  swarm(prepared, element);
   compactAnalytics(prepared, element);
   if (isNarrow(element)) {
     reflow(prepared, element);
@@ -564,6 +600,23 @@ function visibleSeries(options) {
   );
 }
 
+/** Отрезки одного ряда остаются одной строкой в описании и в выборе периода. */
+export function joinSegments(series) {
+  const joined = new Map();
+  for (const part of series) {
+    if (part.segmentGroup == null) {
+      joined.set(part, part);
+      continue;
+    }
+    const id = part.segmentGroup;
+    if (!joined.has(id)) joined.set(id, { ...part, data: part.data.slice() });
+    else part.data.forEach((value, i) => {
+      if (value != null) joined.get(id).data[i] = value;
+    });
+  }
+  return [...joined.values()];
+}
+
 function describeLines(series, labels, text) {
   const parts = [];
   series.slice(0, NAMED_LINES).forEach((line) => {
@@ -643,7 +696,7 @@ export function describe(options) {
   }
   const lines = series.filter((item) => item.type === "line" || item.type === "bar");
   if (lines.length) {
-    return describeLines(lines, labels, text);
+    return describeLines(joinSegments(lines), labels, text);
   }
   // Один ряд столбцов без названия: каждая категория — со своим значением.
   const bars = asList(options.series).filter(

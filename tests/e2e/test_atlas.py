@@ -51,6 +51,30 @@ def test_lens_and_comparison(page: Page, site: Any, warehouse_committed: Any) ->
     expect(handle).to_have_count(0)
 
 
+def test_lens_pins_both_values(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Выбранный регион и два года сохраняются в адресе. У линзы один разделитель."""
+    page.goto(f"{site.url}/ru/?series=Y477110378%3A00&lens=1&split=52#atlas")
+    expect(page.locator(".time-lens__handle")).to_be_visible()
+    expect(page.locator("#live-map .live-map__time")).to_be_hidden()
+    page.locator("#lens-year").select_option(index=0)
+    expect(page.locator(".time-lens__handle")).to_be_visible()
+    page.locator("#lens-right").select_option(index=1)
+    page.locator("#live-map [data-live='region-select']").select_option("RU-TA")
+    expected = page.locator("#live-map").evaluate(
+        """m => [m.lens.select.value, m.year].map(
+            y => m.frames[y].values[m.index.get('RU-TA')] || '—')"""
+    )
+    expect(page.locator("[data-lens-values] strong")).to_have_text(expected)
+    page.reload()
+    expect(page.locator(".time-lens__handle")).to_have_attribute("aria-valuenow", "52")
+    expect(page.locator("[data-lens-values] strong")).to_have_text(expected)
+    page.locator("#live-map [data-region='RU-MOW']").first.focus()
+    expect(page.locator("[data-lens-name]")).to_contain_text("Татарстан")
+    page.locator("[data-lens-reset]").click()
+    expect(page.locator("[data-lens-name]")).to_have_text("Россия")
+    assert "lensRegion" not in parse_qs(urlsplit(page.url).query)
+
+
 def test_find_panorama_by_capital(page: Page, site: Any, warehouse_committed: Any) -> None:
     """Регион находится по центру, даже если на рисунке другая точка маршрута."""
     page.goto(f"{site.url}/ru/")

@@ -115,7 +115,8 @@ class LiveMap extends HTMLElement {
         }
         event.preventDefault();
         if (event.detail === 0 || code === this.codeAt(document.elementFromPoint(event.clientX, event.clientY))) {
-          this.openCard(code, event.target.closest("[data-region]"));
+          if (this.lens?.active) this.lens.pin(code);
+          else this.openCard(code, event.target.closest("[data-region]"));
         }
       });
     }
@@ -170,7 +171,9 @@ class LiveMap extends HTMLElement {
 
     const region = this.slots["region-select"];
     region?.addEventListener("change", () => {
-      if (region.value) {
+      if (this.lens?.active) {
+        this.lens.pin(region.value);
+      } else if (region.value) {
         this.openCard(region.value, region);
         region.value = "";
       }
@@ -542,8 +545,39 @@ class LiveMap extends HTMLElement {
       url.searchParams.set("year", frame.year);
       link.href = url.href;
     }
+    if (this.state.summaries) this.paintSummary(frame);
     this.remember(frame.year);
     this.lens?.paint();
+  }
+
+  /** Сводка и переходы со страницы показателя относятся к году на карте. */
+  paintSummary(frame) {
+    const page = this.closest("#indicator-page");
+    const summary = this.state.summaries[frame.year];
+    if (!page || !summary) return;
+    const field = (name) => page.querySelector(`[data-summary="${name}"]`);
+    field("year").textContent = frame.year;
+    const plot = page.querySelector('[data-options="indicator-timeline-option"]');
+    if (plot) {
+      plot.parentElement.querySelector("[data-timeline-controls]").dataset.year = frame.year;
+      plot.timeline?.showYear?.(frame.year);
+    }
+    field("regions").textContent = summary.regions;
+    field("median").textContent = summary.median;
+    field("difference").hidden = !summary.gap;
+    field("gap").textContent = summary.gap;
+    for (const side of ["bottom", "top"]) {
+      const index = frame[side][0][0];
+      field(side).textContent = frame.values[index];
+      const link = field(side + "-name");
+      link.textContent = this.state.names[index];
+      link.href = this.state.links[index];
+    }
+    for (const link of page.querySelectorAll("[data-summary-link]")) {
+      const target = new URL(link.href);
+      target.searchParams.set("year", frame.year);
+      link.href = target.href;
+    }
   }
 
   /**

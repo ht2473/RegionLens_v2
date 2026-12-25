@@ -6,36 +6,24 @@
 {% block meta_description %}{% translate "Основные социально-экономические показатели регионов России по темам: население, здоровье, доходы, работа, экономика, малый бизнес, жильё, кредиты, образование, дороги, природа и цены." %}{% endblock %}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/country-trend.css' %}">
   <link rel="stylesheet" href="{% static 'css/catalog.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="container page catalog">
 
-  <header class="page-head catalog-head">
+  <header class="catalog-head">
     <div>
-    <h1 class="page-head__title">{% translate "Показатели" %}</h1>
-    <p class="page-head__meta">
-      {% blocktranslate trimmed with count=featured_total themes=themes|length %}
-        Показатели по России · {{ count }} в {{ themes }} темах
-      {% endblocktranslate %}
-    </p>
-
+      <h1 class="page-head__title">{% translate "Показатели" %}</h1>
+      {% include "catalog/partials/_catalog_modes.html" %}
     </div>
     <div class="catalog-search">
-    {% include "search/_field.html" with examples=search_examples filter=True fold_examples=True %}
-    <p class="catalog__found" data-find-status aria-live="polite" hidden
-       data-found="{% translate 'Показателей по запросу:' %}"
-       data-empty="{% translate 'Среди основных показателей такого нет. Посмотрите подсказки под полем или полный перечень.' %}"></p>
+      {% include "search/_field.html" with examples=search_examples filter=True fold_examples=True %}
+      <p class="catalog__found" data-find-status aria-live="polite" hidden
+         data-found="{% translate 'Показателей по запросу:' %}"
+         data-empty="{% translate 'Среди основных показателей такого нет. Попробуйте поиск во всех рядах.' %}"></p>
     </div>
-    <p class="catalog__all">
-      <a href="{% url 'catalog:indicator-list' %}?view=all">
-        {% blocktranslate trimmed with total=total_series|ru_number:0 %}
-          Все ряды · {{ total }}
-        {% endblocktranslate %}
-        <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-      </a>
-    </p>
   </header>
 
   {% if not warehouse_ready %}
@@ -64,59 +52,36 @@
   </nav>
 
   <div class="catalog-contents">
+  <div class="catalog-guide">
+    <span>{% translate "Россия · последний доступный год по каждому показателю" %}</span>
+    <span class="catalog-key">
+      <span class="verdict--good">{% translate "Улучшение" %}</span>
+      <span class="verdict--bad">{% translate "Ухудшение" %}</span>
+      <span><svg width="8" height="16" aria-hidden="true"><path class="country-spark__gap" d="M4 0V16"></path></svg> {% translate "Разрыв сопоставимости" %}</span>
+    </span>
+  </div>
   {% for block in themes %}
     <section class="page-section catalog-theme toc-target" id="theme-{{ block.theme.slug }}" data-find-section
              aria-labelledby="theme-{{ block.theme.slug }}-title">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="theme-{{ block.theme.slug }}-title">{{ block.theme.title }}</h2>
+        <h2 class="page-section__title" id="theme-{{ block.theme.slug }}-title"><span class="chapter-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span> {{ block.theme.title }}</h2>
         {% if block.theme.lead %}<p class="page-section__note">{{ block.theme.lead }}</p>{% endif %}
       </div>
 
-      <ul class="catalog-grid card-row">
+      <ul class="catalog-grid">
         {% for row in block.rows %}
-          {# Ссылка растянута на всю плитку. #}
-          <li class="stat-tile catalog-tile" data-find-key="{{ row.item.key }}">
+          <li class="catalog-tile" data-find-key="{{ row.item.key }}">
             <a class="catalog-tile__title"
                href="{% url 'catalog:series-detail' slug=row.series.indicator.slug %}?series={{ row.item.key }}">{{ row.item.short_title }}</a>
+            <svg width="16" height="16" class="catalog-arrow" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
             {% if row.tile %}
-              <p class="stat-tile__value">
-                <span class="numeric">{{ row.tile.value }}</span>
-                <span class="stat-tile__unit">{{ row.item.unit_label }}</span>{% include "catalog/partials/_origin_mark.html" with origin=row.tile.origin %}
-              </p>
-              <div class="stat-tile__foot">
-                <p class="stat-tile__change">
-                  {% if row.tile.change %}
-                    <span class="stat-tile__delta numeric verdict verdict--{{ row.tile.tone }}">{{ row.tile.change }}</span>
-                    <span class="stat-tile__period">
-                      {% if row.tile.nominal %}
-                        {% blocktranslate trimmed with year=row.tile.year previous=row.tile.previous_year nominal=row.tile.nominal %}
-                          реально, {{ year }} к {{ previous }}; в рублях {{ nominal }}
-                        {% endblocktranslate %}
-                      {% else %}
-                        {% blocktranslate trimmed with year=row.tile.year previous=row.tile.previous_year %}
-                          {{ year }} к {{ previous }}
-                        {% endblocktranslate %}
-                      {% endif %}
-                    </span>
-                  {% elif row.tile.break_year %}
-                    <span class="stat-tile__period">
-                      {% blocktranslate trimmed with year=row.tile.break_year %}
-                        к прошлому году не сравнивается: разрыв сопоставимости в {{ year }} году
-                      {% endblocktranslate %}
-                    </span>
-                  {% else %}
-                    <span class="stat-tile__period">{{ row.tile.year }}</span>
-                  {% endif %}
-                </p>
-                {% if row.tile.spark %}
-                  <svg class="sparkline" viewBox="0 0 {{ row.tile.spark.width }} {{ row.tile.spark.height }}"
-                       preserveAspectRatio="none" aria-hidden="true">
-                    <path class="sparkline__line" d="{{ row.tile.spark.path }}"></path>
-                    <path class="sparkline__end" d="M{{ row.tile.spark.end_x }} {{ row.tile.spark.end_y }}h0"></path>
-                  </svg>
-                {% endif %}
+              <div class="catalog-value">
+                <strong class="numeric">{{ row.tile.value }}</strong>
+                <span>{{ row.item.unit_label }} · {{ row.tile.year|year }}{% include "catalog/partials/_origin_mark.html" with origin=row.tile.origin %}</span>
               </div>
-            {% else %}
+              {% include "catalog/partials/_country_change.html" with tile=row.tile item=row.item %}
+              {% include "catalog/partials/_country_spark.html" with spark=row.tile.spark %}
+            {% elif warehouse_ready %}
               <p class="catalog-tile__empty">{% translate "По России значения нет — только по регионам" %}</p>
             {% endif %}
           </li>
@@ -127,7 +92,7 @@
 
   <p class="page-section__footnote catalog__footnote">
     {% blocktranslate trimmed %}
-      Значения по России за последний доступный год. Цвет показывает улучшение или ухудшение.
+      Цвет изменения показывает улучшение или ухудшение. Пунктир отмечает разрыв сопоставимости.
       Изменения долей указаны в процентных пунктах. Источник и методика — на странице показателя.
     {% endblocktranslate %}
   </p>
