@@ -1,19 +1,8 @@
 {% load i18n i18n_urls %}
 {# Шапка: знак, основная навигация, быстрый переход и переключатели. #}
 <header class="app-header">
-  <a class="app-header__brand" href="{% url 'core:home' %}">
-    {# Знак «Линза»: графит — цвет текста шапки, столбцы — маркеры --brand-bar-*. #}
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <defs><clipPath id="rl-header-lens"><circle cx="13.5" cy="13.5" r="8.4"/></clipPath></defs>
-      <g clip-path="url(#rl-header-lens)">
-        <rect x="7.6" y="15.2" width="3.6" height="12" rx="1" fill="var(--brand-bar-1)"/>
-        <rect x="11.7" y="11.4" width="3.6" height="16" rx="1" fill="var(--brand-bar-2)"/>
-        <rect x="15.8" y="7.6" width="3.6" height="20" rx="1" fill="var(--brand-bar-3)"/>
-      </g>
-      <circle cx="13.5" cy="13.5" r="9.6" stroke="currentColor" stroke-width="2.4"/>
-      <path d="m20.9 20.9 6.4 6.4" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
-    </svg>
-    <span>{{ project.name }}</span>
+  <a class="app-header__brand" href="{% url 'core:home' %}" aria-label="{{ project.name }} · {% translate "Главная" %}">
+    {% include "partials/_lens.html" with position="header" %}
   </a>
 
   {% if can_view_showcase %}

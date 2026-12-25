@@ -1,16 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="RegionLens">
-  <!--
-    Знак RegionLens «Линза» (выбран автором 19.09.2026): лупа, в линзе — три столбца
-    цветами шкалы картограммы «песок → зелень». Графит — цвет текста системы, столбцы —
-    светлая ветка шкалы (static/css/tokens.css). В шапке тот же рисунок встроен
-    разметкой: графит там — цвет текста, столбцы — маркеры --brand-bar-*.
-  -->
-  <defs><clipPath id="rl-lens"><circle cx="13.5" cy="13.5" r="8.4"/></clipPath></defs>
-  <g clip-path="url(#rl-lens)">
-    <rect x="7.6" y="15.2" width="3.6" height="12" rx="1" fill="#e4d292"/>
-    <rect x="11.7" y="11.4" width="3.6" height="16" rx="1" fill="#34a160"/>
-    <rect x="15.8" y="7.6" width="3.6" height="20" rx="1" fill="#077e63"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="RegionLens">
+  <path class="stem" d="M67.5 67.5L90 90" stroke="#143f37" stroke-width="11.6" stroke-linecap="round"/>
+  <clipPath id="rl-scope-mark"><circle cx="42" cy="42" r="34"/></clipPath>
+  <g clip-path="url(#rl-scope-mark)">
+    <circle class="sun" cx="30" cy="29" r="7.7" fill="#d9562b"/>
+    <path class="bar b1" d="M18 54Q18 51 21 49.3L28 45.3Q31 43.6 31 47V78H18Z" fill="#ecb54f"/>
+    <path class="bar b2" d="M35.5 44Q35.5 41 38.5 39.3L45.5 35.3Q48.5 33.6 48.5 37V78H35.5Z" fill="#3aa383"/>
+    <path class="bar b3" d="M53 34Q53 31 56 29.3L63 25.3Q66 23.6 66 27V78H53Z" fill="#106254"/>
   </g>
-  <circle cx="13.5" cy="13.5" r="9.6" stroke="#2a2724" stroke-width="2.4"/>
-  <path d="m20.9 20.9 6.4 6.4" stroke="#2a2724" stroke-width="3.4" stroke-linecap="round"/>
+  <circle class="rim" cx="42" cy="42" r="36" stroke="#143f37" stroke-width="8.4"/>
 </svg>

@@ -243,3 +243,36 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
   fold.enhance(event.target);
   toasts.fromSwap(event.target);
 });
+
+/* Одно знакомство со знаком за всё время, пока браузер помнит выбор. */
+function showLensOnce() {
+  const logo = document.querySelector(".app-header .brand");
+  if (!logo || !logo.animate) return;
+  if (document.visibilityState !== "visible") {
+    document.addEventListener("visibilitychange", showLensOnce, { once: true });
+    return;
+  }
+  const key = "regionlens:lens-shown";
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+  } catch {
+    return;
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const timing = { fill: "backwards", easing: "cubic-bezier(.28,.04,.22,1)" };
+  logo.querySelectorAll(".bar").forEach((bar, i) => {
+    bar.animate(
+      [{ transform: `translateY(${35 + i * 10}px)` }, { transform: "translateY(0)" }],
+      { ...timing, delay: i * 90, duration: 320 + i * 40 },
+    );
+  });
+  const sun = logo.querySelector(".sun");
+  sun.animate(
+    [{ opacity: 0, transform: "scale(.25)" }, { opacity: 1, transform: "scale(1)" }],
+    { ...timing, delay: 535, duration: 165 },
+  );
+}
+
+showLensOnce();
