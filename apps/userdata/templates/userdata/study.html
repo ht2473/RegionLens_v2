@@ -6,6 +6,7 @@
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/answers.css' %}">
   <link rel="stylesheet" href="{% static 'css/surface.css' %}">
   <link rel="stylesheet" href="{% static 'css/userdata.css' %}">
   <link rel="stylesheet" href="{% static 'css/lab.css' %}">
@@ -39,6 +40,8 @@
     </p>
     <h1 class="page-head__title"{% with lang=study.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>
       {% if owner %}<button type="button" class="inplace" data-inplace="study-title" data-default="{{ study.title }}" disabled
+              data-project="{{ project.name }}"
+              data-edit-label="{% blocktranslate trimmed with title="__title__" %}Название исследования «{{ title }}» — изменить{% endblocktranslate %}"
               aria-label="{% blocktranslate trimmed with title=study.title %}Название исследования «{{ title }}» — изменить{% endblocktranslate %}">{{ study.title }}</button>{% else %}{{ study.title }}{% endif %}
     </h1>
     {% if study.description %}

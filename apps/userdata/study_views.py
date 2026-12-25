@@ -107,7 +107,7 @@ class StudyCreateView(View):
             study = studies.create(request, request.POST.get("title", ""))
         except studies.StudyError as error:
             messages.error(request, str(error))
-            return redirect(f"{reverse('userdata:index')}#own-studies")
+            return redirect("userdata:index")
         return redirect("userdata:study", public_id=study.public_id)
 
 
@@ -442,7 +442,8 @@ def _delete(request: HttpRequest, study: Study) -> str:
     title = study.title
     study.delete()
     messages.success(request, gettext("Исследование «%(title)s» удалено.") % {"title": title})
-    return f"{reverse('userdata:index')}#own-studies"
+    desk = reverse("userdata:index")
+    return f"{desk}#desk-studies" if studies.owned(request).exists() else desk
 
 
 # Обработчики правок поля по действию формы.

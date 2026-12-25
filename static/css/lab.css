@@ -1875,3 +1875,22 @@
 }
 
 }
+
+@layer pages {
+.study-head .kicker, .study-page .study-card__kicker { color: var(--atlas-ink); }
+.study-head { border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-4); }
+.study-page .study-card__head { margin-bottom: var(--space-3); }
+.study-toolbar__label { color: var(--text-secondary); font-weight: var(--weight-semibold); }
+.study-card__title, .study-card__title .inplace { text-wrap: balance; overflow-wrap: anywhere; }
+.study-card .geo-map, .study-card .tile-map { border-radius: var(--radius-md); }
+.study-card:focus-within { border-color: var(--accent); }
+.calc-dialog__head { border-bottom: 1px solid var(--border-subtle); }
+.calc-dialog__head :is(h2,h3) { color: var(--brand-ink); }
+.calc-tile:has(:checked) { box-shadow: inset 3px 0 var(--accent); }
+.calc-tile:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .study-head .page-head__title { font-size: var(--text-2xl); overflow-wrap: anywhere; }
+  .calc-dialog .calc-panel__actions { flex-wrap: wrap; }
+  .calc-dialog .calc-panel__actions .button { min-height: var(--control-touch); }
+}
+}

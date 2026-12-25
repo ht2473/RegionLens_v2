@@ -13,12 +13,13 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/content.css' %}">
+  <link rel="stylesheet" href="{% static 'css/file-drop.css' %}">
   <link rel="stylesheet" href="{% static 'css/userdata.css' %}">
   <link rel="stylesheet" href="{% static 'css/quality-profile.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container page">
+<div class="container page own-dataset">
 
   <header class="page-head">
     <p class="kicker">{% if owner %}{% translate "Моя таблица" %}{% else %}{% translate "Таблица пользователя" %}{% endif %} · <span class="own-private">{% visibility dataset %}</span></p>

@@ -1,0 +1,20 @@
+{% load i18n static %}
+<div class="auth-layout__aside">
+  <img src="{% static 'img/atlas/topics/study.svg' %}" width="1200" height="560" alt="">
+  {% if benefits and not invitation %}
+    <ul class="auth-benefits">
+      <li>
+        <strong>{% translate "Сохранённое" %}</strong>
+        {% translate "— ваши регионы, показатели, карты и расчёты. При открытии вы увидите свежие данные." %}
+      </li>
+      <li>
+        <strong>{% translate "Обновления" %}</strong>
+        {% translate "— новые данные Росстата, Банка России и ФНС по выбранным регионам и показателям." %}
+      </li>
+      <li>
+        <strong>{% translate "Обращения" %}</strong>
+        {% translate "— ваши вопросы и ответы на них в одном месте." %}
+      </li>
+    </ul>
+  {% endif %}
+</div>

@@ -159,6 +159,16 @@ async function pictures(choropleth) {
   });
 }
 
+// Холст уже отдал PNG. Декодируем локально: запросы fetch к data: запрещены политикой сайта.
+function pngBlob(url) {
+  const prefix = "data:image/png;base64,";
+  if (!url.startsWith(prefix)) throw new Error("Не удалось получить PNG для отчёта");
+  const data = atob(url.slice(prefix.length));
+  const bytes = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+  return new Blob([bytes], { type: "image/png" });
+}
+
 async function onSubmit(event) {
   const form = event.target.closest("form[data-report]");
   if (!form || !window.fetch || !window.FormData) {
@@ -176,6 +186,13 @@ async function onSubmit(event) {
     status.textContent = busy;
   }
   try {
+    // Пользователь может нажать «Word» раньше, чем придут карточки.
+    const pending = ".study-card:not(.is-off-report) .study-card__slot .study-card__waiting";
+    const deadline = performance.now() + 15000;
+    while (document.querySelector(pending)) {
+      if (performance.now() > deadline) throw new Error("Карточки ещё загружаются");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
     const choropleth = document.querySelector("rl-choropleth")
       ? await import("../elements/choropleth.js").catch(() => null)
       : null;
@@ -184,17 +201,9 @@ async function onSubmit(event) {
       data.set(submitter.name, submitter.value);
     }
     const found = await pictures(choropleth);
-    const blobs = await Promise.all(
-      found.map(([, picture]) =>
-        Promise.resolve(picture)
-          .then((url) => (url ? fetch(url).then((answer) => answer.blob()) : null))
-          .catch(() => null),
-      ),
-    );
+    const images = await Promise.all(found.map(([, picture]) => picture));
     found.forEach(([name], index) => {
-      if (blobs[index]) {
-        data.append(name, blobs[index], `${name}.png`);
-      }
+      data.append(name, pngBlob(images[index]), name + ".png");
     });
     const response = await fetch(form.action, { method: "POST", body: data, credentials: "same-origin" });
     if (!response.ok || !response.headers.has("Content-Disposition")) {

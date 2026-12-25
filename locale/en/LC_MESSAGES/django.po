@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:02+0000\n"
+"POT-Creation-Date: 2026-12-20 20:46+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,7 +26,7 @@ msgid "Мой регион, новое по сохранённому и посл
 msgstr "My region, what is new for your saved items and recently opened views"
 
 #: apps/accounts/cabinet.py:44
-#: apps/accounts/templates/accounts/settings.html:239
+#: apps/accounts/templates/accounts/settings.html:249
 #: apps/workspace/templates/workspace/saved.html:23
 #: templates/partials/_header.html:150
 msgid "Сохранённое"
@@ -39,7 +39,7 @@ msgstr "Regions, indicators and views to come back to"
 #: apps/accounts/cabinet.py:50
 #: apps/accounts/templates/accounts/login.html:32
 #: apps/accounts/templates/accounts/register.html:42
-#: apps/accounts/templates/accounts/settings.html:255
+#: apps/accounts/templates/accounts/settings.html:265
 #: apps/dashboard/templates/dashboard/index.html:149
 msgid "Обращения"
 msgstr "Enquiries"
@@ -91,7 +91,7 @@ msgid "Панель управления целиком: пользовател�
 msgstr "The whole control panel: users and roles, data loading and sources, enquiries, glossary and methodology."
 
 #: apps/accounts/forms.py:96
-#: apps/accounts/templates/accounts/settings.html:82
+#: apps/accounts/templates/accounts/settings.html:92
 msgid "Пароль"
 msgstr "Password"
 
@@ -231,7 +231,7 @@ msgid "Регионы"
 msgstr "Regions"
 
 #: apps/accounts/forms.py:239
-#: apps/accounts/templates/accounts/settings.html:247
+#: apps/accounts/templates/accounts/settings.html:257
 #: apps/core/navigation.py:155
 #: apps/core/navigation.py:237
 #: apps/core/templates/core/terms.html:227
@@ -292,7 +292,7 @@ msgstr "My region"
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:5
 #: apps/userdata/templates/userdata/_versions.html:21
 #: apps/userdata/templates/userdata/dataset.html:77
-#: apps/userdata/templates/userdata/index.html:140
+#: apps/userdata/templates/userdata/index.html:154
 msgid "Продолжить"
 msgstr "Continue"
 
@@ -470,7 +470,7 @@ msgstr "Too many failed sign-in attempts. Try again in an hour or recover the pa
 
 #: apps/accounts/templates/accounts/login.html:12
 #: apps/accounts/templates/accounts/login.html:42
-#: apps/accounts/templates/accounts/settings.html:259
+#: apps/accounts/templates/accounts/settings.html:269
 #: apps/accounts/views/auth.py:68
 #: apps/accounts/views/auth.py:73
 msgid "Вход"
@@ -510,7 +510,7 @@ msgstr "— your questions and the answers in one place."
 #: apps/accounts/templates/accounts/login_code.html:36
 #: apps/accounts/templates/accounts/password_reset_complete.html:17
 #: apps/accounts/templates/accounts/register.html:14
-#: apps/userdata/templates/userdata/index.html:37
+#: apps/userdata/templates/userdata/index.html:39
 msgid "Войти"
 msgstr "Sign in"
 
@@ -703,7 +703,7 @@ msgid "Главная и кабинет будут открываться с э�
 msgstr "The home page and the personal account will start with this region"
 
 #: apps/accounts/templates/accounts/partials/_my_region_button.html:18
-#: apps/accounts/templates/accounts/partials/_overview_region.html:21
+#: apps/accounts/templates/accounts/partials/_overview_region.html:16
 msgid "Это мой регион"
 msgstr "This is my region"
 
@@ -744,7 +744,7 @@ msgid "Сохранённые виды и отметки"
 msgstr "Saved views and bookmarks"
 
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:16
-#: apps/userdata/templates/userdata/index.html:100
+#: apps/userdata/templates/userdata/index.html:99
 #: apps/workspace/templates/workspace/partials/_save_menu.html:79
 msgid "Новое исследование"
 msgstr "New study"
@@ -752,7 +752,7 @@ msgstr "New study"
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:24
 #: apps/core/navigation.py:162
 #: apps/core/templates/core/home.html:120
-#: apps/userdata/templates/userdata/index.html:44
+#: apps/userdata/templates/userdata/index.html:45
 #: apps/userdata/templates/userdata/study.html:67
 msgid "Загрузить таблицу"
 msgstr "Upload a table"
@@ -801,10 +801,10 @@ msgid "Далее"
 msgstr "Next"
 
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:59
+#: apps/accounts/templates/accounts/partials/_region_pick.html:4
 #: apps/catalog/templates/catalog/partials/_series_results.html:144
 #: apps/content/templates/content/glossary.html:119
 #: apps/content/templates/content/glossary.html:132
-#: apps/core/templates/core/partials/_journey.html:89
 msgid "Ничего не найдено"
 msgstr "Nothing found"
 
@@ -820,7 +820,28 @@ msgstr "Select Save on a results page. Data refreshes when you reopen it."
 msgid "Регион"
 msgstr "Region"
 
-#: apps/accounts/templates/accounts/partials/_overview_region.html:16
+#: apps/accounts/templates/accounts/partials/_region_pick.html:3
+#: apps/core/templates/core/partials/_atlas_report.html:17
+#: apps/core/templates/core/partials/_live_find.html:7
+#: apps/maps/templates/maps/partials/_geo_map.html:10
+#: apps/maps/templates/maps/partials/_map_regions.html:10
+msgid "Найти регион"
+msgstr "Find a region"
+
+#: apps/accounts/templates/accounts/partials/_region_pick.html:5
+#: apps/userdata/templates/userdata/formula.html:151
+#: templates/partials/_series_select.html:27
+msgid "найдено"
+msgstr "found"
+
+#: apps/accounts/templates/accounts/partials/_region_pick.html:6
+#: apps/dashboard/templates/dashboard/content.html:30
+#: apps/userdata/templates/userdata/formula.html:152
+#: templates/partials/_series_select.html:28
+msgid "всего"
+msgstr "in total"
+
+#: apps/accounts/templates/accounts/partials/_region_pick.html:11
 #: apps/catalog/templates/catalog/partials/_portrait.html:22
 msgid "Выберите регион"
 msgstr "Choose a region"
@@ -942,7 +963,7 @@ msgid "Регистрация"
 msgstr "Registration"
 
 #: apps/accounts/templates/accounts/register.html:70
-#: apps/userdata/templates/userdata/index.html:38
+#: apps/userdata/templates/userdata/index.html:40
 #: templates/partials/_mobile_nav.html:134
 msgid "Зарегистрироваться"
 msgstr "Register"
@@ -960,7 +981,7 @@ msgid "Условия использования"
 msgstr "Terms of use"
 
 #: apps/accounts/templates/accounts/register.html:77
-#: apps/accounts/templates/accounts/settings.html:272
+#: apps/accounts/templates/accounts/settings.html:282
 #: apps/core/navigation.py:204
 #: apps/core/templates/core/about.html:133
 #: apps/core/templates/core/privacy.html:20
@@ -998,23 +1019,23 @@ msgid "Разделы настроек"
 msgstr "Settings sections"
 
 #: apps/accounts/templates/accounts/settings.html:16
-#: apps/accounts/templates/accounts/settings.html:235
+#: apps/accounts/templates/accounts/settings.html:245
 #: apps/accounts/templates/accounts/settings.html:25
 msgid "Профиль"
 msgstr "Profile"
 
 #: apps/accounts/templates/accounts/settings.html:17
-#: apps/accounts/templates/accounts/settings.html:66
+#: apps/accounts/templates/accounts/settings.html:76
 msgid "Вход и безопасность"
 msgstr "Sign-in and security"
 
 #: apps/accounts/templates/accounts/settings.html:18
-#: apps/accounts/templates/accounts/settings.html:227
+#: apps/accounts/templates/accounts/settings.html:237
 #: apps/core/navigation.py:253
 msgid "Персональные данные"
 msgstr "Personal data"
 
-#: apps/accounts/templates/accounts/settings.html:33
+#: apps/accounts/templates/accounts/settings.html:43
 #: apps/dashboard/templates/dashboard/dataset_version_form.html:51
 #: apps/dashboard/templates/dashboard/user_detail.html:97
 #: apps/userdata/templates/userdata/_study_card_menu.html:76
@@ -1022,211 +1043,211 @@ msgstr "Personal data"
 msgid "Сохранить"
 msgstr "Save"
 
-#: apps/accounts/templates/accounts/settings.html:40
+#: apps/accounts/templates/accounts/settings.html:50
 #: apps/dashboard/forms.py:28
 #: apps/dashboard/templates/dashboard/user_detail.html:49
 #: apps/dashboard/templates/dashboard/user_list.html:75
 msgid "Роли"
 msgstr "Roles"
 
-#: apps/accounts/templates/accounts/settings.html:49
+#: apps/accounts/templates/accounts/settings.html:59
 msgid "Зарегистрирован"
 msgstr "Registered"
 
-#: apps/accounts/templates/accounts/settings.html:71
+#: apps/accounts/templates/accounts/settings.html:81
 msgid "Вход и сеансы"
 msgstr "Sign-in and sessions"
 
-#: apps/accounts/templates/accounts/settings.html:74
+#: apps/accounts/templates/accounts/settings.html:84
 #: apps/dashboard/templates/dashboard/user_detail.html:110
 msgid "Последний вход"
 msgstr "Last sign-in"
 
-#: apps/accounts/templates/accounts/settings.html:78
+#: apps/accounts/templates/accounts/settings.html:88
 #: apps/dashboard/templates/dashboard/user_detail.html:115
 #: apps/dashboard/templates/dashboard/user_list.html:77
 msgid "Последняя активность"
 msgstr "Last activity"
 
-#: apps/accounts/templates/accounts/settings.html:83
+#: apps/accounts/templates/accounts/settings.html:93
 msgid "Сменить пароль"
 msgstr "Change the password"
 
-#: apps/accounts/templates/accounts/settings.html:89
+#: apps/accounts/templates/accounts/settings.html:99
 msgid "Выйти на других устройствах"
 msgstr "Sign out on other devices"
 
-#: apps/accounts/templates/accounts/settings.html:99
+#: apps/accounts/templates/accounts/settings.html:109
 msgid "Адрес почты"
 msgstr "Email address"
 
-#: apps/accounts/templates/accounts/settings.html:106
+#: apps/accounts/templates/accounts/settings.html:116
 msgid "Ждёт подтверждения"
 msgstr "Awaiting confirmation"
 
-#: apps/accounts/templates/accounts/settings.html:114
+#: apps/accounts/templates/accounts/settings.html:124
 msgid "Отменить смену"
 msgstr "Cancel the change"
 
-#: apps/accounts/templates/accounts/settings.html:121
+#: apps/accounts/templates/accounts/settings.html:131
 msgid "Сменить адрес"
 msgstr "Change address"
 
-#: apps/accounts/templates/accounts/settings.html:132
+#: apps/accounts/templates/accounts/settings.html:142
 msgid "Отправить ссылку на новый адрес"
 msgstr "Send a link to the new address"
 
-#: apps/accounts/templates/accounts/settings.html:148
+#: apps/accounts/templates/accounts/settings.html:158
 msgid "Вход с одноразовым кодом"
 msgstr "Sign-in with a one-time code"
 
-#: apps/accounts/templates/accounts/settings.html:154
+#: apps/accounts/templates/accounts/settings.html:164
 #: apps/dashboard/templates/dashboard/user_detail.html:125
 msgid "выключен"
 msgstr "off"
 
-#: apps/accounts/templates/accounts/settings.html:168
+#: apps/accounts/templates/accounts/settings.html:178
 msgid "Обязателен для панели управления"
 msgstr "Required for the control panel"
 
-#: apps/accounts/templates/accounts/settings.html:169
+#: apps/accounts/templates/accounts/settings.html:179
 msgid "У вас есть права панели: без входа с кодом она не открывается, и выключить его нельзя."
 msgstr "You have control panel rights: the panel does not open without sign-in with a code, and it cannot be turned off."
 
-#: apps/accounts/templates/accounts/settings.html:181
+#: apps/accounts/templates/accounts/settings.html:191
 msgid "Каждый код можно использовать один раз вместо кода из приложения. Новый набор отменяет старый."
 msgstr "Use each code once in place of an app code. A new set invalidates the old one."
 
-#: apps/accounts/templates/accounts/settings.html:186
+#: apps/accounts/templates/accounts/settings.html:196
 msgid "Выпустить новые коды"
 msgstr "Issue new codes"
 
-#: apps/accounts/templates/accounts/settings.html:191
+#: apps/accounts/templates/accounts/settings.html:201
 msgid "Выпустить"
 msgstr "Issue"
 
-#: apps/accounts/templates/accounts/settings.html:198
+#: apps/accounts/templates/accounts/settings.html:208
 msgid "Выключить вход с кодом"
 msgstr "Turn off sign-in with a code"
 
-#: apps/accounts/templates/accounts/settings.html:209
+#: apps/accounts/templates/accounts/settings.html:219
 msgid "Выключить"
 msgstr "Turn off"
 
-#: apps/accounts/templates/accounts/settings.html:218
+#: apps/accounts/templates/accounts/settings.html:228
 msgid "Включить вход с кодом"
 msgstr "Turn on sign-in with a code"
 
-#: apps/accounts/templates/accounts/settings.html:232
+#: apps/accounts/templates/accounts/settings.html:242
 msgid "Что хранится"
 msgstr "What is stored"
 
-#: apps/accounts/templates/accounts/settings.html:236
+#: apps/accounts/templates/accounts/settings.html:246
 msgid "адрес почты, имя, мой регион"
 msgstr "email address, name, my region"
 
-#: apps/accounts/templates/accounts/settings.html:260
+#: apps/accounts/templates/accounts/settings.html:270
 msgid "хэш пароля, время последнего входа, ключ входа с кодом, если он включён"
 msgstr "password hash, time of the last sign-in, the sign-in code key if it is turned on"
 
-#: apps/accounts/templates/accounts/settings.html:267
+#: apps/accounts/templates/accounts/settings.html:277
 msgid "Выгрузить всё (JSON)"
 msgstr "Download everything (JSON)"
 
-#: apps/accounts/templates/accounts/settings.html:271
+#: apps/accounts/templates/accounts/settings.html:281
 msgid "В файле — профиль, сохранённое с параметрами видов, перечень загруженных таблиц с версиями и закрытыми ссылками, исследования и обращения с ответами. Пароль, ключи входа и адреса закрытых ссылок в файл не попадают; сами таблицы скачиваются на их страницах."
 msgstr "The file contains the profile, saved items with view settings, the list of uploaded tables with their versions and private links, studies and enquiries with answers. The password, sign-in keys and the addresses of private links are not included; the tables themselves are downloaded on their pages."
 
-#: apps/accounts/templates/accounts/settings.html:277
+#: apps/accounts/templates/accounts/settings.html:287
 #: apps/dashboard/templates/dashboard/user_detail.html:129
 msgid "Согласие на обработку"
 msgstr "Consent to processing"
 
-#: apps/accounts/templates/accounts/settings.html:283
+#: apps/accounts/templates/accounts/settings.html:293
 #: apps/core/templates/core/consent.html:28
 msgid "Текст согласия"
 msgstr "Text of the consent"
 
-#: apps/accounts/templates/accounts/settings.html:286
+#: apps/accounts/templates/accounts/settings.html:296
 msgid "Отозвать согласие — значит удалить учётную запись: без согласия сайт не хранит сведения о вас."
 msgstr "To withdraw consent, delete the account: without consent the site keeps no information about you."
 
-#: apps/accounts/templates/accounts/settings.html:295
+#: apps/accounts/templates/accounts/settings.html:305
 msgid "Согласие не записано: учётная запись заведена без него."
 msgstr "No consent is recorded: the account was created without it."
 
-#: apps/accounts/templates/accounts/settings.html:305
+#: apps/accounts/templates/accounts/settings.html:315
 msgid "Дать согласие"
 msgstr "Give consent"
 
-#: apps/accounts/templates/accounts/settings.html:312
-#: apps/accounts/templates/accounts/settings.html:330
+#: apps/accounts/templates/accounts/settings.html:322
+#: apps/accounts/templates/accounts/settings.html:340
 msgid "Удалить учётную запись"
 msgstr "Delete account"
 
-#: apps/accounts/templates/accounts/settings.html:325
+#: apps/accounts/templates/accounts/settings.html:335
 msgid "Это последняя учётная запись администратора: сначала назначьте администратором кого-то ещё."
 msgstr "This is the last administrator account: make someone else an administrator first."
 
-#: apps/accounts/templates/accounts/settings.html:341
+#: apps/accounts/templates/accounts/settings.html:351
 #: apps/dashboard/templates/dashboard/content.html:117
 #: apps/dashboard/templates/dashboard/content_confirm_delete.html:35
 #: apps/userdata/templates/userdata/groups.html:39
-#: apps/userdata/templates/userdata/index.html:141
+#: apps/userdata/templates/userdata/index.html:155
 msgid "Удалить"
 msgstr "Delete"
 
-#: apps/accounts/templates/accounts/settings.html:182
+#: apps/accounts/templates/accounts/settings.html:192
 #: apps/accounts/views/security.py:251
 msgid "Резервные коды"
 msgstr "Backup codes"
 
-#: apps/accounts/templates/accounts/settings.html:54
+#: apps/accounts/templates/accounts/settings.html:64
 msgid "В кабинете помещается до %(views)s видов экрана и до %(marks)s регионов и показателей."
 msgstr "Your account holds up to %(views)s views and up to %(marks)s regions and indicators."
 
-#: apps/accounts/templates/accounts/settings.html:91
+#: apps/accounts/templates/accounts/settings.html:101
 msgid "Вы останетесь на этом устройстве. Смена пароля или почты тоже завершает остальные сеансы."
 msgstr "You will stay signed in here. Changing your password or email also ends other sessions."
 
-#: apps/accounts/templates/accounts/settings.html:108
+#: apps/accounts/templates/accounts/settings.html:118
 msgid "Ссылка отправлена на %(email)s. Адрес сменится, когда вы её откроете."
 msgstr "A link has been sent to %(email)s. The address changes when you open it."
 
-#: apps/accounts/templates/accounts/settings.html:135
+#: apps/accounts/templates/accounts/settings.html:145
 msgid "На прежний адрес после смены придёт уведомление. Вход по прежнему адресу перестанет работать."
 msgstr "A notice is sent to the previous address after the change. Signing in with the previous address will stop working."
 
-#: apps/accounts/templates/accounts/settings.html:151
+#: apps/accounts/templates/accounts/settings.html:161
 #: apps/dashboard/templates/dashboard/user_detail.html:123
 msgid "включён %(date)s"
 msgstr "on since %(date)s"
 
-#: apps/accounts/templates/accounts/settings.html:159
+#: apps/accounts/templates/accounts/settings.html:169
 msgid "После пароля введите шестизначный код из приложения. Код меняется каждые 30 секунд."
 msgstr "After your password, enter the six-digit code from your authenticator app. It changes every 30 seconds."
 
-#: apps/accounts/templates/accounts/settings.html:177
+#: apps/accounts/templates/accounts/settings.html:187
 msgid "Резервных кодов осталось: %(count)s."
 msgstr "Backup codes left: %(count)s."
 
-#: apps/accounts/templates/accounts/settings.html:241
+#: apps/accounts/templates/accounts/settings.html:251
 msgid "регионов и показателей — %(marks)s, видов экрана — %(views)s"
 msgstr "regions and indicators: %(marks)s, screen views: %(views)s"
 
-#: apps/accounts/templates/accounts/settings.html:249
+#: apps/accounts/templates/accounts/settings.html:259
 msgid "загруженных таблиц — %(count)s: исходные файлы, их версии и разбор; исследований — %(studies)s"
 msgstr "uploaded tables — %(count)s: source files, their versions and parsing; studies — %(studies)s"
 
-#: apps/accounts/templates/accounts/settings.html:280
+#: apps/accounts/templates/accounts/settings.html:290
 msgid "Дано %(given)s на редакцию от %(revision)s."
 msgstr "Given on %(given)s for the version of %(revision)s."
 
-#: apps/accounts/templates/accounts/settings.html:291
+#: apps/accounts/templates/accounts/settings.html:301
 msgid "Дано на прежнюю редакцию от %(revision)s; текст с тех пор изменился."
 msgstr "Given for the earlier version of %(revision)s; the text has changed since."
 
-#: apps/accounts/templates/accounts/settings.html:314
+#: apps/accounts/templates/accounts/settings.html:324
 msgid "Сохранённое, загруженные таблицы и исследования удаляются сразу и безвозвратно. Обращения остаются у администратора без имени и адреса. На адрес учётной записи придёт письмо об удалении. Удаление учётной записи — отзыв согласия на обработку персональных данных."
 msgstr "Saved items, uploaded tables and studies are deleted at once and for good. Enquiries stay with the administrator without a name or address. A message about the deletion will be sent to the account’s address. Deleting the account withdraws consent to the processing of personal data."
 
@@ -5254,8 +5275,7 @@ msgstr "Breakdown of the indicator"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:134
 #: apps/dashboard/templates/dashboard/index.html:16
-#: apps/userdata/study_views.py:532
-#: apps/userdata/templates/userdata/index.html:136
+#: apps/userdata/study_views.py:533
 #: apps/workspace/templates/workspace/query_form.html:39
 msgid "Открыть"
 msgstr "Open"
@@ -6808,7 +6828,6 @@ msgid "Раздел приведён на языке оригинала (рус.
 msgstr "The section is given in the language of the original (Russian): a translation is being prepared."
 
 #: apps/content/templates/content/methodology.html:116
-#: apps/userdata/templates/userdata/index.html:60
 msgid "Пример"
 msgstr "Example"
 
@@ -7100,7 +7119,7 @@ msgid "Кабинет и API"
 msgstr "Account and API"
 
 #: apps/core/navigation.py:248
-#: apps/userdata/templates/userdata/index.html:202
+#: apps/userdata/templates/userdata/index.html:184
 msgid "Справка"
 msgstr "Help"
 
@@ -7541,14 +7560,6 @@ msgstr "Comparability breaks marked: %(breaks)s. A gap is never bridged by a lin
 #: apps/core/templates/core/partials/_atlas_report.html:9
 msgid "Число регионов в каждом интервале"
 msgstr "Number of regions in each range"
-
-#: apps/core/templates/core/partials/_atlas_report.html:17
-#: apps/core/templates/core/partials/_live_find.html:7
-#: apps/maps/templates/maps/partials/_geo_map.html:10
-#: apps/maps/templates/maps/partials/_map_regions.html:10
-#: apps/surface/templates/surface/panels/_distribution.html:99
-msgid "Найти регион"
-msgstr "Find a region"
 
 #: apps/core/templates/core/partials/_journey.html:8
 msgid "Регион дня"
@@ -8942,12 +8953,6 @@ msgstr "New term"
 #: apps/dashboard/templates/dashboard/content.html:29
 msgid "Терминов опубликовано"
 msgstr "Terms published"
-
-#: apps/dashboard/templates/dashboard/content.html:30
-#: apps/userdata/templates/userdata/formula.html:152
-#: templates/partials/_series_select.html:28
-msgid "всего"
-msgstr "in total"
 
 #: apps/dashboard/templates/dashboard/content.html:34
 #: apps/dashboard/templates/dashboard/index.html:188
@@ -10391,7 +10396,7 @@ msgid "с. %(page)s"
 msgstr "p. %(page)s"
 
 #: apps/exports/renderers/xlsx.py:106
-#: apps/userdata/templates/userdata/index.html:171
+#: apps/userdata/templates/userdata/_tasks.html:82
 #: apps/userdata/templates/userdata/study.html:105
 #: apps/userdata/templates/userdata/study.html:84
 msgid "Отчёт"
@@ -12354,7 +12359,7 @@ msgid "Связь с другими показателями"
 msgstr "Correlation with other indicators"
 
 #: apps/userdata/answers.py:66
-#: apps/userdata/study_views.py:659
+#: apps/userdata/study_views.py:660
 #: apps/userdata/templates/userdata/structure.html:17
 #: apps/userdata/templates/userdata/study.html:320
 msgid "Структура"
@@ -12756,7 +12761,7 @@ msgstr "Group"
 
 #: apps/userdata/export.py:237
 #: apps/userdata/templates/userdata/_shares.html:66
-#: apps/userdata/templates/userdata/index.html:216
+#: apps/userdata/templates/userdata/index.html:198
 msgid "год"
 msgstr "year"
 
@@ -12883,7 +12888,7 @@ msgstr "Who published the data: Rosstat, the Ministry of Internal Affairs, your 
 
 #: apps/userdata/forms.py:133
 #: apps/userdata/templates/userdata/_study_choose.html:12
-#: apps/workspace/tiles.py:210
+#: apps/workspace/tiles.py:217
 msgid "Своя таблица"
 msgstr "Own table"
 
@@ -13171,14 +13176,14 @@ msgstr "with missing years — %(count)s"
 #: apps/userdata/group_views.py:39
 #: apps/userdata/group_views.py:51
 #: apps/userdata/templates/userdata/groups.html:20
-#: apps/userdata/templates/userdata/index.html:177
+#: apps/userdata/templates/userdata/index.html:61
 msgid "Группы регионов"
 msgstr "Region groups"
 
 #: apps/userdata/group_views.py:71
 #: apps/userdata/study_views.py:104
 #: apps/userdata/study_views.py:349
-#: apps/userdata/study_views.py:507
+#: apps/userdata/study_views.py:508
 #: apps/workspace/views.py:133
 msgid "Слишком много изменений подряд. Повторите позже."
 msgstr "Too many changes in a row. Try again later."
@@ -13318,7 +13323,7 @@ msgid "Насколько значение выросло за год"
 msgstr "How much the value grew over the year"
 
 #: apps/userdata/lab.py:808
-#: apps/userdata/templates/userdata/index.html:166
+#: apps/userdata/templates/userdata/_tasks.html:60
 msgid "Расчёты"
 msgstr "Calculations"
 
@@ -13356,6 +13361,7 @@ msgstr "Visualisation"
 
 #: apps/userdata/lab.py:510
 #: apps/userdata/operations.py:33
+#: apps/userdata/templates/userdata/_tasks.html:38
 msgid "Сравнение"
 msgstr "Comparison"
 
@@ -13583,7 +13589,7 @@ msgid "Разбор занял слишком много времени. Ост�
 msgstr "Parsing took too long. Keep only the indicators or years you need in the table and upload it again."
 
 #: apps/userdata/models.py:30
-#: apps/userdata/templates/userdata/index.html:138
+#: apps/userdata/templates/userdata/index.html:152
 msgid "черновик"
 msgstr "draft"
 
@@ -14437,7 +14443,6 @@ msgid "Свои данные · %(title)s"
 msgstr "Your own data · %(title)s"
 
 #: apps/userdata/services.py:382
-#: apps/userdata/templates/userdata/index.html:190
 msgid "Вклады населения по регионам"
 msgstr "Household deposits by region"
 
@@ -14533,7 +14538,7 @@ msgstr "The study already has %(count)s cards and notes — that is the limit."
 
 #: apps/userdata/studies.py:112
 #: apps/userdata/templates/userdata/study.html:38
-#: apps/workspace/tiles.py:172
+#: apps/workspace/tiles.py:177
 msgid "Исследование"
 msgstr "Study"
 
@@ -14561,7 +14566,7 @@ msgstr "The study “%(title)s” has been deleted."
 msgid "Такого действия нет."
 msgstr "There is no such action."
 
-#: apps/userdata/study_views.py:568
+#: apps/userdata/study_views.py:569
 msgid "Слишком много отчётов подряд. Повторите позже."
 msgstr "Too many reports in a row. Try again later."
 
@@ -14573,11 +14578,11 @@ msgstr "“%(table)s”, %(source)s"
 msgid "«%(table)s» — ваша таблица"
 msgstr "“%(table)s”, your table"
 
-#: apps/userdata/study_views.py:516
+#: apps/userdata/study_views.py:517
 msgid "Регион «%(name)s» добавлен в исследование «%(title)s»."
 msgstr "Region “%(name)s” added to the study “%(title)s”."
 
-#: apps/userdata/study_views.py:522
+#: apps/userdata/study_views.py:523
 msgid "Вид добавлен в исследование «%(title)s»."
 msgstr "The view has been added to the study “%(title)s”."
 
@@ -15013,6 +15018,10 @@ msgstr "Drop a file here"
 msgid "Выбрать файл"
 msgstr "Choose a file"
 
+#: apps/userdata/templates/userdata/_file_drop.html:16
+msgid "Выберите один файл или объедините таблицы в архив ZIP."
+msgstr "Choose one file or combine the tables in a ZIP archive."
+
 #: apps/userdata/templates/userdata/_group_pick.html:25
 msgid "Вес региона при расчёте среднего"
 msgstr "Regional weight for the mean"
@@ -15396,7 +15405,7 @@ msgid "Данные исследования"
 msgstr "Study data"
 
 #: apps/userdata/templates/userdata/_study_panel.html:36
-#: apps/userdata/templates/userdata/index.html:51
+#: apps/userdata/templates/userdata/index.html:52
 #: apps/userdata/templates/userdata/upload.html:66
 msgid "Загрузить"
 msgstr "Upload"
@@ -15462,6 +15471,26 @@ msgstr "Show on the cards"
 #: apps/userdata/templates/userdata/_study_toolbar.html:52
 msgid "Регионы карточек — не больше %(count)s"
 msgstr "Regions of the cards — no more than %(count)s"
+
+#: apps/userdata/templates/userdata/_tasks.html:17
+msgid "Карта и рейтинг"
+msgstr "Map and ranking"
+
+#: apps/userdata/templates/userdata/_tasks.html:18
+msgid "Посмотрите, где значения выше и какое место занимает ваш регион."
+msgstr "See where values are higher and how your region ranks."
+
+#: apps/userdata/templates/userdata/_tasks.html:39
+msgid "Сопоставьте свой ряд с данными Росстата и проверьте связь показателей."
+msgstr "Compare your series with Rosstat data and check how the indicators relate."
+
+#: apps/userdata/templates/userdata/_tasks.html:61
+msgid "Рассчитайте долю, темп роста или значение на одного жителя."
+msgstr "Calculate a share, growth rate or per capita value."
+
+#: apps/userdata/templates/userdata/_tasks.html:83
+msgid "Сохраните результаты в Word или Excel, распечатайте или поделитесь ссылкой."
+msgstr "Save results in Word or Excel, print them or share a link."
 
 #: apps/userdata/templates/userdata/_versions.html:17
 msgid "Пока она не собрана, таблица на карте и по ссылкам — в текущей версии."
@@ -16281,11 +16310,6 @@ msgstr "Loading the list…"
 msgid "Поиск по названию или разделу"
 msgstr "Search by name or section"
 
-#: apps/userdata/templates/userdata/formula.html:151
-#: templates/partials/_series_select.html:27
-msgid "найдено"
-msgstr "found"
-
 #: apps/userdata/templates/userdata/formula.html:185
 msgid "Сохранить и показать в исследовании"
 msgstr "Save and show in the study"
@@ -16335,210 +16359,191 @@ msgstr "Delete group “%(title)s”"
 msgid "Группа «%(title)s»"
 msgstr "Group “%(title)s”"
 
-#: apps/userdata/templates/userdata/index.html:34
+#: apps/userdata/templates/userdata/index.html:24
+msgid "Откройте исследование или загрузите новую таблицу по регионам."
+msgstr "Open a study or upload a new table of regional data."
+
+#: apps/userdata/templates/userdata/index.html:26
+msgid "Загрузите таблицу по регионам, чтобы построить карту и сравнить свои показатели с официальными."
+msgstr "Upload regional data to create a map and compare your figures with official statistics."
+
+#: apps/userdata/templates/userdata/index.html:35
 msgid "Свои таблицы — после входа"
 msgstr "Your tables — after signing in"
 
-#: apps/userdata/templates/userdata/index.html:35
+#: apps/userdata/templates/userdata/index.html:36
 msgid "Таблицы и исследования доступны только вам, пока вы не поделитесь ссылкой."
 msgstr "Tables and studies are private until you share a link."
 
-#: apps/userdata/templates/userdata/index.html:55
+#: apps/userdata/templates/userdata/index.html:56
 msgid "Вставить таблицу из буфера"
 msgstr "Paste a table"
 
-#: apps/userdata/templates/userdata/index.html:74
-#: apps/userdata/templates/userdata/index.html:76
+#: apps/userdata/templates/userdata/index.html:59
+msgid "Открыть пример со вкладами"
+msgstr "Open the bank deposits example"
+
+#: apps/userdata/templates/userdata/index.html:69
+msgid "Продолжить исследование"
+msgstr "Continue a study"
+
+#: apps/userdata/templates/userdata/index.html:73
+#: apps/userdata/templates/userdata/index.html:75
 msgid "Найти исследование"
 msgstr "Find a study"
 
-#: apps/userdata/templates/userdata/index.html:101
+#: apps/userdata/templates/userdata/index.html:100
 msgid "из своих таблиц и показателей сайта"
 msgstr "from your tables and site indicators"
 
-#: apps/userdata/templates/userdata/index.html:113
+#: apps/userdata/templates/userdata/index.html:112
 msgid "Таблицы"
 msgstr "Tables"
 
-#: apps/userdata/templates/userdata/index.html:152
+#: apps/userdata/templates/userdata/index.html:116
+#: apps/userdata/templates/userdata/index.html:118
+msgid "Найти таблицу"
+msgstr "Find a table"
+
+#: apps/userdata/templates/userdata/index.html:167
 msgid "Что получится"
 msgstr "What you get"
 
-#: apps/userdata/templates/userdata/index.html:152
-msgid "Что можно сделать со своей таблицей"
-msgstr "What you can do with your table"
-
-#: apps/userdata/templates/userdata/index.html:156
-msgid "Карта и рейтинг"
-msgstr "Map and ranking"
-
-#: apps/userdata/templates/userdata/index.html:157
-msgid "Где больше, где меньше и кто вырос — сразу после проверки таблицы."
-msgstr "Where it is higher, lower and who grew — right after the table is checked."
-
-#: apps/userdata/templates/userdata/index.html:161
-msgid "Сравнение с официальными данными"
-msgstr "Comparison with official data"
-
-#: apps/userdata/templates/userdata/index.html:162
-msgid "Сравнить с показателями Росстата и найти связь."
-msgstr "Compare with Rosstat indicators and find a relationship."
-
 #: apps/userdata/templates/userdata/index.html:167
-msgid "На жителя, доля в сумме, темп роста, Россия = 100."
-msgstr "Per resident, share of total, growth rate, Russia = 100."
+msgid "Возможности исследования"
+msgstr "Study tools"
 
-#: apps/userdata/templates/userdata/index.html:172
-msgid "Карточки и заметки исследования — в Word, Excel, печать или по закрытой ссылке."
-msgstr "Study cards and notes go to Word, Excel, print or a private link."
-
-#: apps/userdata/templates/userdata/index.html:178
-msgid "свой набор регионов, итог которого сравнивается с остальными."
-msgstr "your own set of regions whose total is compared with the rest."
+#: apps/userdata/templates/userdata/index.html:176
+msgid "Начните с примера"
+msgstr "Start with an example"
 
 #: apps/userdata/templates/userdata/index.html:186
-msgid "Нет своей таблицы под рукой? Начните с примера"
-msgstr "No table at hand? Start with an example"
-
-#: apps/userdata/templates/userdata/index.html:191
-msgid "Банк России, 2020–2026 годы: вклады в рублях и в валюте. Откроется сразу в исследовании."
-msgstr "Bank of Russia, 2020–2026: deposits in roubles and in foreign currency. Opens directly in a study."
-
-#: apps/userdata/templates/userdata/index.html:194
-msgid "Открыть пример"
-msgstr "Open the example"
-
-#: apps/userdata/templates/userdata/index.html:204
 #: apps/userdata/templates/userdata/upload.html:91
 msgid "Какие таблицы подходят"
 msgstr "Which tables fit"
 
-#: apps/userdata/templates/userdata/index.html:214
+#: apps/userdata/templates/userdata/index.html:196
 #: apps/userdata/templates/userdata/upload.html:94
 msgid "Длинный формат"
 msgstr "Long format"
 
+#: apps/userdata/templates/userdata/index.html:197
+#: apps/userdata/templates/userdata/index.html:206
 #: apps/userdata/templates/userdata/index.html:215
 #: apps/userdata/templates/userdata/index.html:224
-#: apps/userdata/templates/userdata/index.html:233
-#: apps/userdata/templates/userdata/index.html:242
 msgid "Схема таблицы"
 msgstr "Table layout"
 
+#: apps/userdata/templates/userdata/index.html:198
+#: apps/userdata/templates/userdata/index.html:207
 #: apps/userdata/templates/userdata/index.html:216
 #: apps/userdata/templates/userdata/index.html:225
-#: apps/userdata/templates/userdata/index.html:234
-#: apps/userdata/templates/userdata/index.html:243
 #: apps/userdata/views.py:657
 msgid "регион"
 msgstr "region"
 
-#: apps/userdata/templates/userdata/index.html:216
+#: apps/userdata/templates/userdata/index.html:198
 #: apps/userdata/templates/userdata/table_step.html:300
 #: apps/userdata/views.py:665
 msgid "значение"
 msgstr "value"
 
-#: apps/userdata/templates/userdata/index.html:220
+#: apps/userdata/templates/userdata/index.html:202
 msgid "Регион, год, показатель, разрезы и значение — в своих столбцах. Так выгружают открытые наборы."
 msgstr "Region, year, indicator, breakdowns and value are each in their own column. This is how open datasets are published."
 
-#: apps/userdata/templates/userdata/index.html:223
+#: apps/userdata/templates/userdata/index.html:205
 #: apps/userdata/templates/userdata/upload.html:98
 msgid "Годы в столбцах"
 msgstr "Years in columns"
 
-#: apps/userdata/templates/userdata/index.html:229
+#: apps/userdata/templates/userdata/index.html:211
 msgid "Как в статистических сборниках. Шапка может быть в несколько строк."
 msgstr "As in statistical yearbooks. The header may span several rows."
 
-#: apps/userdata/templates/userdata/index.html:232
+#: apps/userdata/templates/userdata/index.html:214
 #: apps/userdata/templates/userdata/upload.html:102
 msgid "Периоды в столбцах"
 msgstr "Periods in columns"
 
-#: apps/userdata/templates/userdata/index.html:234
+#: apps/userdata/templates/userdata/index.html:216
 msgid "январь–июль"
 msgstr "January–July"
 
-#: apps/userdata/templates/userdata/index.html:238
+#: apps/userdata/templates/userdata/index.html:220
 msgid "Месяцы, кварталы, «с начала года»: каждый месяц или квартал станет отдельным показателем по годам."
 msgstr "Months, quarters, “year to date”: each month or quarter becomes a separate indicator by year."
 
-#: apps/userdata/templates/userdata/index.html:241
+#: apps/userdata/templates/userdata/index.html:223
 #: apps/userdata/templates/userdata/upload.html:106
 msgid "Показатели в столбцах"
 msgstr "Indicators in columns"
 
-#: apps/userdata/templates/userdata/index.html:243
+#: apps/userdata/templates/userdata/index.html:225
 msgid "ДТП"
 msgstr "accidents"
 
-#: apps/userdata/templates/userdata/index.html:243
+#: apps/userdata/templates/userdata/index.html:225
 msgid "погибло"
 msgstr "killed"
 
-#: apps/userdata/templates/userdata/index.html:247
+#: apps/userdata/templates/userdata/index.html:229
 msgid "Несколько показателей за один год; год, если его нет в таблице, сайт спросит."
 msgstr "Several indicators for one year; if the year is not in the table, the site will ask for it."
 
-#: apps/userdata/templates/userdata/index.html:267
+#: apps/userdata/templates/userdata/index.html:249
 msgid "Кто видит таблицу и сколько она хранится"
 msgstr "Who sees the table and how long it is kept"
 
-#: apps/userdata/templates/userdata/index.html:269
+#: apps/userdata/templates/userdata/index.html:251
 msgid "Таблицу и исследования с ней видите только вы, пока не дадите закрытую ссылку. Поисковики их не индексируют. В панели управления видно только число таблиц и занятое место."
 msgstr "Only you can see the table and its studies until you share a private link. Search engines do not index them. The control panel shows only the number of tables and the space used."
 
-#: apps/userdata/templates/userdata/index.html:271
+#: apps/userdata/templates/userdata/index.html:253
 msgid "Таблицы хранятся в учётной записи, пока вы их не удалите."
 msgstr "Tables are kept in your account until you delete them."
 
-#: apps/userdata/templates/userdata/index.html:279
+#: apps/userdata/templates/userdata/index.html:261
 msgid "Удалённая таблица сразу исчезает с сайта."
 msgstr "A deleted table disappears from the site at once."
 
-#: apps/userdata/templates/userdata/index.html:282
+#: apps/userdata/templates/userdata/index.html:264
 msgid "Не загружайте таблицы со сведениями о конкретных людях: сайт рассчитан на значения по регионам."
 msgstr "Do not upload tables with information about specific people: the site is designed for values by region."
 
-#: apps/userdata/templates/userdata/index.html:23
-msgid "Загрузите таблицу по регионам, чтобы построить карту и сравнить значения с официальными данными."
-msgstr "Upload a regional table to map your values and compare them with official data."
-
-#: apps/userdata/templates/userdata/index.html:89
+#: apps/userdata/templates/userdata/index.html:88
 msgid "карточек: %(count)s · изменено %(moment)s"
 msgstr "cards: %(count)s · changed %(moment)s"
 
-#: apps/userdata/templates/userdata/index.html:115
+#: apps/userdata/templates/userdata/index.html:123
 msgid "Занято %(used)s из %(quota)s · таблиц %(count)s из %(limit)s"
 msgstr "%(used)s of %(quota)s used · tables %(count)s of %(limit)s"
 
-#: apps/userdata/templates/userdata/index.html:128
+#: apps/userdata/templates/userdata/index.html:142
 msgid "регионов: %(regions)s"
 msgstr "regions: %(regions)s"
 
-#: apps/userdata/templates/userdata/index.html:129
+#: apps/userdata/templates/userdata/index.html:143
 msgid "исследований: %(count)s"
 msgstr "studies: %(count)s"
 
-#: apps/userdata/templates/userdata/index.html:131
+#: apps/userdata/templates/userdata/index.html:145
 msgid "не собрана · начата %(moment)s"
 msgstr "not built · started %(moment)s"
 
-#: apps/userdata/templates/userdata/index.html:206
+#: apps/userdata/templates/userdata/index.html:188
 msgid "Подойдут CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, текстовый PDF до %(pages)s страниц или ZIP с таблицами. Можно вставить данные из буфера. Нужны названия субъектов РФ. Скан без текста не читается. Города, районы и округа на карту не попадут."
 msgstr "Use CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, a text PDF of up to %(pages)s pages or a ZIP of tables. You can also paste data. Russian region names are required. Scans without text are unsupported. Cities, local and federal districts are excluded from the map."
 
-#: apps/userdata/templates/userdata/index.html:254
+#: apps/userdata/templates/userdata/index.html:236
 msgid "Примеры таблиц ведомств — %(count)s"
 msgstr "Agency table examples — %(count)s"
 
-#: apps/userdata/templates/userdata/index.html:256
+#: apps/userdata/templates/userdata/index.html:238
 msgid "Откройте пример, чтобы пройти загрузку на готовом файле."
 msgstr "Open an example to try importing a sample file."
 
-#: apps/userdata/templates/userdata/index.html:275
+#: apps/userdata/templates/userdata/index.html:257
 msgid "Удалённая таблица сразу исчезает с сайта, а из резервных копий — через %(days)s сут."
 msgstr "A deleted table disappears from the site at once, and from backups after %(days)s days."
 
@@ -17887,7 +17892,11 @@ msgstr "The first %(limit)s saved regions are compared."
 msgid "Нажмите «Сохранить» на странице региона, показателя или расчёта. Сохранённые виды открываются с актуальными данными."
 msgstr "Select Save on a region, indicator or analysis page. Saved views reopen with current data."
 
-#: apps/workspace/tiles.py:206
+#: apps/workspace/tiles.py:103
+msgid "Динамика по России · %(first)s–%(last)s"
+msgstr "Trend for Russia · %(first)s–%(last)s"
+
+#: apps/workspace/tiles.py:211
 msgid "не собрана"
 msgstr "not built"
 
@@ -17895,36 +17904,32 @@ msgstr "not built"
 msgid "открыт %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:107
+#: apps/workspace/tiles.py:115
 #: apps/workspace/tiles.py:78
 msgid "сохранён %(date)s"
 msgstr "saved %(date)s"
 
-#: apps/workspace/tiles.py:204
+#: apps/workspace/tiles.py:209
 msgid "рядов: %(count)s"
 msgstr "series: %(count)s"
 
-#: apps/workspace/tiles.py:132
-msgid "Динамика по России · %(first)s–%(last)s"
-msgstr "Trend for Russia · %(first)s–%(last)s"
-
-#: apps/workspace/tiles.py:178
+#: apps/workspace/tiles.py:183
 msgid "карточек и заметок: %(count)s"
 msgstr "cards and notes: %(count)s"
 
-#: apps/workspace/tiles.py:180
+#: apps/workspace/tiles.py:185
 msgid "открыто %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:182
+#: apps/workspace/tiles.py:187
 msgid "изменено %(date)s"
 msgstr "changed %(date)s"
 
-#: apps/workspace/tiles.py:218
+#: apps/workspace/tiles.py:225
 msgid "открыта %(date)s"
 msgstr "opened %(date)s"
 
-#: apps/workspace/tiles.py:220
+#: apps/workspace/tiles.py:227
 msgid "изменена %(date)s"
 msgstr "changed %(date)s"
 

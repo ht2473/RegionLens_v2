@@ -17,8 +17,8 @@ from django.core.cache import cache
 from django.http import Http404, HttpRequest, QueryDict
 
 from apps.catalog.indicator import describe_series
-from apps.catalog.selectors import resolve_year
-from apps.compare.panel import BASIS_INDEX, SPAN_COMPARABLE
+from apps.catalog.selectors import resolve_series, resolve_year
+from apps.compare.panel import BASIS_INDEX, SPAN_COMPARABLE, timeline_breaks
 from apps.maps.cartogram import SYMBOL_RADIUS, symbol_radius
 from apps.maps.panel import MARKS_AUTO, MARKS_SYMBOLS, build_values, resolve_marks, resolve_mode
 from apps.rankings.panel import first_at_smallest
@@ -191,22 +191,31 @@ def lines_thumb(key: str, chosen: Iterable[str] = ()) -> Thumb | None:
     span_x = (years[-1] - years[0]) or 1
     span_y = (high - low) or 1
 
-    def path(points: dict[int, float]) -> str:
+    series = resolve_series(key)
+    if series is None or series.key != key:
+        return None
+    breaks = timeline_breaks(series, list(lines), years)
+
+    def path(code: str) -> str:
+        points = lines[code]
+        starts = {mark["year"] for mark in breaks if mark.get("code") in (None, code)}
         parts = []
         previous = None
         for year in sorted(points):
             x = PAD + (year - years[0]) / span_x * (WIDTH - 2 * PAD)
             y = HEIGHT - PAD - (points[year] - low) / span_y * (HEIGHT - 2 * PAD)
-            command = "L" if previous == year - 1 else "M"
-            parts.append(f"{command}{x:.1f} {y:.1f}")
+            # Нулевой отрезок с круглым концом сохраняет отдельное наблюдение.
+            joined = previous == year - 1 and year not in starts
+            point = f"{x:.1f} {y:.1f}"
+            parts.append(f"L{point}" if joined else f"M{point}h0")
             previous = year
-        return "".join(parts) if any(part.startswith("L") for part in parts) else ""
+        return "".join(parts)
 
     paths = []
     if COUNTRY_CODE in lines:
-        paths.append(("country", path(lines[COUNTRY_CODE])))
+        paths.append(("country", path(COUNTRY_CODE)))
     paths.extend(
-        (f"line-{index}", path(lines[code])) for index, code in enumerate(codes, 1) if code in lines
+        (f"line-{index}", path(code)) for index, code in enumerate(codes, 1) if code in lines
     )
     present = _present(paths)
     if not present:

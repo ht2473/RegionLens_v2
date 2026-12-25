@@ -39,7 +39,7 @@
           {% endfor %}
         </select>
       </label>
-      <button class="button button--secondary" type="submit" id="saved-submit">{% translate "Показать" %}</button>
+      <button class="button button--primary" type="submit" id="saved-submit">{% translate "Показать" %}</button>
     </form>
     <nav class="saved-filter" aria-label="{% translate 'Отбор по виду' %}">
       <ul class="choice-list">
@@ -80,7 +80,7 @@
         </nav>
       {% endif %}
     {% else %}
-      <p class="cabinet-empty__text">
+      <p class="cabinet-empty__text cabinet-empty" role="status">
         {% translate "По выбранным условиям ничего не найдено." %}
         <a href="{% url 'workspace:saved' %}">{% translate "Показать всё сохранённое" %}</a>
       </p>

@@ -15,24 +15,6 @@
           Войдите, чтобы сохранять результаты и загружать таблицы.
         {% endblocktranslate %}
       </p>
-      <ul class="auth-benefits">
-        <li>
-          <strong>{% translate "Регионы и показатели" %}</strong>
-          {% translate "— свои, собраны в разделе «Сохранённое» личного кабинета." %}
-        </li>
-        <li>
-          <strong>{% translate "Виды экрана" %}</strong>
-          {% translate "— карта, рейтинг или расчёт с теми же настройками; открываются заново на свежих данных." %}
-        </li>
-        <li>
-          <strong>{% translate "Новое по сохранённому" %}</strong>
-          {% translate "— какие выпуски Росстата, Банка России и ФНС принесли данные по вашим регионам и показателям." %}
-        </li>
-        <li>
-          <strong>{% translate "Обращения" %}</strong>
-          {% translate "— ваши вопросы и ответы на них в одном месте." %}
-        </li>
-      </ul>
     </header>
     {% endif %}
 
@@ -70,6 +52,9 @@
         {% endif %}
       </div>
     </div>
+    {% if not private_showcase %}
+      {% include "accounts/_auth_aside.html" with benefits=True %}
+    {% endif %}
   </div>
 
 </div>

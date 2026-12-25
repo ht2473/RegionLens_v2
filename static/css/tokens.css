@@ -154,6 +154,11 @@
   --display-small: clamp(1.5rem, 1.8vw, 2rem);
   --tracking-display: -0.041em;
   --brand-width: clamp(8.7rem, 11.3vw, 12.125rem);
+  --desk-paper: light-dark(#fffdf3, #ece9d5);
+  --desk-glass: light-dark(#d1ede0, #c0e0d6);
+  --desk-shadow: light-dark(#dacba9, #bba985);
+  --desk-ink: light-dark(#143f37, #123633);
+  --desk-art-height: clamp(6.5rem, 9vw, 8rem);
   --atlas-gutter: max(5.5vw, (100% - 96rem) / 2);
   --atlas-title: clamp(3rem, 5.3vw, 6rem);
   --atlas-copy: clamp(1rem, 1.2vw, 1.25rem);
@@ -229,6 +234,8 @@
   /* Высота полосы вызова листа на телефоне; ею же — нижний отступ страницы. */
   --rail-dock-height: 56px;
   --control-touch: 2.75rem;
+  /* На телефоне действия пустого списка кабинета занимают до двух строк. */
+  --cabinet-empty-height: 17rem;
   --map-detail-width: 45rem;
   /* Высота органов управления шапки: поиск, язык, тема, вход. */
   --control-height: 40px;

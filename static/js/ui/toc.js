@@ -5,6 +5,8 @@ import { stickyOffset } from "../lib/tokens.js";
 
 // Зазор между полосой-пилюль и заголовком раздела после перехода по ссылке.
 const GAP = 24;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const scrollBehavior = () => reducedMotion.matches ? "instant" : "smooth";
 
 // Доля высоты под линией чтения, в которой раздел уже считается читаемым: при большей
 // доле короткий раздел методики уступал бы отметку следующему сразу после перехода к нему.
@@ -50,7 +52,8 @@ function watch(toc) {
   if (bar) {
     addArrows(toc, strip);
   }
-  let current = null;
+  const initial = links.find(({ link }) => link.getAttribute("aria-current") === "location");
+  let current = initial || null;
   // Во время плавной прокрутки после нажатия отметка держится.
   let heldUntil = 0;
   const catalog = toc.classList.contains("catalog-index");
@@ -87,10 +90,10 @@ function watch(toc) {
     const frame = strip.getBoundingClientRect();
     if (bar) {
       if (box.left < frame.left || box.right > frame.right) {
-        strip.scrollBy({ left: box.left - frame.left - (frame.width - box.width) / 2, behavior: "smooth" });
+        strip.scrollBy({ left: box.left - frame.left - (frame.width - box.width) / 2, behavior: scrollBehavior() });
       }
     } else if (strip.scrollHeight > strip.clientHeight && (box.top < frame.top || box.bottom > frame.bottom)) {
-      strip.scrollBy({ top: box.top - frame.top - (frame.height - box.height) / 2, behavior: "smooth" });
+      strip.scrollBy({ top: box.top - frame.top - (frame.height - box.height) / 2, behavior: scrollBehavior() });
     }
   }
 
@@ -136,7 +139,8 @@ function watch(toc) {
     if (window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
       found = available.at(-1) || null;
     }
-    mark(found || (catalog && available[0]) || null);
+    const fallback = catalog ? available[0] : initial;
+    mark(found || (available.includes(fallback) ? fallback : null));
   }
 
   let scheduled = false;
@@ -212,7 +216,7 @@ function addArrows(toc, strip) {
     button.innerHTML = '<svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>';
     button.hidden = true;
     button.addEventListener("click", () => {
-      strip.scrollBy({ left: direction * strip.clientWidth * 0.7, behavior: "smooth" });
+      strip.scrollBy({ left: direction * strip.clientWidth * 0.7, behavior: scrollBehavior() });
     });
     toc.appendChild(button);
     return button;

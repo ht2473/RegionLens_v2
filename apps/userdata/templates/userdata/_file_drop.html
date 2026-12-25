@@ -11,6 +11,6 @@
     <p class="file-drop__name" data-file-name aria-live="polite" hidden></p>
   </div>
   {{ field }}
-  <label class="button button--secondary button--sm file-drop__choose" for="{{ field.id_for_label }}">{% translate "Выбрать файл" %}</label>
+  <label class="button button--primary file-drop__choose" for="{{ field.id_for_label }}">{% translate "Выбрать файл" %}</label>
 </div>
-<span class="field__error" data-size-error hidden>{{ size_error }}</span>
+<span class="field__error" role="alert" data-size-error data-many="{% translate 'Выберите один файл или объедините таблицы в архив ZIP.' %}" hidden>{{ size_error }}</span>

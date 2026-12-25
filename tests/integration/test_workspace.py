@@ -45,6 +45,33 @@ def catalogued(db: None) -> Series:
     )
 
 
+def test_preview_breaks(
+    catalogued: Series, monkeypatch: pytest.MonkeyPatch, reference_seed: None
+) -> None:
+    """Разрыв одного региона не прерывает линию страны. Пропущенный год пропускают обе."""
+    from apps.catalog.constants import BreakKind
+    from apps.catalog.models import SeriesBreak
+    from apps.workspace import thumbs
+
+    region = Territory.objects.get(code="RU-TA")
+    SeriesBreak.objects.create(
+        series=catalogued, territory=region, year=2021, kind=BreakKind.METHODOLOGY
+    )
+    SeriesBreak.objects.create(series=catalogued, year=2024, kind=BreakKind.METHODOLOGY)
+    values = {2020: 1.0, 2021: 2.0, 2023: 3.0, 2024: 4.0}
+    monkeypatch.setattr(
+        thumbs, "series_values", lambda keys, codes: {keys[0]: dict.fromkeys(codes, values)}
+    )
+    preview = thumbs.lines_thumb(catalogued.key, [region.code])
+    assert preview is not None
+    assert preview.period == (2020, 2024)
+    paths = dict(preview.paths)
+    assert paths["country"].count("L") == 1
+    assert paths["country"].count("M") == 3
+    assert paths["line-1"].count("h0") == 4
+    assert "L" not in paths["line-1"]
+
+
 class TestQueryStringParsing:
     """Разбор строки запроса в параметры выборки."""
 

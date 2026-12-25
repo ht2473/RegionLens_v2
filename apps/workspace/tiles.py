@@ -98,6 +98,14 @@ def query_tile(query: SavedQuery) -> Tile:
     )
 
 
+def _period_label(period: tuple[int, int]) -> str:
+    """Уточнить охват миниатюры ряда по стране."""
+    return gettext("Динамика по России · %(first)s–%(last)s") % {
+        "first": period[0],
+        "last": period[1],
+    }
+
+
 def favorite_tile(favorite: Favorite) -> Tile:
     """Плитка отмеченного региона или показателя."""
     common: dict[str, Any] = {
@@ -128,10 +136,7 @@ def favorite_tile(favorite: Favorite) -> Tile:
     thumb = series_thumb(series.key) if series is not None else icon_thumb("activity")
     subtitle = [full] if full != short else []
     if thumb.period:
-        subtitle.append(
-            gettext("Динамика по России · %(first)s–%(last)s")
-            % {"first": thumb.period[0], "last": thumb.period[1]}
-        )
+        subtitle.append(_period_label(thumb.period))
     return Tile(
         kind=KIND_INDICATOR,
         kind_label=gettext("Показатель"),
@@ -185,7 +190,7 @@ def study_tile(study: Any) -> Tile:
 
 
 def dataset_tile(dataset: Any) -> Tile:
-    """Плитка своей таблицы: миниатюра — картограмма первого ряда."""
+    """Плитка своей таблицы: миниатюра — динамика первого ряда по России."""
     from apps.userdata.pages import continue_url
     from apps.warehouse.routing import USER_PREFIX
 
@@ -205,6 +210,8 @@ def dataset_tile(dataset: Any) -> Tile:
         if built
         else gettext("не собрана")
     )
+    if thumb.period:
+        subtitle += " · " + _period_label(thumb.period)
     return Tile(
         kind="dataset",
         kind_label=gettext("Своя таблица"),

@@ -143,8 +143,17 @@ class TestOwner:
         edit = reverse("userdata:study-edit", args=[study.public_id])
         member_client.post(edit, {"action": "delete"})
         assert Study.objects.filter(pk=study.pk).exists()
-        member_client.post(edit, {"action": "delete", "confirm": "1"})
+        last = _study(member_client, "Второе")
+        response = member_client.post(edit, {"action": "delete", "confirm": "1"})
         assert not Study.objects.filter(pk=study.pk).exists()
+        desk = reverse("userdata:index")
+        assert response["Location"] == f"{desk}#desk-studies"
+        assert 'id="desk-studies"' in member_client.get(desk).text
+        response = member_client.post(
+            reverse("userdata:study-edit", args=[last.public_id]),
+            {"action": "delete", "confirm": "1"},
+        )
+        assert response["Location"] == desk
 
     def test_limits(self, member_client: Client, settings: Any, warehouse: Any) -> None:
         settings.USERDATA_MAX_STUDIES = 1

@@ -10,7 +10,10 @@
 {% block content %}
 <div class="container page cabinet">
 
-  <header class="page-head">
+  <header class="page-head{% if not cabinet_subpage %} section-landscape{% endif %}">
+    {% if not cabinet_subpage %}
+      <img src="{% static 'img/atlas/topics/'|add:cabinet_section|add:'.svg' %}" alt="">
+    {% endif %}
     <h1 class="page-head__title">{% translate "Личный кабинет" %}</h1>
     {% if cabinet_user %}
       <p class="page-head__meta">
@@ -34,6 +37,7 @@
       <a class="cabinet-tabs__tab" href="{{ section.url }}"
          {% if section.active %}aria-current="page"{% endif %}
          title="{{ section.hint }}">
+        <svg aria-hidden="true"><use href="#icon-{% if section.code == 'overview' %}user{% elif section.code == 'saved' %}bookmark{% elif section.code == 'tickets' %}mail{% else %}sliders{% endif %}"></use></svg>
         {{ section.title }}
       </a>
     {% endfor %}

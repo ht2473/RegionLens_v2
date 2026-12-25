@@ -11,13 +11,8 @@
       <form class="region-pick" method="post" action="{% url 'accounts:my-region' %}">
         {% csrf_token %}
         <input type="hidden" name="back" value="{% url 'accounts:dashboard' %}">
-        <label class="visually-hidden" for="overview-region-select">{% translate "Регион" %}</label>
-        <select class="select" id="overview-region-select" name="region" required>
-          <option value="">{% translate "Выберите регион" %}</option>
-          {% for territory in region_choices %}
-            <option value="{{ territory.code }}">{{ territory.name }}</option>
-          {% endfor %}
-        </select>
+        <label class="visually-hidden" for="overview-region-select" id="overview-region-select-label">{% translate "Регион" %}</label>
+        {% include "accounts/partials/_region_pick.html" with profile=False %}
         <button class="button button--primary" type="submit">{% translate "Это мой регион" %}</button>
       </form>
     </section>

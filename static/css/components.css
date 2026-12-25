@@ -54,6 +54,11 @@
   stroke-dasharray: 3 3;
 }
 
+.thumb--lines .thumb__country:only-child {
+  stroke: var(--atlas-ink);
+  stroke-dasharray: none;
+}
+
 .thumb__line-1 { stroke: var(--series-1); }
 .thumb__line-2 { stroke: var(--series-2); }
 .thumb__line-3 { stroke: var(--series-3); }
@@ -3337,7 +3342,8 @@ rl-combobox:defined > select {
   display: none;
 }
 
-.combobox__trigger {
+.combobox__trigger,
+.combobox__measure {
   display: flex;
   align-items: center;
   gap: var(--space-2);
