@@ -564,7 +564,7 @@ def test_interactive_study_file(
     page.reload()
     page.locator('[popovertarget="study-report"]').first.tap()
     with page.expect_download() as downloaded:
-        page.locator('#study-report a[href*="format=html"]').tap()
+        page.locator('#study-report button[value="html"]').tap()
     path = tmp_path / "study.html"
     downloaded.value.save_as(path)
     assert "Скрытый текст" not in path.read_text(encoding="utf-8")

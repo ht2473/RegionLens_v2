@@ -125,9 +125,20 @@ class TestOwner:
         assert header[:4] == ["Субъект", "Код", "Показатель", "Единица"]
         assert "2014" in header
 
+    def test_pdf_and_preview(self, member_client: Client, warehouse: Any) -> None:
+        study = _study(member_client)
+        url = _url(study)
+        result = member_client.get(url, {"format": "pdf"})
+        assert result.content.startswith(b"%PDF")
+        assert "no-store" in result["Cache-Control"]
+        preview = member_client.get(url, {"format": "xlsx", "scope": "card", "outline": 1})
+        assert preview.json()["tables"]
+        assert "no-store" in preview["Cache-Control"]
+        assert Client().get(url, {"format": "pdf", "outline": 1}).status_code == 404
+
     def test_unknown_format_is_not_found(self, member_client: Client, warehouse: Any) -> None:
         study = _study(member_client)
-        assert member_client.get(_url(study), {"format": "pdf"}).status_code == 404
+        assert member_client.get(_url(study), {"format": "rtf"}).status_code == 404
 
     def test_card_left_out_of_the_report(self, member_client: Client, warehouse: Any) -> None:
         """«Не включать в отчёт» — пометка на поле, нет в Word, Excel и печати."""
@@ -175,6 +186,8 @@ class TestReader:
         page = reader.get(reverse("userdata:study", args=[study.public_id]))
         assert page.status_code == 200 and "study-report" not in page.text
         assert reader.get(_url(study), {"format": "docx"}).status_code == 404
+        for fmt in ("pdf", "zip", "html", "xlsx"):
+            assert reader.get(_url(study), {"format": fmt, "outline": "1"}).status_code == 404
 
     def test_with_downloads(self, member_client: Client, warehouse: Any) -> None:
         study = _study(member_client)

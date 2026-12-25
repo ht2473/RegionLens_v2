@@ -96,7 +96,7 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
         title=ReportKind.MONTHLY.label,
         summary=_("Значения выбранного ряда по субъектам и месяцам."),
         required=("series",),
-        formats=(ExportFormat.HTML, ExportFormat.XLSX),
+        formats=(ExportFormat.HTML, ExportFormat.XLSX, ExportFormat.ZIP),
         icon="table",
     ),
     ReportDescriptor(

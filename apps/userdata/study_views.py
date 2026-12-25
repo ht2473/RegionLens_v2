@@ -562,7 +562,13 @@ class StudyReportView(View):
         from . import report
 
         study, owner = readable_study(request, public_id)
-        if not (owner or _downloads(request, study)) or kind not in {"docx", "xlsx", "html"}:
+        if not (owner or _downloads(request, study)) or kind not in {
+            "docx",
+            "xlsx",
+            "html",
+            "pdf",
+            "zip",
+        }:
             raise Http404
         if not _report_allowed(request):
             return HttpResponse(
@@ -570,9 +576,17 @@ class StudyReportView(View):
                 status=429,
                 content_type="text/plain; charset=utf-8",
             )
-        if kind == "html":
-            body = report.interactive_report(request, study)
-            content_type = "text/html; charset=utf-8"
+        from apps.exports.constants import CONTENT_TYPES
+        from apps.exports.delivery import outline
+        from apps.exports.renderers import render
+
+        if request.GET.get("outline") == "1" or kind in {"pdf", "html", "zip"}:
+            doc = report.study_document(request, study, images)
+            if request.GET.get("outline") == "1":
+                return outline(doc)
+            doc.brief = kind == "pdf" and request.GET.get("brief") == "1"
+            body = render(doc, kind)
+            content_type = CONTENT_TYPES[kind]
         elif kind == "xlsx":
             body = report.excel(request, study)
             content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -608,6 +622,25 @@ def _report_allowed(request: HttpRequest) -> bool:
     return allow(request, "study-report", limit=REPORTS_PER_WINDOW, window=REPORT_WINDOW)
 
 
+def _valid_picture(data: bytes) -> bool:
+    """Проверить контейнер и размеры до чтения изображения рендерером."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    pixel_limit = 12_000_000
+    try:
+        with Image.open(BytesIO(data), formats=["PNG"]) as image:
+            if image.width * image.height > pixel_limit:
+                return False
+            image.verify()
+        with Image.open(BytesIO(data), formats=["PNG"]) as image:
+            image.load()
+    except OSError, ValueError, SyntaxError, Image.DecompressionBombError:
+        return False
+    return True
+
+
 def _report_images(request: HttpRequest) -> dict[str, list[bytes]]:
     """
     Картинки карточек из формы: поле ``image-<карточка>-<номер>``, только PNG, каждая
@@ -631,7 +664,7 @@ def _report_images(request: HttpRequest) -> dict[str, list[bytes]]:
         if total > REPORT_IMAGES_BYTES:
             break
         data = upload.read()
-        if data.startswith(PNG_SIGNATURE):
+        if data.startswith(PNG_SIGNATURE) and _valid_picture(data):
             found.setdefault(matched.group(1), []).append((int(matched.group(2)), data))
     return {block: [data for _number, data in sorted(items)] for block, items in found.items()}
 

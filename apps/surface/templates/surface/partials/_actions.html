@@ -13,6 +13,8 @@
       {% export_button panel.export_kind series=series.key year=year periods=timeline_years regions=compared_codes title=series.full_title %}
     {% elif panel.code == "table" %}
       {% if table_rows %}{% export_button panel.export_kind series=series.key year=year periods=table_years regions=table_codes title=series.full_title %}{% endif %}
+    {% elif panel.code == "map" or panel.code == "distribution" %}
+      {% export_button panel.export_kind series=series.key year=year view=panel.code regions=selected_codes settings=request.GET title=series.full_title %}
     {% else %}
       {% export_button panel.export_kind series=series.key year=ranking_year|default:year ascending=ascending order=request.GET.order district=district base=previous_year title=series.full_title %}
     {% endif %}

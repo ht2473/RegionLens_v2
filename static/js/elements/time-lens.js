@@ -4,6 +4,7 @@ export class TimeLens {
     this.map = map;
     this.button = map.querySelector("[data-lens-toggle]");
     this.panel = map.querySelector("[data-lens]");
+    this.exports = this.panel.querySelector("[data-lens-export]");
     this.select = this.panel.querySelector("select");
     this.slider = this.panel.querySelector("input");
     this.right = this.panel.querySelector("#lens-right");
@@ -61,6 +62,7 @@ export class TimeLens {
       this.map.highlight(null);
     }
     this.panel.hidden = !active;
+    if (this.exports) this.exports.hidden = true;
     this.button.setAttribute("aria-pressed", String(active));
     const mapLink = this.map.querySelector("#atlas-map");
     if (active) mapLink.removeAttribute("aria-current");
@@ -221,6 +223,7 @@ export class TimeLens {
     }
     this.map.paintLegend(scale.legend);
     this.right.value = this.map.year;
+    this.updateExport();
     this.remember();
     this.years.replaceChildren(...[frame.year, this.map.year].map((year) => {
       const label = document.createElement("span");
@@ -249,10 +252,30 @@ export class TimeLens {
 
   pin(code) {
     this.selected = code || null;
+    this.updateExport();
     this.region.value = code || "";
     this.map.highlight(this.selected);
     this.map.showCard(null);
     this.remember();
+  }
+
+  updateExport() {
+    if (!this.exports || !this.layer) return;
+    // В выгрузку попадает закреплённый субъект, а не случайная подсветка при движении мыши.
+    const years = [this.select.value, String(this.map.year)].sort();
+    this.exports.hidden = years[0] === years[1];
+    if (this.exports.hidden) return;
+    const scope = this.selected
+      ? this.map.state.names[this.map.index.get(this.selected)]
+      : this.exports.dataset.all;
+    this.exports.querySelector("[data-export-scope]").textContent = [scope, ...years].join(" · ");
+    for (const link of this.exports.querySelectorAll("a[data-document]")) {
+      const url = new URL(link.href);
+      url.searchParams.set("periods", years.join(","));
+      if (this.selected) url.searchParams.set("regions", this.selected);
+      else url.searchParams.delete("regions");
+      link.href = url.href;
+    }
   }
 
   describe() {

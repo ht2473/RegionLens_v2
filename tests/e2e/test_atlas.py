@@ -151,9 +151,15 @@ def test_lens_pins_both_values(page: Page, site: Any, warehouse_committed: Any) 
     expect(page.locator("[data-lens-values] strong")).to_have_text(expected)
     page.locator("#live-map [data-region='RU-MOW']").first.focus()
     expect(page.locator("[data-lens-name]")).to_contain_text("Татарстан")
+    download = page.locator("#lens-export-menu a[data-document]").first
+    query = parse_qs(urlsplit(download.get_attribute("href") or "").query)
+    assert query["regions"] == ["RU-TA"]
+    years = [page.locator(selector).input_value() for selector in ("#lens-year", "#lens-right")]
+    assert query["periods"] == [",".join(sorted(years))]
     page.locator("[data-lens-reset]").click()
     expect(page.locator("[data-lens-name]")).to_have_text("Россия")
     assert "lensRegion" not in parse_qs(urlsplit(page.url).query)
+    assert "regions" not in parse_qs(urlsplit(download.get_attribute("href") or "").query)
 
 
 def test_find_panorama_by_capital(page: Page, site: Any, warehouse_committed: Any) -> None:

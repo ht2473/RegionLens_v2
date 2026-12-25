@@ -977,7 +977,7 @@ class TestExportFromTheCanvas:
         response = client.get(reverse("rankings:index"), {"series": series_key, "year": year})
         content = response.content.decode("utf-8")
         formats = {link.split("format=")[1].split("&")[0] for link in _export_links(content)}
-        assert formats == {"csv", "xlsx", "pdf", "html"}
+        assert formats == {"csv", "xlsx", "pdf", "html", "docx", "zip"}
         assert "после входа" not in content
 
     def test_guest_downloads_numbers(self, client: Client, series_key: str, year: int) -> None:

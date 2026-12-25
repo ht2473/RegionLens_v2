@@ -80,16 +80,20 @@ def render(document: ReportDocument) -> bytes:
         heading, drawing = visual
         story.append(KeepTogether([Paragraph(_escape(heading), styles["heading"]), drawing]))
         story.append(Spacer(1, 4 * mm))
-    if document.meta:
+    cover = document.calculation.get("view") in ("map", "distribution")
+    if document.meta and not cover:
         story.append(_meta_table(document, styles, page_size))
         story.append(Spacer(1, 4 * mm))
-    for section in document.sections:
+    for index, section in enumerate(document.sections):
         if section.heading:
             story.append(Paragraph(_escape(section.heading), styles["heading"]))
         for paragraph in section.paragraphs:
             story.append(Paragraph(_escape(paragraph), styles["body"]))
         for picture, caption in section.figures():
             story.append(_image(picture, caption, styles, page_size))
+        if cover and index == 0 and document.meta:
+            story.append(_meta_table(document, styles, page_size))
+            story.append(Spacer(1, 4 * mm))
         for table in section.tables:
             story.append(CondPageBreak(82))
             if table.title and table.title != section.heading and table.title not in document.title:

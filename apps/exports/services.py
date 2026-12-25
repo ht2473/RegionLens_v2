@@ -85,7 +85,8 @@ def build_document(
 
 def download_name(kind: str, export_format: str, parameters: dict[str, Any]) -> str:
     """Имя файла: вид выгрузки, ряд, территория и год."""
-    parts = ["regionlens", kind]
+    view = parameters.get("view")
+    parts = ["regionlens", view if view in ("map", "distribution", "lens", "pair") else kind]
     # Ключ ряда содержит двоеточие, недопустимое в имени файла в Windows.
     series = str(parameters.get("series", "")).replace(":", "-")
     territory = str(parameters.get("territory", ""))
@@ -109,22 +110,15 @@ def default_parameters(kind: str, source: Any) -> dict[str, Any]:
     if kind in {ReportKind.SERIES, ReportKind.MONTHLY, ReportKind.RANKING}:
         parameters["series"] = source.get("series", "")
     if kind == ReportKind.SERIES:
+        if source.get("view") in ("lens", "pair"):
+            parameters["view"] = source["view"]
         if str(source.get("year", "")).isdigit():
             parameters["year"] = source.get("year")
         for name in ("first_year", "last_year", "regions", "periods"):
             if source.get(name):
                 parameters[name] = source.get(name)
     if kind == ReportKind.RANKING:
-        if source.get("year"):
-            parameters["year"] = source.get("year")
-        # Порядок, год сравнения и округ — как на странице; без порядка — по смыслу показателя.
-        if source.get("order") in ("asc", "desc"):
-            parameters["order"] = source.get("order")
-        elif source.get("ascending"):
-            parameters["ascending"] = True
-        for name in ("base", "district"):
-            if source.get(name):
-                parameters[name] = source.get(name)
+        _ranking_options(parameters, source)
     if kind == ReportKind.TERRITORY:
         parameters["territory"] = source.get("territory", "")
         parameters["section"] = source.get("section", "main")
@@ -138,3 +132,22 @@ def available_formats(kind: str) -> list[tuple[str, str]]:
         return []
     labels = dict(ExportFormat.choices)
     return [(item, str(labels[item])) for item in (ExportFormat.CSV, *descriptor.formats)]
+
+
+def _ranking_options(parameters: dict[str, Any], source: Any) -> None:
+    if source.get("year"):
+        parameters["year"] = source.get("year")
+    if source.get("view") in ("map", "distribution"):
+        for name in ("view", "compare", "classes", "method", "mode", "marks", "regions"):
+            if source.get(name):
+                parameters[name] = source[name]
+    # Порядок, год сравнения и округ — как на странице; без порядка — по смыслу показателя.
+    if source.get("order") in ("asc", "desc"):
+        parameters["order"] = source.get("order")
+    elif source.get("ascending"):
+        parameters["ascending"] = True
+    for name in ("base", "district"):
+        if source.get(name):
+            parameters[name] = source.get(name)
+    if parameters.get("compare"):
+        parameters["base"] = parameters["compare"]

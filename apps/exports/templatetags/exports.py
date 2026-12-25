@@ -40,6 +40,8 @@ def export_button(
     periods: Any = (),
     regions: Any = (),
     view: str = "",
+    settings: Any = None,
+    menu_id: str = "export-menu",
 ) -> dict[str, Any]:
     """
     Меню выгрузки по параметрам текущей страницы: каждый пункт — ссылка на готовый файл.
@@ -49,6 +51,9 @@ def export_button(
     query: dict[str, str] = {"kind": kind, "series": series, "territory": territory}
     if view:
         query["view"] = view
+        if settings and view in {"map", "distribution"}:
+            fields = ("compare", "classes", "method", "mode", "marks")
+            query.update({field: settings[field] for field in fields if settings.get(field)})
     if year not in (None, ""):
         query["year"] = str(int(year))
     if ascending:
@@ -82,7 +87,12 @@ def export_button(
             ("weaknesses", _("Слабые стороны (CSV)")),
         ):
             options.append({**csv, "label": label, "url": csv["url"] + "&section=" + section})
-    return {"export_options": options, "export_title": title, "export_kind": kind}
+    return {
+        "menu_id": menu_id,
+        "export_options": options,
+        "export_title": title,
+        "export_kind": kind,
+    }
 
 
 @register.inclusion_tag("exports/partials/_export_button.html")

@@ -1,4 +1,4 @@
-{% load i18n formatting static %}
+{% load i18n formatting static exports %}
 {% comment %}
   Живая карта: разметка полная и без сценариев; rl-live-map (static/js/elements/live-map.js)
   добавляет карточки и перебор годов по готовым кадрам. Смена показателя заменяет блок
@@ -157,6 +157,11 @@
         <p>{% translate "Зарплата указана в ценах каждого года, без поправки на инфляцию." %}</p>
       {% endif %}
       <a data-lens-region hidden>{% translate "Паспорт региона" %} →</a>
+      {% if live.series.key|exportable %}
+        <div class="no-print" data-lens-export data-all="{% translate 'Все регионы' %}" hidden>
+          {% export_button "series" series=live.series.key view="lens" menu_id="lens-export-menu" %}
+        </div>
+      {% endif %}
     </section>
   {% endif %}
 

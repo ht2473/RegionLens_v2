@@ -33,6 +33,7 @@ from apps.exports.reports.base import (
     ReportDocument,
     Section,
     Table,
+    profile_name,
     project_credit,
 )
 from apps.warehouse import routing
@@ -71,6 +72,10 @@ def _cards(request: HttpRequest, study: Study) -> list[tuple[dict[str, Any], dic
 
 
 # --- Word ------------------------------------------------------------------------------------
+
+
+def _credit(request: HttpRequest) -> str:
+    return project_credit(profile_name(request.user) if request.GET.get("author") == "1" else "")
 
 
 def word(request: HttpRequest, study: Study, images: dict[str, list[bytes]]) -> bytes:
@@ -115,7 +120,7 @@ def word(request: HttpRequest, study: Study, images: dict[str, list[bytes]]) -> 
     return document.render(
         study.title,
         language="en-US" if get_language() == "en" else "ru-RU",
-        credit=project_credit(),
+        credit=_credit(request),
     )
 
 
@@ -456,15 +461,25 @@ class _CardReader(HTMLParser):
 # --- Excel -----------------------------------------------------------------------------------
 
 
-def interactive_report(request: HttpRequest, study: Study) -> bytes:
+def study_document(
+    request: HttpRequest, study: Study, images: dict[str, list[bytes]]
+) -> ReportDocument:
     """Собрать автономный отчёт по включённым карточкам, разделяя разные единицы."""
     from apps.analytics.selectors import region_rows
-    from apps.exports.renderers import interactive
 
     from . import operations
 
     regions = region_rows()
-    report = ReportDocument(title=study.title, subtitle=_lead(study), footer=project_credit())
+    report = ReportDocument(title=study.title, subtitle=_lead(study), footer=_credit(request))
+    raw = request.GET.get("scope") == "source"
+    report.meta.append(
+        (
+            _("Состав таблиц"),
+            _("Все годы и регионы доступных рядов")
+            if raw
+            else _("По настройкам включённых карточек"),
+        )
+    )
     if study.description:
         report.sections.append(Section(paragraphs=[study.description]))
     for block, card in _cards(request, study):
@@ -474,7 +489,11 @@ def interactive_report(request: HttpRequest, study: Study) -> bytes:
         kind = card.get("target_title")
         title = card.get("title")
         heading = f"{kind} · {title}" if kind and title and title != kind else title or kind or ""
-        section = Section(heading=heading)
+        section = Section(heading=heading, images=images.get(block["id"], [])[:IMAGES_PER_CARD])
+        if card.get("year"):
+            section.paragraphs.append(_("Год") + " · " + str(card["year"]))
+        if card.get("phrases"):
+            section.paragraphs.extend(str(phrase) for phrase in card["phrases"])
         if card.get("source"):
             section.paragraphs.append(card["source"])
         question = block.get("question", "")
@@ -482,7 +501,9 @@ def interactive_report(request: HttpRequest, study: Study) -> bytes:
             section.paragraphs.append(_statistical_result(question, card))
         keys = studies.series_keys(block)
         for key in keys:
-            table = _card_table([key], regions, operations.info_of)
+            table = _result_table(
+                [key], regions, operations.info_of, study, block, card=card, raw=raw
+            )
             if table and table.rows:
                 if len(keys) > 1 or table.rows[0]["series"] != title:
                     table.title = table.rows[0]["series"]
@@ -491,7 +512,74 @@ def interactive_report(request: HttpRequest, study: Study) -> bytes:
         if not section.tables:
             section.paragraphs.append(_("Нет доступных значений для графика."))
         report.sections.append(section)
-    return interactive.render(report)
+    if (request.POST.get("format") or request.GET.get("format")) == "pdf":
+        _print_appendix(report, brief=request.GET.get("brief") == "1")
+    return report
+
+
+def _print_appendix(report: ReportDocument, *, brief: bool) -> None:
+    """Сначала показать все результаты, затем один раз привести каждую таблицу."""
+    appendix = Section(heading=_("Приложение. Данные карточек"))
+    for section in report.sections:
+        for table in section.tables:
+            if not table.rows:
+                continue
+            row = table.rows[0]
+            table.title = " · ".join(filter(None, (row["series"], row["unit"])))
+            # В разделе одна величина и одна единица, их достаточно назвать над таблицей.
+            table.columns = [c for c in table.columns if c.key not in {"series", "unit"}]
+            if brief:
+                continue
+            table.initial_period = ""
+            number = next(
+                (
+                    i
+                    for i, t in enumerate(appendix.tables, 1)
+                    if t.rows == table.rows and t.columns == table.columns
+                ),
+                0,
+            )
+            if not number:
+                appendix.tables.append(table)
+                number = len(appendix.tables)
+                table.title = f"{number}. {table.title}"
+            section.paragraphs.append(_("Таблица %(number)s в приложении") % {"number": number})
+        if not brief:
+            section.tables = []
+    if appendix.tables:
+        report.sections.append(appendix)
+
+
+def _result_table(
+    keys: list[str],
+    regions: list[dict[str, Any]],
+    info_of: Any,
+    study: Study,
+    block: dict[str, Any],
+    *,
+    card: dict[str, Any],
+    raw: bool,
+) -> Table | None:
+    """Результат карточки учитывает фильтры, но отметки на карте не ограничивают выборку."""
+    target = card.get("target")
+    periods = None
+    if not raw:
+        year, codes = studies.card_common(block, study.year, list(study.territories or []))
+        if target == "compare":
+            codes = card.get("compared_codes") or codes
+            periods = card.get("timeline_years")
+        elif target == "table":
+            codes = [row["code"] for row in card.get("card_rows", [])]
+        elif target == "rankings":
+            codes = [row["territory_code"] for row in card.get("rows", [])]
+        elif not studies.takes_regions(block) or target in ("map", "distribution"):
+            codes = []
+        if codes:
+            regions = [row for row in regions if row["code"] in codes]
+        selected = card.get("year") or year
+        if selected and target not in ("compare", "multiples") and studies.takes_year(block):
+            periods = [selected, card.get("compare_year"), card.get("previous_year")]
+    return _card_table(keys, regions, info_of, periods=periods)
 
 
 def excel(request: HttpRequest, study: Study) -> bytes:
@@ -509,7 +597,15 @@ def excel(request: HttpRequest, study: Study) -> bytes:
             continue
         if card.get("source") and card["source"] not in sources:
             sources.append(card["source"])
-        table = _card_table(keys, regions, operations.info_of)
+        table = _result_table(
+            keys,
+            regions,
+            operations.info_of,
+            study,
+            block,
+            card=card,
+            raw=request.GET.get("scope", "source") == "source",
+        )
         if table is not None:
             # Лист — номер и вид карточки: названия карточек одного ряда совпадают.
             kind = str(card.get("target_title", ""))
@@ -529,7 +625,7 @@ def excel(request: HttpRequest, study: Study) -> bytes:
             *((_("Источник"), source) for source in sources),
         ],
         sections=[Section(tables=tables)],
-        footer=project_credit(),
+        footer=_credit(request),
     )
     return xlsx.render(report)
 
@@ -554,7 +650,9 @@ def _statistical_result(question: str, card: dict[str, Any]) -> str:
     return ""
 
 
-def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) -> Table | None:
+def _card_table(
+    keys: list[str], regions: list[dict[str, Any]], info_of: Any, *, periods: Any = None
+) -> Table | None:
     """Данные карточки: субъект и показатель по строкам, годы по столбцам."""
     from apps.catalog.indicator import describe_series
     from apps.catalog.selectors import resolve_series
@@ -567,6 +665,8 @@ def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) ->
         except Http404, WarehouseNotBuiltError:
             continue
     years = sorted({year for panel in panels.values() for year in panel})
+    if periods:
+        years = [y for y in years if y in periods]
     if not years:
         return None
     # В HTML у каждого ряда своя таблица. В Excel один лист может содержать разные ряды.
@@ -592,6 +692,7 @@ def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) ->
                 continue
             rows.append(
                 {
+                    "key": key,
                     "region": region["name"],
                     "code": region["code"],
                     "series": info.title if info else key,
@@ -599,4 +700,24 @@ def _card_table(keys: list[str], regions: list[dict[str, Any]], info_of: Any) ->
                     **values,
                 }
             )
-    return Table(columns=columns, rows=rows)
+    table = Table(columns=columns, rows=rows)
+    if len(years) > 1:
+        from apps.compare.panel import timeline_breaks
+
+        markers = {}
+        for key in panels:
+            subject = resolve_series(key)
+            if subject and subject.key == key:
+                markers[key] = timeline_breaks(subject, [r["code"] for r in regions], years)
+        for row in rows:
+            table.row_breaks.append(
+                sorted(
+                    {
+                        mark["year"]
+                        for mark in markers.get(row["key"], [])
+                        if not mark.get("code") or mark["code"] == row["code"]
+                    }
+                )
+            )
+        table.breaks = sorted({y for cuts in table.row_breaks for y in cuts})
+    return table

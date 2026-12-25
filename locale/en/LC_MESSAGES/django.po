@@ -18655,3 +18655,72 @@ msgstr "The brief table covers %(first)s–%(last)s. The full report includes th
 
 msgid "Открыть PDF отдельно"
 msgstr "Open PDF in a new tab"
+
+msgid "Состав таблиц"
+msgstr "Table scope"
+
+msgid "Все годы и регионы доступных рядов"
+msgstr "All years and regions in the available series"
+
+msgid "По настройкам включённых карточек"
+msgstr "Based on the settings of the included cards"
+
+msgid "Карточки, графики и таблицы для печати"
+msgstr "Cards, charts and tables for printing"
+
+msgid "Графики и данные включённых карточек"
+msgstr "Charts and data from included cards"
+
+msgid "Печать страницы"
+msgstr "Print page"
+
+msgid "Исходные ряды за все годы и по всем регионам"
+msgstr "Source series for all years and regions"
+
+msgid "Площадь круга — значение. Радиус малых кругов ограничен снизу. При нуле круг отсутствует."
+msgstr "Circle area represents value. Small circles have a minimum radius. Zero values have no circle."
+
+msgid "После границ каждого интервала указано число регионов."
+msgstr "Each interval is followed by the number of regions in it."
+
+msgid "Границы классов"
+msgstr "Class boundaries"
+
+msgid "Верхняя граница включена только в последний класс. Класс определяется до округления."
+msgstr "Only the last class includes its upper bound. Classes use unrounded values."
+
+msgid "Карта и распределение доступны для всех округов вместе."
+msgstr "The map and distribution are available for all districts together."
+
+msgid "Изменение за %(start)s–%(end)s годы. Регионов с данными за оба года — %(count)s, из них с ростом — %(growth)s."
+msgstr "Change in %(start)s–%(end)s. Data are available for %(count)s regions in both years, with an increase in %(growth)s."
+
+msgid "Из позднего значения вычитается раннее до округления. Для долей в процентах разность дана в процентных пунктах."
+msgstr "Changes are calculated before rounding by subtracting the earlier value from the later one. Changes in percentages are expressed in percentage points."
+
+msgid "Границы"
+msgstr "Boundaries"
+
+msgid "Вертикальные линии отмечают квартили и медиану."
+msgstr "Vertical lines indicate the quartiles and the median."
+
+msgid "Выделены"
+msgstr "Highlighted"
+
+msgid "Одна точка — один регион."
+msgstr "Each dot represents one region."
+
+msgid "Индекс за период с начала года к тому же периоду предыдущего года. База — 100."
+msgstr "Year-to-date index relative to the same period last year. The base is 100."
+
+msgid "Индекс к тому же месяцу предыдущего года. База — 100."
+msgstr "Index relative to the same month last year. The base is 100."
+
+msgid "Россия по месяцам"
+msgstr "Russia by month"
+
+msgid "Приложение. Данные карточек"
+msgstr "Appendix. Card data"
+
+msgid "Таблица %(number)s в приложении"
+msgstr "Table %(number)s in the appendix"

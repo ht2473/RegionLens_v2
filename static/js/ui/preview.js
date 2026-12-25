@@ -37,6 +37,7 @@ export function preview(button) {
   const type = dialog.querySelector("[data-file-type]");
   const brief = dialog.querySelector("[data-brief]");
   const author = dialog.querySelector("[data-author]");
+  const source = dialog.querySelector("[data-source]");
   const current = dialog.querySelector("[data-current]");
   const status = dialog.querySelector("[role=status]");
   const save = dialog.querySelector("[data-save]");
@@ -48,7 +49,7 @@ export function preview(button) {
     type.add(new Option(label, link.href || link.dataset.fileUrl));
   }
   type.selectedIndex = Math.max(0, [...type.options].findIndex(o => new URL(o.value, location.href).searchParams.get("format") === "pdf"));
-  for (const box of [brief, author, current]) if (box) box.checked = false;
+  for (const box of [brief, author, current, source]) if (box) box.checked = false;
   let controller, url, file;
   function clean() {
     controller?.abort();
@@ -72,6 +73,8 @@ export function preview(button) {
     if (current.checked && !current.parentElement.hidden) params.set("periods", params.get("year"));
     if (author?.checked && !author.parentElement.hidden) params.set("author", "1");
     if (brief.checked && !brief.parentElement.hidden) params.set("brief", "1");
+    source.parentElement.hidden = !study || fmt === "docx";
+    if (study && fmt !== "docx") params.set("scope", source.checked ? "source" : "card");
     if (!display) params.set("outline", "1");
     status.textContent = messages.loading;
     try {

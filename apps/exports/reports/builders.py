@@ -84,6 +84,8 @@ def build_report(kind: str, parameters: dict[str, Any], *, max_rows: int) -> Rep
 
 def build_monthly_report(parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
     """Собрать таблицу «субъекты × месяцы» с исходной точностью значений."""
+    from .monthly import monthly_section
+
     key = str(parameters.get("series", ""))
     spec = monthly_spec(key)
     if spec is None:
@@ -113,10 +115,11 @@ def build_monthly_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         subtitle=gettext("Значения по субъектам и месяцам"),
         meta=[
             (gettext("Единица измерения"), spec.chart_unit),
+            (gettext("Период"), f"{periods[0]} — {periods[-1]}"),
             (gettext("Источник"), source_title(observations[0]["source_code"])),
             _generated_at(),
         ],
-        sections=[Section(tables=[Table(columns=columns, rows=rows)])],
+        sections=[monthly_section(spec, Table(columns=columns, rows=rows))],
         footer=project_credit(),
     )
 
@@ -592,7 +595,7 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         tables.append(history)
 
     direction = gettext("по возрастанию значения") if ascending else gettext("по убыванию значения")
-    return ReportDocument(
+    document = ReportDocument(
         calculation={
             "series": series_key,
             **_labels(metadata),
@@ -640,6 +643,11 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         ],
         footer=project_credit(),
     )
+    if parameters.get("view") in ("map", "distribution"):
+        from .map_report import add_map
+
+        add_map(document, parameters)
+    return document
 
 
 # История мест в выгрузке — те же годы, что на графике и в столбце таблицы.
