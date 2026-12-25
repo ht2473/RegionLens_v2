@@ -295,10 +295,31 @@ class _TableState:
     cell: Cell | None = None
 
 
+@dataclass
+class _CardText:
+    """Сохранить текст ответа в документе вместе с отдельным приложением чисел."""
+
+    section: Section
+
+    def paragraph(self, text: str, _style: str = "") -> None:
+        self.section.paragraphs.append(text)
+
+    def item(self, text: str, marker: str) -> None:
+        self.paragraph(f"{marker} {text}")
+
+    def table(self, rows: list[list[Cell]]) -> None:
+        for row in rows:
+            self.paragraph(" · ".join(cell.text for cell in row if cell.text))
+
+    def image(self, data: bytes, description: str) -> None:
+        self.section.images.append(data)
+        self.section.captions.append(description)
+
+
 class _CardReader(HTMLParser):
     """Разметка карточки → абзацы, пункты, таблицы и картинки документа Word."""
 
-    def __init__(self, document: Word, images: list[bytes]) -> None:
+    def __init__(self, document: Word | _CardText, images: list[bytes]) -> None:
         super().__init__(convert_charrefs=True)
         self.document = document
         self.images = list(images[:IMAGES_PER_CARD])
@@ -461,6 +482,30 @@ class _CardReader(HTMLParser):
 # --- Excel -----------------------------------------------------------------------------------
 
 
+def _card_description(
+    request: HttpRequest,
+    study: Study,
+    block: dict[str, Any],
+    card: dict[str, Any],
+    section: Section,
+) -> None:
+    for note in (block.get("note"), card.get("via_note"), card.get("unit")):
+        if note:
+            section.paragraphs.append(str(note))
+    section.paragraphs.extend(str(phrase) for phrase in card.get("phrases", []))
+    if block["kind"] == studies.ANSWER and card.get("template"):
+        # Тот же отбор строк и итогов, что в карточке и в Word.
+        reader = _CardReader(_CardText(section), [])
+        reader.feed(
+            render_to_string(
+                card["template"], {**card, "card": card, "study": study}, request=request
+            )
+        )
+        reader.close()
+    if card.get("source"):
+        section.paragraphs.append(card["source"])
+
+
 def study_document(
     request: HttpRequest, study: Study, images: dict[str, list[bytes]]
 ) -> ReportDocument:
@@ -492,13 +537,7 @@ def study_document(
         section = Section(heading=heading, images=images.get(block["id"], [])[:IMAGES_PER_CARD])
         if card.get("year"):
             section.paragraphs.append(_("Год") + " · " + str(card["year"]))
-        if card.get("phrases"):
-            section.paragraphs.extend(str(phrase) for phrase in card["phrases"])
-        if card.get("source"):
-            section.paragraphs.append(card["source"])
-        question = block.get("question", "")
-        if question in {"related", "neighbours"}:
-            section.paragraphs.append(_statistical_result(question, card))
+        _card_description(request, study, block, card, section)
         keys = studies.series_keys(block)
         for key in keys:
             table = _result_table(

@@ -10,13 +10,23 @@ from apps.catalog.passport import Position
 from apps.core.templatetags.formatting import ru_number
 from apps.warehouse.queries import ranking_table
 
-# Продолжительность жизни, бедность, жилая площадь на человека.
-PORTRAIT_KEYS = ("Y477110256:00", "Y477110463:00", "Y477110226:00")
+# Продолжительность жизни, медианный доход, жилая площадь на человека.
+PORTRAIT_KEYS = ("Y477110256:00", "Y477110209:00", "Y477110226:00")
 
 
 def portrait(positions: dict[str, Position], code: str, metric: str, peer: str) -> dict[str, Any]:
     """Показывать доступные срезы за последний год каждого показателя."""
+    from apps.core.showcase_pair import PAIR_KEYS
+
+    # Миграционный прирост требует шкалы по обе стороны от нуля.
+    choices = [positions[key] for key in PAIR_KEYS if key != "Y477110197:00" and key in positions]
     tabs = [positions[key] for key in PORTRAIT_KEYS if key in positions]
+    if metric not in PORTRAIT_KEYS and any(p.series.key == metric for p in choices):
+        tabs = [
+            positions[key]
+            for key in (PORTRAIT_KEYS[0], metric, PORTRAIT_KEYS[2])
+            if key in positions
+        ]
     if not tabs:
         return {}
     active = next((p for p in tabs if p.series.key == metric), tabs[0])
@@ -43,6 +53,7 @@ def portrait(positions: dict[str, Position], code: str, metric: str, peer: str) 
     other = next((bar for bar in bars if bar["code"] == peer), own)
     return {
         "tabs": tabs,
+        "metrics": choices,
         "unit": gettext("года") if series.key == PORTRAIT_KEYS[0] else series.unit_label,
         "active": active,
         "own": own,

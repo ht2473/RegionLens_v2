@@ -1,4 +1,4 @@
-{% load i18n formatting %}
+{% load i18n formatting exports %}
 {% if pair %}
 <section id="pair" aria-labelledby="pair-title">
   <form method="get" action="{% url 'core:home' %}#pair" id="pair-form"{% if request.GET.metric %} data-pair-selected{% endif %} autocomplete="off" data-autosubmit
@@ -7,8 +7,8 @@
     <div class="atlas-head">
       <h2 class="page-section__title" id="pair-title">{% translate "Два региона" %} <em>{% translate "рядом" %}</em></h2>
       <select class="select" name="metric" id="pair-metric" data-current="{{ pair.item.key }}" aria-label="{% translate 'Показатель для сравнения' %}">
-        {% for choice in live_choices %}
-          <option value="{{ choice.series.key }}"{% if choice.series.key == pair.item.key %} selected{% endif %}>{{ choice.series.short_title }}</option>
+        {% for choice in pair_choices %}
+          <option value="{{ choice.key }}" data-unit="{{ choice.unit_label }}"{% if choice.key == pair.item.key %} selected{% endif %}>{{ choice.short_title }}</option>
         {% endfor %}
       </select>
     </div>
@@ -27,7 +27,7 @@
               <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
             </label>
             <strong class="numeric">{{ row.label }}</strong>
-            {% if row.share %}<span class="pair-bar" aria-hidden="true"><i style="--share: {{ row.share }}"></i></span>{% endif %}
+            {% if row.share %}<span class="pair-bar{% if pair.signed %} pair-bar--signed{% if row.negative %} pair-bar--negative{% endif %}{% endif %}" aria-hidden="true"><i style="--share: {{ row.share }}"></i></span>{% endif %}
           </div>
         {% endfor %}
         <div class="pair-result" aria-live="polite">
@@ -36,9 +36,7 @@
         </div>
         <div class="pair-menu">
           <button type="submit" class="button button--ghost" name="swap" value="1" id="pair-swap">{% translate "Поменять местами" %}</button>
-          <a href="{% url 'exports:data-csv' %}?{{ pair.csv }}" aria-label="{% translate 'Скачать сравнение в CSV' %}">
-            <svg aria-hidden="true"><use href="#icon-download"></use></svg> CSV
-          </a>
+          {% export_button 'series' series=pair.item.key year=pair.year regions=pair.codes title=pair.item.short_title view='pair' %}
         </div>
         <a class="button button--primary" href="{% url 'compare:index' %}?{{ pair.query }}">{% translate "Подробное сравнение" %}
           <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
@@ -46,7 +44,7 @@
       </div>
       <div class="pair-plot">
         <div class="pair-controls">
-          <select class="select numeric" name="period" id="pair-period" aria-label="{% translate 'Год сравнения' %}">
+          <select class="select numeric" name="period" id="pair-period" data-latest="{{ pair.latest|stringformat:'d' }}" aria-label="{% translate 'Год сравнения' %}">
             {% for year in pair.years %}<option{% if year == pair.year %} selected{% endif %}>{{ year|year }}</option>{% endfor %}
           </select>
           <select class="select" name="national" id="pair-national" aria-label="{% translate 'Линия России' %}">
@@ -58,6 +56,8 @@
         <rl-chart class="chart" data-options="pair-chart"></rl-chart>
         {{ pair.chart|json_script:"pair-chart" }}
         <p class="field__hint">
+          {% if pair.unavailable %}{% translate "За выбранный год данных нет. Показан последний доступный период." %}{% endif %}
+          {% if pair.nominal %}{% translate "Номинальные суммы без поправки на изменение цен." %}{% endif %}
           {% if pair.breaks %}<span class="pair-breaks">{% translate "Разрывы сопоставимости" %} · {{ pair.breaks|join:", " }}.</span>{% endif %}
           {% translate "Разница по округлённым значениям." %}
         </p>

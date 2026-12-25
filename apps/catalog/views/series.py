@@ -201,7 +201,8 @@ def _warehouse_context(
     broken = country_break_years(breaks)
 
     region = my_region(request)
-    live = showcase.live_map(item, request.GET.get("year"), region.code if region else None)
+    chosen = request.GET.get("territory", region.code if region else None)
+    live = showcase.live_map(item, request.GET.get("year"), chosen)
     context: dict[str, Any] = {
         "live": live,
         "lead": build_lead(item, live, statistics, broken) if live else None,
@@ -215,6 +216,8 @@ def _warehouse_context(
     }
     if live:
         context["map_state"] = showcase.map_state(live)
+        if context["lead"]:
+            _region_comparison(context["map_state"], item, breaks)
     # Обе карты заменяются вместе. Совпадающие контуры передаём один раз,
     # при разном покрытии сохраняем собственные контуры помесячной карты.
     month = context["month"]
@@ -227,6 +230,27 @@ def _warehouse_context(
         # Живой карты нет, если ни за один год не ранжировано 60 субъектов.
         context.update(_fallback_leaders(series, statistics))
     return context
+
+
+def _region_comparison(state: dict[str, Any], item: FeaturedSeries, breaks: list[Any]) -> None:
+    """Изменение только к соседнему году, без перехода через смену методики."""
+    from apps.core.templatetags.formatting import ru_number
+    from apps.warehouse.queries import series_ranked_panel
+
+    values = {(r["year"], r["territory_code"]): r["value"] for r in series_ranked_panel(item.key)}
+    blocked = {(cut.year, cut.territory.code if cut.territory else None) for cut in breaks}
+    for year, summary in state["summaries"].items():
+        # Порядок регионов совпадает с массивом значений в каждом кадре карты.
+        changes: list[str | None] = []
+        for code in state["codes"]:
+            now = values.get((year, code))
+            before = values.get((year - 1, code))
+            if now is None or before is None or (year, None) in blocked or (year, code) in blocked:
+                changes.append(None)
+                continue
+            delta = round(now - before, item.precision)
+            changes.append(("+" if delta > 0 else "") + ru_number(delta or 0, item.precision))
+        summary["changes"] = changes
 
 
 def _span(

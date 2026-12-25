@@ -11,7 +11,7 @@ class Journey extends HTMLElement {
     this.routes = JSON.parse(this.querySelector("#itineraries").textContent);
     this.places = new Map(Array.from(this.list.options, (option) => [option.value, option]));
     this.stops = Array.from(this.querySelectorAll(".journey__stop"));
-    this.route.addEventListener("change", () => this.follow(), options);
+    this.route.addEventListener("change", () => this.follow(this.list.value), options);
     this.list.addEventListener("change", () => {
       if (!this.path.stops.includes(this.list.value)) this.route.value = "journey";
       this.go(this.path.stops.indexOf(this.list.value));
@@ -54,7 +54,7 @@ class Journey extends HTMLElement {
       if (pair) {
         const metric = this.ownerDocument.getElementById("pair-metric");
         const year = this.ownerDocument.getElementById("pair-period");
-        const latest = year.selectedIndex === year.options.length - 1;
+        const latest = year.value === year.dataset.latest;
         if (metric.value !== metric.dataset.current) {
           if (latest) delete event.detail.parameters.period;
           // При смене показателя новые связанные вопросы идут в первой тройке.
@@ -76,70 +76,96 @@ class Journey extends HTMLElement {
     const normal = (text) => text.toLocaleLowerCase().replaceAll("ё", "е")
       .replace(/[\s\p{Pd}]+/gu, " ").trim();
     let source;
+    const groups = dialog.querySelector("[data-groups]");
+    const catalog = dialog.querySelector("[data-catalog]");
+    let section;
     const filter = () => {
-      const terms = normal(input.value).split(" ");
+      const phrase = normal(input.value);
+      const terms = phrase.split(" ");
       let hits = 0;
       for (const row of list.querySelectorAll("button")) {
-        row.hidden = !terms.every((term) => row.dataset.search.includes(term));
+        row.hidden = phrase
+          ? !terms.every((term) => row.dataset.search.includes(term))
+          : row.dataset.group !== section;
         if (!row.hidden) hits++;
       }
       for (const label of list.querySelectorAll("h3")) {
-        label.hidden = !label.nextElementSibling.querySelector("button:not([hidden])");
+        label.hidden = !phrase || groups.hidden || !label.nextElementSibling.querySelector("button:not([hidden])");
+      }
+      for (const button of groups.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(!phrase && section === button.value));
       }
       empty.hidden = hits > 0;
       list.scrollTop = 0;
     };
+    groups.addEventListener("click", (event) => {
+      const tab = event.target.closest("button");
+      if (!tab) return;
+      section = tab.value;
+      input.value = "";
+      filter();
+    }, options);
     const open = (field) => {
       if (field.disabled || dialog.open) return;
       source = field;
       source.focus({ preventScroll: true });
-      const routes = field === this.route;
-      const entries = Array.from(field.options).filter((o) =>
-        !o.disabled && (routes ? Object.hasOwn(this.routes, o.value) : this.places.has(o.value)));
-      if (!entries.length) return;
-      const language = document.documentElement.lang;
-      heading.textContent = routes ? dialog.dataset.routeHeading : placeHeading;
-      input.placeholder = routes ? dialog.dataset.routeSearch : placeSearch;
+      const browsing = field === this.route || field === this.list;
+      const metrics = field.id === "pair-metric";
+      section = field === this.route ? "trip" : "place";
+      groups.hidden = !browsing;
+      catalog.hidden = !metrics;
+      heading.textContent = browsing ? dialog.dataset.routeHeading : metrics ? field.getAttribute("aria-label") : placeHeading;
+      input.placeholder = browsing ? dialog.dataset.routeSearch : metrics ? dialog.dataset.metricSearch : placeSearch;
       input.setAttribute("aria-label", input.placeholder);
-      if (!routes) entries.sort((a, b) => a.text.localeCompare(b.text, language));
       list.replaceChildren();
-      let group = list;
-      let previous;
-      for (const option of entries) {
-        const path = routes && this.routes[option.value];
-        const { caption, capital, landmark } = routes
-          ? { caption: path.url ? dialog.dataset.rankings : dialog.dataset.trips }
-          : this.places.get(option.value).dataset;
-        const row = document.createElement("button");
-        row.type = "button";
-        row.value = option.value;
-        row.dataset.search = normal([option.text, caption, capital, landmark].join(" "));
-        row.setAttribute("aria-pressed", String(option.selected));
-        const name = document.createElement("span");
-        name.textContent = option.text;
-        row.append(name);
-        const parts = [...new Set([caption, landmark, capital])].filter((s) => s && s !== option.text);
-        if (routes && caption !== previous) {
-          const label = document.createElement("h3");
-          label.className = "kicker";
-          label.textContent = previous = caption;
-          group = document.createElement("div");
-          list.append(label, group);
+      for (const tab of groups.querySelectorAll("button")) {
+        const route = tab.value !== "place";
+        if (!browsing && route) continue;
+        const entries = Array.from((route ? this.route : field === this.route ? this.list : field).options)
+          .filter((o) => !o.disabled && (route
+            ? this.routes[o.value] && !this.routes[o.value].url
+            : metrics || this.places.has(o.value)));
+        if (!route && !metrics) entries.sort((a, b) => a.text.localeCompare(b.text, document.documentElement.lang));
+        const label = document.createElement("h3");
+        label.className = "kicker";
+        label.textContent = tab.textContent;
+        const group = document.createElement("div");
+        list.append(label, group);
+        for (const option of entries) {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.value = option.value;
+          row.dataset.group = tab.value;
+          row.setAttribute("aria-pressed", String(option.selected));
+          const name = document.createElement("span");
+          name.textContent = option.text;
+          row.append(name);
+          let description;
+          if (route) {
+            const path = this.routes[option.value];
+            description = [dialog.dataset.count, path.stops.length];
+          } else if (metrics) {
+            description = [option.dataset.unit];
+          } else {
+            const { caption, capital, landmark } = this.places.get(option.value).dataset;
+            description = [caption, landmark, capital];
+          }
+          const parts = [...new Set(description)].filter((s) => s && s !== option.text);
+          row.dataset.search = normal([option.text, ...parts].join(" "));
+          if (parts.length) {
+            const note = document.createElement("small");
+            note.textContent = parts.join(" · ");
+            row.append(note);
+          }
+          group.append(row);
         }
-        if (!routes && parts.length) {
-          const note = document.createElement("small");
-          note.textContent = parts.join(" · ");
-          row.append(note);
-        }
-        group.append(row);
       }
       input.value = "";
-      empty.hidden = true;
+      filter();
       dialog.showModal();
-      list.scrollTop = 0;
-      list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "center" });
+      list.querySelector('button[aria-pressed="true"]:not([hidden])')?.scrollIntoView({ block: "center" });
     };
-    const target = ".journey__count select, .journey__pick select, #pair-left, #pair-right, .home .live-map__region-pick";
+    const target = ".journey__count select, .journey__pick select, #pair-left, #pair-right, #pair-metric, .home .live-map__region-pick";
     const trigger = (event) => {
       if (!event.target.matches?.(target) || event.target.disabled) return;
       if (event.type === "keydown") {
@@ -158,6 +184,7 @@ class Journey extends HTMLElement {
       const row = event.target.closest("button");
       if (!row || row.hidden) return;
       dialog.close();
+      if (!groups.hidden) source = row.dataset.group === "place" ? this.list : this.route;
       if (!source.isConnected || source.value === row.value) return;
       source.value = row.value;
       source.dispatchEvent(new Event("input", { bubbles: true }));

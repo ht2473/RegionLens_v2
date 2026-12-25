@@ -166,6 +166,9 @@ class TerritoryDetailView(BreadcrumbMixin, DetailView):
             "now": now_rows(territory.code),
             "metrics": metrics,
             "passport": passport,
+            "population": next(
+                (p for p in passport.positions if p.series.role == "population"), None
+            ),
             "portrait": portrait(
                 positions,
                 territory.code,

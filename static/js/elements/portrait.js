@@ -22,6 +22,12 @@ class Portrait extends HTMLElement {
       this.querySelector(".is-peer")?.classList.remove("is-peer");
       if (!own) bars[choice.dataset.at].classList.add("is-peer");
       field.value = own ? "" : choice.value;
+      const comparison = this.querySelector("[data-portrait-compare]");
+      const target = new URL(comparison.href);
+      target.searchParams.set("territory", this.dataset.code);
+      if (!own) target.searchParams.append("territory", choice.value);
+      comparison.href = target.href;
+      comparison.hidden = own;
       slider.value = choice.dataset.at;
       slider.setAttribute("aria-valuetext", label);
       output.textContent = own ? "" : label;
@@ -80,7 +86,7 @@ class Portrait extends HTMLElement {
     document.addEventListener("htmx:configRequest", (event) => {
       const { elt, parameters } = event.detail;
       const params = new URL(location.href).searchParams;
-      if (elt.matches(".portrait-tabs a")) {
+      if (elt.matches(".portrait-tabs a, #portrait-pick a")) {
         params.set("portrait", new URL(elt.href).searchParams.get("portrait"));
         for (const [key, value] of params) parameters[key] = value;
       } else if (elt.matches(".passport-timeline__picker, .similar-block")) {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pytest
@@ -10,6 +11,7 @@ from apps.core.templatetags.formatting import (
     coverage_bar,
     dict_value,
     p_level,
+    page_json,
     percent,
     percent_delta,
     permutation_p,
@@ -24,6 +26,15 @@ pytestmark = pytest.mark.unit
 
 # Неразрывный пробел, которым разделяются разряды.
 NBSP = " "
+
+
+def test_page_json_preserves_text_without_closing_script() -> None:
+    payload = {"name": "Север & юг </script><script>", "values": [0, None]}
+    html = page_json(payload, "map")
+    raw = html.split(">", 1)[1].removesuffix("</script>")
+    assert "Север" in raw
+    assert "<" not in raw and "&" not in raw
+    assert json.loads(raw) == payload
 
 
 class TestNumber:

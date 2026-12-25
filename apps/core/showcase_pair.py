@@ -12,7 +12,31 @@ from apps.catalog.models import Series, Territory
 from apps.compare.panel import timeline_breaks
 from apps.core.charts import timeline_option
 from apps.core.templatetags.formatting import NBSP, ru_number
-from apps.warehouse.queries import COUNTRY_CODE, FeaturedSeries, series_timeline_multi
+from apps.warehouse.queries import (
+    COUNTRY_CODE,
+    FeaturedSeries,
+    featured_series,
+    series_timeline_multi,
+)
+
+PAIR_KEYS = (
+    "Y477110256:00",
+    "Y477110378:00",
+    "Y477110209:00",
+    "Y477110395:00",
+    "Y477110463:00",
+    "Y477110418:00",
+    "Y477110226:00",
+    "Y477110380:00",
+    "Y477110441:00",
+    "Y477110197:00",
+)
+
+
+def pair_series() -> list[FeaturedSeries]:
+    """Ряды для двух регионов, независимо от подборок карты и маршрутов."""
+    items = {s.key: s for s in featured_series()}
+    return [items[key] for key in PAIR_KEYS if key in items]
 
 
 def comparison(params: QueryDict, choices: list[FeaturedSeries], preferred: str) -> dict[str, Any]:
@@ -40,7 +64,14 @@ def comparison(params: QueryDict, choices: list[FeaturedSeries], preferred: str)
     if not periods:
         return {}
     years = list(range(periods[0], periods[-1] + 1))
-    year = next((y for y in periods if str(y) == params.get("period")), periods[-1])
+    common = set.intersection(
+        *(
+            {point["year"] for point in timeline.get(code, []) if point["value"] is not None}
+            for code in codes
+        )
+    )
+    latest = max(common, default=periods[-1])
+    year = next((y for y in periods if str(y) == params.get("period")), latest)
     breaks = timeline_breaks(series, codes, years)
     lines = []
     for code in [*codes, COUNTRY_CODE]:
@@ -74,16 +105,18 @@ def comparison(params: QueryDict, choices: list[FeaturedSeries], preferred: str)
         gap = round(first, item.precision) - round(second, item.precision)
         unit = _("п. п.") if item.is_percentage else item.unit_label
         difference = f"{ru_number(abs(gap), item.precision)}{NBSP}{unit}"
-    maximum = max(first or 0, second or 0)
+    signed = item.key == "Y477110197:00"
+    maximum = max(abs(first or 0), abs(second or 0))
     rows = []
     for key, code, value in (("left", left, first), ("right", right, second)):
-        share = value / maximum if value is not None and value >= 0 and maximum > 0 else None
+        share = abs(value) / maximum if value is not None and maximum > 0 else None
         rows.append(
             {
                 "key": key,
                 "name": names[code],
                 "code": code,
                 "label": label(value),
+                "negative": value is not None and value < 0,
                 "share": f"{share:.6f}" if share is not None else "",
             }
         )
@@ -96,6 +129,11 @@ def comparison(params: QueryDict, choices: list[FeaturedSeries], preferred: str)
         "regions": sorted(names.items(), key=lambda row: row[1].casefold().replace("ё", "е")),
         "year": year,
         "years": periods,
+        "signed": signed,
+        "latest": latest,
+        "unavailable": bool(params.get("period") and params["period"] != str(year)),
+        "nominal": item.key in {"Y477110378:00", "Y477110209:00"},
+        "codes": [*codes, COUNTRY_CODE] if include_country else codes,
         "difference": difference,
         "country": label(country) if include_country else "",
         "chart": timeline_option(
@@ -108,5 +146,4 @@ def comparison(params: QueryDict, choices: list[FeaturedSeries], preferred: str)
         ),
         "breaks": sorted({mark["year"] for mark in marks}),
         "query": urlencode({"series": item.key, "territory": codes, "year": year}, doseq=True),
-        "csv": urlencode({"kind": "series", "series": item.key, "regions": ",".join(codes)}),
     }

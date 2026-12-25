@@ -183,7 +183,14 @@ def itinerary(
     for path in routes.values():
         path["stops"] = [code for code in path["stops"] if code in places]
     for item in choices:
+        years = ranked_years(item.key)
+        if not years:
+            continue
         routes[item.key] = {
+            "year": years[-1],
+            "direction": _("От меньшего к большему")
+            if item.polarity == "negative"
+            else _("От большего к меньшему"),
             "title": item.short_title,
             "url": reverse("core:home-route") + f"?series={item.key}",
         }
@@ -250,15 +257,18 @@ def ranking(item: FeaturedSeries) -> dict[str, Any]:
 
 # Обложки тем. География ответа зависит от года и показателя.
 COVERS = {
-    "Y477110402:00": "birth",
-    "Y477110197:00": "move",
+    "Y477110395:00": "basket",
     "Y477110380:00": "flats",
+    "RL_MORTGAGE_COUNT_PC:00": "mortgage",
+    "Y477110197:00": "move",
+    "Y477110402:00": "birth",
+    "Y477110441:00": "doctors",
+    "Y477110410:00": "school",
+    "RL_SME_COUNT_PC:00": "shop",
+    "RL_RETAIL_DEBT_PC:00": "credit",
+    "Y477110152:00": "internet",
     "Y477110496:00": "road",
     "Y477110053:00": "air",
-    "Y477110395:00": "basket",
-    "RL_MORTGAGE_COUNT_PC:00": "mortgage",
-    "RL_RETAIL_DEBT_PC:00": "credit",
-    "RL_SME_COUNT_PC:00": "shop",
 }
 
 
@@ -273,15 +283,11 @@ RELATED = {
 
 
 def stories(cards: list[dict[str, Any]], metric: str = "") -> list[dict[str, Any]]:
-    """Начинать с новой темы каждый день и сохранять доступ ко всем вопросам."""
+    """Сохранять порядок тем, отдавая приоритет выбранным регионам и смежным вопросам."""
     if not cards:
         return []
     for card in cards:
         topic = COVERS.get(card["series"].key)
         card["image"] = static(f"img/atlas/topics/{topic}.svg") if topic else ""
-    start = timezone.localdate().toordinal() % len(cards)
-    ordered = cards[start:] + cards[:start]
     related = RELATED.get(metric, ())
-    return sorted(
-        ordered, key=lambda card: (not card["selected"], card["series"].key not in related)
-    )
+    return sorted(cards, key=lambda card: (not card["selected"], card["series"].key not in related))

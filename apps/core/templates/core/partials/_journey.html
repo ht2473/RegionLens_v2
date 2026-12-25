@@ -49,7 +49,7 @@
         <span aria-hidden="true">{{ route.title }}</span>
         <select aria-label="{% translate 'Маршрут' %}" autocomplete="off">
           {% for key, path in route.routes.items %}
-            <option value="{{ key }}"{% if key == route.active %} selected{% endif %}>{{ path.title }}</option>
+            <option{% if path.url %} hidden{% endif %} value="{{ key }}"{% if key == route.active %} selected{% endif %}>{{ path.title }}</option>
           {% endfor %}
         </select>
         <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
@@ -76,8 +76,8 @@
   </div>
   {{ route.routes|json_script:"itineraries" }}
   <dialog class="place-dialog" aria-labelledby="place-heading" data-dialog-light
-          data-route-heading="{% translate 'Выбрать маршрут' %}" data-route-search="{% translate 'Маршрут или показатель' %}"
-          data-trips="{% translate 'Поездки' %}" data-rankings="{% translate 'Рейтинги регионов' %}">
+          data-route-heading="{% translate 'Выбрать панораму' %}" data-route-search="{% translate 'Регион, город, место или маршрут' %}"
+          data-count="{% translate 'Остановок' %}" data-metric-search="{% translate 'Название показателя' %}">
     <header>
       <h2 id="place-heading">{% translate "Выбрать регион" %}</h2>
       <button type="button" class="icon-button" aria-label="{% translate 'Закрыть' %}" data-dialog-close>
@@ -86,7 +86,12 @@
     </header>
     <input autofocus class="input" type="search" autocomplete="off" aria-controls="place-list"
            aria-label="{% translate 'Регион или город' %}" placeholder="{% translate 'Регион или город' %}">
+    <div data-groups hidden>
+      <button type="button" value="place">{% translate "Регионы" %}</button>
+      <button type="button" value="trip">{% translate "Маршруты" %}</button>
+    </div>
     <p class="field__hint" role="status" hidden>{% translate "Ничего не найдено" %}</p>
     <div id="place-list"></div>
+    <a data-catalog hidden href="{% url 'catalog:indicator-list' %}">{% translate "Все основные показатели по темам" %}</a>
   </dialog>
 </rl-journey>

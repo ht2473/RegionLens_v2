@@ -12,7 +12,7 @@ from django.urls import reverse
 
 from apps.catalog.models import Territory
 from apps.catalog.passport import ordinal
-from apps.core import atlas, showcase
+from apps.core import atlas, showcase, showcase_pair
 from apps.core.charts import sparkline_path
 from apps.warehouse.queries import featured_set, ranking_table
 
@@ -222,6 +222,22 @@ class TestHomePage:
 
 class TestAtlas:
     """Реальные данные маршрутов, двух лет и сравнения на витрине."""
+
+    def test_home_selections_and_preview_scale(self, client: Client, warehouse: Any) -> None:
+        """Списки независимы. Обложки и деления графика привязаны к ответу на вопрос."""
+        assert len(set(showcase_pair.PAIR_KEYS)) == 10
+        assert list(showcase.QUESTIONS) == list(atlas.COVERS)
+        assert len(showcase.QUESTIONS) == showcase.HOME_QUESTIONS == 12
+        response = client.get(reverse("core:home"))
+        assert response.content.count(b'id="export-menu"') == 1
+        assert response.context["pair_choices"]
+        for card in response.context["questions"]:
+            bars = card["answer"][: showcase.ANSWER_TOP]
+            rows = ranking_table(card["series"].key, card["year"])[: len(bars)]
+            peak = max(abs(row["value"]) for row in rows) or 1
+            for bar, row in zip(bars, rows, strict=True):
+                assert float(bar["share"]) == pytest.approx(abs(row["value"]) / peak, abs=1e-6)
+                assert bar["negative"] == (row["value"] < 0)
 
     def test_answer_uses_the_displayed_year_and_order(self, warehouse: Any) -> None:
         """Место моего региона, первая тройка и пара относятся к одному срезу."""

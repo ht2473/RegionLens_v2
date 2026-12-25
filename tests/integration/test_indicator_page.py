@@ -121,6 +121,25 @@ class TestFrameLeaders:
         assert missing.status_code == 404
 
 
+def test_map_changes_follow_region_order(warehouse: Any) -> None:
+    """В первых годах и на разрывах пустая ячейка сохраняет место региона."""
+    from types import SimpleNamespace
+
+    from apps.catalog.views.series import _region_comparison
+    from apps.core.templatetags.formatting import ru_number
+
+    item = featured_set().by_key()[WAGE]
+    panel = {(r["year"], r["territory_code"]): r["value"] for r in series_ranked_panel(item.key)}
+    year = max(y for y, code in panel)
+    a, b = [c for y, c in panel if y == year and (year - 1, c) in panel][:2]
+    state: dict[str, Any] = {"codes": [a, "missing", b], "summaries": {year: {}, year - 80: {}}}
+    _region_comparison(state, item, [SimpleNamespace(year=year, territory=SimpleNamespace(code=a))])
+    delta = round(panel[year, b] - panel[year - 1, b], item.precision)
+    change = ("+" if delta > 0 else "") + ru_number(delta or 0, item.precision)
+    assert state["summaries"][year]["changes"] == [None, None, change]
+    assert state["summaries"][year - 80]["changes"] == [None, None, None]
+
+
 class TestIndicatorPage:
     """Страница показателя целиком."""
 

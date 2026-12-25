@@ -343,7 +343,15 @@ def theme_neighbours(item: FeaturedSeries) -> list[Neighbour]:
         other
         for other in featured_set().series
         if other.theme == item.theme and other.key != item.key
-    ][:THEME_NEIGHBOURS]
+    ]
+    groups = (
+        ("Y477110378:00", "Y477110208:00", "Y477110362:00"),
+        ("Y477110226:00", "Y477110380:00", "Y477110017:00", "RL_MORTGAGE_RATE:00"),
+        ("Y477110209:00", "Y477110374:00", "Y477110363:00", "Y477110395:00"),
+    )
+    group = next((keys for keys in groups if item.key in keys), ())
+    related = [s for s in featured_set().series if s.key in group and s.key != item.key]
+    items = (related + [s for s in items if s not in related])[:THEME_NEIGHBOURS]
     slugs = dict(
         Series.objects.filter(key__in=[other.key for other in items]).values_list(
             "key", "indicator__slug"

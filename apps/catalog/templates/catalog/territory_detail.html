@@ -25,6 +25,7 @@
     <p class="portrait-facts">
       {% if territory.capital %}<strong>{{ territory.capital }}</strong>{% endif %}
       {% if territory.area_km2 %}{% if territory.capital %} · {% endif %}{{ territory.area_km2|ru_number:0 }} {% translate "км²" %}{% endif %}
+      {% if population %} · {% translate "Население" %} {{ population.value|ru_number:population.series.precision }} {{ population.series.unit_label }} ({{ population.year|year }}){% endif %}
       {% if territory.utc_offset %}{% if territory.capital or territory.area_km2 %} · {% endif %}UTC+{{ territory.utc_offset }}{% endif %}
     </p>
     {% if panorama %}

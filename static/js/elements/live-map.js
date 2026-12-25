@@ -61,6 +61,21 @@ class LiveMap extends HTMLElement {
     this.syncSelection();
     window.addEventListener("pageshow", this.syncSelection);
     this.bind();
+    if (this.state.summaries) {
+      this.local = this.closest("#indicator-page")?.querySelector("[data-local-choice]");
+      if (this.local) {
+        this.local.closest("[data-local-band]").hidden = false;
+        this.local.onchange = () => {
+          this.state.home = this.local.value || null;
+          this.paintSummary(this.frames[String(this.year)]);
+          const url = new URL(location.href);
+          if (this.local.value) url.searchParams.set("territory", this.local.value);
+          else url.searchParams.delete("territory");
+          history.replaceState(history.state, "", url);
+        };
+        this.paintSummary(this.state.frame);
+      }
+    }
     if (this.querySelector("[data-lens-toggle]")) {
       import("./time-lens.js").then(({ TimeLens }) => {
         if (this.isConnected) this.lens = new TimeLens(this);
@@ -603,10 +618,32 @@ class LiveMap extends HTMLElement {
       link.textContent = this.state.names[index];
       link.href = this.state.links[index];
     }
-    for (const link of page.querySelectorAll("[data-summary-link]")) {
+    const code = this.local?.value;
+    if (this.local) {
+      const value = page.querySelector("[data-local-value]");
+      const country = page.querySelector("[data-local-country]");
+      const trend = page.querySelector("[data-local-trend]");
+      const reading = frame.values[this.index.get(code)];
+      const unit = this.state.unit;
+      value.textContent = code ? (reading ? reading + " " + unit : this.dataset.labelMissing) : "";
+      country.textContent = frame.country ? country.dataset.label + " · " + frame.country + " " + unit : "";
+      const delta = summary.changes[this.index.get(code)];
+      trend.textContent = delta ? trend.dataset.label + " · " + delta + " " +
+        (unit.startsWith("%") ? trend.dataset.points : unit) : "";
+    }
+    for (const link of page.querySelectorAll("#export-menu [data-document]")) {
       const target = new URL(link.href);
       target.searchParams.set("year", frame.year);
+      if (code) target.searchParams.set("regions", code);
+      else target.searchParams.delete("regions");
       link.href = target.href;
+    }
+    for (const link of page.querySelectorAll("[data-summary-link]")) {
+      const scope = new URL(link.href);
+      if (code) scope.searchParams.set("territory", code);
+      else scope.searchParams.delete("territory");
+      scope.searchParams.set("year", frame.year);
+      link.href = scope.href;
     }
   }
 

@@ -31,7 +31,7 @@
     <div class="page-head__actions">
       {% save_menu "indicator" indicator.slug series.key %}
       {% if series %}
-        {% export_button "series" series=series.key title=heading %}
+        {% export_button "series" series=series.key title=heading year=lead.year %}
         <a class="button button--secondary button--sm" data-summary-link href="{% url 'maps:choropleth' %}?series={{ series.key }}{% if lead %}&amp;year={{ lead.year|year }}{% endif %}">
           <svg aria-hidden="true"><use href="#icon-map"></use></svg>
           {% translate "Исследовать" %}
@@ -73,8 +73,24 @@
         <h2>{% translate "Регионы" %} · <span data-summary="year">{{ lead.year|year }}</span></h2>
         <span><span data-summary="regions">{{ lead.regions }}</span> {% translate "из" %} {{ lead.total }}</span>
         <span data-summary="difference"{% if not lead.gap %} hidden{% endif %}>{% translate "Разница" %} <strong data-summary="gap">{{ lead.gap }}</strong></span>
-        <a href="#indicator-map-title">{% translate "На карте" %} ↓</a>
+      </div>
+      <div class="indicator-local" data-local-band hidden>
+        <label>{% translate "Регион" %}
+          <select class="select" data-local-choice autocomplete="off">
+            <option value="">{% translate "Выберите регион" %}</option>
+            {% for code, name in live.region_choices %}<option value="{{ code }}"{% if code == live.state.home %} selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+        <b class="numeric" data-local-value></b>
+        <span data-local-country data-label="{% translate 'Россия' %}"></span>
+        <span data-local-trend data-label="{% translate 'За год' %}" data-points="{% translate 'п. п.' %}"></span>
+      </div>
+      <div class="indicator-band__caption">
         {% if timeline_option %}<a href="#indicator-timeline-title">{% translate "Динамика" %} ↓</a>{% endif %}
+        <a href="#indicator-map-title">{% translate "На карте" %} ↓</a>
+        {% for link in links %}{% if link.icon in year_links and link.icon != "map" and link.icon != "dynamics" %}
+          <a data-summary-link href="{{ link.href }}&amp;year={{ lead.year|year }}">{{ link.title }} →</a>
+        {% endif %}{% endfor %}
       </div>
       <ul class="indicator-head__lead" aria-label="{% translate 'Главное' %}">
         <li>
@@ -540,7 +556,7 @@
     <section class="page-section" aria-labelledby="indicator-theme-title">
       <div class="page-section__head">
         <h2 class="page-section__title" id="indicator-theme-title">
-          {% blocktranslate trimmed with theme=theme.title %}Ещё в теме «{{ theme }}»{% endblocktranslate %}
+          {% translate "Связанные показатели" %}
         </h2>
         <a class="indicator-more" href="{% url 'catalog:indicator-list' %}#theme-{{ theme.slug }}">
           {% translate "Все основные показатели" %}

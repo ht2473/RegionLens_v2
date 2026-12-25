@@ -934,3 +934,16 @@ rl-portrait:not(:defined) :is(.portrait-caption label, input) { visibility: hidd
   font-size: var(--text-xs);
   color: var(--text-secondary);
 }
+
+#portrait-pick {
+  max-height: min(60dvh, 30rem);
+  max-width: min(92vw, 25rem);
+  overflow: auto;
+}
+
+#portrait-pick [aria-current] {
+  background: var(--surface-accent-soft);
+  color: var(--accent);
+}
+
+.portrait-key a + a { margin-left: var(--space-2); }

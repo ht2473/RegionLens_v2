@@ -46,6 +46,46 @@ def test_questions_follow_changed_metric_and_history(
     assert parse_qs(urlsplit(page.url).query)["questions"] == ["all"]
 
 
+def test_only_one_question_preview(
+    page: Page, site: Any, warehouse_committed: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Диаграмму открывает только кнопка. Одновременно видна одна диаграмма."""
+    from apps.core import showcase
+
+    sample = showcase.answered_questions()[0]
+    monkeypatch.setattr(
+        showcase, "answered_questions", lambda *a, **kw: [sample.copy() for _ in range(3)]
+    )
+    page.goto(f"{site.url}/ru/?questions=all")
+    cards = page.locator(".question-grid > li")
+    opened = page.locator(".question-grid > [data-preview]")
+    first = cards.first.locator("button")
+    second = cards.nth(1).locator("button")
+    cards.first.locator("img").hover()
+    first.hover()
+    expect(first.locator("span")).to_be_visible()
+    cards.first.locator("a").focus()
+    first.focus()
+    expect(opened).to_have_count(0)
+    expect(first.locator("span")).to_be_visible()
+    first.click()
+    expect(first.locator("span")).to_be_hidden()
+    cards.nth(1).locator("img").hover()
+    expect(first).to_have_attribute("aria-pressed", "true")
+    second.click()
+    expect(opened).to_have_count(1)
+    expect(second).to_have_attribute("aria-pressed", "true")
+    second.click()
+    expect(opened).to_have_count(0)
+    first.press("Enter")
+    expect(opened).to_have_count(1)
+    page.keyboard.press("Escape")
+    expect(opened).to_have_count(0)
+    first.click()
+    page.locator("#home-questions").click()
+    expect(opened).to_have_count(0)
+
+
 def test_question_value_stays_together(page: Page, site: Any, warehouse_committed: Any) -> None:
     """Длинное название региона переносится, а число с разрядами остаётся целым."""
     page.set_viewport_size({"width": 390, "height": 844})
@@ -169,6 +209,7 @@ def test_find_panorama_by_capital(page: Page, site: Any, warehouse_committed: An
     picker.press("Enter")
     dialog = page.locator(".place-dialog")
     field = dialog.locator("input")
+    expect(dialog.locator("[data-groups] button")).to_have_text(["Регионы", "Маршруты"])
     field.fill("Иркутск")
     expect(dialog.locator("#place-list button:visible")).to_have_count(1)
     field.press("Enter")
@@ -418,13 +459,17 @@ def test_passport_comparison(page: Page, site: Any, warehouse_committed: Any) ->
 
 
 def test_route_dialog(page: Page, site: Any, warehouse_committed: Any) -> None:
-    """Из поля маршрута можно найти поездку или рейтинг, отменить и выбрать снова."""
+    """В выборе панорамы доступны места и маршруты, а рейтинги вынесены из списка."""
     page.goto(f"{site.url}/ru/")
     routes = page.locator("rl-journey:defined .journey__count select")
     routes.press("Enter")
     dialog = page.locator(".place-dialog")
     field = dialog.locator("input")
+    expect(dialog.locator("[data-groups] button")).to_have_text(["Регионы", "Маршруты"])
     field.fill("зарплата")
+    expect(dialog.locator("#place-list button:visible")).to_have_count(0)
+    expect(dialog.locator("[role=status]")).to_be_visible()
+    field.fill("астрахань")
     expect(dialog.locator("#place-list button:visible")).to_have_count(1)
     field.press("Escape")
     expect(routes).to_be_focused()

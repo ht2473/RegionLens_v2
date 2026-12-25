@@ -84,9 +84,16 @@ def render(document: ReportDocument) -> bytes:
     if document.meta and not cover:
         story.append(_meta_table(document, styles, page_size))
         story.append(Spacer(1, 4 * mm))
+    # keepWithNext рядом с длинной таблицей переносит всю группу на новый лист.
+    # Оставляем место под заголовки, шапку и первые строки, а остальные переносим.
+    table_heading = ParagraphStyle("table-heading", parent=styles["heading"], keepWithNext=False)
     for index, section in enumerate(document.sections):
+        starts_with_table = bool(section.tables and not section.paragraphs and not section.images)
+        if starts_with_table:
+            story.append(CondPageBreak(140))
         if section.heading:
-            story.append(Paragraph(_escape(section.heading), styles["heading"]))
+            style = table_heading if starts_with_table else styles["heading"]
+            story.append(Paragraph(_escape(section.heading), style))
         for paragraph in section.paragraphs:
             story.append(Paragraph(_escape(paragraph), styles["body"]))
         for picture, caption in section.figures():
@@ -95,9 +102,9 @@ def render(document: ReportDocument) -> bytes:
             story.append(_meta_table(document, styles, page_size))
             story.append(Spacer(1, 4 * mm))
         for table in section.tables:
-            story.append(CondPageBreak(82))
+            story.append(CondPageBreak(100))
             if table.title and table.title != section.heading and table.title not in document.title:
-                story.append(Paragraph(_escape(table.title), styles["heading"]))
+                story.append(Paragraph(_escape(table.title), table_heading))
             story.extend(_table_flowables(transpose(table), styles, page_size))
 
     template.build(

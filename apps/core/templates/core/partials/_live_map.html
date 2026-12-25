@@ -196,6 +196,6 @@
 
   {% include "core/partials/_live_figure.html" with home_picker=True %}
 
-  {{ map_state|default:live.state|json_script:"live-map-state" }}
+  {{ map_state|default:live.state|page_json:"live-map-state" }}
   {% endif %}
 {% if report %}</div>{% else %}</rl-live-map>{% endif %}

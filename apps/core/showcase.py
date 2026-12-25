@@ -8,7 +8,7 @@ from typing import Any
 
 from django.core.cache import cache
 from django.urls import reverse
-from django.utils.translation import get_language, gettext
+from django.utils.translation import get_language, gettext, gettext_lazy
 
 from apps.catalog.constants import BreakKind
 from apps.catalog.models import SeriesBreak, Territory
@@ -54,7 +54,21 @@ FRAME_LEADERS = 5
 # Сколько регионов называет ответ на вопрос-вход.
 ANSWER_TOP = 3
 # Карточек «Где больше, где меньше» на главной.
-HOME_QUESTIONS = 6
+HOME_QUESTIONS = 12
+QUESTIONS = {
+    "Y477110395:00": gettext_lazy("Где дороже фиксированный набор товаров и услуг?"),
+    "Y477110380:00": gettext_lazy("Где дороже квадратный метр в новостройках?"),
+    "RL_MORTGAGE_COUNT_PC:00": gettext_lazy("Где выдают больше ипотек на 1 000 жителей?"),
+    "Y477110197:00": gettext_lazy("Где выше миграционный прирост на 10 тысяч жителей?"),
+    "Y477110402:00": gettext_lazy("Где выше суммарная рождаемость?"),
+    "Y477110441:00": gettext_lazy("Где больше врачей на 10 тысяч жителей?"),
+    "Y477110410:00": gettext_lazy("Где выше доля школьников второй смены?"),
+    "RL_SME_COUNT_PC:00": gettext_lazy("Где больше субъектов МСП на 1 000 жителей?"),
+    "RL_RETAIL_DEBT_PC:00": gettext_lazy("Где выше долг по кредитам на жителя?"),
+    "Y477110152:00": gettext_lazy("Где выше доля домохозяйств с интернетом?"),
+    "Y477110496:00": gettext_lazy("Где выше смертность в ДТП на 100 тысяч жителей?"),
+    "Y477110053:00": gettext_lazy("Где предприятия выбрасывают больше загрязняющих веществ?"),
+}
 
 # Разрывы на шкале годов; перекройка округов на карте субъектов не видна.
 TIMELINE_BREAKS = tuple(kind for kind in BreakKind.values if kind != BreakKind.TERRITORY)
@@ -624,17 +638,21 @@ def answered_questions(
     period: int | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Вопросы-входы, не занятые живой картой: первые три региона и место моего региона.
+    Редакционная подборка: три лидера и место моего региона.
 
     Все вопросы спрашивают о наибольшем значении, поэтому ответ — начало рейтинга.
     """
-    on_map = {item.key for item in live_series()}
+    series = {item.key: item for item in featured_series()}
     english = get_language() == "en"
     cards: list[dict[str, Any]] = []
-    for item in featured_series():
+    labels = {
+        t.code: t.short_code for t in Territory.objects.comparable().only("code", "abbreviation")
+    }
+    for key, question in QUESTIONS.items():
+        item = series.get(key)
         if limit is not None and len(cards) >= limit:
             break
-        if not item.question_ru or item.key in on_map:
+        if not item:
             continue
         years = ranked_years(item.key)
         if not years:
@@ -647,12 +665,28 @@ def answered_questions(
         by_code = {row["territory_code"]: row for row in rows}
         selected = [code for code in pair if year == period and code in by_code]
         top = [row["territory_code"] for row in rows[:ANSWER_TOP]]
+        peak = max((abs(by_code[code]["value"]) for code in top), default=0) or 1
+        leaders = rows[:FRAME_LEADERS]
+        signed = any(r["value"] < 0 for r in leaders)
+        scale = max(abs(r["value"]) for r in leaders) or 1
+        chart = [
+            {
+                "code": labels.get(r["territory_code"]) or r["territory_code"].removeprefix("RU-"),
+                "name": r["name_en"] if english and r["name_en"] else r["name_ru"],
+                "value": ru_number(r["value"], item.precision),
+                "share": f"{abs(r['value']) / scale:.6f}",
+                "negative": r["value"] < 0,
+            }
+            for r in leaders
+        ]
         answer = []
         for code in top + [code for code in selected if code not in top]:
             row = by_code[code]
             answer.append(
                 {
                     "place": row["rank_desc"],
+                    "share": f"{abs(row['value']) / peak:.6f}" if code in top else "",
+                    "negative": row["value"] < 0,
                     "name": row["name_en"] if english and row["name_en"] else row["name_ru"],
                     "value": ru_number(row["value"], item.precision),
                     "side": pair.index(code) + 1 if code in selected else 0,
@@ -670,6 +704,9 @@ def answered_questions(
                 "series": item,
                 "year": year,
                 "selected": selected,
+                "question": question,
+                "signed": signed,
+                "chart": chart,
                 "answer": answer,
                 "href": reverse("rankings:index") + f"?series={item.key}&year={year}&order=desc",
                 "mine": mine,

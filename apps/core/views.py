@@ -115,9 +115,8 @@ class HomeView(TemplateView):
             if not item and default_series and not requested:
                 # При первом входе из карты округов начинаем с двух сопоставимых лет.
                 frames = showcase.live_frames(default_series)
-                years = frames["years"]
                 cuts = {mark["year"] for mark in frames["breaks"]}
-                for right, left in pairwise(reversed(years)):
+                for right, left in pairwise(reversed(frames["years"])):
                     if right == left + 1 and right not in cuts:
                         context["lens_start"] = left
                         context["lens_end"] = right
@@ -129,8 +128,9 @@ class HomeView(TemplateView):
             ]
             target = self.request.headers.get("HX-Target")
             if target != showcase.LIVE_MAP_ID:
+                context["pair_choices"] = showcase_pair.pair_series()
                 context["pair"] = showcase_pair.comparison(
-                    self.request.GET, choices, region.code if region else ""
+                    self.request.GET, context["pair_choices"], region.code if region else ""
                 )
                 pair = context["pair"] if self.request.GET.get("metric") else None
                 context["questions"] = atlas.stories(

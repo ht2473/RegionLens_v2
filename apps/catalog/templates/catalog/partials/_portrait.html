@@ -16,6 +16,17 @@
         <div class="portrait-caption">
           <h2>{{ portrait.active.place_text|capfirst }}</h2>
           <span>{{ portrait.direction }}<br>{% translate "Один столбец — один регион" %}</span>
+          <button type="button" class="button button--secondary button--sm no-print" popovertarget="portrait-pick">
+            {% translate "Другой показатель" %}
+            <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </button>
+          <div class="menu-popover no-print" popover id="portrait-pick" hx-target="#portrait"
+               hx-swap="outerHTML settle:0ms focus-scroll:false" hx-sync="#portrait:replace" hx-push-url="true">
+            {% for choice in portrait.metrics %}
+              <a class="menu-item" href="{% querystring portrait=choice.series.key %}#portrait"
+                 hx-get="{{ request.path }}"{% if choice == portrait.active %} aria-current="true"{% endif %}>{{ choice.series.short_title }}</a>
+            {% endfor %}
+          </div>
           <label>
             {% translate "Сравнить с" %}
             <select class="select" autocomplete="off">
@@ -33,6 +44,7 @@
         <div class="portrait-key">
           <strong>{{ territory.name }} · {{ portrait.own.value }} {{ portrait.unit }}</strong>
           <output aria-live="polite"></output>
+          <a data-portrait-compare href="{% url 'compare:index' %}?series={{ item.key }}&amp;year={{ portrait.active.year|year }}&amp;territory={{ territory.code }}">{% translate "Подробное сравнение" %} →</a>
           <a href="{% url 'rankings:index' %}?series={{ item.key }}&amp;year={{ portrait.active.year|year }}&amp;territory={{ territory.code }}">{% translate "Весь рейтинг" %} →</a>
         </div>
       </div>

@@ -19087,3 +19087,105 @@ msgstr "Comparison variant"
 
 msgid "Активность выпусков"
 msgstr "Release activity"
+
+msgid "Другой показатель"
+msgstr "Another indicator"
+
+msgid "Связанные показатели"
+msgstr "Related indicators"
+
+msgid "За год"
+msgstr "Yearly change"
+
+msgid "Показать график"
+msgstr "Show chart"
+
+msgid "Диаграмма лидеров"
+msgstr "Leading regions chart"
+
+msgid "Где дороже фиксированный набор товаров и услуг?"
+msgstr "Where does a fixed basket of goods and services cost more?"
+
+msgid "Где дороже квадратный метр в новостройках?"
+msgstr "Where do new homes cost more per square metre?"
+
+msgid "Где выше суммарная рождаемость?"
+msgstr "Where is the total fertility rate higher?"
+
+msgid "Где выше доля школьников второй смены?"
+msgstr "Where do more pupils attend school in the second shift?"
+
+msgid "Где выше долг по кредитам на жителя?"
+msgstr "Where is loan debt per person higher?"
+
+msgid "Где выше доля домохозяйств с интернетом?"
+msgstr "Where do more households have internet access?"
+
+msgid "Где предприятия выбрасывают больше загрязняющих веществ?"
+msgstr "Where do industrial sites emit more air pollutants?"
+
+msgid "Диаграмма первых трёх мест"
+msgstr "Top three chart"
+
+msgid "Что на панораме?"
+msgstr "What’s in the panorama?"
+
+msgid "Следующая остановка"
+msgstr "Next stop"
+
+msgid "О панораме"
+msgstr "About the panorama"
+
+msgid "Источник факта"
+msgstr "Source for this fact"
+
+msgid "От меньшего к большему"
+msgstr "Lowest to highest"
+
+msgid "От большего к меньшему"
+msgstr "Highest to lowest"
+
+msgid "Регион, город, место или показатель"
+msgstr "Region, city, landmark or indicator"
+
+msgid "Остановок"
+msgstr "Stops"
+
+msgid "Маршруты"
+msgstr "Routes"
+
+msgid "Название показателя"
+msgstr "Indicator name"
+
+msgid "Номинальные суммы без поправки на изменение цен."
+msgstr "Nominal amounts, without adjusting for price changes."
+
+msgid "За выбранный год данных нет. Показан последний доступный период."
+msgstr "No data for the selected year. Showing the latest available period."
+
+msgid "О регионе"
+msgstr "About the region"
+
+msgid "Где выдают больше ипотек на 1 000 жителей?"
+msgstr "Where are more mortgages issued per 1,000 people?"
+
+msgid "Где больше субъектов МСП на 1 000 жителей?"
+msgstr "Where are there more SMEs per 1,000 people?"
+
+msgid "Где больше врачей на 10 тысяч жителей?"
+msgstr "Where are there more doctors per 10,000 people?"
+
+msgid "Где выше миграционный прирост на 10 тысяч жителей?"
+msgstr "Where is net migration higher per 10,000 people?"
+
+msgid "Где выше смертность в ДТП на 100 тысяч жителей?"
+msgstr "Where are road fatality rates higher per 100,000 people?"
+
+msgid "От"
+msgstr "From"
+
+msgid "До"
+msgstr "To"
+
+msgid "Регион, город, место или маршрут"
+msgstr "Region, city, landmark or route"
