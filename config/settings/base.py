@@ -715,6 +715,7 @@ CSP_POLICY: dict[str, list[str] | bool] = {
     "img-src": [CSP.SELF, "data:", "blob:"],  # data: нужен для выгрузки графиков в PNG
     "font-src": [CSP.SELF],
     "connect-src": [CSP.SELF],
+    "frame-src": [CSP.SELF, "blob:"],  # просмотр собранного PDF в памяти вкладки
     "frame-ancestors": [CSP.NONE],
     "base-uri": [CSP.SELF],
     "form-action": [CSP.SELF],

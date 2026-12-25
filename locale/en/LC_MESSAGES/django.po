@@ -18601,3 +18601,57 @@ msgstr "Print without filters"
 
 msgid "Отбор по строке"
 msgstr "Row filter"
+
+msgid "Документ Word (DOCX)"
+msgstr "Word document (DOCX)"
+
+msgid "Комплект файлов (ZIP)"
+msgstr "File bundle (ZIP)"
+
+msgid "для редактирования и комментариев"
+msgstr "for editing and commenting"
+
+msgid "все таблицы CSV и описание расчёта"
+msgstr "all CSV tables and calculation notes"
+
+msgid "Настроить и посмотреть"
+msgstr "Options and preview"
+
+msgid "Собираем отчёт…"
+msgstr "Preparing report…"
+
+msgid "Не удалось подготовить файл. Повторите попытку."
+msgstr "Could not prepare the file. Try again."
+
+msgid "Состав документа и первые пять строк каждой таблицы. Оформление смотрите в файле."
+msgstr "Contents and the first five rows of each table. Open the file to see its layout."
+
+msgid "Всего строк"
+msgstr "Total rows"
+
+msgid "Статический просмотр. Интерактивные функции доступны в скачанном HTML."
+msgstr "Static preview. Interactive features are available in the downloaded HTML file."
+
+msgid "Формат файла"
+msgstr "File format"
+
+msgid "Краткий отчёт"
+msgstr "Brief report"
+
+msgid "Добавить подпись профиля"
+msgstr "Include profile name"
+
+msgid "Только выбранный год"
+msgstr "Selected year only"
+
+msgid "Неизвестный формат выгрузки"
+msgstr "Unknown file format"
+
+msgid "Места по разным темам · от первого слева до последнего справа"
+msgstr "Positions across topics · first on the left, last on the right"
+
+msgid "Краткая версия таблицы охватывает %(first)s–%(last)s годы. Полный период доступен в основном отчёте."
+msgstr "The brief table covers %(first)s–%(last)s. The full report includes the entire period."
+
+msgid "Открыть PDF отдельно"
+msgstr "Open PDF in a new tab"

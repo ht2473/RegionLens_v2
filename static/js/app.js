@@ -105,6 +105,11 @@ function refresh(name, callback) {
 // Модуль выгрузки нужен лишь при выборе файла. При недоступной статике
 // ссылка сохраняет исходное поведение браузера.
 document.addEventListener("click", event => {
+  const open = event.target.closest("[data-report-open]");
+  if (open) {
+    import("./ui/preview.js").then(module => module.preview(open));
+    return;
+  }
   const link = event.target.closest("a[data-document]");
   if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const menu = link.closest("[popover]");

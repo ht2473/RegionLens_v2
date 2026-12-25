@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import io
+import math
 import re
 import struct
 import zipfile
@@ -14,6 +15,11 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from xml.sax.saxutils import escape, quoteattr  # nosec B406 — только запись XML, не разбор
 
+from django.utils.translation import get_language
+
+from ..reports.base import ReportDocument, Table, format_value
+from .figures import figure, png
+from .overview import publication, summary, transpose
 from .palette import document_colours
 
 # Страница A4 и поля 2 см, в твипах (двадцатых долях точки).
@@ -373,3 +379,56 @@ _FOOTER = (
     ' PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>'
     '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>'
 )
+
+# Число столбцов помимо первого, который служит подписью каждой строки.
+MAX_MEASURES = 6
+
+
+def _write_table(word: Word, table: Table) -> None:
+    """Сохранить редактируемые ячейки и заголовки при переносе широких таблиц."""
+    if not table.columns:
+        return
+    if table.note:
+        word.paragraph(table.note, "Meta")
+    first, rest = table.columns[0], table.columns[1:]
+    parts = max(1, math.ceil(len(rest) / MAX_MEASURES))
+    size = math.ceil(len(rest) / parts)
+    for index in range(parts):
+        if parts > 1:
+            word.heading(f"{table.title} · {index + 1}/{parts}", 3)
+        cols = [first, *rest[index * size : (index + 1) * size]]
+        rows = [[Cell(c.title, header=True) for c in cols]]
+        for row in table.rows:
+            rows.append([Cell(format_value(row.get(c.key), c), numeric=c.is_numeric) for c in cols])
+        word.table(rows)
+
+
+def render(document: ReportDocument) -> bytes:
+    """Версия отчёта для редактирования в Word."""
+    word = Word()
+    word.heading(document.title, 0)
+    if document.subtitle:
+        word.paragraph(document.subtitle, "Meta")
+    if lead := summary(document):
+        word.paragraph(lead, "Note")
+    if visual := figure(document):
+        title, plot = visual
+        word.heading(title, 2)
+        word.image(png(plot), title)
+    if document.meta:
+        word.table([[Cell(k, bold=True), Cell(v)] for k, v in document.meta])
+    for section in publication(document).sections:
+        if section.heading:
+            word.heading(section.heading)
+        for paragraph in section.paragraphs:
+            word.paragraph(paragraph)
+        for image, caption in section.figures():
+            if caption and caption != section.heading:
+                word.heading(caption, 3)
+            word.image(image, caption)
+        for table in section.tables:
+            if table.title and table.title != section.heading and table.title not in document.title:
+                word.heading(table.title, 2)
+            _write_table(word, transpose(table))
+    language = "en-US" if (get_language() or "ru").startswith("en") else "ru-RU"
+    return word.render(document.title, language=language, credit=document.footer)

@@ -108,6 +108,31 @@ def summary(document: ReportDocument) -> str:
     )
 
 
+def _brief_table(table: Table, paragraphs: list[str]) -> Table:
+    """Сохранить отбор пользователя в окне из пяти лет, в том числе при развороте."""
+    reduced = replace(
+        table, rows=table.rows[:PREVIEW_ROWS], row_breaks=table.row_breaks[:PREVIEW_ROWS]
+    )
+    years = periods(table)
+    if len(years) <= PREVIEW_ROWS:
+        return reduced
+    target = next((i for i, c in enumerate(years) if c.key == table.initial_period), len(years) - 1)
+    start = max(0, min(target - PREVIEW_ROWS // 2, len(years) - PREVIEW_ROWS))
+    columns = [table.columns[0], *years[start : start + PREVIEW_ROWS]]
+    paragraphs.append(
+        gettext(
+            "Краткая версия таблицы охватывает %(first)s–%(last)s годы. "
+            "Полный период доступен в основном отчёте."
+        )
+        % {"first": columns[1].title, "last": columns[-1].title}
+    )
+    return replace(
+        reduced,
+        columns=columns,
+        rows=[{c.key: row.get(c.key) for c in columns} for row in reduced.rows],
+    )
+
+
 def publication(document: ReportDocument) -> ReportDocument:
     """Сокращённая копия без скрытой передачи полных таблиц в автономном файле."""
     if not document.brief:
@@ -127,12 +152,6 @@ def publication(document: ReportDocument) -> ReportDocument:
                     % {"shown": min(len(first.rows), PREVIEW_ROWS), "total": len(first.rows)}
                 )
             paragraphs.extend(t.note for t in tables[1:] if t.note)
-            tables = [
-                replace(
-                    first,
-                    rows=first.rows[:PREVIEW_ROWS],
-                    row_breaks=first.row_breaks[:PREVIEW_ROWS],
-                )
-            ]
+            tables = [_brief_table(first, paragraphs)]
         sections.append(replace(section, tables=tables, paragraphs=paragraphs))
     return replace(document, sections=sections, summary=summary(document))

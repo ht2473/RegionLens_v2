@@ -14,6 +14,9 @@
     {% elif export_kind == "ranking" %}
       <p class="field__hint">{% translate "Рейтинг за выбранный год" %}</p>
     {% endif %}
+    <button class="button button--primary button--sm" type="button" data-report-open aria-haspopup="dialog">
+      {% translate "Настроить и посмотреть" %}
+    </button>
     <ul class="export-menu__list">
       {% for option in export_options %}
         <li>

@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import math
 from dataclasses import replace
+from typing import Any
 
 from django.utils.translation import gettext
 from PIL import Image, ImageDraw, ImageFont
@@ -176,10 +177,47 @@ def _timeline(table: Table) -> Drawing | None:
     return plot
 
 
+def positions(document: ReportDocument) -> tuple[str, Drawing] | None:
+    """Первый доступный показатель каждой темы, с явным знаменателем и годом."""
+    if "territory" not in document.calculation:
+        return None
+    samples: dict[str, dict[str, Any]] = {}
+    for table in document.tables:
+        if not {"title", "theme", "rank", "of", "year"}.issubset(c.key for c in table.columns):
+            continue
+        for row in table.rows:
+            if (
+                row.get("theme")
+                and row.get("rank")
+                and row.get("of")
+                and 1 <= row["rank"] <= row["of"]
+            ):
+                samples.setdefault(row["theme"], row)
+    if not samples:
+        return None
+    subset = list(samples.values())[:6]
+    palette = document_colours()
+    plot = Drawing(WIDTH, 21 * len(subset))
+    first, last = 265, 430
+    for i, row in enumerate(subset):
+        y = plot.height - 21 * i - 14
+        label = f"{row['title']} · {row['year']}"
+        _label(plot, 0, y, _short(label, first - 8), palette.text)
+        plot.add(
+            Line(first, y + 3, last, y + 3, strokeColor=HexColor("#" + palette.rule), strokeWidth=1)
+        )
+        x = first + (row["rank"] - 1) / max(1, row["of"] - 1) * (last - first)
+        plot.add(Circle(x, y + 3, 3.8, strokeColor=None, fillColor=HexColor("#" + palette.bar)))
+        _label(plot, WIDTH - 2, y, f"{row['rank']} / {row['of']}", palette.text, anchor="end")
+    return gettext("Места по разным темам · от первого слева до последнего справа"), plot
+
+
 def figure(document: ReportDocument) -> tuple[str, Drawing] | None:
     """Рисунок по первому набору без повторения уже приложенной карты или диаграммы."""
     if not document.tables or any(section.images for section in document.sections):
         return None
+    if profile := positions(document):
+        return profile
     if timeline := _timeline(document.tables[0]):
         unit = dict(document.meta).get(gettext("Единица измерения"))
         title = gettext("Динамика по годам")

@@ -48,6 +48,7 @@ def build_document(
     *,
     site_url: str = "",
     profile: str = "",
+    brief: bool = False,
 ) -> Document:
     """Собрать документ указанного вида и формата; отказы — исключениями построителя."""
     descriptor = REPORT_KINDS_BY_CODE.get(kind)
@@ -70,6 +71,7 @@ def build_document(
             raise DocumentRequestError(gettext("Неизвестный раздел паспорта"))
         report.sections = [report.sections[sections[choice]]]
         report.calculation["section"] = choice
+    report.brief = brief and export_format in (ExportFormat.PDF, ExportFormat.DOCX)
     report.footer = project_credit(profile)
     if site_url:
         report.footer = f"{report.footer} · {site_url}"

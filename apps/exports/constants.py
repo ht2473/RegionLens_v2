@@ -19,6 +19,8 @@ class ExportFormat(models.TextChoices):
     HTML = "html", _("Интерактивный отчёт (HTML)")
     CSV = "csv", _("Числа таблицей (CSV)")
     XLSX = "xlsx", _("Таблица Excel (XLSX)")
+    DOCX = "docx", _("Документ Word (DOCX)")
+    ZIP = "zip", _("Комплект файлов (ZIP)")
     PDF = "pdf", _("Документ PDF")
 
 
@@ -36,6 +38,8 @@ CONTENT_TYPES: dict[str, str] = {
     ExportFormat.HTML: "text/html; charset=utf-8",
     ExportFormat.CSV: "text/csv; charset=utf-8",
     ExportFormat.XLSX: ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    ExportFormat.DOCX: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ExportFormat.ZIP: "application/zip",
     ExportFormat.PDF: "application/pdf",
 }
 
@@ -61,7 +65,13 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
             "Пропуски показаны явно, вместе со сводкой полноты данных."
         ),
         required=("series",),
-        formats=(ExportFormat.HTML, ExportFormat.XLSX, ExportFormat.PDF),
+        formats=(
+            ExportFormat.HTML,
+            ExportFormat.XLSX,
+            ExportFormat.PDF,
+            ExportFormat.DOCX,
+            ExportFormat.ZIP,
+        ),
         icon="table",
     ),
     ReportDescriptor(
@@ -72,7 +82,13 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
             "сильные и слабые стороны, полнота данных."
         ),
         required=("territory",),
-        formats=(ExportFormat.HTML, ExportFormat.PDF, ExportFormat.XLSX),
+        formats=(
+            ExportFormat.HTML,
+            ExportFormat.PDF,
+            ExportFormat.XLSX,
+            ExportFormat.DOCX,
+            ExportFormat.ZIP,
+        ),
         icon="map-pin",
     ),
     ReportDescriptor(
@@ -92,7 +108,13 @@ REPORT_KINDS: tuple[ReportDescriptor, ...] = (
         ),
         # Без года — последний год с рейтингом.
         required=("series",),
-        formats=(ExportFormat.HTML, ExportFormat.XLSX, ExportFormat.PDF),
+        formats=(
+            ExportFormat.HTML,
+            ExportFormat.XLSX,
+            ExportFormat.PDF,
+            ExportFormat.DOCX,
+            ExportFormat.ZIP,
+        ),
         icon="ranking",
     ),
 )

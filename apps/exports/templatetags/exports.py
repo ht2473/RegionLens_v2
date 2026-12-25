@@ -19,6 +19,8 @@ FORMAT_HINTS: dict[str, Any] = {
     ExportFormat.HTML: _("графики и таблицы без подключения к сети"),
     ExportFormat.CSV: _("для расчётов: разделитель — запятая, десятичный — точка"),
     ExportFormat.XLSX: _("таблица для Excel"),
+    ExportFormat.DOCX: _("для редактирования и комментариев"),
+    ExportFormat.ZIP: _("все таблицы CSV и описание расчёта"),
     ExportFormat.PDF: _("готовый к печати документ"),
 }
 
@@ -81,6 +83,31 @@ def export_button(
         ):
             options.append({**csv, "label": label, "url": csv["url"] + "&section=" + section})
     return {"export_options": options, "export_title": title, "export_kind": kind}
+
+
+@register.inclusion_tag("exports/partials/_export_button.html")
+def report_menu(endpoint: str) -> dict[str, Any]:
+    """Полный результат анализа, включая отдельные таблицы в архиве."""
+    sep = "&" if "?" in endpoint else "?"
+    formats = [
+        ExportFormat.PDF,
+        ExportFormat.HTML,
+        ExportFormat.DOCX,
+        ExportFormat.XLSX,
+        ExportFormat.ZIP,
+    ]
+    return {
+        "export_kind": "analysis",
+        "export_options": [
+            {
+                "format": code,
+                "label": code.label,
+                "hint": FORMAT_HINTS[code],
+                "url": f"{endpoint}{sep}format={code}",
+            }
+            for code in formats
+        ],
+    }
 
 
 @register.filter

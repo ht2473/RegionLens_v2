@@ -176,6 +176,24 @@ function pngBlob(url) {
   return new Blob([bytes], { type: "image/png" });
 }
 
+export async function reportData(form, format) {
+  // Пользователь может нажать «Word» раньше, чем придут карточки.
+  const pending = ".study-card:not(.is-off-report) .study-card__slot .study-card__waiting";
+  const deadline = performance.now() + 15000;
+  while (document.querySelector(pending)) {
+    if (performance.now() > deadline) throw new Error("Карточки ещё загружаются");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  const data = new FormData(form);
+  data.set("format", format);
+  const found = await pictures();
+  const images = await Promise.all(found.map(([, picture]) => picture));
+  found.forEach(([name], index) => {
+    data.append(name, pngBlob(images[index]), name + ".png");
+  });
+  return data;
+}
+
 async function onSubmit(event) {
   const form = event.target.closest("form[data-report]");
   if (!form || !window.fetch || !window.FormData) {
@@ -193,22 +211,7 @@ async function onSubmit(event) {
     status.textContent = busy;
   }
   try {
-    // Пользователь может нажать «Word» раньше, чем придут карточки.
-    const pending = ".study-card:not(.is-off-report) .study-card__slot .study-card__waiting";
-    const deadline = performance.now() + 15000;
-    while (document.querySelector(pending)) {
-      if (performance.now() > deadline) throw new Error("Карточки ещё загружаются");
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    const data = new FormData(form);
-    if (submitter && submitter.name) {
-      data.set(submitter.name, submitter.value);
-    }
-    const found = await pictures();
-    const images = await Promise.all(found.map(([, picture]) => picture));
-    found.forEach(([name], index) => {
-      data.append(name, pngBlob(images[index]), name + ".png");
-    });
+    const data = await reportData(form, submitter?.value || "docx");
     const response = await fetch(form.action, { method: "POST", body: data, credentials: "same-origin" });
     if (!response.ok || !response.headers.has("Content-Disposition")) {
       if (status) status.textContent = note;
