@@ -132,7 +132,16 @@ class TestInstantFilter:
         page.wait_for_load_state("networkidle")
         rows = page.locator(".region-entry:visible")
         total = rows.count()
+        scale = page.locator(".region-entry__bar:visible")
+        expect(scale).to_have_count(0)
         page.locator("[data-order=population]").click()
+        expect(scale.first).to_be_visible()
+        bars = page.locator(".region-entry__bar rect")
+        widths = bars.evaluate_all("items => items.map(e => Number(e.getAttribute('width')))")
+        assert max(widths) == 1000
+        assert min(widths) >= 0
+        target = page.locator('[data-territory="RU-TA"] .region-entry__bar rect')
+        original = target.get_attribute("width")
         expect(rows.first).to_have_attribute("data-population", "0")
         page.locator("[data-filter-input]").fill("Казань")
         expect(rows).to_have_count(1)
@@ -142,6 +151,7 @@ class TestInstantFilter:
         page.reload()
         page.wait_for_load_state("networkidle")
         expect(rows).to_have_count(1)
+        assert target.get_attribute("width") == original
         page.locator(".regions-reset").click()
         expect(rows).to_have_count(total)
         expect(rows.first).to_have_attribute("data-population", "0")

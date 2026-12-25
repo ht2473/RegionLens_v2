@@ -43,7 +43,15 @@
   color: var(--text-secondary);
 }
 
-.catalog-key svg { vertical-align: middle; }
+.catalog-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (max-width: 480px) {
+  .catalog-key { font-size: var(--text-xs); column-gap: var(--space-3); }
+}
 
 .catalog-guide {
   justify-content: space-between;

@@ -120,6 +120,29 @@ class TestTerritoryReport:
 class TestRankingReport:
     """Отчёт «рейтинг регионов за год»."""
 
+    def test_break_in_history_only(self, series_key: str) -> None:
+        """Граница в истории не должна попасть в оговорку к двум более поздним годам."""
+        from apps.catalog.constants import BreakKind
+        from apps.catalog.models import Series, SeriesBreak
+
+        SeriesBreak.objects.get_or_create(
+            series=Series.objects.get(key=series_key), year=2014, kind=BreakKind.METHODOLOGY
+        )
+        main, history = build_report(
+            ReportKind.RANKING,
+            {"series": series_key, "year": 2018, "base": 2017},
+            max_rows=MAX_ROWS,
+        ).tables
+        assert "2014 —" in history.note
+        assert "2014 —" not in main.note
+        reverse = build_report(
+            ReportKind.RANKING,
+            {"series": series_key, "year": 2010, "base": 2018},
+            max_rows=MAX_ROWS,
+        )
+        assert "2014 —" in reverse.tables[0].note
+        assert all("2014 —" not in table.note for table in reverse.tables[1:])
+
     def test_ranking_is_ordered(self, series_key: str) -> None:
         """Строки рейтинга упорядочены по значению."""
         document = build_report(

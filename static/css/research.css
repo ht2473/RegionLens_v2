@@ -677,13 +677,6 @@ details[open] > .rail-more__summary {
   vertical-align: middle;
 }
 
-.chart-frame .rank-history {
-  grid-column: 1 / -1;
-  max-width: none;
-  padding-inline-start: var(--space-3);
-  border-inline-start: 2px dashed var(--attention);
-}
-
 .rank-spark__mark {
   stroke: var(--attention);
   stroke-dasharray: 2 2;

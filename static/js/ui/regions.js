@@ -106,6 +106,11 @@ export function init() {
     saveFilters();
   }
 
+  // При очистке поля все регионы уже есть на странице.
+  input.addEventListener("htmx:beforeRequest", (event) => {
+    if (!input.value.trim()) event.preventDefault();
+  });
+
   groups.addEventListener("filter:change", (event) => update(event.detail.shown));
   update(groups.querySelectorAll("[data-filter-item]:not([hidden])").length);
 

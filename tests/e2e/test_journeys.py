@@ -287,6 +287,15 @@ class TestAnalysisPages:
         expand.click()
         assert page.locator("#passport-facts-table > tbody.is-folded").count() == 0
         expect(themes.last.locator(".facts-table__title").first).to_be_visible()
+        for width in (320, 390):
+            page.set_viewport_size({"width": width, "height": 844})
+            # Статус публикации не должен сжимать название до нескольких букв.
+            assert rows.evaluate_all(
+                """cells => cells.every(cell =>
+                    cell.clientWidth >= cell.parentElement.clientWidth * 0.8
+                    && cell.scrollWidth <= cell.clientWidth + 1)"""
+            )
+        page.set_viewport_size({"width": 1440, "height": 900})
         expand.click()
         assert page.locator("#passport-facts-table > tbody.is-folded").count() == themes.count()
 

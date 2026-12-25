@@ -195,17 +195,22 @@ def _line_parts(
     # У одиночного наблюдения без этой точки нет видимого отрезка.
     for part in parts:
         values = part["data"]
-        if part["showSymbol"] and any(
-            value is not None
-            and (i == 0 or values[i - 1] is None)
-            and (i == len(values) - 1 or values[i + 1] is None)
-            for i, value in enumerate(values)
-        ):
+        if part["showSymbol"] and _has_isolated(values):
             part["showAllSymbol"] = True
     if len(parts) > 1:
         for part in parts:
             part["segmentGroup"] = group
     return parts
+
+
+def _has_isolated(values: Sequence[Any]) -> bool:
+    """Есть ли точка без отрезков с обеих сторон."""
+    return any(
+        value is not None
+        and (i == 0 or values[i - 1] is None)
+        and (i == len(values) - 1 or values[i + 1] is None)
+        for i, value in enumerate(values)
+    )
 
 
 def _segments(entry: dict[str, Any], boundaries: Sequence[int]) -> list[dict[str, Any]]:
@@ -528,6 +533,8 @@ def bump_option(
             for segment in _segments(entry, boundaries):
                 if any(value is not None for value in segment["data"]):
                     segment["segmentGroup"] = group
+                    if not line.get("primary"):
+                        segment["showSymbol"] = _has_isolated(segment["data"])
                     segment["showAllSymbol"] = True
                     series.append(segment)
         else:

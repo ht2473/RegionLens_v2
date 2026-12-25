@@ -602,6 +602,10 @@ def test_full_table_keeps_year_and_position(
     else:
         page.keyboard.press("Escape")
     expect(dialog).to_be_hidden()
+    # Поздний ответ на смену года не должен повторно открывать окно.
+    page.wait_for_url(lambda url: parse_qs(urlsplit(url).query).get("year") == [previous])
+    page.wait_for_load_state("networkidle")
+    expect(dialog).to_be_hidden()
     expect(opener).to_be_focused()
     expect(section.locator("[data-year-search]")).to_have_value(name)
     end = opener.bounding_box()

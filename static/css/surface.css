@@ -262,6 +262,13 @@
   color: var(--text-muted);
 }
 
+.chart-frame .rank-history {
+  max-width: none;
+  text-wrap: balance;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px dashed var(--attention);
+}
+
 /* Ссылки внутри текста подчёркнуты: по цвету они отличаются от него меньше чем
    3 : 1 (WCAG 1.4.1). */
 .surface-block__footnote a {

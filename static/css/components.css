@@ -2325,6 +2325,12 @@ rl-time-slider {
   min-height: 320px;
 }
 
+/* До подгонки холста под новую ширину удерживаем его в пределах графика. */
+rl-chart > div:has(> canvas) {
+  max-inline-size: 100%;
+  overflow: clip;
+}
+
 .chart-tooltip {
   max-inline-size: min(20rem, 100% - 2 * var(--space-2));
 }
