@@ -2,7 +2,10 @@
 <div class="map-regions no-print" data-map-index
      data-map-period="{% if compare_year %}{{ period_start|year }}–{{ period_end|year }}{% elif year %}{{ year|year }}{% endif %}">
   <details class="disclosure">
-    <summary>{% translate "Список регионов" %}</summary>
+    <summary>
+      {% translate "Список регионов" %}
+      <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+    </summary>
     <label class="field">
       <span class="field__label">{% translate "Найти регион" %}</span>
       <input class="input" type="search" autocomplete="off" data-map-search>

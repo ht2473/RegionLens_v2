@@ -25,13 +25,9 @@
             {% translate "Точка обозначает регион. По горизонтали показано значение. Цвет соответствует шкале карты. Пунктир отмечает медиану и квартили. По вертикали точки разнесены для удобства чтения." as strip_hint %}
             {% include "partials/_hint.html" with hint_id="hint-strip" hint_text=strip_hint hint_label=_("Как читать полосу точек") %}
           </div>
-          <div class="chart-frame__subtitle">
-            {{ year|year }} ·
-            {% blocktranslate trimmed with shown=valued_count %}
-              значение известно по {{ shown }} регионам
-            {% endblocktranslate %}
-            {% if no_data_count %} · {% translate "без данных" %}: {{ no_data_count }}{% endif %}
-          </div>
+          {% if no_data_count %}
+            <div class="chart-frame__subtitle">{% translate "Без данных" %} · {{ no_data_count }}</div>
+          {% endif %}
         </div>
       </div>
       {% if finding %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
@@ -42,6 +38,7 @@
           {% for interval in intervals %}
             <li class="class-legend__item">
               <span class="class-legend__swatch" style="background-color: var({{ interval.colour }})" aria-hidden="true"></span>
+              <span class="class-legend__track" aria-hidden="true"><span style="width: {% widthratio interval.count valued_count 100 %}%; background-color: var({{ interval.colour }})"></span></span>
               <span class="numeric">{% if interval.lower == interval.upper %}{{ interval.lower|ru_number }}{% else %}{{ interval.lower|ru_number }} — {{ interval.upper|ru_number }}{% endif %}</span>
               <span class="class-legend__count numeric" title="{% translate 'регионов в классе' %}">{{ interval.count }}</span>
             </li>
@@ -51,7 +48,7 @@
     </div>
   {% endif %}
 
-  <div class="surface-columns">
+  <div class="surface-columns{% if not positions %} distribution-overview{% endif %}">
     {# --- Сводка распределения: числа на бумаге, без карточки ------------------------- #}
     {% if statistics %}
       <section aria-labelledby="distribution-summary-title">
@@ -83,7 +80,8 @@
     {% endif %}
 
     {# --- Положение отмеченных регионов ------------------------------------------------- #}
-    <section aria-labelledby="distribution-positions-title">
+    <section class="distribution-selection"{% if positions %} aria-labelledby="distribution-positions-title"{% endif %}>
+      {% if positions %}
       <div class="surface-block__head">
         <h2 class="surface-block__title" id="distribution-positions-title">{% translate "Отмеченные регионы" %}</h2>
         <span class="surface-block__note field__head">
@@ -93,9 +91,13 @@
         </span>
       </div>
 
+      {% endif %}
       <div class="map-mobile-actions no-print">
         <button class="button button--secondary" type="button" aria-controls="surface-rail"
-                aria-expanded="false" data-rail-focus=".territory-search input">{% translate "Найти регион" %}</button>
+                aria-expanded="false" data-rail-focus=".territory-search input">
+          <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+          {% translate "Найти регион" %}
+        </button>
       </div>
       {% if positions %}
         <ul class="position-list">

@@ -104,7 +104,11 @@ class SurfaceView(BreadcrumbMixin, TemplateView):
             context.update(state_context(state))
             # На пределе отметок перечень регионов не предлагается.
             context["territories_full"] = len(state.codes) >= MAX_COMPARE
-            subject = describe_subject(state)
+            context.update(panel.builder(self.request, state))
+            # Сводка относится к показанному рейтингу, выбор для остальных вкладок сохраняем.
+            subject_year = context.get("ranking_year", state.year)
+            subject = describe_subject(replace(state, year=subject_year))
+            context["subject_year"] = subject_year
             context["subject"] = subject
             context["precision"] = subject.item.precision if subject else None
             # Складываемая величина: доля в сумме осмысленна, отношение к России — нет.
@@ -118,8 +122,6 @@ class SurfaceView(BreadcrumbMixin, TemplateView):
             context["territory_picks"] = picks.offers(
                 self.request, state.territories, panel_url(panel, state, self.request)
             )
-            context.update(panel.builder(self.request, state))
-            # После холста: рейтинг бывает показан не за выбранный год.
             context.update(share_context(panel, state, self.request, context))
             context["warehouse_ready"] = True
         except WarehouseNotBuiltError:

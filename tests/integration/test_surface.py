@@ -8,7 +8,7 @@ from __future__ import annotations
 import html
 import re
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlsplit
 
 import pytest
 from django.test import Client
@@ -434,28 +434,36 @@ class TestFragments:
         assert 'id="breadcrumbs" hx-swap-oob="true"' in content
 
 
+def _export_links(content: str) -> list[str]:
+    """Адреса файлов из меню выгрузки."""
+    menu = content[content.index('id="export-menu"') :]
+    menu = menu[: menu.index("</ul>")]
+    links = [html.unescape(item) for item in re.findall(r'href="([^"]*)" data-document', menu)]
+    assert links, "в меню выгрузки нет ни одного файла"
+    return links
+
+
 class TestRankingYear:
     """Согласование года между представлениями."""
 
-    def test_ranking_reports_a_shifted_year(self, client: Client, series_key: str) -> None:
-        """
-        Рейтинг называет год, если показал не тот, что выбран.
+    def test_ranking_reports_a_shifted_year(
+        self, client: Client, series_key: str, year: int, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Если последний год ещё не ранжирован, заголовок и файлы относятся к показанному."""
+        from apps.warehouse.queries import ranked_years
 
-        Рейтинг рассчитан не за все годы ряда. Молчаливая подмена привела бы
-        к сопоставлению позиций одного года со значениями другого.
-        """
-        from apps.warehouse.queries import available_years, ranked_years
-
-        years = available_years(series_key)
-        unranked = [year for year in years if year not in set(ranked_years(series_key))]
-        if not unranked:
-            pytest.skip("у ряда рассчитаны все годы")
-
-        response = client.get(
-            reverse("rankings:index"), {"series": series_key, "year": unranked[0]}
-        )
+        ranked = [item for item in ranked_years(series_key) if item < year]
+        shown = ranked[-1]
+        monkeypatch.setattr("apps.rankings.panel.ranked_years", lambda key: ranked)
+        response = client.get(reverse("rankings:index"), {"series": series_key, "year": year})
+        content = response.content.decode()
+        assert response.context["year"] == year
         assert response.context["ranking_year_shifted"] is True
-        assert response.context["ranking_year"] != unranked[0]
+        assert response.context["ranking_year"] == shown
+        assert _heading(content).endswith(str(shown))
+        assert f"За {year} год рейтинга нет. Показан {shown} год" in content
+        assert f"year={shown}" in response.context["api_request"].url
+        assert all(f"year={shown}" in url for url in _export_links(content))
 
 
 class TestCrossHighlight:
@@ -575,11 +583,13 @@ class TestRankingLists:
         key = Series.objects.get(indicator__code=synthetic.UNEMPLOYMENT_CODE).key
         response = client.get(reverse("rankings:index"), {"series": key})
         assert response.context["ascending"] is True
+        assert "order=asc" in response.context["api_request"].url
         values = [row["value"] for row in response.context["rows"]]
         assert values == sorted(values)
         # Явный выбор в адресе сильнее.
         chosen = client.get(reverse("rankings:index"), {"series": key, "order": "desc"})
         assert chosen.context["ascending"] is False
+        assert "order=asc" not in chosen.context["api_request"].url
 
 
 class TestSharing:
@@ -866,6 +876,23 @@ class TestComparabilityBreaks:
         years = {item["xAxis"] for item in marks}
         assert {str(item["year"]) for item in response.context["timeline_breaks"]} & years
 
+    def test_lines_stop_at_breaks(
+        self, client: Client, broken_series: str, codes: list[str]
+    ) -> None:
+        response = client.get(
+            reverse("compare:index"), {"series": broken_series, "territory": codes[0]}
+        )
+        option = response.context["timeline_option"]
+        for item in response.context["timeline_breaks"]:
+            cut = option["xAxis"]["data"].index(str(item["year"]))
+            if cut:
+                for line in option["series"]:
+                    if (
+                        not item.get("code")
+                        or option["territories"].get(line["name"]) == item["code"]
+                    ):
+                        assert None in line["data"][cut - 1 : cut + 1]
+
     def test_comparable_span_trims_the_series(
         self, client: Client, broken_series: str, codes: list[str]
     ) -> None:
@@ -922,15 +949,6 @@ class TestComparabilityBreaks:
 class TestExportFromTheCanvas:
     """Меню «Скачать» над холстом выгружает то, что на нём показано."""
 
-    @staticmethod
-    def _links(content: str) -> list[str]:
-        """Адреса файлов из меню выгрузки."""
-        menu = content[content.index('id="export-menu"') :]
-        menu = menu[: menu.index("</ul>")]
-        links = [html.unescape(item) for item in re.findall(r'href="([^"]*)" data-document', menu)]
-        assert links, "в меню выгрузки нет ни одного файла"
-        return links
-
     def test_links_carry_the_kind_and_the_order(
         self, client: Client, series_key: str, year: int
     ) -> None:
@@ -943,7 +961,7 @@ class TestExportFromTheCanvas:
         response = client.get(
             reverse("rankings:index"), {"series": series_key, "year": year, "order": "asc"}
         )
-        links = self._links(response.content.decode("utf-8"))
+        links = _export_links(response.content.decode("utf-8"))
         assert all("kind=ranking" in link for link in links)
         assert all("ascending=1" in link for link in links)
         assert all(f"year={year}" in link for link in links)
@@ -958,7 +976,7 @@ class TestExportFromTheCanvas:
         """
         response = client.get(reverse("rankings:index"), {"series": series_key, "year": year})
         content = response.content.decode("utf-8")
-        formats = {link.split("format=")[1].split("&")[0] for link in self._links(content)}
+        formats = {link.split("format=")[1].split("&")[0] for link in _export_links(content)}
         assert formats == {"csv", "xlsx", "pdf", "html"}
         assert "после входа" not in content
 
@@ -968,18 +986,59 @@ class TestExportFromTheCanvas:
             reverse("rankings:index"), {"series": series_key, "year": year, "order": "asc"}
         )
         csv_link = next(
-            link for link in self._links(response.content.decode("utf-8")) if "format=csv" in link
+            link for link in _export_links(response.content.decode("utf-8")) if "format=csv" in link
         )
         numbers = client.get(csv_link)
         assert numbers.status_code == 200
         assert numbers["Content-Type"].startswith("text/csv")
+
+    def test_comparison_example_exports_its_territories(
+        self, client: Client, series_key: str
+    ) -> None:
+        response = client.get(reverse("compare:index"), {"series": series_key})
+        expected = [item.code for item in response.context["compared"]]
+        assert expected
+        assert parse_qs(urlsplit(response.context["view_url"]).query)["territory"] == expected
+        for link in _export_links(response.content.decode()):
+            assert parse_qs(urlsplit(link).query)["regions"] == [",".join(expected)]
+
+    def test_comparison_can_export_country_and_subject(
+        self, client: Client, series_key: str, codes: list[str]
+    ) -> None:
+        from apps.warehouse.queries import COUNTRY_CODE
+
+        territories = [COUNTRY_CODE, codes[0]]
+        response = client.get(
+            reverse("compare:index"), {"series": series_key, "territory": territories}
+        )
+        links = _export_links(response.content.decode())
+        link = next(url for url in links if "format=csv" in url)
+        assert parse_qs(urlsplit(link).query)["regions"] == [",".join(territories)]
+        csv = client.get(link)
+        assert csv.status_code == 200
+        assert len(csv.content.decode("utf-8-sig").splitlines()) == 3
+
+    def test_table_exports_displayed_rows_and_years(self, client: Client, series_key: str) -> None:
+        response = client.get(reverse("surface:table"), {"series": series_key, "sort": "value"})
+        for link in _export_links(response.content.decode()):
+            params = parse_qs(urlsplit(link).query)
+            assert params["regions"] == [
+                ",".join(row["code"] for row in response.context["table_rows"])
+            ]
+            assert params["periods"] == [",".join(map(str, response.context["table_years"]))]
+
+    def test_explicit_descending_order_survives_export(
+        self, client: Client, series_key: str
+    ) -> None:
+        response = client.get(reverse("rankings:index"), {"series": series_key, "order": "desc"})
+        assert all("order=desc" in link for link in _export_links(response.content.decode()))
 
     def test_whole_series_export_leaves_the_order_out(
         self, client: Client, series_key: str
     ) -> None:
         """У таблицы «субъекты × годы» направления рейтинга нет вовсе."""
         response = client.get(reverse("surface:table"), {"series": series_key})
-        links = self._links(response.content.decode("utf-8"))
+        links = _export_links(response.content.decode("utf-8"))
         assert all("kind=series" in link for link in links)
         assert not any("ascending" in link for link in links)
 

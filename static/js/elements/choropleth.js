@@ -18,6 +18,7 @@ import { token } from "../lib/tokens.js";
 
 // На рабочей поверхности класс сохраняется при замене карты фрагментом.
 let surfaceClass = null;
+const REGION = "[data-geo-map] [data-region], .tile-map__cell[data-class]";
 
 /* --- Сохранение чертежа: цвета из переменных оформления проставляются в копию ------- */
 
@@ -312,7 +313,7 @@ class Choropleth extends HTMLElement {
 
   /** Фигуры субъектов общей карты и врезок. */
   regions() {
-    return [...this.querySelectorAll("[data-geo-map] [data-region]")];
+    return [...this.querySelectorAll(REGION)];
   }
 
   /**
@@ -332,6 +333,18 @@ class Choropleth extends HTMLElement {
   }
 
   bind() {
+    const zoom = this.querySelector("[data-tile-zoom]");
+    if (zoom) {
+      zoom.hidden = false;
+      zoom.addEventListener("click", () => {
+        const enlarged = zoom.getAttribute("aria-pressed") !== "true";
+        zoom.setAttribute("aria-pressed", String(enlarged));
+        if (enlarged) {
+          this.querySelector(".tile-map .is-inspected, .tile-map .is-selected")
+            ?.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+      });
+    }
     const index = this.querySelector("[data-map-index]");
     if (index) {
       const buttons = [...index.querySelectorAll("[data-map-pick]")];
@@ -438,7 +451,7 @@ class Choropleth extends HTMLElement {
         this.apply(control.dataset.legendClass);
         return;
       }
-      const region = event.target.closest("[data-geo-map] [data-region]");
+      const region = event.target.closest(REGION);
       if (region && region.dataset.class) {
         this.apply(region.dataset.class);
       }
@@ -447,7 +460,7 @@ class Choropleth extends HTMLElement {
     this.addEventListener("mouseout", (event) => {
       const inside =
         event.target.closest("[data-legend-class]") ||
-        event.target.closest("[data-geo-map] [data-region]");
+        event.target.closest(REGION);
       if (inside && this.lockedClass === null) {
         this.apply(null);
       }

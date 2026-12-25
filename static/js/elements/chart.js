@@ -78,8 +78,13 @@ function loadLibrary() {
         document.head.appendChild(script);
       }
       // Тег страницы выполняется после входного модуля: библиотеки может ещё не быть.
-      script.addEventListener("load", () => resolve(window.echarts), { once: true });
-      script.addEventListener("error", reject, { once: true });
+      const failed = () => {
+        script.remove();
+        library = null;
+        reject(new Error("Не удалось загрузить библиотеку графиков"));
+      };
+      script.addEventListener("load", () => window.echarts ? resolve(window.echarts) : failed(), { once: true });
+      script.addEventListener("error", failed, { once: true });
     });
   }
   return library;
@@ -258,12 +263,32 @@ class RegionChart extends HTMLElement {
   }
 
   async buildChart(options) {
+    const labels = document.body.dataset;
+    const notice = document.createElement("div");
+    notice.className = "field__hint";
+    notice.setAttribute("role", "status");
+    notice.textContent = labels.chartLoading;
+    this.replaceChildren(notice);
     const [echarts] = await Promise.all([loadLibrary().catch(() => null), this.inspectors]);
     // Пока шла библиотека, график могли унести новым фрагментом.
-    if (!echarts || !this.isConnected || this.instance) {
+    if (!this.isConnected || this.instance) return;
+    if (!echarts) {
+      notice.className = "filter-error callout callout--warning";
+      notice.textContent = labels.chartError;
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "button button--sm button--secondary";
+      retry.textContent = labels.chartRetry;
+      retry.addEventListener("click", async () => {
+        this.tabIndex = -1;
+        this.focus({ preventScroll: true });
+        await this.mount();
+        if (document.activeElement === this) this.querySelector("button")?.focus({ preventScroll: true });
+      });
+      notice.append(retry);
       return;
     }
-
+    notice.remove();
     ensureFont();
     fixTextMeasure(echarts);
 

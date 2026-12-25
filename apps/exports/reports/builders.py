@@ -25,6 +25,7 @@ from apps.catalog.versions import current_version_code
 from apps.sources.collect import SOURCES
 from apps.sources.registry import registry
 from apps.warehouse.queries import (
+    COUNTRY_CODE,
     available_years,
     featured_set,
     rank_history,
@@ -33,6 +34,7 @@ from apps.warehouse.queries import (
     region_directory,
     region_panel,
     series_metadata,
+    series_timeline_multi,
     territory_coverage,
     territory_profile,
 )
@@ -155,6 +157,27 @@ def _break_note(key: str, years: list[int], regions: list[dict[str, Any]]) -> li
     ]
 
 
+def _comparison_totals(key: str, codes: list[str], years: list[int]) -> dict[str, dict[str, Any]]:
+    """Явно выбранные в динамике итоги берём из источника, без сложения субъектов."""
+    totals = [
+        code
+        for code in codes
+        if code == COUNTRY_CODE or code.startswith("FD-") or code.endswith("-AGG")
+    ]
+    if not totals:
+        return {}
+    names = Territory.objects.filter(code__in=totals).in_bulk(field_name="code")
+    values = series_timeline_multi(key, list(names), first_year=years[0], last_year=years[-1])
+    return {
+        code: {
+            "territory_code": code,
+            "name": item.name,
+            "values": {point["year"]: point["value"] for point in values.get(code, [])},
+        }
+        for code, item in names.items()
+    }
+
+
 def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
     """Собрать таблицу «регионы × годы» по одному ряду наблюдений; пропуски — пропусками."""
     series_key = str(parameters.get("series", ""))
@@ -177,14 +200,24 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
         raise ReportParameterError(gettext("За выбранный период значений нет"))
 
     regions = region_directory()[:max_rows]
+    totals = {}
     if parameters.get("regions"):
         codes = str(parameters["regions"]).split(",")
         lookup = {row["territory_code"]: row for row in regions}
-        regions = [lookup[code] for code in dict.fromkeys(codes) if code in lookup]
+        totals = _comparison_totals(series_key, codes, years)
+        lookup.update(totals)
+        regions = [lookup[code] for code in dict.fromkeys(codes) if code in lookup][:max_rows]
         if not regions:
             raise ReportParameterError(gettext("По выбранным регионам нет строк"))
 
-    columns = [Column("territory", gettext("Субъект Российской Федерации"), COLUMN_TEXT, width=42)]
+    columns = [
+        Column(
+            "territory",
+            gettext("Территория") if totals else gettext("Субъект Российской Федерации"),
+            COLUMN_TEXT,
+            width=42,
+        )
+    ]
     decimals = _decimals(series_key)
     columns += [
         Column(str(year), str(year), COLUMN_NUMBER, width=12, decimals=decimals) for year in years
@@ -195,7 +228,12 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
     for region in regions:
         row: dict[str, Any] = {"territory": _field(region, "name")}
         for year in years:
-            value = panel.get(year, {}).get(region["territory_code"])
+            code = region["territory_code"]
+            value = (
+                totals[code]["values"].get(year)
+                if code in totals
+                else panel.get(year, {}).get(code)
+            )
             row[str(year)] = value
             filled += value is not None
         rows.append(row)
@@ -217,7 +255,11 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
             "regions": [row["territory_code"] for row in regions],
         },
         title=_field(metadata, "full_title"),
-        subtitle=gettext("Значения по субъектам Российской Федерации, %(period)s")
+        subtitle=(
+            gettext("Значения по территориям, %(period)s")
+            if totals
+            else gettext("Значения по субъектам Российской Федерации, %(period)s")
+        )
         % {"period": period},
         meta=_meta_block(
             [
@@ -226,7 +268,10 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
                     _field(metadata, "unit_name") or gettext("не указана"),
                 ),
                 (gettext("Годы"), period),
-                (gettext("Субъектов в таблице"), str(len(regions))),
+                (
+                    gettext("Территорий в таблице") if totals else gettext("Субъектов в таблице"),
+                    str(len(regions)),
+                ),
                 (gettext("Заполненность"), f"{coverage * 100:.1f} %"),
                 *_status_row(series_key),
             ],
@@ -237,6 +282,11 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
                 heading=gettext("Значения показателя"),
                 paragraphs=[
                     gettext(
+                        "Итоги по стране и округам нельзя складывать с данными регионов. "
+                        "Прочерк означает отсутствие наблюдения."
+                    )
+                    if totals
+                    else gettext(
                         "Прочерк означает отсутствие наблюдения за год, а не нулевое значение. "
                         "Строки соответствуют субъектам Российской Федерации без составных "
                         "территорий: их включение привело бы к двойному учёту."

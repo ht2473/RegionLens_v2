@@ -133,7 +133,8 @@ def timeline_option(
             "data": line["values"],
             "symbol": "circle",
             "symbolSize": 5,
-            "showSymbol": len(years) <= MAX_POINT_MARKERS and not muted,
+            # Без маркеров одиночные наблюдения между пропусками исчезают.
+            "showSymbol": (len(years) <= MAX_POINT_MARKERS or None in line["values"]) and not muted,
             "connectNulls": False,
             "emphasis": {"focus": "series"},
             "blur": layout.blur(),

@@ -18,7 +18,8 @@
 
     {% for row in tile_rows %}
       {% if row.tile_px is not None %}
-        <a href="{% url 'catalog:territory-detail' slug=row.slug %}" class="tile-map__cell"
+        <a href="{% url 'catalog:territory-detail' slug=row.slug %}" class="tile-map__cell{% if row.selected %} is-selected{% endif %}"
+           {% if row.class_index is not None %}data-class="{{ row.class_index }}"{% endif %}
            data-territory="{{ row.code }}">
           <title>{{ row.title }}</title>
           <rect x="{{ row.tile_px }}" y="{{ row.tile_py }}"

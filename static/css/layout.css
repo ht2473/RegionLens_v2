@@ -233,7 +233,7 @@ button.main-nav__link {
   background-color: var(--accent-quiet);
 }
 
-.main-nav__dropdown-item.is-active .main-nav__dropdown-title {
+.main-nav__dropdown-item:is(.is-active, :hover, :focus-visible) .main-nav__dropdown-title {
   color: var(--text-accent);
 }
 

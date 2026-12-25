@@ -79,6 +79,7 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
         "span": span,
         "bounds": bounds,
         "compared": territories,
+        "compared_codes": [item.code for item in territories],
         # Подставленный набор — не выбор пользователя; об этом сказано на холсте.
         "compared_by_default": not request.GET.getlist("territory") and bool(territories),
         "view_summary": [
@@ -195,18 +196,20 @@ def _timeline_context(
     codes = [territory.code for territory in territories]
     timelines = series_timeline_multi(series.key, [*codes, COUNTRY_CODE])
     years = sorted({point["year"] for points in timelines.values() for point in points})
-    if years and bounds:
-        years = list(range(bounds.get("from", years[0]), bounds.get("to", years[-1]) + 1))
+    if years:
+        # Сохраняем на оси и годы без наблюдений, в том числе без явных границ периода.
+        limits = bounds or {}
+        years = list(range(limits.get("from", years[0]), limits.get("to", years[-1]) + 1))
     if not years:
         return {"timeline_option": None}
 
-    breaks = timeline_breaks(series, codes, years)
+    breaks = timeline_breaks(series, [*codes, COUNTRY_CODE], years)
     comparable_from = _comparable_from(breaks, years)
     trimmed = span == SPAN_COMPARABLE and comparable_from is not None
     if trimmed and comparable_from is not None:
         years = [year for year in years if year >= comparable_from]
 
-    lines = []
+    lines: list[dict[str, Any]] = []
     for territory in territories:
         values = {point["year"]: point["value"] for point in timelines.get(territory.code, [])}
         lines.append(
@@ -226,6 +229,15 @@ def _timeline_context(
     }
     if COUNTRY_CODE not in codes:
         lines.append(country_line)
+
+    # Общий разрыв относится ко всем линиям, местный — только к указанной территории.
+    for line in lines:
+        code = line.get("code", COUNTRY_CODE)
+        line["break_indices"] = {
+            item["year"] - years[0]
+            for item in breaks
+            if years[0] < item["year"] and item.get("code") in (None, code)
+        }
 
     # Единица — из описания ряда: ``series.unit`` врёт у 642 рядов.
     item = describe_series(series)
@@ -277,7 +289,11 @@ def _timeline_multiples(lines: list[dict[str, Any]], unit: str) -> dict[str, Any
     cells = [
         {"name": line["name"], "value": line["values"][-1], **spark}
         for line in lines
-        if (spark := sparkline_path(line["values"], extent=(low, high), max_points=None))
+        if (
+            spark := sparkline_path(
+                line["values"], extent=(low, high), max_points=None, breaks=line["break_indices"]
+            )
+        )
     ]
     return {"cells": cells, "low": low, "high": high, "unit": unit} if cells else None
 
@@ -309,6 +325,7 @@ def timeline_breaks(series: Series, codes: list[str], years: list[int]) -> list[
             "kind": str(item.get_kind_display()),
             "description": item.description,
             "territory": item.territory.name if item.territory else "",
+            "code": item.territory.code if item.territory else None,
         }
         for item in found
         if item.territory_id is None or (item.territory and item.territory.code in chosen)

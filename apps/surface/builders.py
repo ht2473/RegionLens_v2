@@ -185,6 +185,7 @@ def build_table(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
     context.update(
         {
             "table_rows": rows,
+            "table_codes": [row["code"] for row in rows],
             "table_years": years,
             "country_cells": [grid["country"].get(year) for year in years],
             "current_index": years.index(state.year),

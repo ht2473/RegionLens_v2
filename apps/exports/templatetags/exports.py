@@ -32,6 +32,7 @@ def export_button(
     year: Any = "",
     title: str = "",
     ascending: Any = False,
+    order: str = "",
     district: str = "",
     base: Any = "",
     periods: Any = (),
@@ -47,6 +48,8 @@ def export_button(
         query["year"] = str(int(year))
     if ascending:
         query["ascending"] = "1"
+    elif order == "desc":
+        query["order"] = "desc"
     if district:
         query["district"] = district
     if base:

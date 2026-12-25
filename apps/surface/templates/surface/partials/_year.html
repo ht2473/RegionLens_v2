@@ -1,7 +1,7 @@
 {% load i18n formatting %}
 {# Выбор года — общий для всех представлений; ползунок в два ряда. #}
 <div class="field">
-  <label class="field__label" for="surface-year">{% translate "Год" %}</label>
+  <label class="field__label" {% if years|length > 1 %}for="surface-year"{% endif %}>{% translate "Год" %}</label>
 
   {% if years|length > 1 %}
     <rl-time-slider class="time-slider time-slider--stacked">

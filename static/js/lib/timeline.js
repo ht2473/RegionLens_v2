@@ -17,6 +17,14 @@ export function timelineInspector(chart, options) {
   const after = controls.querySelector("[data-period-after]");
   const all = panel.querySelector("[data-timeline-all]");
   const range = chart.hasAttribute("data-shared-year") && document.getElementById("surface-year");
+  // Пропуски остаются на оси графика, но не становятся выбранным годом всей страницы.
+  const available = range?.list ? new Set(Array.from(range.list.options, (item) => item.value)) : null;
+  const selectable = (i) => Boolean(periods[i]) && (!available || available.has(String(periods[i])));
+  function adjacent(step) {
+    let i = index + step;
+    while (i >= 0 && i < periods.length && !selectable(i)) i += step;
+    return i;
+  }
   const loading = controls.querySelector("[data-shared-year-loading]");
   const previous = range && sharedInteraction?.year === panel.dataset.year ? sharedInteraction : null;
   const marked = new Set(previous?.marked);
@@ -29,7 +37,9 @@ export function timelineInspector(chart, options) {
 
   if (index < 0) select.add(new Option(controls.dataset.outsidePeriod, "-1", true, true));
   periods.forEach((period, position) => {
-    select.add(new Option(period, position));
+    const option = new Option(period, position);
+    option.disabled = !selectable(position);
+    select.add(option);
   });
   const lines = series.map((line) => {
     const row = document.createElement("li");
@@ -75,8 +85,8 @@ export function timelineInspector(chart, options) {
   function showPeriod(position) {
     index = position;
     select.value = String(index);
-    before.disabled = index <= 0;
-    after.disabled = index === periods.length - 1;
+    before.disabled = adjacent(-1) < 0;
+    after.disabled = adjacent(1) >= periods.length;
     lines.forEach(({ line, output }) => {
       const value = line.data[index];
       output.textContent = digits === null ? auto(value) : number(value, digits);
@@ -84,7 +94,7 @@ export function timelineInspector(chart, options) {
   }
 
   function choosePeriod(position) {
-    if (position === index || !periods[position]) return;
+    if (position === index || !selectable(position)) return;
     if (!range || !window.htmx) {
       showYear(periods[position]);
       if (chart.dataset.options === "indicator-timeline-option") {
@@ -137,8 +147,8 @@ export function timelineInspector(chart, options) {
     range.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  before.addEventListener("click", () => choosePeriod(index - 1));
-  after.addEventListener("click", () => choosePeriod(index + 1));
+  before.addEventListener("click", () => choosePeriod(adjacent(-1)));
+  after.addEventListener("click", () => choosePeriod(adjacent(1)));
   select.addEventListener("change", (event) => {
     event.stopPropagation();
     choosePeriod(Number(select.value));

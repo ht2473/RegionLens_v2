@@ -143,6 +143,18 @@
         </span>
       {% endif %}
     </div>
+    {% if territories %}
+      <div class="rank-jumps">
+        {% for row in rows %}
+          {% if row.selected %}
+            <a href="#rank-{{ row.territory_code }}">
+              <b class="numeric">№ {{ row.place }}</b> {{ row.name }}
+              <svg aria-hidden="true"><use href="#icon-arrow-down"></use></svg>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
     <div class="data-table-wrapper">
       <table class="data-table rank-table">
         <caption class="visually-hidden">
@@ -180,7 +192,7 @@
         </thead>
         <tbody>
           {% for row in rows %}
-            <tr data-territory="{{ row.territory_code }}"{% if row.selected or row.mine %} class="{% if row.selected %}is-selected{% endif %}{% if row.mine %} is-mine{% endif %}"{% endif %}>
+            <tr data-territory="{{ row.territory_code }}"{% if row.selected or row.mine %} class="{% if row.selected %}is-selected{% endif %}{% if row.mine %} is-mine{% endif %}"{% endif %}{% if row.selected %} id="rank-{{ row.territory_code }}" tabindex="-1"{% endif %}>
               <td class="is-numeric data-table__rank">
                 {{ row.place }}{% if row.tied %}<span class="rank-table__tie" title="{% translate 'Равное значение — общее место' %}">=</span>{% endif %}
               </td>

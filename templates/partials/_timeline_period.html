@@ -1,9 +1,13 @@
 {% load i18n %}
 <div{% if jump_to_chart %} tabindex="-1" data-jump-label="{% translate 'К графику' %}"{% endif %} class="timeline-period no-print" data-timeline-period-controls
      data-outside-period="{% translate 'Год вне показанного периода' %}" hidden>
-  <button type="button" class="button button--secondary" data-period-before aria-label="{% translate 'Предыдущий период' %}">‹</button>
+  <button type="button" class="button button--secondary" data-period-before aria-label="{% translate 'Предыдущий период' %}">
+    <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+  </button>
   <select class="select" aria-label="{% translate 'Период на графике' %}"></select>
-  <button type="button" class="button button--secondary" data-period-after aria-label="{% translate 'Следующий период' %}">›</button>
+  <button type="button" class="button button--secondary" data-period-after aria-label="{% translate 'Следующий период' %}">
+    <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+  </button>
   {% if shared_year %}
     <p class="field__hint" role="status" data-shared-year-loading hidden>{% translate "Обновляем год…" %}</p>
   {% endif %}
