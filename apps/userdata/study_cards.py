@@ -261,9 +261,8 @@ def _colour_table(rows: list[dict[str, Any]], precision: int | None) -> list[dic
             index = classification.class_of(float(cell["value"])) if cell["value"] else None
             if index is None:
                 continue
-            # Ступень шкалы (--scale-seq-N); на двух верхних, тёмных, подпись светлая.
+            # Ступень шкалы задаёт и заливку, и цвет подписи.
             cell["step"] = palette[index].rsplit("-", 1)[1]
-            cell["light"] = index >= classification.class_count - 2
     return [
         {
             "step": palette[index].rsplit("-", 1)[1],

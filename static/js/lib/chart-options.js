@@ -1,7 +1,7 @@
 /* Настройки графиков в браузере: цвета темы, запись чисел языка и раскладка под ширину холста. */
 
 import * as format from "./format.js";
-import { resolveTokens, token } from "./tokens.js";
+import { printMedia, resolveTokens, token } from "./tokens.js";
 
 // Ширина холста, ниже которой подписи у концов линий заменяет легенда.
 const NARROW_CHART = 520;
@@ -12,6 +12,8 @@ const LEGEND_PAD = 8;
 
 /** Собрать базовые настройки оформления графика. */
 function baseOptions() {
+  const motion = !printMedia.matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const duration = (speed) => motion ? parseFloat(token(`--duration-${speed}`, "0ms")) : 0;
   return {
     // Подписи — узким начертанием, подсказка — основным.
     textStyle: {
@@ -23,6 +25,7 @@ function baseOptions() {
     color: [1, 2, 3, 4, 5, 6, 7, 8].map((index) => token(`--series-${index}`)),
     tooltip: {
       className: "chart-tooltip",
+      transitionDuration: duration("fast") / 1000,
       backgroundColor: token("--surface-overlay", "#ffffff"),
       borderColor: token("--border-subtle", "#e1e7f0"),
       borderWidth: 1,
@@ -40,8 +43,10 @@ function baseOptions() {
         fontSize: 12,
       },
     },
-    animation: !matchMedia("(prefers-reduced-motion: reduce)").matches,
-    animationDuration: 320,
+    animation: motion,
+    animationDuration: duration("slow"),
+    animationDurationUpdate: duration("normal"),
+    animationEasingUpdate: "cubicOut",
     animationEasing: "cubicOut",
   };
 }
@@ -310,6 +315,25 @@ function paintText(prepared) {
   return prepared;
 }
 
+/** Выбрать контрастную подпись для промежуточного оттенка непрерывной шкалы. */
+function paintMatrixLabels({ visualMap, series }) {
+  const { min, max, inRange, seriesIndex } = visualMap;
+  const dark = token("--plot-dark");
+  const light = token("--plot-light");
+  const linear = (channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  for (const cell of series[seriesIndex].data) {
+    const position = (cell.value[2] - min) / (max - min);
+    const fill = window.echarts.color.lerp(position, inRange.color);
+    const [red, green, blue] = window.echarts.color.parse(fill).map(linear);
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    // При яркости 0,179 белый и чёрный дают одинаковый контраст.
+    cell.label.color = luminance > 0.179 ? dark : light;
+  }
+}
+
 /** Тесно ли холсту для подписей у концов линий. */
 export function isNarrow(element) {
   return Boolean(element) && element.clientWidth > 0 && element.clientWidth < NARROW_CHART;
@@ -384,6 +408,39 @@ export function chartBreakYears(options) {
   return [...new Set(timeBreaks(options).map((mark) => String(mark.xAxis)))].sort();
 }
 
+/** Подписи соседних границ могут пересечься и на широкой, но длинной шкале. */
+export function separateBreakLabels(options, element) {
+  const years = chartBreakYears(options);
+  if (!element || !years.length) return false;
+  if (isNarrow(element)) return true;
+  if (years.length < 2) return false;
+  const periods = options.xAxis.data.map(String);
+  // Внутренние поля, подписи вертикальной оси, четыре цифры и пробел.
+  const width = element.clientWidth - (Number(options.grid?.left) || 0)
+    - (Number(options.grid?.right) || 0) - 48;
+  const step = width / Math.max(1, periods.length - 1);
+  const positions = years.map((year) => periods.indexOf(year)).filter((i) => i >= 0);
+  return positions.some((x, i) => i > 0 && Math.abs(x - positions[i - 1]) * step < 36);
+}
+
+export function breakCaption(options) {
+  return `${document.body.dataset.chartBreakLabel} ${chartBreakYears(options).join(", ")}.`;
+}
+
+/** В файлах нет подписи из HTML, поэтому оставляем годы внутри самого рисунка. */
+function placeBreakLabels(prepared, options, element) {
+  if (!separateBreakLabels(options, element)) return;
+  timeBreaks(prepared).forEach((mark) => { mark.label = { ...mark.label, show: false }; });
+  if (element.matches("rl-chart")) return;
+  prepared.grid.bottom = (Number(prepared.grid.bottom) || 0) + 24;
+  Object.assign(prepared.xAxis, {
+    name: [prepared.xAxis.name, breakCaption(options)].filter(Boolean).join(" · "),
+    nameLocation: "middle",
+    nameGap: 32,
+    nameTextStyle: { color: token("--text-secondary"), fontSize: 12 },
+  });
+}
+
 /**
  * Подготовить настройки к отрисовке: цвета темы и запись чисел по языку страницы.
  *
@@ -393,6 +450,7 @@ export function chartBreakYears(options) {
  */
 export function prepare(options, element) {
   const prepared = merge(baseOptions(), resolveTokens(options));
+  if (element?.dataset.chartLayout === "matrix") paintMatrixLabels(prepared);
 
   // Общее оформление рядов, помеченных seriesTemplate, — одним образцом с сервера.
   if (prepared.seriesTemplate) {
@@ -491,11 +549,9 @@ export function prepare(options, element) {
 
   unscroll(prepared, element);
   compactAnalytics(prepared, element);
+  placeBreakLabels(prepared, options, element);
   if (isNarrow(element)) {
     reflow(prepared, element);
-    if (element?.matches?.("rl-chart")) {
-      timeBreaks(prepared).forEach((mark) => { mark.label = { ...mark.label, show: false }; });
-    }
     const axis = prepared.xAxis;
     if (axis?.type === "value" || axis?.type === "log") {
       axis.splitNumber ??= 4;

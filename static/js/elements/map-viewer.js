@@ -331,6 +331,8 @@ class MapViewer extends HTMLElement {
     if (districts && area) {
       districts.open = matchMedia("(min-width: 1181px)").matches;
       for (const link of districts.querySelectorAll("[data-district]")) {
+        // WebKit может пропустить ссылки при обходе клавишей Tab.
+        link.tabIndex = 0;
         link.setAttribute("aria-haspopup", "dialog");
         link.addEventListener("click", (event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

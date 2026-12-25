@@ -16,8 +16,10 @@ from apps.catalog.monthly import monthly_spec, now_rows, period_text, snapshot_t
 from apps.catalog.passport import Position, build_passport, position_for
 from apps.catalog.portrait import portrait
 from apps.catalog.selectors import resolve_series, series_options
+from apps.compare.panel import timeline_breaks
 from apps.core.atlas import panorama
 from apps.core.charts import annual_spark, timeline_option
+from apps.core.citation import series_source
 from apps.core.navigation import Crumb
 from apps.core.views import BreadcrumbMixin
 from apps.maps.locator import locator_map
@@ -322,6 +324,7 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
             option, (first, last) = snapshot_timeline(spec, points, territory.name, mark=mark)
             return {
                 "timeline_series": series,
+                "timeline_source": series_source(series.key),
                 "timeline_option": option,
                 "timeline_precision": spec.precision,
                 "timeline_selected_period": mark,
@@ -339,6 +342,22 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
     if not years:
         return {"timeline_series": series, "timeline_option": None}
 
+    # Даже когда год отсутствует у всех трёх линий, он занимает своё место на оси.
+    years = list(range(years[0], years[-1] + 1))
+    breaks = timeline_breaks(series, codes, years)
+    boundaries: dict[str | None, set[int]] = {}
+    labels: dict[int, list[str]] = {}
+    for boundary in breaks:
+        year = boundary["year"]
+        if year <= years[0]:
+            continue
+        boundaries.setdefault(boundary.get("code"), set()).add(year - years[0])
+        labels.setdefault(year, []).append(
+            " · ".join(filter(None, [boundary["territory"], boundary["kind"]]))
+        )
+    common = boundaries.get(None, set())
+    marks = [{"year": year, "label": "; ".join(kinds)} for year, kinds in labels.items()]
+
     def line(
         code: str,
         name: str,
@@ -351,6 +370,7 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
         return {
             "name": name,
             "values": [values.get(year) for year in years],
+            "break_indices": common | boundaries.get(code, set()),
             "country": country,
             "primary": primary,
             "muted": muted,
@@ -361,12 +381,18 @@ def _timeline_context(request: Any, territory: Territory) -> dict[str, Any]:
         lines.append(line(district.code, district.name, muted=True))
     lines.append(line(COUNTRY_CODE, str(_("Российская Федерация")), country=True, muted=True))
 
-    unit = series.unit.short_name if series.unit else ""
     corridor = _corridor(series.key, years)
+    if corridor and common:
+        corridor["break_indices"] = sorted(common)
     item = series_descriptor(series.key)
+    unit = item.unit_label if item else (series.unit.short_name if series.unit else "")
     return {
         "timeline_series": series,
-        "timeline_option": timeline_option(years, lines, unit=unit, corridor=corridor),
+        "timeline_source": series_source(series.key),
+        "timeline_unit": unit,
+        "timeline_option": timeline_option(
+            years, lines, unit=unit, breaks=marks, corridor=corridor
+        ),
         "timeline_years": years,
         "timeline_corridor": bool(corridor),
         "timeline_precision": item.precision if item else None,

@@ -51,7 +51,7 @@
   background: var(--surface-raised);
   text-decoration: underline;
 }
-.live-map--overview .geo-map__region.is-muted { opacity: 0.25; }
+.live-map--overview .geo-map__region:is(.is-muted, .is-outside-district) { opacity: 0.25; }
 
 @media (max-width: 350px) {
   .home-districts a { font-family: var(--font-narrow); font-weight: var(--weight-semibold); }

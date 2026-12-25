@@ -44,7 +44,7 @@ function inLightTheme(run) {
 /** График заново во внеэкранном холсте: светлые цвета, без анимации. */
 function chartPicture(chart) {
   if (!chart.instance || !window.echarts) {
-    return null;
+    throw new Error("График для отчёта не построен");
   }
   // У печатной страницы своя ширина, в том числе при выгрузке с телефона.
   const width = 800;
@@ -132,10 +132,17 @@ function multiplesSvg(root) {
  * Картинки всех карточек: поле формы → адрес данных PNG или обещание его. Графики сначала
  * строятся (нижние ещё не построены), затем всё снимается разом в светлой теме.
  */
-async function pictures(choropleth) {
+async function pictures() {
   const cards = [...document.querySelectorAll(".study-card[data-block]:not(.is-off-report)")];
   const charts = cards.flatMap((card) => [...card.querySelectorAll("rl-chart[data-report-image]")]);
-  await Promise.all(charts.map((chart) => (typeof chart.mount === "function" ? chart.mount() : null)));
+  // Разметка карточки может прийти раньше определения её элемента. Дожидаемся
+  // тех же модулей, что загружает app.js, даже если график ниже видимой области.
+  const hasMap = cards.some((card) => card.querySelector("rl-choropleth[data-report-image]"));
+  const [choropleth] = await Promise.all([
+    hasMap ? import("../elements/choropleth.js") : null,
+    charts.length ? import("../elements/chart.js") : null,
+  ]);
+  await Promise.all(charts.map((chart) => chart.mount()));
   return inLightTheme(() => {
     const found = [];
     cards.forEach((card) => {
@@ -193,14 +200,11 @@ async function onSubmit(event) {
       if (performance.now() > deadline) throw new Error("Карточки ещё загружаются");
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    const choropleth = document.querySelector("rl-choropleth")
-      ? await import("../elements/choropleth.js").catch(() => null)
-      : null;
     const data = new FormData(form);
     if (submitter && submitter.name) {
       data.set(submitter.name, submitter.value);
     }
-    const found = await pictures(choropleth);
+    const found = await pictures();
     const images = await Promise.all(found.map(([, picture]) => picture));
     found.forEach(([name], index) => {
       data.append(name, pngBlob(images[index]), name + ".png");

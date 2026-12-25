@@ -21,7 +21,7 @@
         {% for row in card_rows %}
           <tr data-territory="{{ row.code }}">
             <th scope="row">{{ row.name }}</th>
-            {% for cell in row.cells %}<td class="is-numeric{% if cell.light %} is-light{% endif %}"{% if cell.step %} data-step="{{ cell.step }}"{% endif %}>{% if cell.value is not None %}{{ cell.value|ru_number:precision }}{% else %}<span class="text-muted" title="{{ cell.note }}">—</span>{% endif %}</td>{% endfor %}
+            {% for cell in row.cells %}<td class="is-numeric"{% if cell.step %} data-step="{{ cell.step }}"{% endif %}>{% if cell.value is not None %}{{ cell.value|ru_number:precision }}{% else %}<span class="text-muted" title="{{ cell.note }}">—</span>{% endif %}</td>{% endfor %}
           </tr>
         {% endfor %}
       </tbody>

@@ -14,6 +14,7 @@ from django.views.generic import TemplateView
 from apps.catalog.indicator import describe_series
 from apps.catalog.selectors import selected_series_options, series_options_total
 from apps.content.selectors import methodology_for_tool
+from apps.core.citation import series_source
 from apps.core.navigation import Crumb
 from apps.core.throttle import allow
 from apps.core.views import BreadcrumbMixin
@@ -121,6 +122,7 @@ class AnalyticsView(BreadcrumbMixin, TemplateView):
                 item = describe_series(series)
                 context["series_title"] = item.short_title
                 context["series_unit"] = item.unit_label
+                context["image_source"] = series_source(series.key)
                 context["series_lang"] = label_lang(series, item.short_title)
             context["selected_options"] = selected_series_options(
                 list(context.get("selected_keys") or [])

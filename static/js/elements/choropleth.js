@@ -59,10 +59,13 @@ function inherit(origin, target) {
     if (!value || value === "normal") {
       return;
     }
-    if (parent && parent.getPropertyValue(name) === value) {
+    // Явную заливку var(...) нужно раскрыть даже при совпадении с цветом родителя.
+    if (!origin.hasAttribute(name) && parent && parent.getPropertyValue(name) === value) {
       return;
     }
-    target.setAttribute(name, value);
+    // В некоторых браузерах вычисленный адрес штриховки содержит адрес страницы.
+    const local = /^url\(["']?[^#]*#([\w-]+)["']?\)$/.exec(value);
+    target.setAttribute(name, local ? `url(#${local[1]})` : value);
   });
 }
 
@@ -110,6 +113,16 @@ const SWATCH = 14;
 const LEGEND_GAP = 18;
 const LEGEND_SIZE = 12;
 const LEGEND_ROW = 24;
+const HATCH = "url(#legend-no-data)";
+
+/** Как на карте, отсутствие значения отличается от самого светлого класса. */
+function legendPattern() {
+  return `<defs><pattern id="legend-no-data" width="5" height="5" ` +
+    `patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+    `<rect width="5" height="5" fill="${token("--no-data-fill", "#ddd")}"/>` +
+    `<path d="M2 0V5" stroke="${token("--no-data-stroke", "#aaa")}" stroke-width="1.6"/>` +
+    `</pattern></defs>`;
+}
 
 /**
  * Легенда картинки: классы шкалы и «нет данных» строками под картой.
@@ -147,7 +160,7 @@ function legendMarkup(root, width, scale) {
       x = 0;
       y += LEGEND_ROW;
     }
-    const fill = item.hatched ? token("--no-data-fill", "#ddd") : item.colour;
+    const fill = item.hatched ? HATCH : item.colour;
     parts.push(
       `<rect x="${x}" y="${y}" width="${SWATCH}" height="${SWATCH}" rx="3" fill="${fill}"` +
         ` stroke="${item.border}"/>`,
@@ -200,7 +213,7 @@ function symbolMarkup(root, width, scale) {
     } else if (swatch && x + SWATCH < width) {
       parts.push(
         `<rect x="${x}" y="${base - SWATCH}" width="${SWATCH}" height="${SWATCH}" rx="3"` +
-          ` fill="${token("--no-data-fill", "#ddd")}" stroke="${window.getComputedStyle(swatch).borderTopColor}"/>`,
+          ` fill="${HATCH}" stroke="${window.getComputedStyle(swatch).borderTopColor}"/>`,
         text(x + SWATCH + 6, base - 2, label),
       );
       x += SWATCH + 6 + label.length * LEGEND_SIZE * 0.56 + LEGEND_GAP;
@@ -229,9 +242,20 @@ function drawing(root, map) {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"` +
     ` width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    (legend.markup.includes(HATCH) ? legendPattern() : "") +
     new XMLSerializer().serializeToString(parsed) +
     `<g transform="translate(0 ${mapHeight})">${legend.markup}</g></svg>`;
   return { svg, width, height };
+}
+
+/** Снять полную шкалу без переходов и без изменения выбранного класса легенды. */
+function snapshot(root, map) {
+  root.classList.add("is-exporting");
+  try {
+    return drawing(root, map);
+  } finally {
+    root.classList.remove("is-exporting");
+  }
 }
 
 /**
@@ -246,24 +270,14 @@ export function picture(root) {
   if (!map) {
     return null;
   }
-  root.classList.add("is-exporting");
-  root.apply?.(null);
-  const plan = drawing(root, map);
-  root.classList.remove("is-exporting");
-  root.apply?.(root.lockedClass ?? null);
+  const plan = snapshot(root, map);
   return svgToPng(plan.svg, plan.width, plan.height);
 }
 
 /** Сохранить карту картинкой с подписью: «png» или «svg». */
 function save(root, map, kind) {
   const caption = captionOf(root);
-  // Приглушение классов от наведения и щелчка в картинку не переносится; переходы
-  // на время сохранения отключены, иначе стиль застал бы середину перехода.
-  root.classList.add("is-exporting");
-  root.apply(null);
-  const plan = drawing(root, map);
-  root.classList.remove("is-exporting");
-  root.apply(root.lockedClass);
+  const plan = snapshot(root, map);
   const composed = composeSvg(plan.svg, plan.width, plan.height, caption);
   if (kind === "svg") {
     downloadSvg(composed.svg, fileName(caption, "svg"));

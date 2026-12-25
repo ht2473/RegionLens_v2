@@ -552,13 +552,7 @@ details[open] > .rail-more__summary {
   font-size: 2.6px;
   font-weight: var(--weight-semibold);
   letter-spacing: 0.02px;
-  fill: var(--map-label-on-low);
   pointer-events: none;
-}
-
-/* На тёмных ступенях шкалы тёмная подпись нечитаема. */
-.tile-map__label--light {
-  fill: var(--map-label-on-high);
 }
 
 .tile-map__cell.is-inspected rect {
@@ -640,25 +634,17 @@ details[open] > .rail-more__summary {
   text-align: right;
 }
 
-.heat-table td[data-step] {
-  color: var(--map-label-on-low);
-}
-
-.heat-table td[data-step].is-light {
-  color: var(--map-label-on-high);
-}
-
 .heat-table__country > * {
   font-weight: var(--weight-semibold);
 }
 
-.heat-table td[data-step="1"] { background: var(--scale-seq-1); }
-.heat-table td[data-step="2"] { background: var(--scale-seq-2); }
-.heat-table td[data-step="3"] { background: var(--scale-seq-3); }
-.heat-table td[data-step="4"] { background: var(--scale-seq-4); }
-.heat-table td[data-step="5"] { background: var(--scale-seq-5); }
-.heat-table td[data-step="6"] { background: var(--scale-seq-6); }
-.heat-table td[data-step="7"] { background: var(--scale-seq-7); }
+.heat-table td[data-step="1"] { background: var(--scale-seq-1); color: var(--scale-seq-1-ink); }
+.heat-table td[data-step="2"] { background: var(--scale-seq-2); color: var(--scale-seq-2-ink); }
+.heat-table td[data-step="3"] { background: var(--scale-seq-3); color: var(--scale-seq-3-ink); }
+.heat-table td[data-step="4"] { background: var(--scale-seq-4); color: var(--scale-seq-4-ink); }
+.heat-table td[data-step="5"] { background: var(--scale-seq-5); color: var(--scale-seq-5-ink); }
+.heat-table td[data-step="6"] { background: var(--scale-seq-6); color: var(--scale-seq-6-ink); }
+.heat-table td[data-step="7"] { background: var(--scale-seq-7); color: var(--scale-seq-7-ink); }
 
 /* Отмеченный регион и мой регион в таблице мест — полужирным названием. */
 .heat-table tr.is-marked th {

@@ -280,7 +280,11 @@ def build_values(
         index = classification.class_of(row["mapped"]) if classification else None
         row["class_index"] = index
         row["colour"] = palette[index] if index is not None and index < len(palette) else ""
-        row["light_label"] = _needs_light_label(index, class_count, diverging=bool(compare_year))
+        row["light_label"] = row["colour"] in {
+            "--scale-seq-6",
+            "--scale-seq-7",
+            "--scale-div-pos-3",
+        }
         row["title"] = _tile_title(row, compare_year)
         row["label"] = _map_label(row["mapped"], compare_year)
         row["selected"] = row["code"] in selected
@@ -378,19 +382,6 @@ def _tile_title(row: dict[str, Any], compare_year: int | None) -> str:
     elif row["percentile"] is not None:
         parts.append(", " + position_share(row["percentile"]))
     return "".join(parts)
-
-
-def _needs_light_label(index: int | None, class_count: int, *, diverging: bool) -> bool:
-    """
-    Определить, нужна ли светлая подпись на плитке.
-
-    Тёмные ступени у последовательной шкалы — верхние, у расходящейся — крайние.
-    """
-    if index is None or class_count == 0:
-        return False
-    if diverging:
-        return index == 0 or index == class_count - 1
-    return index >= class_count - 2
 
 
 def _resolve_class_count(value: str | None) -> int:

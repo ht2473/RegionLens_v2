@@ -2,9 +2,35 @@
 
 import { joinSegments } from "./chart-options.js";
 import { auto, number } from "./format.js";
-import { token } from "./tokens.js";
+import { printMedia, token } from "./tokens.js";
 
 let sharedInteraction = null;
+
+const MARKERS = {
+  circle: "M6 2a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+  rect: "M2.5 2.5h7v7h-7Z",
+  diamond: "M6 1.5 10.5 6 6 10.5 1.5 6Z",
+  triangle: "M6 1.5 10.5 10h-9Z",
+};
+
+/** Повторить маркер или пунктир линии в списке значений. */
+function lineSwatch(line) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  const symbol = line.symbol.replace(/^empty/, "").toLowerCase();
+  const dashed = line.lineStyle.type === "dashed";
+  const marker = line.showSymbol && !dashed && MARKERS[symbol];
+  svg.setAttribute("class", "timeline-swatch");
+  svg.setAttribute("viewBox", "0 0 12 12");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.color = line.lineStyle.color;
+  path.setAttribute("d", marker || (dashed ? "M0 6h5m2 0h5" : "M0 6h12"));
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", marker ? "1.5" : "2.5");
+  path.setAttribute("fill", line.symbol.startsWith("empty") ? "none" : "currentColor");
+  svg.append(path);
+  return svg;
+}
 
 export function timelineInspector(chart, options) {
   const panel = chart.parentElement.querySelector("[data-timeline-controls]");
@@ -44,14 +70,10 @@ export function timelineInspector(chart, options) {
   const lines = series.map((line) => {
     const row = document.createElement("li");
     const button = document.createElement("button");
-    const swatch = document.createElement("span");
     const output = document.createElement("span");
     button.type = "button";
     button.setAttribute("aria-pressed", "false");
-    swatch.style.backgroundColor = line.lineStyle.color;
-    swatch.className = "timeline-swatch";
-    swatch.setAttribute("aria-hidden", "true");
-    button.append(swatch, line.name);
+    button.append(lineSwatch(line), line.name);
     row.append(button, output);
     output.className = "numeric";
     rows.append(row);
@@ -73,13 +95,32 @@ export function timelineInspector(chart, options) {
       button.setAttribute("aria-pressed", String(marked.has(line.name)));
     });
     all.hidden = marked.size === 0;
+    if (printMedia.matches) return;
     chart.instance?.setOption({
-      series: options.series.map((line) =>
-        line.triggerLineEvent
-          ? { lineStyle: { opacity: marked.size && !marked.has(line.name) ? 0.15 : (line.lineStyle.opacity ?? 1) } }
-          : {}
-      )
+      series: options.series.map((line) => {
+        if (!line.triggerLineEvent) return {};
+        const dim = marked.size && !marked.has(line.name);
+        const opacity = dim ? 0.15 : marked.has(line.name) ? 1 : (line.lineStyle.opacity ?? 1);
+        return {
+          lineStyle: { opacity },
+          itemStyle: { opacity },
+          endLabel: { opacity: dim ? 0.3 : (line.endLabel?.opacity ?? 1) },
+        };
+      }),
     });
+  }
+
+  function focusLine(name) {
+    const active = marked.size === 1 && marked.has(name);
+    marked.clear();
+    if (!active) marked.add(name);
+    updateLines();
+  }
+
+  function clearLines() {
+    if (!marked.size) return;
+    marked.clear();
+    updateLines();
   }
 
   function showPeriod(position) {
@@ -154,8 +195,7 @@ export function timelineInspector(chart, options) {
     choosePeriod(Number(select.value));
   });
   all.addEventListener("click", () => {
-    marked.clear();
-    updateLines();
+    clearLines();
     lines[0]?.button.focus();
   });
   function selectFromPlot(event) {
@@ -204,5 +244,5 @@ export function timelineInspector(chart, options) {
     showPeriod(position);
     if (chart.instance) chart.redraw();
   }
-  return { sync, updateLines, selectFromPlot, showYear };
+  return { sync, updateLines, focusLine, clearLines, selectFromPlot, showYear };
 }

@@ -3,7 +3,8 @@
    ниже первого экрана. Освобождается, когда уносят; перед печатью строятся все. */
 
 import {
-  chartBreakYears,
+  breakCaption,
+  separateBreakLabels,
   describe,
   describeWords,
   draw,
@@ -23,7 +24,7 @@ import {
   saveLabels,
 } from "../lib/image-export.js";
 import { onThemeChange } from "../lib/theme.js";
-import { token } from "../lib/tokens.js";
+import { printMedia, token } from "../lib/tokens.js";
 
 // Прозрачность линии и её подписи, когда выделена другая линия.
 const DIMMED_LINE = 0.15;
@@ -105,8 +106,10 @@ function ensureFont() {
     return;
   }
   // Образец с кириллицей: поднаборы загружаются порознь.
+  const font = `400 12px ${family}`;
+  if (document.fonts.check(font, "Аа Aa 0")) return;
   document.fonts
-    .load(`400 12px ${family}`, "Аа Aa 0")
+    .load(font, "Аа Aa 0")
     .then(() => mounted.forEach((chart) => chart.redraw()))
     .catch(() => {});
 }
@@ -160,8 +163,7 @@ class RegionChart extends HTMLElement {
       if (options) {
         this.describe(options);
         this.narrow = isNarrow(this);
-        this.breakYears = chartBreakYears(options);
-        this.showBreakYears();
+        this.showBreakYears(options);
         this.inspectors ??= this.loadInspectors(options).catch((error) => {
           window.console.error("Не удалось подключить управление графиком", error);
         });
@@ -180,6 +182,7 @@ class RegionChart extends HTMLElement {
     mounted.delete(this);
     this.inspectors = null;
     this.clearSelection = null;
+    this.applySelection = null;
     this.scatter?.remove();
     this.scatter = null;
     this.breakNote?.remove();
@@ -269,6 +272,7 @@ class RegionChart extends HTMLElement {
     notice.setAttribute("role", "status");
     notice.textContent = labels.chartLoading;
     this.replaceChildren(notice);
+    ensureFont();
     const [echarts] = await Promise.all([loadLibrary().catch(() => null), this.inspectors]);
     // Пока шла библиотека, график могли унести новым фрагментом.
     if (!this.isConnected || this.instance) return;
@@ -289,7 +293,6 @@ class RegionChart extends HTMLElement {
       return;
     }
     notice.remove();
-    ensureFont();
     fixTextMeasure(echarts);
 
     this.options = options;
@@ -322,17 +325,19 @@ class RegionChart extends HTMLElement {
     mounted.add(this);
   }
 
-  /** Собрать график заново из исходных настроек, сняв выделение линии. */
+  /** Перестроить график, сохранив выбор линии при смене темы, размера и после печати. */
   redraw() {
     if (!this.instance) {
       return;
     }
-    this.pinned = null;
     this.narrow = isNarrow(this);
     const prepared = prepare(this.options, this);
     this.scatter?.sync(prepared);
     this.timeline?.sync(prepared);
+    // При смене темы или размеров данные уже видны, повторно рисовать их с нуля не нужно.
+    prepared.animationDuration = 0;
     draw(this.instance, prepared, true);
+    if (!printMedia.matches && this.pinned != null) this.applySelection?.();
     this.scatter?.highlight();
     this.showBreakYears();
     this.timeline?.updateLines();
@@ -349,7 +354,8 @@ class RegionChart extends HTMLElement {
     if (!this.instance) {
       return;
     }
-    if (isNarrow(this) !== this.narrow || this.options.swarm ||
+    if (isNarrow(this) !== this.narrow ||
+        separateBreakLabels(this.options, this) !== Boolean(this.breakNote) || this.options.swarm ||
         ["contributions", "waterfall"].includes(this.dataset.chartLayout) ||
         (this.narrow && this.dataset.chartLayout)) {
       this.redraw();
@@ -357,9 +363,9 @@ class RegionChart extends HTMLElement {
     this.instance.resize();
   }
 
-  /** Подписать годы разрывов под узким графиком. */
-  showBreakYears() {
-    if (!this.narrow || !this.breakYears?.length) {
+  /** Вынести годы разрывов под график, когда на оси им тесно. */
+  showBreakYears(options = this.options) {
+    if (!separateBreakLabels(options, this)) {
       this.breakNote?.remove();
       this.breakNote = null;
       return;
@@ -369,7 +375,7 @@ class RegionChart extends HTMLElement {
       this.breakNote.className = "chart-break-years";
       this.after(this.breakNote);
     }
-    this.breakNote.textContent = `${document.body.dataset.chartBreakLabel} ${this.breakYears.join(", ")}.`;
+    this.breakNote.textContent = breakCaption(options);
   }
 
   /**
@@ -420,6 +426,20 @@ class RegionChart extends HTMLElement {
     }
 
     this.pinned = null;
+    // У шкалы времени уже есть выбор по именам в легенде. Используем его и для
+    // нажатий по линии, чтобы смена периода не расходилась с состоянием кнопок.
+    if (this.timeline) {
+      this.clearSelection = this.timeline.clearLines;
+      this.instance.on("click", (params) => {
+        if (!this.narrow && params.componentType === "series" && initial[params.seriesIndex]?.focusable) {
+          this.timeline.focusLine(params.seriesName);
+        }
+      });
+      this.instance.getZr().on("click", (event) => {
+        if (!this.narrow && !event.target) this.clearSelection();
+      });
+      return;
+    }
     const apply = () => {
       this.instance.setOption({
         series: initial.map((entry) => {
@@ -438,8 +458,9 @@ class RegionChart extends HTMLElement {
       });
     };
 
+    this.applySelection = apply;
     this.instance.on("click", (params) => {
-      if (params.componentType !== "series" || (this.narrow && this.timeline)) {
+      if (params.componentType !== "series") {
         return;
       }
       this.pinned = this.pinned === params.seriesName ? null : params.seriesName;
@@ -507,7 +528,7 @@ class RegionChart extends HTMLElement {
     const height = contributions ? this.instance.getHeight() + 120
       : wideImage && !waterfall ? 520 : this.instance.getHeight();
     let chart;
-    if (kind === "svg" || wideImage || this.timeline) {
+    if (kind === "svg" || wideImage || this.timeline || this.pinned != null) {
       // Выгрузка с легендой внутри рисунка, даже если экранная легенда — кнопки.
       const holder = document.createElement("div");
       if (waterfall) holder.dataset.chartLayout = "waterfall";
@@ -549,6 +570,21 @@ window.addEventListener("beforeprint", () => {
   });
 });
 
+// В момент beforeprint ещё могут действовать экранные размеры и цвета.
+printMedia.addEventListener("change", () => {
+  mounted.forEach((chart) => {
+    if (!chart.clientWidth) return;
+    if (printMedia.matches) chart.instance.resize();
+    chart.redraw();
+    // При печати следующего кадра может уже не быть.
+    if (printMedia.matches) chart.instance.getZr().flush();
+  });
+});
+
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => {
+  mounted.forEach((chart) => chart.redraw());
+});
+
 // Перерисовка после смены темы — с задержкой до пересчёта стилей.
 onThemeChange(() => window.setTimeout(() => mounted.forEach((chart) => chart.redraw()), 0));
 
@@ -557,7 +593,9 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     mounted.forEach((chart) => {
       chart.instance?.dispatchAction({ type: "hideTip" });
-      if (chart.matches(":hover, :focus-within") || chart === touchChart) {
+      const legend = chart.timeline && chart.parentElement.querySelector("[data-timeline-controls]");
+      if (chart.matches(":hover, :focus-within") || chart === touchChart ||
+          legend?.matches(":hover, :focus-within")) {
         chart.clearSelection?.();
       }
     });

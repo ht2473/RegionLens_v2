@@ -2561,9 +2561,12 @@ rl-time-slider {
   overflow: visible;
 }
 
+.multiples-cell__line path:not([stroke]) {
+  stroke: var(--text-primary);
+}
+
 .multiples-cell__line path {
   fill: none;
-  stroke: var(--text-primary);
   stroke-width: 1.5;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -2661,8 +2664,7 @@ rl-time-slider {
 
 .timeline-swatch {
   flex: 0 0 var(--space-3);
-  block-size: var(--space-1);
-  border-radius: var(--radius-sm);
+  block-size: var(--space-3);
 }
 
 .timeline-values .numeric {
@@ -2876,8 +2878,18 @@ rl-time-slider {
 }
 
 /* Сохранение картинкой: состояние карты без переходов (choropleth.js). */
-.is-exporting .geo-map__region use {
+.is-exporting .geo-map__region use,
+.is-exporting .tile-map__cell rect {
   transition: none;
+}
+
+.is-exporting .geo-map__region.is-muted use {
+  fill-opacity: 1;
+  stroke-opacity: 1;
+}
+
+.is-exporting .tile-map__cell.is-muted:not(.is-inspected) {
+  opacity: 1;
 }
 
 /* Приглушение при разборе легенды: гаснет заливка остальных классов, но не граница. */

@@ -542,9 +542,86 @@ class TestTakeAway:
             with page.expect_download() as download:
                 group.locator(".chart-save", has_text=kind.upper()).click()
             assert download.value.suggested_filename.endswith(f".{kind}")
+            if kind == "svg":
+                drawing = Path(download.value.path()).read_text(encoding="utf-8")
+                subject = page.locator("#analytics-results .tool-subject")
+                subtitle = subject.get_attribute("data-image-subtitle")
+                assert subtitle and subtitle.split(" · ")[0] in drawing
+                assert (
+                    page.locator(".chart-frame [data-image-detail]").first.inner_text() in drawing
+                )
 
-    def test_map_is_saved_as_a_drawing(
+    def test_print_restores_chart(self, page: Page, site: Any, warehouse_committed: Any) -> None:
+        """Светлые подписи тёмной темы не попадают на бумагу, палитра экрана возвращается."""
+        page.set_viewport_size({"width": 1500, "height": 950})
+        page.emulate_media(reduced_motion="no-preference", color_scheme="dark")
+        page.goto(f"{site.url}/ru/analytics/inequality/")
+        chart = page.locator("rl-chart").first
+        chart.scroll_into_view_if_needed()
+        expect(chart.locator("canvas").first).to_be_visible()
+        original = chart.evaluate("el => el.instance.getOption().textStyle.color")
+        page.emulate_media(media="print")
+        page.wait_for_function(
+            """old => {
+                const el = document.querySelector("rl-chart");
+                const opt = el.instance.getOption();
+                return !opt.animation && opt.textStyle.color !== old &&
+                    el.instance.getWidth() === el.clientWidth;
+            }""",
+            arg=original,
+        )
+        page.emulate_media(media="screen")
+        page.wait_for_function(
+            """old => {
+                const el = document.querySelector("rl-chart");
+                const opt = el.instance.getOption();
+                return opt.animation && opt.textStyle.color === old &&
+                    el.instance.getWidth() === el.clientWidth;
+            }""",
+            arg=original,
+        )
+
+    def test_line_and_legend_keep_one_selection(
         self, page: Page, site: Any, warehouse_committed: Any
+    ) -> None:
+        """Нажатие по линии, её кнопка и выход из печати сохраняют один и тот же выбор."""
+        page.set_viewport_size({"width": 1500, "height": 950})
+        page.emulate_media(reduced_motion="reduce")
+        page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
+        chart = page.locator("#territory-timeline rl-chart")
+        chart.scroll_into_view_if_needed()
+        expect(chart.locator("canvas").first).to_be_visible()
+        rows = page.locator("#territory-timeline [data-timeline-rows] button")
+        expect(rows.first).to_be_visible()
+        chart.evaluate("""el => {
+            const index = el.options.series.findIndex(line => line.triggerLineEvent);
+            el.instance.trigger("click", {
+                componentType: "series", seriesIndex: index,
+                seriesName: el.options.series[index].name,
+            });
+        }""")
+        expect(rows.first).to_have_attribute("aria-pressed", "true")
+        expect(rows.first.locator("svg.timeline-swatch")).to_be_visible()
+        assert chart.evaluate("""el => el.instance.getOption().series
+            .filter(line => line.triggerLineEvent)
+            .every(line => line.itemStyle.opacity === line.lineStyle.opacity)""")
+        page.emulate_media(media="print")
+        page.wait_for_function(
+            """() => !document.querySelector("#territory-timeline rl-chart").instance
+                .getOption().series.some(line => line.lineStyle?.opacity === 0.15)"""
+        )
+        page.emulate_media(media="screen")
+        page.wait_for_function(
+            """() => document.querySelector("#territory-timeline rl-chart").instance
+                .getOption().series.some(line => line.lineStyle?.opacity === 0.15)"""
+        )
+        expect(rows.first).to_have_attribute("aria-pressed", "true")
+        rows.first.press("Escape")
+        expect(rows.first).to_have_attribute("aria-pressed", "false")
+
+    @pytest.mark.parametrize("query", ["", "?mode=tiles"])
+    def test_map_is_saved_as_a_drawing(
+        self, page: Page, site: Any, warehouse_committed: Any, query: str
     ) -> None:
         """
         Картограмма сохраняется вектором, а не картинкой.
@@ -553,7 +630,7 @@ class TestTakeAway:
         рваные края при печати.
         """
         page.set_viewport_size({"width": 1600, "height": 1000})
-        page.goto(f"{site.url}/ru/map/")
+        page.goto(f"{site.url}/ru/map/{query}")
         page.wait_for_load_state("networkidle")
 
         button = page.locator("rl-choropleth .chart-save", has_text="SVG")
@@ -566,6 +643,36 @@ class TestTakeAway:
         # Картинка с подписью: заголовок, легенда и строка источника — текстом чертежа.
         assert "RegionLens" in drawing
         assert "<text" in drawing
+        assert "var(--" not in drawing
+
+    def test_export_preserves_missing_data_and_selection(
+        self, page: Page, site: Any, warehouse_committed: Any
+    ) -> None:
+        """Штриховка попадает в легенду файла, приглушение при выборе остаётся на экране."""
+        page.set_viewport_size({"width": 1500, "height": 950})
+        page.goto(f"{site.url}/ru/map/")
+        root = page.locator("rl-choropleth")
+        button = root.locator(".chart-save", has_text="SVG")
+        expect(button).to_be_visible()
+        # Даже при полном покрытии тестового ряда воспроизводим состояние «нет данных».
+        root.evaluate("""el => {
+            const item = el.querySelector(".map-legend__class").cloneNode(true);
+            item.removeAttribute("data-legend-class");
+            item.querySelector(".map-legend__swatch").classList.add("map-legend__swatch--no-data");
+            item.querySelector(".map-legend__range").textContent = "нет данных";
+            el.querySelector(".map-legend").append(item);
+        }""")
+        choice = root.locator("[data-legend-class]").first
+        choice.click()
+        muted = root.locator(".is-muted").count()
+        assert muted
+        with page.expect_download() as download:
+            button.click()
+        drawing = Path(download.value.path()).read_text(encoding="utf-8")
+        assert 'id="legend-no-data"' in drawing and "url(#legend-no-data)" in drawing
+        assert 'fill-opacity="0.2"' not in drawing
+        expect(choice).to_have_attribute("aria-pressed", "true")
+        expect(root.locator(".is-muted")).to_have_count(muted)
 
     def test_saved_drawing_keeps_its_colours(
         self, page: Page, site: Any, warehouse_committed: Any
@@ -748,9 +855,6 @@ class TestStickyTableHead:
         top = page.locator(".data-table thead th").first.evaluate(
             "cell => cell.getBoundingClientRect().top"
         )
-        offset = page.evaluate(
-            """() => { const s = getComputedStyle(document.documentElement);
-                return parseFloat(s.getPropertyValue('--header-height'))
-                     + parseFloat(s.getPropertyValue('--breadcrumbs-height')); }"""
-        )
+        # Значение --header-height задано через clamp(), сравниваем реальные границы.
+        offset = page.locator("#breadcrumbs").evaluate("bar => bar.getBoundingClientRect().bottom")
         assert abs(top - offset) <= 1

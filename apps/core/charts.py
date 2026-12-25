@@ -122,8 +122,8 @@ def timeline_option(
     и ``colour``; коридор — прозрачная нижняя область и закрашенная над ней.
     """
     series = _corridor(corridor) if corridor else []
-    # Цвета отсчитываются после рядов коридора — так же, как их назначает библиотека.
-    palette_index = 2 if corridor else 0
+    # Фоновый коридор не занимает места в палитре территорий.
+    next_index = 0
     for line in lines:
         muted = bool(line.get("muted"))
         primary = bool(line.get("primary"))
@@ -152,10 +152,13 @@ def timeline_option(
             ink = str(line.get("ink") or line["colour"])
         else:
             # Цвет палитры назначается здесь, чтобы знать цвет подписи у конца линии.
+            palette_index = line.get("palette_index", next_index)
             entry["lineStyle"] = {"color": layout.palette_colour(palette_index)}
             entry["itemStyle"] = {"color": layout.palette_colour(palette_index)}
+            entry["symbol"] = layout.palette_symbol(palette_index)
+            entry["symbolSize"] = 6
             ink = layout.palette_ink(palette_index)
-            palette_index += 1
+            next_index += 1
         if line.get("width"):
             entry.setdefault("lineStyle", {})["width"] = line["width"]
         if primary:
@@ -507,13 +510,13 @@ def bump_option(
     for line in lines:
         entry: dict[str, Any] = {"name": line["name"], "data": line["values"]}
         if line.get("primary"):
-            entry.update(
-                styled(
-                    layout.palette_colour(colour_index),
-                    layout.palette_ink(colour_index),
-                    primary=True,
-                )
-            )
+            index = line.get("palette_index", colour_index)
+            # У своего региона сверх восьми выбранных — отдельная заливка.
+            extra = index == layout.PALETTE_SIZE
+            colour = "var(--series-9)" if extra else layout.palette_colour(index)
+            ink = colour if extra else layout.palette_ink(index)
+            entry.update(styled(colour, ink, primary=True))
+            entry["symbol"] = "pin" if extra else layout.palette_symbol(index)
             colour_index += 1
         else:
             entry["seriesTemplate"] = True

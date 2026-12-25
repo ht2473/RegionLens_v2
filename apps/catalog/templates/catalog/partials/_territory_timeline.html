@@ -2,17 +2,15 @@
 {# График динамики ряда: территория, её округ и страна; фрагмент при смене ряда. #}
 
 {% if timeline_option %}
-  <div class="chart-frame">
+  <div class="chart-frame" data-image-source="{{ timeline_source }}">
     <div class="chart-frame__header">
       <div>
         <div class="chart-frame__title">{{ timeline_series.full_title }}</div>
-        <div class="chart-frame__subtitle">
+        <div class="chart-frame__subtitle" data-image-detail>
           {% if timeline_period %}{{ timeline_period }}{% else %}
             {{ timeline_years.0|year }}–{{ timeline_years|last|year }}
           {% endif %}
-          {% if timeline_series.unit %}
-            · {{ timeline_series.unit.short_name }}
-          {% endif %}
+          {% if timeline_unit %} · {{ timeline_unit }}{% elif timeline_series.unit %} · {{ timeline_series.unit.short_name }}{% endif %}
         </div>
       </div>
       <span id="timeline-indicator" class="htmx-indicator text-muted text-small">{% translate "Обновление…" %}</span>
@@ -32,7 +30,7 @@
         {% endblocktranslate %}
       {% endif %}
       {% blocktranslate trimmed %}
-        Разрыв линии — значения в источнике нет; через пропуск точки не соединяются.
+        Линия прерывается, если данных нет или значения несопоставимы. Пунктир отмечает границы сопоставимости.
       {% endblocktranslate %}
       {% if timeline_series.break_count %}
         · <a href="{% url 'catalog:series-detail' slug=timeline_series.indicator.slug %}?series={{ timeline_series.key }}">

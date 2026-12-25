@@ -17,6 +17,7 @@ function resolveColour(name) {
 }
 
 const SYSTEM_DARK = window.matchMedia("(prefers-color-scheme: dark)");
+export const printMedia = window.matchMedia("print");
 
 // Прочитанные значения — до смены темы: каждое чтение через пробный элемент заставляет
 // браузер пересчитать стили, а в настройках графиков паспорта таких ссылок сотни.
@@ -25,6 +26,7 @@ let cachedTheme = "";
 
 /** Действующая тема: от неё зависят значения цветовых маркеров. */
 function currentTheme() {
+  if (printMedia.matches) return "print";
   return document.documentElement.getAttribute("data-theme") || (SYSTEM_DARK.matches ? "dark" : "light");
 }
 

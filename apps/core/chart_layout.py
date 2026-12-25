@@ -74,7 +74,22 @@ def grid(
 
 # Число цветов палитры рядов, как в общих настройках графика. Цвет назначается линии
 # здесь, чтобы подпись у её конца набиралась тем же цветом.
-PALETTE_SIZE = 8
+LINE_SYMBOLS = (
+    "circle",
+    "rect",
+    "diamond",
+    "triangle",
+    "emptyCircle",
+    "emptyRect",
+    "emptyDiamond",
+    "emptyTriangle",
+)
+PALETTE_SIZE = len(LINE_SYMBOLS)
+
+
+def palette_symbol(index: int) -> str:
+    """Маркер линии дублирует различие цветов формой и заполнением."""
+    return LINE_SYMBOLS[index % PALETTE_SIZE]
 
 
 def palette_colour(index: int) -> str:

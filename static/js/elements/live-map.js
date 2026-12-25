@@ -81,10 +81,40 @@ class LiveMap extends HTMLElement {
     this.panelEvents?.abort();
   }
 
+  /** Выделить округ с легенды на общей карте и на врезках. */
+  bindDistricts(map) {
+    const legend = this.querySelector(".home-districts");
+    if (!legend || !this.state.districts) return;
+    const preview = (district) => {
+      for (const [code, shapes] of this.shapes) {
+        const outside = Boolean(district && this.state.districts[code] !== district);
+        for (const shape of shapes) shape.classList.toggle("is-outside-district", outside);
+      }
+    };
+    for (const link of legend.querySelectorAll("[data-district]")) {
+      const show = () => {
+        if (legend.open && !map.closest("dialog")) preview(link.dataset.district);
+      };
+      link.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") show();
+      });
+      link.addEventListener("focus", () => {
+        if (link.matches(":focus-visible")) show();
+      });
+      for (const event of ["pointerleave", "blur", "click"]) {
+        link.addEventListener(event, () => preview(null));
+      }
+    }
+    legend.addEventListener("toggle", () => {
+      if (!legend.open) preview(null);
+    });
+  }
+
   /** Подключить обработчики наведения, щелчка, ползунка и поиска. */
   bind() {
     const map = this.querySelector("[data-geo-map]");
     if (map) {
+      this.bindDistricts(map);
       for (const shape of map.querySelectorAll("a[data-region]")) {
         const label = shape.querySelector("title");
         if (label) {

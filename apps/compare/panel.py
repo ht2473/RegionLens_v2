@@ -17,7 +17,7 @@ from apps.catalog.indicator import describe_series
 from apps.catalog.models import Series, SeriesBreak, Territory
 from apps.catalog.selectors import MAX_COMPARE, default_territories
 from apps.core import chart_layout as layout
-from apps.core.charts import sparkline_path, timeline_option
+from apps.core.charts import COUNTRY_COLOUR, sparkline_path, timeline_option
 from apps.surface.findings import timeline_finding
 from apps.surface.state import SurfaceState, build_query
 from apps.warehouse.queries import (
@@ -100,11 +100,7 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
 def _territories(request: HttpRequest, state: SurfaceState) -> list[Territory]:
     """Сравниваемые территории; при пустом выборе — набор по умолчанию, свой регион первым."""
     wanted = list(dict.fromkeys(request.GET.getlist("territory")))[:MAX_COMPARE]
-    aggregates = [
-        code
-        for code in wanted
-        if code == COUNTRY_CODE or code.startswith("FD-") or code.endswith("-AGG")
-    ]
+    aggregates = [code for code in wanted if _is_aggregate(code)]
     if aggregates:
         found = {territory.code: territory for territory in state.territories}
         found.update(Territory.objects.filter(code__in=aggregates).in_bulk(field_name="code"))
@@ -119,6 +115,17 @@ def _territories(request: HttpRequest, state: SurfaceState) -> list[Territory]:
     return default_territories(preferred=region.code if region is not None else "")
 
 
+def _is_aggregate(code: str) -> bool:
+    """Сводные территории отсутствуют в рейтинге субъектов."""
+    return code == COUNTRY_CODE or code.startswith("FD-") or code.endswith("-AGG")
+
+
+def _palette_indices(codes: list[str]) -> dict[str, int]:
+    """Сначала цвета субъектов в порядке выбора, затем округов. У страны свой пунктир."""
+    ordered = sorted((code for code in codes if code != COUNTRY_CODE), key=_is_aggregate)
+    return {code: index for index, code in enumerate(ordered)}
+
+
 def _profile_context(territories: list[Territory]) -> dict[str, Any]:
     """
     Собрать профиль территорий: строка на показатель, точка территории — её положение среди
@@ -128,6 +135,8 @@ def _profile_context(territories: list[Territory]) -> dict[str, Any]:
     items = list(featured_series())[:PROFILE_LIMIT]
     keys = [item.key for item in items]
     codes = [territory.code for territory in territories]
+    colours = {code: layout.palette_colour(i) for code, i in _palette_indices(codes).items()}
+    colours[COUNTRY_CODE] = COUNTRY_COLOUR
     matrix = latest_values_matrix(keys, [*codes, COUNTRY_CODE])
 
     rows: list[dict[str, Any]] = []
@@ -137,7 +146,7 @@ def _profile_context(territories: list[Territory]) -> dict[str, Any]:
         country = matrix.get((item.key, COUNTRY_CODE))
         cells = []
         placed = []
-        for index, territory in enumerate(territories):
+        for territory in territories:
             cell = matrix.get((item.key, territory.code))
             position = _position(cell, item.polarity)
             cells.append({"territory": territory, "cell": cell, "position": position})
@@ -148,7 +157,7 @@ def _profile_context(territories: list[Territory]) -> dict[str, Any]:
                         "name": territory.name,
                         # Строкой: дробь шаблон записал бы с запятой.
                         "at": f"{position / 100:.3f}",
-                        "colour": layout.palette_colour(index),
+                        "colour": colours[territory.code],
                         "better": round(position),
                     }
                 )
@@ -161,8 +170,8 @@ def _profile_context(territories: list[Territory]) -> dict[str, Any]:
         "profile_rows": rows,
         "profile_dots": dots,
         "profile_legend": [
-            {"code": territory.code, "name": territory.name, "colour": layout.palette_colour(index)}
-            for index, territory in enumerate(territories)
+            {"code": territory.code, "name": territory.name, "colour": colours[territory.code]}
+            for territory in territories
         ],
     }
 
@@ -249,6 +258,15 @@ def _timeline_context(
         lines = [_rebased(line, years, base_year) for line in lines]
         unit = str(_("%(year)s = 100") % {"year": base_year})
 
+    # Оформление задаём после расчёта вывода, сохраняя исходный порядок строк.
+    palette = _palette_indices(codes)
+    for line in lines:
+        code = line.get("code", COUNTRY_CODE)
+        if code == COUNTRY_CODE:
+            line["country"] = True
+        else:
+            line["palette_index"] = palette[code]
+
     year_mark = state.year if state.year in years else None
 
     # Разрыв в первом показанном году ничего не отделяет и отметки не получает.
@@ -287,7 +305,15 @@ def _timeline_multiples(lines: list[dict[str, Any]], unit: str) -> dict[str, Any
         return None
     low, high = min(all_values), max(all_values)
     cells = [
-        {"name": line["name"], "value": line["values"][-1], **spark}
+        {
+            "name": line["name"],
+            "value": line["values"][-1],
+            "colour": COUNTRY_COLOUR
+            if line.get("country")
+            else layout.palette_colour(line["palette_index"]),
+            "country": line.get("country", False),
+            **spark,
+        }
         for line in lines
         if (
             spark := sparkline_path(

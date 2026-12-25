@@ -174,6 +174,25 @@ def test_region_picker_keeps_the_card_close_in_reach(
     expect(picker).to_be_focused()
 
 
+def test_home_district_preview(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Наведение и фокус на округе выделяют все его регионы, включая врезки."""
+    page.set_viewport_size({"width": 1472, "height": 1024})
+    page.goto(f"{site.url}/ru/")
+    legend = page.locator(".home-districts")
+    central = legend.locator('[data-district="FD-CFO"]')
+    moscow = page.locator('.geo-map__region[data-region="RU-MOW"].is-outside-district')
+    central.hover()
+    expect(page.locator(".geo-map__regions a:not(.is-outside-district)")).to_have_count(18)
+    expect(moscow).to_have_count(0)
+    page.mouse.move(0, 0)
+    expect(page.locator(".is-outside-district")).to_have_count(0)
+    central.focus()
+    page.keyboard.press("Tab")
+    expect(moscow.first).to_be_attached()
+    page.keyboard.press("Shift+Tab")
+    expect(moscow).to_have_count(0)
+
+
 def test_home_district_returns_to_legend(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:

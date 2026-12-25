@@ -543,6 +543,17 @@ rl-stories .journey__arrows { flex-direction: row; }
   touch-action: none;
   user-select: none;
 }
+.time-lens__handle svg {
+  width: 1em;
+  height: 1em;
+  pointer-events: none;
+}
+/* Фокус выделяет ручку, а не обводит полосу поверх всей карты. */
+.time-lens__handle:focus-visible { outline: none; }
+.time-lens__handle:focus-visible::before {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
 .time-lens__handle::before {
   content: "";
   position: absolute;

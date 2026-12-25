@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:08+0000\n"
+"POT-Creation-Date: 2026-12-23 18:03+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -209,7 +209,7 @@ msgstr "Table"
 
 #: apps/accounts/forms.py:236
 #: apps/analytics/templates/analytics/index.html:15
-#: apps/analytics/views/base.py:72
+#: apps/analytics/views/base.py:73
 #: apps/analytics/views/overview.py:25
 #: apps/analytics/views/overview.py:30
 msgid "Анализ"
@@ -1492,7 +1492,7 @@ msgid "фактическое распределение"
 msgstr "actual distribution"
 
 #: apps/analytics/charts.py:241
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:172
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:174
 #: apps/analytics/templates/analytics/partials/_correlation_pair_metrics.html:9
 #: apps/userdata/templates/userdata/cards/_convergence.html:18
 msgid "связь не подтверждена"
@@ -1812,7 +1812,7 @@ msgstr "Check which years and regions are included. Changing the method can affe
 #: apps/analytics/templates/analytics/inequality.html:14
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:338
 #: apps/analytics/templates/analytics/partials/_index_results.html:279
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:400
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:402
 msgid "Год"
 msgstr "Year"
 
@@ -1934,31 +1934,31 @@ msgstr "Years %(years)s are not included: they have values for fewer than %(shar
 msgid "Сближение по этому ряду не проверяется"
 msgstr "Convergence is not tested on this series"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:30
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:32
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:26
 #: apps/analytics/templates/analytics/partials/_index_results.html:55
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:32
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:28
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:34
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:30
 msgid "Расчёт…"
 msgstr "Calculating…"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:38
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:40
 msgid "сокращается ли разброс"
 msgstr "whether the spread is shrinking"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:43
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:45
 msgid "Разброс значений между регионами устойчиво сокращается."
 msgstr "The spread of values between regions is steadily shrinking."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:45
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:47
 msgid "Разброс значений между регионами устойчиво растёт."
 msgstr "The spread of values between regions is steadily growing."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:47
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:49
 msgid "Устойчивого изменения разброса не обнаружено."
 msgstr "No steady change in the spread was found."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:55
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:57
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:209
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:475
 #: apps/userdata/operations.py:32
@@ -1966,224 +1966,224 @@ msgstr "No steady change in the spread was found."
 msgid "Изменение"
 msgstr "Change"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:61
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:63
 msgid "Наклон тренда разброса"
 msgstr "Slope of the spread trend"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:69
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:71
 msgid "Недостаточно лет для оценки тенденции."
 msgstr "Not enough years to estimate the tendency."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:76
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:78
 msgid "догоняют ли отстающие"
 msgstr "whether the laggards are catching up"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:81
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:83
 msgid "Отстающие регионы росли быстрее передовых: сближение подтверждается."
 msgstr "Lagging regions grew faster than leading ones: convergence is confirmed."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:83
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:85
 msgid "Передовые регионы росли быстрее отстающих: разрыв увеличивался."
 msgstr "Leading regions grew faster than lagging ones: the gap widened."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:85
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:87
 msgid "Связь темпа роста с исходным уровнем статистически не подтверждена."
 msgstr "The relation between the growth rate and the initial level is not statistically confirmed."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:89
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:91
 msgid "Коэффициент при логарифме значения в начальном году"
 msgstr "Coefficient on the logarithm of the value in the first year"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:154
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:90
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:156
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:92
 msgid "Коэффициент β"
 msgstr "Coefficient β"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:96
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:98
 msgid "Скорость сближения λ"
 msgstr "Speed of convergence λ"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:98
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:100
 msgid "в год"
 msgstr "per year"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:101
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:103
 msgid "Период полусокращения разрыва"
 msgstr "Half-life of the gap"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:102
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:104
 msgid "За сколько лет исчезнет половина отставания, если темп сохранится. Это продолжение наблюдавшегося темпа, а не прогноз."
 msgstr "How many years it takes for half the gap to disappear if the rate holds. This extends the observed rate and is not a forecast."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:107
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:109
 #: apps/catalog/portrait.py:46
 #: apps/catalog/templates/catalog/partials/_portrait.html:10
 msgid "года"
 msgstr "years"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:109
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:111
 msgid "не определён"
 msgstr "not determined"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:112
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:114
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:202
 msgid "Доля объяснённого разброса"
 msgstr "Share of explained spread"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:114
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:116
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:204
 msgid "Субъектов в расчёте"
 msgstr "Regions in the calculation"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:119
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:121
 msgid "Данных для оценивания недостаточно: нужны положительные значения по большинству субъектов в обоих годах."
 msgstr "There are not enough data for estimation: positive values are needed for most regions in both years."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:135
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:301
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:137
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:303
 msgid "Устойчивость вывода"
 msgstr "Robustness of the conclusion"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:140
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:142
 msgid "Вывод не меняется без Москвы с областью и без Северного Кавказа."
 msgstr "The conclusion holds without Moscow with its oblast and without the North Caucasus."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:142
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:144
 msgid "Вывод зависит от состава регионов. Сравните строки таблицы."
 msgstr "The conclusion depends on which regions are included. Compare the rows of the table."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:147
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:149
 msgid "Выводы о сближении при разном составе субъектов"
 msgstr "Conclusions on convergence for different sets of regions"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:150
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:316
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:152
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:318
 #: apps/userdata/templates/userdata/version.html:66
 msgid "Состав"
 msgstr "Composition"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:151
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:254
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:273
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:317
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:401
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:153
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:256
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:275
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:319
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:403
 msgid "Субъектов"
 msgstr "Regions"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:152
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:154
 #: apps/userdata/templates/userdata/cards/_convergence.html:13
 msgid "Разброс"
 msgstr "Spread"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:153
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:155
 #: apps/userdata/templates/userdata/cards/_convergence.html:17
 msgid "Догоняющий рост"
 msgstr "Catch-up growth"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:155
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:157
 msgid "Полупериод, лет"
 msgstr "Half-life, years"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:164
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:166
 #: apps/userdata/templates/userdata/cards/_convergence.html:14
 msgid "сокращается"
 msgstr "shrinking"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:165
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:167
 #: apps/userdata/templates/userdata/cards/_convergence.html:14
 msgid "растёт"
 msgstr "growing"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:166
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:168
 #: apps/userdata/templates/userdata/cards/_convergence.html:14
 msgid "без устойчивого изменения"
 msgstr "no steady change"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:167
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:173
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:169
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:175
 #: apps/userdata/templates/userdata/cards/_convergence.html:18
 msgid "не оценить"
 msgstr "cannot be estimated"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:170
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:172
 msgid "сближение"
 msgstr "convergence"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:171
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:173
 #: apps/userdata/templates/userdata/cards/_convergence.html:18
 msgid "разрыв растёт"
 msgstr "the gap is widening"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:193
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:195
 msgid "Разброс значений между регионами"
 msgstr "Spread of values between regions"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:194
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:188
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:196
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:190
 msgid "постоянный состав"
 msgstr "constant composition"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:206
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:208
 msgid "Пунктир — год разрыва сопоставимости."
 msgstr "A dashed line marks the year of a comparability break."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:216
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:218
 msgid "Темп роста и исходный уровень"
 msgstr "Growth rate and initial level"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:218
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:220
 msgid "каждая точка — субъект"
 msgstr "each point is a region"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:238
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:240
 msgid "Наибольшие темпы роста"
 msgstr "Highest growth rates"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:253
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:273
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:255
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:275
 msgid "Среднегодовой темп по логарифмам"
 msgstr "Average annual rate on logarithms"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:258
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:260
 msgid "Наименьшие темпы роста"
 msgstr "Lowest growth rates"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:282
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:289
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:284
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:291
 msgid "Оценённая модель"
 msgstr "Estimated model"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:284
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:286
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:191
 msgid "робастные стандартные ошибки (HC3)"
 msgstr "robust standard errors (HC3)"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:292
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:294
 msgid "Переменная"
 msgstr "Variable"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:293
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:295
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:146
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:253
 #: apps/userdata/templates/userdata/_related_table.html:9
 msgid "Коэффициент"
 msgstr "Coefficient"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:294
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:296
 msgid "Стандартная ошибка"
 msgstr "Standard error"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:295
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:297
 msgid "t"
 msgstr "t"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:296
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:298
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:149
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:180
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:182
 msgid "p"
 msgstr "p"
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:103
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:105
 msgid "Что такое полупериод"
 msgstr "What the half-life is"
 
@@ -2191,11 +2191,11 @@ msgstr "What the half-life is"
 msgid "Нужен ряд с положительными значениями не менее чем по двадцати субъектам и отрезок длиной не менее пяти лет."
 msgstr "A series with positive values for at least twenty regions and an interval of at least five years is required."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:200
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:202
 msgid "Стандартное отклонение логарифмов безразмерно и сопоставимо между показателями, в отличие от разброса самих значений, который растёт вместе со средним уровнем."
 msgstr "The standard deviation of logarithms is dimensionless and comparable across indicators, unlike the spread of the values themselves, which grows together with the average level."
 
-#: apps/analytics/templates/analytics/partials/_convergence_results.html:225
+#: apps/analytics/templates/analytics/partials/_convergence_results.html:227
 msgid "Наклон вниз означает, что регионы с низким исходным уровнем росли быстрее. Линия проводится только при статистически подтверждённой связи."
 msgstr "A downward slope means that regions with a low initial level grew faster. The line is drawn only when the relation is statistically confirmed."
 
@@ -2363,7 +2363,7 @@ msgid "Год Y"
 msgstr "Y year"
 
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:280
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:28
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:30
 msgid "субъектов"
 msgstr "regions"
 
@@ -2405,7 +2405,7 @@ msgid "Что значит серая клетка"
 msgstr "What a grey cell means"
 
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:150
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:180
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:182
 msgid "p с поправкой"
 msgstr "adjusted p"
 
@@ -2573,7 +2573,7 @@ msgstr "Place"
 
 #: apps/analytics/templates/analytics/partials/_index_results.html:216
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:205
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:174
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:176
 #: apps/exports/reports/builders.py:523
 #: apps/exports/reports/builders.py:650
 msgid "Субъект"
@@ -2681,97 +2681,97 @@ msgstr "For the selected year, at least five regions must have both an indicator
 msgid "Для расчёта нужны значения не менее чем по пяти субъектам за выбранный год."
 msgstr "The calculation requires values for at least five regions for the selected year."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:40
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:42
 #: apps/userdata/templates/userdata/related.html:46
 msgid "Сумма по региону"
 msgstr "Regional total"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:42
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:44
 msgid "Неравенство сумм показывает прежде всего различие регионов по численности населения."
 msgstr "Inequality of totals mostly shows how regions differ in population size."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:44
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:46
 msgid "Считать на жителя"
 msgstr "Calculate per inhabitant"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:46
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:48
 msgid "Добавить пересчёт на 100 000 жителей"
 msgstr "Add a per-100,000-inhabitants series"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:115
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:117
 msgid "Изменение за период"
 msgstr "Change over the period"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:136
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:138
 msgid "Проверить сближение регионов"
 msgstr "Check whether regions are converging"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:147
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:157
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:149
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:159
 msgid "Кривая Лоренца"
 msgstr "Lorenz curve"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:154
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:156
 msgid "Точные значения"
 msgstr "Exact values"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:183
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:185
 msgid "Динамика мер неравенства"
 msgstr "Dynamics of the inequality measures"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:187
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:189
 #: apps/analytics/views/inequality.py:419
 msgid "первый год = 100"
 msgstr "first year = 100"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:208
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:210
 msgid "Декомпозиция неравенства"
 msgstr "Inequality decomposition"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:215
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:217
 msgid "Индекс Тейла, всего"
 msgstr "Theil index, total"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:217
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:320
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:219
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:322
 msgid "Различия между округами"
 msgstr "Differences between districts"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:221
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:223
 msgid "Различия внутри округов"
 msgstr "Differences within districts"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:239
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:241
 msgid "Вклад округа во внутригрупповую составляющую индекса"
 msgstr "Contribution of the district to the within-group part of the index"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:251
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:277
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:253
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:279
 msgid "Вклад"
 msgstr "Contribution"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:256
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:274
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:402
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:258
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:276
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:404
 msgid "Среднее"
 msgstr "Mean"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:258
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:275
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:260
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:277
 #: apps/exports/reports/builders.py:528
 msgid "К среднему по стране"
 msgstr "To the national average"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:260
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:276
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:262
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:278
 msgid "Индекс Тейла внутри"
 msgstr "Theil index within"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:269
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:271
 msgid "Разложение индекса Тейла по федеральным округам"
 msgstr "Decomposition of the Theil index by federal district"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:272
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:274
 #: apps/attest/templates/attest/verify.html:32
 #: apps/exports/reports/builders.py:431
 #: apps/exports/reports/builders.py:524
@@ -2779,37 +2779,37 @@ msgstr "Decomposition of the Theil index by federal district"
 msgid "Федеральный округ"
 msgstr "Federal district"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:306
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:308
 msgid "Направление изменения неравенства не зависит от Москвы с областью и Северного Кавказа."
 msgstr "The direction of change in inequality does not depend on Moscow with its oblast or the North Caucasus."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:308
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:310
 msgid "Направление изменения неравенства зависит от состава регионов. Сравните строки таблицы."
 msgstr "The direction of change in inequality depends on which regions are included. Compare the rows of the table."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:313
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:315
 msgid "Меры неравенства при разном составе субъектов"
 msgstr "Inequality measures for different sets of regions"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:318
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:320
 #: apps/analytics/views/inequality.py:84
 msgid "Коэффициент Джини"
 msgstr "Gini coefficient"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:319
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:321
 #: apps/analytics/views/inequality.py:90
 msgid "Индекс Тейла"
 msgstr "Theil index"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:321
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:323
 msgid "Джини за период"
 msgstr "Gini over the period"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:335
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:337
 msgid "мало субъектов для расчёта"
 msgstr "too few regions to compute"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:349
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:351
 #: apps/catalog/templates/catalog/partials/_indicator_map.html:40
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:171
 #: apps/exports/renderers/overview.py:40
@@ -2817,7 +2817,7 @@ msgstr "too few regions to compute"
 msgid "Наибольшие значения"
 msgstr "Largest values"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:369
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:371
 #: apps/catalog/templates/catalog/partials/_indicator_map.html:46
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:182
 #: apps/maps/templates/maps/partials/_map_surface.html:96
@@ -2825,75 +2825,75 @@ msgstr "Largest values"
 msgid "Наименьшие значения"
 msgstr "Smallest values"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:392
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:397
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:394
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:399
 msgid "Меры неравенства по годам"
 msgstr "Inequality measures by year"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:393
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:395
 msgid "лет"
 msgstr "years"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:403
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:405
 #: apps/userdata/templates/userdata/cards/_spread.html:16
 msgid "Джини"
 msgstr "Gini"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:404
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:406
 msgid "Тейл"
 msgstr "Theil"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:405
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:407
 #: apps/userdata/templates/userdata/cards/_spread.html:18
 msgid "Вариация"
 msgstr "Variation"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:406
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:408
 msgid "Децильный"
 msgstr "Decile"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:408
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:410
 msgid "Субъектов со скрытым источником значением"
 msgstr "Constituent entities whose value is withheld by the source"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:408
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:410
 #: apps/dashboard/templates/dashboard/release.html:59
 msgid "Скрыто"
 msgstr "Withheld"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:80
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:82
 msgid "Значения скрыты по субъектам: %(hidden)s"
 msgstr "Values withheld for constituent entities: %(hidden)s"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:83
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:85
 msgid "В %(year)s году источник не раскрыл часть значений. Меры выше посчитаны по остальным субъектам. Если скрытое значение не выходит за наблюдаемые минимум и максимум, меры лежат в таких границах:"
 msgstr "In %(year)s the source did not disclose some values. The measures above are computed over the remaining constituent entities. If a withheld value lies within the observed minimum and maximum, the measures lie within these bounds:"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:95
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:97
 msgid "ширина — %(width)s от оценки"
 msgstr "width — %(width)s of the estimate"
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:104
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:106
 msgid "Значения скрыты по субъектам: %(hidden)s. Границы мер при скрытых значениях считаются для равнозначных территорий."
 msgstr "Values withheld for constituent entities: %(hidden)s. Bounds under withheld values are computed with territories counted equally."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:172
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:174
 msgid "Диагональ отвечает равному распределению. Удвоенная площадь между ней и кривой — коэффициент Джини."
 msgstr "The diagonal corresponds to an equal distribution. Twice the area between it and the curve is the Gini coefficient."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:195
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:197
 msgid "За 100 принято значение первого года. Выше 100 разброс вырос, ниже — сократился. Меры без исходного значения или с нулевой базой доступны только в таблице."
 msgstr "The first year is set to 100. Above 100 indicates a wider gap, below 100 a narrower one. Measures with a missing or zero baseline appear only in the table."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:227
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:229
 msgid "На различия между федеральными округами приходится %(between)s общего неравенства, на различия внутри округов — %(within)s."
 msgstr "Differences between federal districts account for %(between)s of the total inequality, differences within districts for %(within)s."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:432
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:434
 msgid "Меры по годам посчитаны по одним и тем же %(count)s субъектам."
 msgstr "The measures for each year are computed over the same %(count)s constituent entities."
 
-#: apps/analytics/templates/analytics/partials/_inequality_results.html:436
+#: apps/analytics/templates/analytics/partials/_inequality_results.html:438
 msgid "Состав регионов меняется. Резкий скачок может быть связан со сменой состава."
 msgstr "The mix of regions varies. A sudden change may reflect that change in coverage."
 
@@ -3020,7 +3020,7 @@ msgstr "Differences in values between editions"
 
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:23
 #: apps/catalog/templates/catalog/partials/_series_results.html:7
-#: apps/catalog/templates/catalog/partials/_territory_timeline.html:18
+#: apps/catalog/templates/catalog/partials/_territory_timeline.html:16
 #: apps/surface/templates/surface/partials/_actions.html:5
 msgid "Обновление…"
 msgstr "Updating…"
@@ -3185,84 +3185,84 @@ msgstr "No two regions with observations are neighbours."
 msgid "Нужны значения не менее чем по двадцати субъектам, связанным соседством."
 msgstr "Values for at least twenty regions connected by adjacency are required."
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:24
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:26
 msgid "соседство"
 msgstr "adjacency"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:25
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:27
 msgid "субъектов в расчёте"
 msgstr "regions in the calculation"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:34
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:36
 msgid "Глобальный индекс Морана"
 msgstr "Global Moran index"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:36
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:38
 msgid "перестановок"
 msgstr "permutations"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:42
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:44
 msgid "У соседних регионов значения ближе друг к другу, чем у случайно выбранных."
 msgstr "Neighbouring regions are more alike than randomly chosen regions."
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:44
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:46
 msgid "У соседних регионов разница больше, чем у случайно выбранных."
 msgstr "Differences between neighbours exceed those between randomly chosen regions."
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:46
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:48
 msgid "Данных недостаточно, чтобы подтвердить связь значений с соседством регионов."
 msgstr "There is insufficient evidence of an association between values and proximity."
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:55
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:57
 msgid "при случайном распределении"
 msgstr "under a random distribution"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:63
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:65
 msgid "структура отличается от случайной"
 msgstr "the structure differs from a random one"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:65
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:67
 msgid "отличие от случайного не подтверждено"
 msgstr "a difference from random is not confirmed"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:70
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:72
 msgid "Стандартизованное отклонение"
 msgstr "Standardised deviation"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:72
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:74
 msgid "во сколько σ индекс отличается от ожидаемого"
 msgstr "by how many σ the index differs from the expected one"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:75
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:77
 msgid "Выделяющихся субъектов"
 msgstr "Outlying regions"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:102
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:104
 msgid "Локальные пространственные кластеры"
 msgstr "Local spatial clusters"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:104
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:106
 msgid "раскрашены только субъекты со значимым локальным индексом с поправкой на число сравнений"
 msgstr "only regions whose local index is significant after the multiple-comparison correction are coloured"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:104
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:106
 msgid "раскрашены субъекты со значимым локальным индексом без поправки на число сравнений"
 msgstr "regions whose local index is significant without the multiple-comparison correction are coloured"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:119
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:121
 #: apps/analytics/views/spatial.py:204
 msgid "окружение неотличимо от случайного"
 msgstr "the surroundings are indistinguishable from random"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:136
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:138
 msgid "Диаграмма Морана"
 msgstr "Moran scatterplot"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:138
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:140
 msgid "значение территории и среднее значение её соседей"
 msgstr "the value of the territory and the mean value of its neighbours"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:175
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:177
 #: apps/catalog/templates/catalog/territory_detail.html:264
 #: apps/core/templates/core/partials/_atlas_report.html:24
 #: apps/exports/reports/builders.py:344
@@ -3270,43 +3270,43 @@ msgstr "the value of the territory and the mean value of its neighbours"
 msgid "Значение"
 msgstr "Value"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:176
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:178
 msgid "Среднее у соседей в стандартных отклонениях"
 msgstr "Mean of the neighbours in standard deviations"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:177
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:179
 msgid "Среднее у соседей, σ"
 msgstr "Neighbour mean, σ"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:179
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:181
 msgid "Число соседей"
 msgstr "Number of neighbours"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:204
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:206
 msgid "Как считается индекс"
 msgstr "How the index is calculated"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:79
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:81
 msgid "со значимым локальным индексом с поправкой на число сравнений; без поправки — %(count)s"
 msgstr "with a significant local index after the multiple-comparison correction; without it — %(count)s"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:81
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:83
 msgid "со значимым локальным индексом без поправки; около %(count)s из них могут быть случайными"
 msgstr "with a significant local index without the correction; about %(count)s of them may be chance"
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:89
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:91
 msgid "Без соседей при этой схеме (%(count)s): %(names)s. Такие субъекты в расчёт локальных индексов не входят: пространственное окружение для них не определено."
 msgstr "Without neighbours under this scheme (%(count)s): %(names)s. Such regions do not enter the calculation of local indices: their spatial surroundings are undefined."
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:123
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:125
 msgid "«Высокие среди высоких» и «низкие среди низких» — пространственные сгущения. «Высокий среди низких» и «низкий среди высоких» — пространственные исключения: регион, выпадающий из своего окружения."
 msgstr "“High among high” and “low among low” are spatial clusters. “High among low” and “low among high” are spatial exceptions: a region that falls out of its surroundings."
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:145
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:147
 msgid "Наклон облака точек равен глобальному индексу Морана. Осевые линии проходят через средние значения и делят поле на четыре четверти, каждая из которых соответствует своему типу пространственного окружения."
 msgstr "The slope of the cloud of points equals the global Moran index. The axis lines pass through the mean values and divide the field into four quarters, each corresponding to its own type of spatial surroundings."
 
-#: apps/analytics/templates/analytics/partials/_spatial_results.html:206
+#: apps/analytics/templates/analytics/partials/_spatial_results.html:208
 msgid "Веса соседей каждой территории в сумме равны единице, поэтому число соседей не влияет на результат. При случайном размещении значений индекс в среднем равен −1/(n−1). Значимость проверяется перестановками: значения многократно случайно раздаются территориям, и наблюдаемый индекс сравнивается с полученным распределением."
 msgstr "The neighbour weights of each territory sum to one, so the number of neighbours does not affect the result. With values placed at random, the index averages −1/(n−1). Significance is tested by permutations: values are repeatedly dealt to territories at random, and the observed index is compared with the resulting distribution."
 
@@ -4620,12 +4620,12 @@ msgid "%(value)s %(unit)s, %(place)s"
 msgstr "%(value)s %(unit)s, %(place)s"
 
 #: apps/catalog/passport.py:594
-#: apps/catalog/views/territory.py:175
+#: apps/catalog/views/territory.py:177
 msgid "В числе лучших"
 msgstr "Among the best"
 
 #: apps/catalog/passport.py:601
-#: apps/catalog/views/territory.py:183
+#: apps/catalog/views/territory.py:185
 msgid "В числе худших"
 msgstr "Among the worst"
 
@@ -5773,25 +5773,25 @@ msgstr "Open the region profile"
 msgid "В паспорте — %(total)s показателей, динамика и похожие регионы."
 msgstr "The profile covers %(total)s indicators, trends and similar regions."
 
-#: apps/catalog/templates/catalog/partials/_territory_timeline.html:39
+#: apps/catalog/templates/catalog/partials/_territory_timeline.html:37
 msgid "разрывов сопоставимости у ряда"
 msgstr "comparability breaks in the series"
 
-#: apps/catalog/templates/catalog/partials/_territory_timeline.html:47
+#: apps/catalog/templates/catalog/partials/_territory_timeline.html:45
 msgid "По этому ряду нет данных для территории"
 msgstr "There are no data for this territory on this series"
 
-#: apps/catalog/templates/catalog/partials/_territory_timeline.html:48
+#: apps/catalog/templates/catalog/partials/_territory_timeline.html:46
 msgid "Выберите другой ряд наблюдений."
 msgstr "Choose another series of observations."
 
-#: apps/catalog/templates/catalog/partials/_territory_timeline.html:28
+#: apps/catalog/templates/catalog/partials/_territory_timeline.html:26
 msgid "Заливка — коридор между первым и третьим квартилем: внутри него лежит половина субъектов страны. Линия внутри коридора означает обычный уровень, выше или ниже — выделяющийся."
 msgstr "The band is the corridor between the first and third quartile: half of the country's regions lie inside it. A line within the corridor means an ordinary level, above or below it means a standout one."
 
-#: apps/catalog/templates/catalog/partials/_territory_timeline.html:34
-msgid "Разрыв линии — значения в источнике нет; через пропуск точки не соединяются."
-msgstr "A break in the line means the source has no value; points are not joined across a gap."
+#: apps/catalog/templates/catalog/partials/_territory_timeline.html:32
+msgid "Линия прерывается, если данных нет или значения несопоставимы. Пунктир отмечает границы сопоставимости."
+msgstr "Gaps indicate missing or incomparable values. Dashed lines mark breaks in comparability."
 
 #: apps/catalog/templates/catalog/partials/_translation_caveat.html:6
 msgid "Примечания Росстата переведены RegionLens и официальным текстом не являются; оригинал — в <a href=\"%(original_url)s\" hreflang=\"ru\">русской версии страницы</a>."
@@ -6340,22 +6340,22 @@ msgstr "Middle of the regions"
 msgid "за %(year)s год"
 msgstr "for %(year)s"
 
-#: apps/catalog/views/territory.py:362
+#: apps/catalog/views/territory.py:382
 #: apps/compare/panel.py:226
 #: apps/surface/templates/surface/panels/_distribution.html:69
 #: apps/surface/templates/surface/panels/_table.html:134
 msgid "Российская Федерация"
 msgstr "Russian Federation"
 
-#: apps/catalog/views/territory.py:180
+#: apps/catalog/views/territory.py:182
 msgid "Ни по одному основному показателю регион не входит в число лучших"
 msgstr "The region is not among the best on any key indicator"
 
-#: apps/catalog/views/territory.py:188
+#: apps/catalog/views/territory.py:190
 msgid "Ни по одному основному показателю регион не входит в число худших"
 msgstr "The region is not among the worst on any key indicator"
 
-#: apps/catalog/views/territory.py:328
+#: apps/catalog/views/territory.py:331
 msgid "На 1-е число месяца, %(first)s–%(last)s"
 msgstr "As of the first day of each month, %(first)s–%(last)s"
 
@@ -18143,8 +18143,8 @@ msgid "В приближённой области {count} из {total} точе�
 msgstr "Showing {count} of {total} points. Search covers all regions."
 
 #: templates/base.html:78
-msgid "Годы разрывов сопоставимости отмечены пунктиром."
-msgstr "Dashed lines mark breaks in comparability."
+msgid "Разрывы сопоставимости (пунктир) —"
+msgstr "Breaks in comparability (dashed lines) —"
 
 #: templates/base.html:79
 msgid "Найти регион на графике"
@@ -18395,20 +18395,3 @@ msgstr "Chart series and values"
 #: templates/partials/_timeline_values.html:5
 msgid "Показать все линии"
 msgstr "Show all lines"
-
-# --- Устаревшие переводы: строк с такими идентификаторами в коде нет ---
-
-#~ msgid "Регионы и показатели"
-#~ msgstr "Regions and indicators"
-
-#~ msgid "— свои, собраны в разделе «Сохранённое» личного кабинета."
-#~ msgstr "— your own, gathered in the “Saved” section of your account."
-
-#~ msgid "Виды экрана"
-#~ msgstr "Views"
-
-#~ msgid "— карта, рейтинг или расчёт с теми же настройками; открываются заново на свежих данных."
-#~ msgstr "— a map, ranking or calculation with the same settings; reopened on fresh data."
-
-#~ msgid "— какие выпуски Росстата, Банка России и ФНС принесли данные по вашим регионам и показателям."
-#~ msgstr "— which releases of Rosstat, the Bank of Russia and the Federal Tax Service brought data on your regions and indicators."

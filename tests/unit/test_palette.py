@@ -47,7 +47,8 @@ INK_DIFFERENCE = 20.0
 
 SEQUENTIAL = tuple(f"--scale-seq-{step}" for step in range(1, 8))
 SERIES = tuple(f"--series-{index}" for index in range(1, 9))
-INKS = (*(f"{name}-ink" for name in SERIES), "--accent-ink")
+COMPONENTS = tuple(f"--series-{index}" for index in range(1, 13))
+INKS = (*(f"{name}-ink" for name in SERIES), "--accent-ink", "--series-9")
 DIVERGING = (
     "--scale-div-neg-3",
     "--scale-div-neg-2",
@@ -193,6 +194,14 @@ def variables(themes: tuple[dict[str, str], dict[str, str]], theme: str) -> dict
     return themes[THEMES.index(theme)]
 
 
+@pytest.mark.parametrize("theme", THEMES)
+def test_scale_labels(themes: tuple[dict[str, str], ...], theme: str) -> None:
+    """Подпись на каждой заливке читается при любом числе классов."""
+    values = variables(themes, theme)
+    for name in (*SEQUENTIAL, *DIVERGING):
+        assert contrast(colour(name, values), colour(f"{name}-ink", values)) >= INK_CONTRAST, name
+
+
 class TestSequentialScale:
     """Последовательная шкала."""
 
@@ -336,7 +345,7 @@ class TestSeriesPalette:
         """Каждый цвет ряда даёт не меньше 3 : 1 к поверхности, где нарисован график."""
         values = variables(themes, theme)
         surface = colour("--surface-raised", values)
-        for name in SERIES:
+        for name in COMPONENTS:
             ratio = contrast(colour(name, values), surface)
             assert ratio >= SERIES_CONTRAST, f"{theme}: {name} — {ratio:.2f}"
 
@@ -346,7 +355,7 @@ class TestSeriesPalette:
     ) -> None:
         """Цвета рядов различимы между собой: иначе две линии читаются как одна."""
         values = variables(themes, theme)
-        for first, second in combinations(SERIES, 2):
+        for first, second in combinations(COMPONENTS, 2):
             gap = difference(colour(first, values), colour(second, values))
             assert gap >= SERIES_DIFFERENCE, f"{theme}: {first} и {second} — {gap:.1f}"
 

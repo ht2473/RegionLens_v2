@@ -137,7 +137,10 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
         mover["change"] = _value_change(item, mover)
         mover["spark"] = _spark(mover_window, mover_places.get(mover["territory_code"], {}))
 
-    marked = selected | ({mine} - {""})
+    # Цвет определяется порядком выбора и сохраняется при смене года и места.
+    marked = {code: index for index, code in enumerate(state.codes)}
+    if mine:
+        marked.setdefault(mine, len(marked))
     return {
         "ranking_year": year,
         "ranking_year_shifted": year != state.year,
@@ -348,7 +351,7 @@ def _bump(
     rows: list[dict[str, Any]],
     window: list[int],
     places: dict[str, dict[int, int]],
-    marked: set[str],
+    marked: dict[str, int],
 ) -> dict[str, Any] | None:
     """Места по годам одним графиком: цветом — отмеченные регионы и мой, остальные — серым."""
     if not places or len(window) < MIN_BUMP_YEARS:
@@ -366,6 +369,7 @@ def _bump(
                 "values": [points.get(year) for year in window],
                 "code": code,
                 "primary": code in marked,
+                "palette_index": marked.get(code),
             }
         )
     max_rank = max(

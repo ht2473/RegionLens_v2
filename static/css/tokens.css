@@ -63,52 +63,78 @@
   --qr-ink: light-dark(#191714, #191714);
 
   /* --- Цвета данных -------------------------------------------------------------------
-     Последовательная шкала от песочного к зелёному, светлота монотонно убывает; нижняя
+     Последовательная шкала от песочного к синему, светлота монотонно убывает; нижняя
      ступень отодвинута от подложки карты. В тёмной теме светлота растёт, нижняя ступень —
-     тёмный песок: у самого тёмного края оттенок не различается, и от подложки и «нет данных»
+     тёмный серо-бирюзовый: у самого тёмного края оттенок не различается, и от подложки и «нет данных»
      её отделяет только светлота. Проверяется tests/unit/test_palette.py. */
-  --scale-seq-1: light-dark(#e4d292, #483f22);
-  --scale-seq-2: light-dark(#c9c36d, #4f5027);
-  --scale-seq-3: light-dark(#99b95f, #516438);
-  --scale-seq-4: light-dark(#60b054, #507851);
-  --scale-seq-5: light-dark(#34a160, #568c6d);
-  --scale-seq-6: light-dark(#138f67, #63a187);
-  --scale-seq-7: light-dark(#077e63, #77b6a1);
+  --scale-seq-1: light-dark(#d7d2b8, #2e4449);
+  --scale-seq-2: light-dark(#b2beaf, #34585d);
+  --scale-seq-3: light-dark(#89aaad, #3e6b80);
+  --scale-seq-4: light-dark(#6696a6, #507f93);
+  --scale-seq-5: light-dark(#46869d, #5d96a3);
+  --scale-seq-6: light-dark(#3c7293, #76acb7);
+  --scale-seq-7: light-dark(#326180, #94c4c7);
 
   /* Расходящаяся шкала для отклонений от среднего и темпов изменения: ниже — тёплый
-     охристый, выше — зелёный. Нулевая ступень отодвинута от подложки. */
-  --scale-div-neg-3: light-dark(#a47200, #c9a971);
-  --scale-div-neg-2: light-dark(#ce9d2e, #a48146);
-  --scale-div-neg-1: light-dark(#e0cc9a, #655130);
+     охристый, выше — синий. Нулевая ступень отодвинута от подложки. */
+  --scale-div-neg-3: light-dark(#aa6e2d, #d8a45e);
+  --scale-div-neg-2: light-dark(#d5994b, #aa7e50);
+  --scale-div-neg-1: light-dark(#e1cba3, #6a4f2e);
   --scale-div-zero: light-dark(#e1dcce, #33312b);
-  --scale-div-pos-1: light-dark(#9dd38b, #385831);
-  --scale-div-pos-2: light-dark(#17ac5d, #468862);
-  --scale-div-pos-3: light-dark(#057f61, #7abba5);
+  --scale-div-pos-1: light-dark(#a3ccd2, #365463);
+  --scale-div-pos-2: light-dark(#5f9fb3, #54809e);
+  --scale-div-pos-3: light-dark(#407598, #80b5d4);
+
+  /* Подпись зависит от самой заливки, в том числе при сокращении числа классов. */
+  --plot-dark: #000000;
+  --plot-light: #ffffff;
+  --scale-low-ink: light-dark(var(--plot-dark), var(--plot-light));
+  --scale-high-ink: light-dark(var(--plot-light), var(--plot-dark));
+  --scale-seq-1-ink: var(--scale-low-ink);
+  --scale-seq-2-ink: var(--scale-low-ink);
+  --scale-seq-3-ink: var(--scale-low-ink);
+  --scale-seq-4-ink: var(--plot-dark);
+  --scale-seq-5-ink: var(--plot-dark);
+  --scale-seq-6-ink: var(--scale-high-ink);
+  --scale-seq-7-ink: var(--scale-high-ink);
+  --scale-div-neg-3-ink: var(--plot-dark);
+  --scale-div-neg-2-ink: var(--plot-dark);
+  --scale-div-neg-1-ink: var(--scale-low-ink);
+  --scale-div-zero-ink: var(--scale-low-ink);
+  --scale-div-pos-1-ink: var(--scale-low-ink);
+  --scale-div-pos-2-ink: var(--plot-dark);
+  --scale-div-pos-3-ink: var(--scale-high-ink);
 
   /* Палитра рядов: восемь оттенков с контрастом к карточке не ниже 3 : 1. */
-  --series-1: light-dark(#bf512c, #ffaa72);
-  --series-2: light-dark(#078679, #64d5bf);
-  --series-3: light-dark(#21964a, #7fc08a);
-  --series-4: light-dark(#c27b02, #e7b65c);
-  --series-5: light-dark(#935aca, #c09ae6);
-  --series-6: light-dark(#2c77db, #8fb4ea);
-  --series-7: light-dark(#cc4d87, #e08bb6);
-  --series-8: light-dark(#7a7066, #b1a798);
+  --series-1: light-dark(#ad4823, #fc9a63);
+  --series-2: light-dark(#237e84, #6ac8c7);
+  --series-3: light-dark(#8f619f, #c1a6e1);
+  --series-4: light-dark(#758c3d, #abcc78);
+  --series-5: light-dark(#b4741f, #e6c757);
+  --series-6: light-dark(#c1487d, #e691b2);
+  --series-7: light-dark(#3c65ac, #6da9f0);
+  --series-8: light-dark(#807161, #bda699);
+
+  /* Дополнительные компоненты сводного индекса и свой регион сверх восьми выбранных. */
+  --series-9: light-dark(#24613f, #53a773);
+  --series-10: light-dark(#6b364b, #d96b78);
+  --series-11: light-dark(#548eb5, #86d9fe);
+  --series-12: light-dark(#533888, #9684e2);
 
   /* Текстовая ступень тех же цветов для подписей у концов линий: 4,5 : 1 для мелкого
      текста; в тёмной теме совпадает с линией. */
-  --series-1-ink: light-dark(#a53f1d, #ffaa72);
-  --series-2-ink: light-dark(#09695c, #64d5bf);
-  --series-3-ink: light-dark(#008136, #7fc08a);
-  --series-4-ink: light-dark(#a45f00, #e7b65c);
-  --series-5-ink: light-dark(#8e54c4, #c09ae6);
-  --series-6-ink: light-dark(#216dd0, #8fb4ea);
-  --series-7-ink: light-dark(#be407b, #e08bb6);
-  --series-8-ink: light-dark(#786e64, #b1a798);
+  --series-1-ink: light-dark(#ad4823, #fc9a63);
+  --series-2-ink: light-dark(#21757b, #6ac8c7);
+  --series-3-ink: light-dark(#8b5e9a, #c1a6e1);
+  --series-4-ink: light-dark(#637734, #abcc78);
+  --series-5-ink: light-dark(#95601a, #e6c757);
+  --series-6-ink: light-dark(#ae4170, #e691b2);
+  --series-7-ink: light-dark(#3c65ac, #6da9f0);
+  --series-8-ink: light-dark(#7b6c5d, #bda699);
 
   /* Обозначение отсутствия данных: штриховка, а не цвет из шкалы. */
   --no-data-fill: light-dark(#e2dace, #2a261f);
-  --no-data-stroke: light-dark(#c9bda9, #3f3830);
+  --no-data-stroke: light-dark(#a99a85, #615443);
   /* Метка «значение скрыто» — заметнее заливки карты. */
   --hidden-mark: light-dark(#7b6a9a, #b3a3d1);
 
@@ -123,21 +149,21 @@
   --map-label-on-high: light-dark(#ffffff, #1a1815);
   --map-label-on-high-halo: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.55));
   /* Федеральные округа на главной до выбора показателя. */
-  --district-cfo: light-dark(#616e95, #99acd5);
-  --district-szfo: light-dark(#34847e, #60b6ac);
-  --district-yufo: light-dark(#b46947, #dc9170);
-  --district-skfo: light-dark(#925c76, #c888a8);
-  --district-pfo: light-dark(#a57830, #d7ad64);
-  --district-ufo: light-dark(#708348, #a3b978);
-  --district-sfo: light-dark(#397888, #659eb8);
-  --district-dfo: light-dark(#32835f, #62b58e);
+  --district-cfo: light-dark(#594d89, #b99fdf);
+  --district-szfo: light-dark(#1e8a8e, #59cac3);
+  --district-yufo: light-dark(#be6743, #e59666);
+  --district-skfo: light-dark(#925673, #dd93ad);
+  --district-pfo: light-dark(#b28737, #fad176);
+  --district-ufo: light-dark(#839459, #b2c582);
+  --district-sfo: light-dark(#4d6b8e, #6398e2);
+  --district-dfo: light-dark(#327754, #66b884);
   /* Карта-указатель паспорта: суша без данных и выбранный регион. */
   --map-land: light-dark(#dbd3bc, #344949);
   --map-focus: var(--accent);
   /* Карта значками: суша со значением под кругами, круг (полупрозрачный — перекрытые видны)
      и кромка цвета подложки, которая разделяет соседние круги. */
   --symbol-land: light-dark(#e9e2d5, #2c2822);
-  --symbol-fill: light-dark(rgb(7 126 99 / 0.6), rgb(119 182 161 / 0.62));
+  --symbol-fill: light-dark(rgb(50 97 128 / 0.6), rgb(148 196 199 / 0.62));
   --symbol-stroke: light-dark(#fffdf8, #191714);
 
   /* --- Типографика ------------------------------------------------------------------

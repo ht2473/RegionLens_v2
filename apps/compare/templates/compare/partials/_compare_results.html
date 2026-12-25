@@ -144,7 +144,7 @@
               <li class="multiples-cell">
                 <span class="multiples-cell__name">{{ cell.name }}</span>
                 <svg class="multiples-cell__line" viewBox="0 0 {{ cell.width }} {{ cell.height }}" aria-hidden="true" preserveAspectRatio="none">
-                  <path d="{{ cell.path }}" fill="none"></path>
+                  <path d="{{ cell.path }}" fill="none" stroke="{{ cell.colour }}"{% if cell.country %} stroke-dasharray="5 3"{% endif %}></path>
                 </svg>
                 <span class="multiples-cell__value numeric">{{ cell.value|ru_number }}</span>
               </li>

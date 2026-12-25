@@ -479,21 +479,16 @@
 
 /* Просвет цвета подложки между раскрашенными клетками: соседние одной ступени не сливаются. */
 .data-table--years td[data-step] {
-  color: var(--map-label-on-low);
   box-shadow: inset 0 0 0 1px var(--surface-raised);
 }
 
-.data-table--years td[data-step].is-light {
-  color: var(--map-label-on-high);
-}
-
-.data-table--years td[data-step="1"] { background: var(--scale-seq-1); }
-.data-table--years td[data-step="2"] { background: var(--scale-seq-2); }
-.data-table--years td[data-step="3"] { background: var(--scale-seq-3); }
-.data-table--years td[data-step="4"] { background: var(--scale-seq-4); }
-.data-table--years td[data-step="5"] { background: var(--scale-seq-5); }
-.data-table--years td[data-step="6"] { background: var(--scale-seq-6); }
-.data-table--years td[data-step="7"] { background: var(--scale-seq-7); }
+.data-table--years td[data-step="1"] { background: var(--scale-seq-1); color: var(--scale-seq-1-ink); }
+.data-table--years td[data-step="2"] { background: var(--scale-seq-2); color: var(--scale-seq-2-ink); }
+.data-table--years td[data-step="3"] { background: var(--scale-seq-3); color: var(--scale-seq-3-ink); }
+.data-table--years td[data-step="4"] { background: var(--scale-seq-4); color: var(--scale-seq-4-ink); }
+.data-table--years td[data-step="5"] { background: var(--scale-seq-5); color: var(--scale-seq-5-ink); }
+.data-table--years td[data-step="6"] { background: var(--scale-seq-6); color: var(--scale-seq-6-ink); }
+.data-table--years td[data-step="7"] { background: var(--scale-seq-7); color: var(--scale-seq-7-ink); }
 
 .study-card__phrases {
   margin: 0;

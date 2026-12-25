@@ -19,7 +19,7 @@ from apps.core.templatetags.formatting import ru_number
 GUIDE_COLOUR = "var(--text-muted)"
 
 # Цвет линии подобранной зависимости.
-FIT_COLOUR = "var(--attention)"
+FIT_COLOUR = "var(--text-accent)"
 
 # Цвет подписи точки: мелкий текст — текстовой ступенью, а не цветом точки.
 LABEL_COLOUR = "var(--text-secondary)"
@@ -291,6 +291,7 @@ def scatter_fit_option(
             "name": str(_("субъекты")),
             "type": "scatter",
             "symbolSize": 9,
+            "itemStyle": {"color": layout.palette_colour(0), "opacity": 0.9},
             "data": data,
             "emphasis": {"focus": "series"},
             "label": {
@@ -299,6 +300,7 @@ def scatter_fit_option(
                 "distance": 3,
                 "fontSize": 10,
                 "color": LABEL_COLOUR,
+                "opacity": 1,
                 "textBorderWidth": 0,
             },
             "labelLayout": {"hideOverlap": True},
@@ -395,7 +397,7 @@ def moran_option(
             [point for group in quadrants for point in group["points"]]
         ),
         "grid": layout.grid(legend=True, axis_name=True, bottom_name=True, right=24),
-        "legend": layout.legend(),
+        "legend": layout.legend(icon=None, itemWidth=10, itemHeight=10),
         "tooltip": {"trigger": "item"},
         "xAxis": {
             "type": "value",
@@ -409,7 +411,14 @@ def moran_option(
                     "name": group["name"],
                     "type": "scatter",
                     "symbolSize": 9,
-                    "itemStyle": {"color": group["colour"]},
+                    "symbol": group["symbol"],
+                    # У промежуточных оттенков шкалы слабый контраст с подложкой.
+                    "itemStyle": {
+                        "color": group["colour"],
+                        "borderColor": LABEL_COLOUR,
+                        "borderWidth": 1,
+                        "opacity": 0.9,
+                    },
                     "data": [
                         {"name": point["name"], "value": [point["x"], point["y"]]}
                         for point in group["points"]
@@ -453,6 +462,7 @@ def contribution_option(
     return {
         "grid": layout.grid(legend=True, axis_name=True),
         "legend": layout.legend(scroll=False),
+        "color": [f"var(--series-{n})" for n in range(1, len(components) + 1)],
         "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
         "xAxis": {"type": "value", "position": "top"},
         "yAxis": {

@@ -579,19 +579,42 @@ def test_interactive_study_file(
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+@pytest.mark.parametrize("delay_chart", [False, True], ids=["immediate", "loading-chart"])
 def test_word_with_pictures(
-    page: Page, own_data: Any, registered_user: Any, tmp_path: Path
+    page: Page, own_data: Any, registered_user: Any, tmp_path: Path, delay_chart: bool
 ) -> None:
     """Скачанный отчёт содержит карту и график, даже если до графика не прокручивали."""
     open_session(page.context, own_data, registered_user)
     page.goto(f"{own_data.url}/ru/own-data/")
     page.locator('[data-drop-ready="true"] input[type=file]').set_input_files(str(FIXTURE))
     page.wait_for_url("**/series/")
+    paused: list[Route] = []
+    holding = delay_chart
+
+    def hold_module(route: Route) -> None:
+        if holding:
+            paused.append(route)
+        else:
+            route.continue_()
+
+    if delay_chart:
+        page.route("**/js/elements/chart.js", hold_module)
     page.locator(".series-form button.button--primary[type=submit]").click()
     page.wait_for_url("**/own-data/studies/**")
+    if delay_chart:
+        # Карточки уже пришли, но определение графика ещё в пути.
+        expect(page.locator("rl-choropleth[data-report-image]:defined")).to_have_count(1)
+        expect(page.locator("rl-chart[data-report-image]:not(:defined)")).to_have_count(1)
+        expect(page.locator("body")).to_have_attribute("data-report-ready", "true")
     page.locator('[popovertarget="study-report"]').click()
     with page.expect_download() as download:
         page.locator('#study-report button[value="docx"]').click()
+        if delay_chart:
+            # WebKit может запросить один модуль сразу из нескольких карточек.
+            holding = False
+            assert paused
+            for route in paused:
+                route.continue_()
     path = tmp_path / "study.docx"
     download.value.save_as(path)
     with zipfile.ZipFile(path) as report:

@@ -142,7 +142,12 @@ export class TimeLens {
     this.svg.append(this.layer);
     this.handle = document.createElement("span");
     this.handle.className = "time-lens__handle";
-    this.handle.textContent = "↔";
+    const icon = document.createElementNS(this.svg.namespaceURI, "svg");
+    icon.setAttribute("aria-hidden", "true");
+    const arrows = document.createElementNS(this.svg.namespaceURI, "use");
+    arrows.setAttribute("href", "#icon-width");
+    icon.append(arrows);
+    this.handle.append(icon);
     this.handle.setAttribute("role", "slider");
     this.handle.setAttribute("aria-label", this.slider.getAttribute("aria-label"));
     this.handle.tabIndex = 0;

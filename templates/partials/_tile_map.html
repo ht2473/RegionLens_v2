@@ -27,7 +27,8 @@
                 fill="{% if row.colour %}var({{ row.colour }}){% else %}url(#{{ tile_pattern|default:"tile-no-data" }}){% endif %}"></rect>
           <text x="{{ row.tile_px }}" y="{{ row.tile_py }}" dx="4.5" dy="5.6"
                 text-anchor="middle"
-                class="tile-map__label{% if row.light_label %} tile-map__label--light{% endif %}">{{ row.abbreviation|default:row.code }}</text>
+                class="tile-map__label"
+                fill="{% if row.colour %}var({{ row.colour }}-ink, var(--map-label-on-low)){% else %}var(--map-label-on-low){% endif %}">{{ row.abbreviation|default:row.code }}</text>
         </a>
       {% endif %}
     {% endfor %}

@@ -35,11 +35,11 @@
         {% if live_choices %}
           {% if live.overview or report %}
             <a class="lens-button" id="atlas-lens" href="{% querystring series=key display=None lens=lens_start|default:'1' year=lens_end|default:None split=None %}#atlas" hx-get="{% url 'core:home' %}">
-              <svg aria-hidden="true"><use href="#icon-compare"></use></svg>{% translate "Линза времени" %}
+              <svg aria-hidden="true"><use href="#icon-time-lens"></use></svg>{% translate "Линза времени" %}
             </a>
           {% elif live.years|length > 1 %}
             <button type="button" class="button lens-button" id="atlas-lens" data-lens-toggle aria-pressed="false" disabled>
-              <svg aria-hidden="true"><use href="#icon-compare"></use></svg>{% translate "Линза времени" %}
+              <svg aria-hidden="true"><use href="#icon-time-lens"></use></svg>{% translate "Линза времени" %}
             </button>
           {% endif %}
         {% endif %}
