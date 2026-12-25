@@ -1,0 +1,154 @@
+/* Линза ведёт к месту на панораме, подпись города — в паспорт региона. */
+@layer pages {
+rl-sight { display: inline-flex; }
+html:not([data-js]) rl-sight { display: none; }
+rl-sight:not(:defined) { visibility: hidden; }
+rl-sight [data-sight-open] { min-height: var(--control-touch); }
+rl-sight [data-sight-open] img { width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); }
+.sight-pin { position: absolute; z-index: var(--z-base); }
+.sight-pin [data-sight-open] {
+  position: absolute;
+  translate: -50% -50%;
+  width: var(--control-touch);
+  height: var(--control-touch);
+  min-width: var(--control-touch);
+  border-radius: 50%;
+  padding: 0;
+  overflow: visible;
+  background: var(--surface-raised);
+  color: var(--brand-ink);
+  box-shadow: var(--shadow-md), 0 0 0 3px color-mix(in srgb, var(--surface-base) 38%, transparent);
+}
+rl-sight dialog {
+  width: min(94vw, 33rem);
+  margin: auto;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  font: var(--text-base)/var(--leading-normal) var(--font-sans);
+  text-align: left;
+}
+rl-sight dialog header, rl-sight dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+rl-sight dialog header { color: var(--accent-ink); margin-bottom: var(--space-3); }
+rl-sight dialog img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-lg);
+}
+rl-sight dialog h2 {
+  font: var(--weight-regular) var(--display-small)/1.12 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  margin: var(--space-4) 0 var(--space-2);
+}
+rl-sight dialog p { margin-block: 0 var(--space-4); }
+rl-sight dialog footer { border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); font-size: var(--text-sm); }
+rl-sight [data-source] small { display: block; color: var(--text-muted); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  rl-sight dialog {
+    margin-bottom: 0;
+    width: 100%;
+    max-width: none;
+    padding-inline: var(--page-gutter);
+    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+.journey-next {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-touch);
+  height: var(--control-touch);
+  margin-inline: calc(-1 * var(--space-1));
+  border: none;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}
+.journey:not(:defined) .journey-next { pointer-events: none; }
+.journey-next:hover, .journey-next:focus-visible { background: var(--surface-raised); }
+@media (max-width: 420px) {
+  .journey__eyebrow .journey-next .rose { display: block; }
+  .journey__eyebrow .kicker { display: none; }
+}
+.journey__medallion { display: grid; position: relative; flex: none; border-radius: 50%; }
+.sight-pin [data-sight-open]:is(:hover, :focus-visible) {
+  background: var(--surface-accent-soft);
+  box-shadow: var(--shadow-md), 0 0 0 2px var(--accent-ink), 0 0 0 5px var(--surface-raised);
+}
+.journey__stop[aria-current="true"] img { outline: 2px solid var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .journey__stop:is(:hover, :focus-visible) img {
+    outline: 3px solid var(--accent-ink);
+    box-shadow: 0 0 0 var(--space-1) var(--surface-accent-soft);
+  }
+  .journey__stop:is(:hover, :focus-visible) strong {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+}
+/* Неподвижный ореол дважды меняет яркость, затем исчезает. */
+@keyframes sight-ring {
+  0%, 100% { opacity: 0; }
+  45% { opacity: .9; }
+}
+.sight-pin[data-hint] [data-sight-open]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 2px solid var(--surface-raised);
+  box-shadow: 0 0 0 2px var(--accent-ink),
+    0 0 var(--space-3) var(--space-1) var(--surface-raised);
+  opacity: 0;
+  animation: sight-ring 2.1s ease-in-out 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-next .rose, .sight-pin [data-sight-open] img {
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+  .journey-next:is(:hover, :focus-visible) .rose { transform: rotate(15deg); }
+  .sight-pin [data-sight-open]:is(:hover, :focus-visible) img { transform: scale(1.09); }
+  .journey__medallion::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--accent-ink);
+    border-right-color: var(--brand-bar-1);
+    opacity: 0;
+    transform: rotate(-65deg);
+    transition: transform 460ms var(--ease-out), opacity var(--duration-normal);
+  }
+  .journey__stop:is(:hover, :focus-visible) .journey__medallion::after {
+    opacity: 1;
+    transform: rotate(45deg);
+  }
+  .journey__stop img { transition: transform var(--duration-normal) var(--ease-out); }
+  .journey__stop:is(:hover, :focus-visible) img { transform: scale(1.05); outline-color: transparent; }
+  .journey__stop:active img { transform: scale(.98); }
+  rl-sight dialog[open] { animation: sight-open var(--duration-normal) var(--ease-out); }
+  @keyframes sight-open { from { opacity: 0; transform: translateY(var(--space-3)); } }
+}
+@media print {
+  rl-sight, .journey-next { display: none; }
+}
+}

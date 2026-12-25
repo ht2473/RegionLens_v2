@@ -688,18 +688,18 @@
 }
 
 @layer pages {
-.passport-route {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.passport-all .page-section__note { max-width: var(--measure); }
+
+.passport-panorama-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  box-shadow: var(--shadow-sm);
+  max-width: 100%;
+}
+.passport-panorama-actions .button {
+  min-height: var(--control-touch);
+  padding-inline: var(--space-3);
 }
 .passport-route svg { width: var(--space-4); height: var(--space-4); }
 .passport-route .rose { width: var(--space-6); height: var(--space-6); color: var(--accent-ink); }
@@ -719,7 +719,7 @@
 @media screen and (max-width: 600px) {
   /* Высота панорамы зависит от ширины шапки с учётом полей страницы. */
   .passport .section-landscape { padding-bottom: calc(100% * 560 / 1200 + var(--space-2)); }
-  .passport .section-landscape img {
+  .passport .section-landscape > img {
     width: 100%;
     max-width: 100%;
     height: auto;
@@ -850,10 +850,7 @@ rl-portrait:not(:defined) :is(.portrait-caption label, input) { visibility: hidd
   .portrait-bars { height: calc(var(--space-12) * 2); }
   .portrait-caption .select { flex-basis: 100%; }
 }
-@media (max-width: 600px) {
-  .passport-route { font-size: var(--text-xs); }
-}
-@media print { .passport-route { display: none; } }
+@media print { .passport-panorama-actions { display: none; } }
 }
 
 /* --- Оглавление тем паспорта ---------------------------------------------------------------- */

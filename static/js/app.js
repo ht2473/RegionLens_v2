@@ -20,6 +20,7 @@ const ELEMENTS = {
   "rl-coverage": () => import("./elements/coverage.js"),
   "rl-stories": () => import("./elements/stories.js"),
   "rl-portrait": () => import("./elements/portrait.js"),
+  "rl-sight": () => import("./elements/sight.js"),
   "rl-journey": () => import("./elements/journey.js"),
   "rl-live-map": () => import("./elements/live-map.js"),
   "rl-map-viewer": () => import("./elements/map-viewer.js"),

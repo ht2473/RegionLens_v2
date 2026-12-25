@@ -61,11 +61,15 @@ def test_only_one_question_preview(
     opened = page.locator(".question-grid > [data-preview]")
     first = cards.first.locator("button")
     second = cards.nth(1).locator("button")
+    # При прокрутке к самой кнопке край иллюстрации может уйти под шапку.
+    cards.first.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
     cards.first.locator("img").hover()
     first.hover()
     expect(first.locator("span")).to_be_visible()
+    cards.first.locator("img").hover()
     cards.first.locator("a").focus()
-    first.focus()
+    page.keyboard.press("Tab")
+    expect(first).to_be_focused()
     expect(opened).to_have_count(0)
     expect(first.locator("span")).to_be_visible()
     first.click()
@@ -420,7 +424,7 @@ def test_mobile_passport_panorama_fills_header(
 ) -> None:
     """При object-fit: contain неверная высота оставляла полосу слева от рисунка."""
     page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
-    image = page.locator(".section-landscape--passport img")
+    image = page.locator(".section-landscape--passport > img")
     image.evaluate("img => img.decode()")
     for width in (320, 390, 600):
         page.set_viewport_size({"width": width, "height": 850})
@@ -431,6 +435,122 @@ def test_mobile_passport_panorama_fills_header(
             return Math.abs(box.width - header.width) < 1 && Math.abs(box.height - height) < 1
                 && Math.abs(box.bottom - header.bottom) < 1;
         }""")
+
+
+def test_journey_medallions(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Соседняя миниатюра выбирает город, текущая продолжает маршрут."""
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(f"{site.url}/ru/?place=RU-AST&route=journey")
+    stops = page.locator("rl-journey:defined .journey__stop")
+    active = page.locator('.journey__stop[aria-current="true"]')
+    expect(active).to_have_attribute("data-place", "RU-AST")
+    second = stops.nth(1).get_attribute("data-place")
+    third = stops.nth(2).get_attribute("data-place")
+    assert second and third
+    stops.nth(1).hover()
+    expect(stops.nth(1).locator("img")).to_have_css("outline-width", "3px")
+    stops.nth(1).locator("img").click()
+    expect(active).to_have_attribute("data-place", second)
+    page.set_viewport_size({"width": 390, "height": 844})
+    active.locator("img").click()
+    expect(active).to_have_attribute("data-place", third)
+    lens = page.locator("rl-sight[data-hint]")
+    expect(lens).to_have_count(1)
+    button = lens.locator("[data-sight-open]")
+    assert button.evaluate(
+        """el => {
+            const ring = getComputedStyle(el, '::after')
+            return ring.animationName === 'sight-ring' && ring.animationIterationCount === '2'
+                && ring.transform === 'none'
+        }"""
+    )
+    button.focus()
+    expect(lens).to_have_count(0)
+
+
+def test_sight_retry_and_cache(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """После ошибки можно повторить запрос, при возврате справка уже загружена."""
+    from apps.core.templatetags.sights import panoramas
+
+    calls = []
+
+    def answer(route: Route) -> None:
+        calls.append(route.request.url)
+        if len(calls) == 1:
+            route.fulfill(status=503)
+        else:
+            route.continue_()
+
+    page.route("**/showcase/sight/?*", answer)
+    page.goto(f"{site.url}/ru/?place=RU-TA&route=journey")
+    button = page.locator("rl-sight [data-sight-open]")
+    dialog = page.locator("rl-sight dialog")
+    button.click()
+    expect(dialog.locator("p")).to_have_text(panoramas("ru")["RU-TA"]["fact"])
+    assert not calls
+    page.keyboard.press("Escape")
+    page.locator(".journey__pick select").select_option("RU-SAM")
+    button.click()
+    expect(dialog.locator("[data-source]")).to_be_hidden()
+    dialog.locator("[data-retry]").click()
+    item = panoramas("ru")["RU-SAM"]
+    expect(dialog.locator("p")).to_have_text(item["fact"])
+    expect(dialog.locator("[data-source]")).to_have_attribute("href", item["url"])
+    page.keyboard.press("Escape")
+    button.click()
+    expect(dialog.locator("p")).to_have_text(item["fact"])
+    assert len(calls) == 2
+
+
+def test_late_sight_does_not_replace_current_fact(
+    page: Page, site: Any, warehouse_committed: Any
+) -> None:
+    """Запоздавший ответ не должен подменять текст и источник другой панорамы."""
+    from apps.core.templatetags.sights import panoramas
+
+    page.goto(f"{site.url}/ru/?place=RU-TA&route=journey")
+    page.evaluate("""() => {
+        const request = window.fetch;
+        window.fetch = async (url, options) => {
+            const response = await request(url, options);
+            if (String(url).includes('place=RU-SAM')) {
+                const data = await response.json();
+                response.json = () => new Promise(resolve => {
+                    window.finishSight = () => resolve(data);
+                });
+            }
+            return response;
+        };
+    }""")
+    select = page.locator(".journey__pick select")
+    button = page.locator("rl-sight [data-sight-open]")
+    dialog = page.locator("rl-sight dialog")
+    select.select_option("RU-SAM")
+    button.click()
+    page.wait_for_function("() => !!window.finishSight")
+    page.keyboard.press("Escape")
+    select.select_option("RU-SMO")
+    button.click()
+    item = panoramas("ru")["RU-SMO"]
+    expect(dialog.locator("p")).to_have_text(item["fact"])
+    page.evaluate("() => window.finishSight()")
+    expect(dialog.locator("p")).to_have_text(item["fact"])
+    expect(dialog.locator("[data-source]")).to_have_attribute("href", item["url"])
+
+
+def test_passport_landmark(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Рисунок в справке сохраняет свои пропорции и доступен на телефоне."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
+    page.locator("rl-sight [data-sight-open]").click()
+    image = page.locator("rl-sight dialog img")
+    expect(image).to_be_visible()
+    image.evaluate("el => el.decode()")
+    assert image.evaluate(
+        "el => getComputedStyle(el).position === 'static' && el.clientWidth > 200"
+    )
+    page.keyboard.press("Escape")
+    expect(image).not_to_be_visible()
 
 
 def test_passport_comparison(page: Page, site: Any, warehouse_committed: Any) -> None:

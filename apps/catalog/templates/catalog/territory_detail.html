@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static formatting workspace exports accounts glossary %}
+{% load i18n static formatting workspace exports accounts glossary sights %}
 
 {% comment %}
   Паспорт территории: где это и главное, плитки, сильные и слабые стороны, основной набор
@@ -10,6 +10,7 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/toc.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atlas-sights.css' %}">
   <link rel="stylesheet" href="{% static 'css/region-summary.css' %}">
   <link rel="stylesheet" href="{% static 'css/passport.css' %}">
 {% endblock %}
@@ -29,11 +30,14 @@
       {% if territory.utc_offset %}{% if territory.capital or territory.area_km2 %} · {% endif %}UTC+{{ territory.utc_offset }}{% endif %}
     </p>
     {% if panorama %}
-      <a class="passport-route" href="{% url 'core:home' %}?place={{ territory.code }}&amp;route=journey">
-        {% include "core/partials/_compass.html" %}
-        {% translate "Путешествие" %}
-        <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-      </a>
+      <div class="passport-panorama-actions">
+        <a class="button button--secondary passport-route" href="{% url 'core:home' %}?place={{ territory.code }}&amp;route=journey">
+          {% include "core/partials/_compass.html" %}
+          {% translate "Путешествие" %}
+          <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+        {% sight_button territory.code %}
+      </div>
     {% endif %}
   </header>
   {% if portrait %}{% include "catalog/partials/_portrait.html" %}{% endif %}

@@ -10,6 +10,17 @@ class Journey extends HTMLElement {
     this.route = this.querySelector(".journey__count select");
     this.routes = JSON.parse(this.querySelector("#itineraries").textContent);
     this.places = new Map(Array.from(this.list.options, (option) => [option.value, option]));
+    this.sight = this.querySelector("rl-sight");
+    this.sights = JSON.parse(this.querySelector("#sight-data")?.textContent || "{}");
+    const scene = this.querySelector(".journey__scene");
+    this.querySelector(".journey-next").addEventListener("click", () => {
+      if (this.path.stops) this.go(this.index + 1);
+    }, options);
+    scene.addEventListener("load", () => {
+      if (!this.pendingScene || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+      this.pendingScene = false;
+      scene.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+    }, options);
     this.stops = Array.from(this.querySelectorAll(".journey__stop"));
     this.route.addEventListener("change", () => this.follow(this.list.value), options);
     this.list.addEventListener("change", () => {
@@ -23,9 +34,9 @@ class Journey extends HTMLElement {
       stop.addEventListener("click", (event) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const index = this.at(this.start + i);
-        if (index === this.index) return;
+        if (index === this.index && !event.target.closest(".journey__medallion")) return;
         event.preventDefault();
-        this.go(index);
+        this.go(index === this.index ? index + 1 : index);
       }, options);
     });
     this.bindChooser(options);
@@ -148,7 +159,7 @@ class Journey extends HTMLElement {
             description = [option.dataset.unit];
           } else {
             const { caption, capital, landmark } = this.places.get(option.value).dataset;
-            description = [caption, landmark, capital];
+            description = [caption, landmark, capital, this.sights?.[option.value]?.title.split(" · ").at(-1)];
           }
           const parts = [...new Set(description)].filter((s) => s && s !== option.text);
           row.dataset.search = normal([option.text, ...parts].join(" "));
@@ -284,7 +295,10 @@ class Journey extends HTMLElement {
     const name = this.places.get(code).text;
     pin.querySelector("span").textContent = label;
     pin.setAttribute("aria-label", name === label ? name : `${name} · ${label}`);
-    setAtlasImage(this.querySelector(".journey__scene"), scene.image);
+    const image = this.querySelector(".journey__scene");
+    this.pendingScene = image.getAttribute("src").split("#")[0] !== scene.image;
+    setAtlasImage(image, scene.image);
+    if (this.sight) this.sight.dataset.code = code;
     const first = this.index === 0 && this.route.value === "journey";
     this.querySelector("[data-start]").hidden = !first;
     this.querySelector("[data-browse]").hidden = first;

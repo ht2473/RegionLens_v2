@@ -220,6 +220,35 @@ class TestHomePage:
         assert not any(card["mine"] for card in showcase.answered_questions())
 
 
+@pytest.mark.parametrize("language", ["ru", "en"])
+def test_sight_details(client: Client, language: str) -> None:
+    """Справка отдаёт только текст и источник выбранного места."""
+    from apps.core.templatetags.sights import panoramas
+
+    url = f"/{language}/showcase/sight/"
+    for code, record in panoramas(language).items():
+        response = client.get(url, {"place": code})
+        assert response.json() == {"fact": record["fact"], "url": record["url"]}
+        assert "no-store" in response["Cache-Control"]
+    assert client.get(url, {"place": "unknown"}).status_code == 404
+
+
+def test_sight_index(client: Client, warehouse: Any) -> None:
+    """Для поиска остаются все названия. Текст встроен только для открытой панорамы."""
+    from apps.core.templatetags.sights import panoramas
+
+    html = client.get(reverse("core:home"), {"place": "RU-TA", "route": "journey"}).text
+    records = json.loads(
+        html.split('id="sight-data" type="application/json">')[1].split("</script>")[0]
+    )
+    source = panoramas("ru")
+    assert set(records) == set(source)
+    for code, item in records.items():
+        assert item["title"] == source[code]["title"]
+        assert item["anchor"] == source[code]["anchor"]
+    assert [code for code, item in records.items() if "fact" in item] == ["RU-TA"]
+
+
 class TestAtlas:
     """Реальные данные маршрутов, двух лет и сравнения на витрине."""
 

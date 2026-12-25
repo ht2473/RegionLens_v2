@@ -1,10 +1,12 @@
-{% load i18n %}
+{% load i18n sights %}
 <rl-journey class="journey" aria-labelledby="journey-title" role="region">
   <div class="journey__cover">
     <img class="journey__scene" src="{{ route.first.image }}" alt="" width="1200" height="560" fetchpriority="high">
     <div class="journey__intro">
       <div class="journey__eyebrow">
-        {% include "core/partials/_compass.html" %}
+        <button type="button" class="journey-next" aria-label="{% translate 'Следующая остановка' %}" title="{% translate 'Следующая остановка' %}">
+          {% include "core/partials/_compass.html" %}
+        </button>
         <span class="kicker" data-start{% if not route.at_start %} hidden{% endif %}>{% if route.mine %}{% translate "Мой регион" %}{% else %}{% translate "Регион дня" %}{% endif %}</span>
         <span class="kicker" data-browse{% if route.at_start %} hidden{% endif %}>{% translate "Маршрут" %}</span>
         <label class="journey__pick atlas-choice">
@@ -37,6 +39,7 @@
         </p>
       {% endif %}
     </div>
+    {% sight_button route.first.code journey=True %}
     <a class="journey__pin" href="{{ route.first.href }}">
       <svg aria-hidden="true"><use href="#icon-map-pin"></use></svg>
       <span aria-live="polite">{{ route.first.value|default:route.first.landmark|default:route.first.caption }}</span>
@@ -60,7 +63,7 @@
     <div class="journey__stops">
       {% for stop in route.visible %}
         <a class="journey__stop" data-place="{{ stop.code }}" href="{{ stop.href }}"{% if stop.code == route.first.code %} aria-current="true"{% endif %}>
-          <img alt="" src="{{ stop.image }}" width="60" height="60">
+          <span class="journey__medallion"><img alt="" src="{{ stop.image }}" width="60" height="60"></span>
           <span><strong>{% if stop.value %}{{ stop.name }}{% else %}{{ stop.caption }}{% endif %}</strong><small>{% if stop.value %}{{ stop.value }}{% elif stop.name != stop.caption %}{{ stop.name }}{% endif %}</small></span>
         </a>
       {% endfor %}

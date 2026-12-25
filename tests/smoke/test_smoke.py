@@ -27,6 +27,7 @@ EXCLUDED_NAMES = frozenset(
         "exports:document",
         "core:home-frames",
         "core:home-route",
+        "core:home-sight",
     }
 )
 

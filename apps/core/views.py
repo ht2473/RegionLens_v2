@@ -23,6 +23,7 @@ from apps.catalog.indicator import series_descriptor
 from apps.catalog.models import SeriesBreak, Territory
 from apps.core import atlas, documents, showcase, showcase_pair, structured_data
 from apps.core.navigation import SITE_SECTIONS, Crumb, build_breadcrumbs
+from apps.core.templatetags.sights import panoramas
 from apps.search.constants import EXAMPLES as SEARCH_EXAMPLES
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import warehouse_summary
@@ -198,6 +199,19 @@ def home_route(request: HttpRequest) -> JsonResponse:
         return JsonResponse(atlas.ranking(item), json_dumps_params={"ensure_ascii": False})
     except WarehouseNotBuiltError:
         return JsonResponse({"error": "warehouse not built"}, status=503)
+
+
+@require_GET
+@never_cache
+def home_sight(request: HttpRequest) -> JsonResponse:
+    """Справка выбранной панорамы на языке маршрута."""
+    code = request.GET.get("place", "")
+    item = panoramas("en" if get_language() == "en" else "ru").get(code)
+    if not item:
+        return JsonResponse({"error": "unknown place"}, status=404)
+    return JsonResponse(
+        {"fact": item["fact"], "url": item["url"]}, json_dumps_params={"ensure_ascii": False}
+    )
 
 
 @require_GET

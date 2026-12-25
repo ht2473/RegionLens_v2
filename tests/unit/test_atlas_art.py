@@ -1,5 +1,6 @@
 """Целостность панорам и вариантов знака RegionLens."""
 
+import json
 import re
 from pathlib import Path
 from xml.etree import ElementTree
@@ -47,6 +48,20 @@ def test_atlas_illustrations_are_static_and_self_contained() -> None:
         geometry = tuple(node.attrib["d"] for node in root.iter() if "d" in node.attrib)
         assert geometry and geometry not in drawings, (file, drawings.get(geometry))
         drawings[geometry] = file
+
+
+def test_all_panoramas_have_bilingual_sourced_details() -> None:
+    """У каждой сцены есть локальная справка и точка в границах исходного SVG."""
+    data = json.loads((ROOT / "apps/core/sights.json").read_text(encoding="utf-8"))
+    atlas = IMAGES / "atlas"
+    assert set(data) == {f"RU-{file.stem.upper()}" for file in atlas.glob("*.svg")}
+    for record in data.values():
+        assert record["url"].startswith("https://")
+        x, y = record["anchor"]
+        assert 0 < x < 1200 and 0 < y < 560
+        for language in ("ru", "en"):
+            name, fact = record[language]
+            assert name and name not in fact and 100 <= len(fact) <= 260
 
 
 def test_lens_mark_is_consistent() -> None:

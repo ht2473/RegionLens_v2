@@ -408,6 +408,14 @@ abbr[title] {
     transition: none !important;
   }
 
+  /* У линзы меняется только яркость неподвижной рамки. */
+  @media screen {
+    .sight-pin[data-hint] [data-sight-open]::after {
+      animation-duration: 2.1s !important;
+      animation-iteration-count: 2 !important;
+    }
+  }
+
   /* Слой перехода между представлениями под правило со звёздочкой не подпадает. */
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -1017,7 +1017,7 @@ button.main-nav__link {
   background: radial-gradient(ellipse 75% 160% at 90% 60%, var(--atlas-sky), transparent),
     var(--surface-sunken);
 }
-.section-landscape img {
+.section-landscape > img {
   z-index: -1;
   position: absolute;
   bottom: 0;
@@ -1039,19 +1039,19 @@ button.main-nav__link {
     padding-right: 34%;
     margin-bottom: var(--space-5);
   }
-  .section-landscape img { width: 39%; max-width: 39%; }
+  .section-landscape > img { width: 39%; max-width: 39%; }
 }
 @media (max-width: 600px) {
   .section-landscape {
     padding: var(--space-4);
     padding-bottom: 32vw;
   }
-  .section-landscape img { width: 74%; max-width: 74%; mask-image: linear-gradient(to right, transparent, currentColor 25%); }
+  .section-landscape > img { width: 74%; max-width: 74%; mask-image: linear-gradient(to right, transparent, currentColor 25%); }
   .section-landscape .page-head__lead { font-size: var(--text-sm); }
 }
 @media print {
   .section-landscape { background: none; padding: 0; min-height: 0; }
-  .section-landscape img { display: none; }
+  .section-landscape > img { display: none; }
 }
 
 @media (min-width: 1361px) {

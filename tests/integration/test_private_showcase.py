@@ -32,6 +32,7 @@ def private_showcase(settings: Any) -> None:
         "/en/",
         "/ru/about/",
         "/en/methodology/",
+        "/ru/showcase/sight/?place=RU-TA",
         "/s/test-token/",
         "/ru/documents/",
         "/ru/data.csv",
