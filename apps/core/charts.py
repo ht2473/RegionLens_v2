@@ -170,11 +170,7 @@ def timeline_option(
             entry["labelLayout"] = {"moveOverlap": "shiftY"}
         if (breaks or year_mark is not None) and line is lines[0]:
             entry["markLine"] = time_marks(breaks or [], year_mark)
-        parts = _segments(entry, line.get("break_indices", ()))
-        if len(parts) > 1:
-            for part in parts:
-                part["segmentGroup"] = len(series)
-        series.extend(parts)
+        series.extend(_line_parts(entry, line.get("break_indices", ()), len(series)))
 
     return {
         "grid": layout.grid(axis_name=bool(unit), end_labels=end_labels),
@@ -185,6 +181,28 @@ def timeline_option(
         "series": series,
         **_territory_links(lines),
     }
+
+
+def _line_parts(
+    entry: dict[str, Any], boundaries: Sequence[int], group: int
+) -> list[dict[str, Any]]:
+    """Сохранить отдельные точки и общий идентификатор линии в подсказках."""
+    parts = _segments(entry, boundaries)
+    # На тесной оси ECharts может скрыть точку вместе с подписью года.
+    # У одиночного наблюдения без этой точки нет видимого отрезка.
+    for part in parts:
+        values = part["data"]
+        if part["showSymbol"] and any(
+            value is not None
+            and (i == 0 or values[i - 1] is None)
+            and (i == len(values) - 1 or values[i + 1] is None)
+            for i, value in enumerate(values)
+        ):
+            part["showAllSymbol"] = True
+    if len(parts) > 1:
+        for part in parts:
+            part["segmentGroup"] = group
+    return parts
 
 
 def _segments(entry: dict[str, Any], boundaries: Sequence[int]) -> list[dict[str, Any]]:

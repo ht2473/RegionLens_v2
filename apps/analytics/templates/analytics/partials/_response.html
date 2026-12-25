@@ -1,0 +1,4 @@
+{% include result_template %}
+{% for field in date_fields %}
+  {% include "analytics/partials/_year_field.html" with field_id=field.id name=field.name selected=field.value sync=True %}
+{% endfor %}

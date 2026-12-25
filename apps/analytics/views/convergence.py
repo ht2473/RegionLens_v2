@@ -12,7 +12,6 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.selectors import series_options
-from apps.core.charts import timeline_option
 from apps.warehouse.queries import region_panel
 
 from .. import charts, sigma_beta
@@ -172,9 +171,7 @@ def _sigma_option(
             ],
         },
     ]
-    # Разрыв в первом году графика ничего не разделяет.
-    shown = [item for item in marks if item["year"] in years[1:]]
-    return timeline_option(years, lines, breaks=shown)
+    return charts.annual_option(years, lines, breaks=marks)
 
 
 def _beta_option(result: convergence.BetaResult | None) -> dict[str, Any] | None:

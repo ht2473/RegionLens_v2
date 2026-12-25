@@ -1,0 +1,12 @@
+{% load formatting %}
+<select class="select" id="{{ field_id }}" name="{{ name }}"{% if sync %} hx-swap-oob="true"{% endif %}>
+  {% if name == "first" %}
+    {% for item in years %}
+      <option value="{{ item|year }}"{% if item == selected %} selected{% endif %}>{{ item|year }}</option>
+    {% endfor %}
+  {% else %}
+    {% for item in years reversed %}
+      <option value="{{ item|year }}"{% if item == selected %} selected{% endif %}>{{ item|year }}</option>
+    {% endfor %}
+  {% endif %}
+</select>

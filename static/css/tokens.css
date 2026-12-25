@@ -233,6 +233,12 @@
   /* Высота органов управления шапки: поиск, язык, тема, вход. */
   --control-height: 40px;
   --content-max-width: calc(96rem + 2 * var(--page-gutter));
+  --observatory-night: light-dark(#305868, #183344);
+  --observatory-ridge: light-dark(#457775, #235552);
+  --observatory-forest: light-dark(#124d48, #102d32);
+  --observatory-stone: light-dark(#fff0cc, #ceb896);
+  --observatory-light: light-dark(#ffcc70, #ffd485);
+  --analysis-symbol: clamp(2rem, 3vw, 3rem);
   --atlas-banner: clamp(11rem, 15vw, 15rem);
   --atlas-card-title: clamp(1.375rem, 1.65vw, 1.75rem);
   --content-narrow-width: 760px;

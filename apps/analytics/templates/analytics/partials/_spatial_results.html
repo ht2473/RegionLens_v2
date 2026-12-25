@@ -16,11 +16,11 @@
   <header class="tool-subject">
     <div class="tool-subject__text">
       <h2 class="tool-subject__title"{% if series_lang %} lang="{{ series_lang }}"{% endif %}>
-        {{ series.full_title }}
+        {{ series_title }}
       </h2>
       <p class="tool-subject__meta">
         {{ year|year }}
-        {% if series.unit %} · {{ series.unit.short_name }}{% endif %}
+        {% if series_unit %} · {{ series_unit }}{% endif %}
         · {% translate "соседство" %}: {{ schemes|dict_value:scheme }}
         · {% translate "субъектов в расчёте" %}: {{ global_moran.observations }}
       </p>
@@ -39,11 +39,11 @@
 
     <p style="font-weight: var(--weight-medium)">
       {% if global_moran.direction == 'clustered' %}
-        {% translate "Похожие значения группируются в пространстве: соседние регионы похожи друг на друга сильнее, чем случайно выбранные." %}
+        {% translate "У соседних регионов значения ближе друг к другу, чем у случайно выбранных." %}
       {% elif global_moran.direction == 'dispersed' %}
-        {% translate "Соседние регионы различаются сильнее, чем случайно выбранные: значения чередуются в пространстве." %}
+        {% translate "У соседних регионов разница больше, чем у случайно выбранных." %}
       {% else %}
-        {% translate "Пространственной структуры не обнаружено: показатель распределён так, как если бы значения были розданы регионам случайно." %}
+        {% translate "Данных недостаточно, чтобы подтвердить связь значений с соседством регионов." %}
       {% endif %}
     </p>
 

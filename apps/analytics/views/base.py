@@ -6,10 +6,12 @@ from typing import Any
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
+from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 
+from apps.catalog.indicator import describe_series
 from apps.catalog.selectors import selected_series_options, series_options_total
 from apps.content.selectors import methodology_for_tool
 from apps.core.navigation import Crumb
@@ -45,6 +47,19 @@ class AnalyticsView(BreadcrumbMixin, TemplateView):
         # Ответ 4xx htmx в область результата не вставляет: фрагменту — 200, странице — 429.
         if self.busy and not request.headers.get("HX-Request"):
             response.status_code = 429
+        if (
+            request.headers.get("HX-Target") == "analytics-results"
+            and isinstance(response, TemplateResponse)
+            and response.context_data
+            and not self.busy
+        ):
+            query = request.GET.copy()
+            for field in response.context_data["date_fields"]:
+                name = field["name"]
+                if name in query and field["value"] is not None:
+                    query[name] = str(field["value"])
+            if query != request.GET:
+                response["HX-Push-Url"] = f"{request.path}?{query.urlencode()}"
         return response
 
     @property
@@ -66,7 +81,7 @@ class AnalyticsView(BreadcrumbMixin, TemplateView):
         if self.busy and self.request.headers.get("HX-Request"):
             return ["analytics/partials/_busy.html"]
         if self.request.headers.get("HX-Request") and self.results_template:
-            return [self.results_template]
+            return ["analytics/partials/_response.html"]
         if self.template_name is None:
             raise ValueError(f"У представления {type(self).__name__} не задан шаблон")
         return [self.template_name]
@@ -75,6 +90,8 @@ class AnalyticsView(BreadcrumbMixin, TemplateView):
         """Собрать контекст страницы, отделив отказ склада от прикладных ошибок."""
         context = super().get_context_data(**kwargs)
         context["tool"] = self.tool
+        context["result_template"] = self.results_template
+        context["date_fields"] = []
         context["page_title"] = self.tool.title
         # Раздел «Методика», связанный с инструментом именем маршрута.
         context["methodology"] = methodology_for_tool(f"analytics:{self.tool.url_name}")
@@ -87,9 +104,24 @@ class AnalyticsView(BreadcrumbMixin, TemplateView):
 
         try:
             context.update(self.build_context())
+            # При смене показателя перечень лет и границы периода могут измениться.
+            if context.get("years"):
+                prefix = "index" if self.tool_code == "index-builder" else self.tool_code
+                context["date_fields"] = [
+                    {"id": f"{prefix}-{name}", "name": name, "value": context[key]}
+                    for name, key in (
+                        ("year", "year"),
+                        ("first", "first_year"),
+                        ("last", "last_year"),
+                    )
+                    if key in context
+                ]
             series = context.get("series")
             if series is not None:
-                context["series_lang"] = label_lang(series, series.full_title)
+                item = describe_series(series)
+                context["series_title"] = item.short_title
+                context["series_unit"] = item.unit_label
+                context["series_lang"] = label_lang(series, item.short_title)
             context["selected_options"] = selected_series_options(
                 list(context.get("selected_keys") or [])
             )

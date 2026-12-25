@@ -1,0 +1,62 @@
+{# Схема обсерватории. Траектория наблюдений связывает звёзды над куполом. #}
+<span class="observatory" aria-hidden="true">
+<svg viewBox="0 0 640 240" focusable="false" preserveAspectRatio="xMaxYMax meet">
+  <defs>
+    <linearGradient id="evening" x2="0" y2="1">
+      <stop stop-color="var(--observatory-night)"/>
+      <stop offset="1" stop-color="var(--atlas-sky)"/>
+    </linearGradient>
+    <g id="fir">
+      <path fill="var(--observatory-forest)" d="M0 0l-7 19 4-2-9 17 6-2-10 18H16L6 32l6 2-9-17 4 2z"/>
+      <path fill="var(--observatory-ridge)" d="M0 0l-7 19 4-2-9 17 6-2-10 18 16-6z"/>
+    </g>
+    <path id="star" d="M0-8Q1-1 7 0 1 1 0 8-1 1-7 0-1-1 0-8" fill="var(--observatory-stone)"/>
+    <g id="window">
+      <path fill="var(--observatory-forest)" d="M0 0v-21a6 6 0 0 1 12 0V0z"/>
+      <path fill="var(--observatory-light)" d="M2-3v-17q0-5 3-5v22zM7-3v-22q3 0 3 5v17z"/>
+    </g>
+  </defs>
+  <path fill="url(#evening)" d="M0 0h640v240H0z"/>
+  <g fill="var(--observatory-light)">
+    <circle cx="548" cy="58" r="44" opacity=".12"/>
+    <circle cx="548" cy="58" r="36" opacity=".2"/>
+    <circle cx="548" cy="58" r="29"/>
+  </g>
+  <g stroke="var(--observatory-stone)" fill="none" stroke-linecap="round">
+    <path opacity=".6" d="M85 105L162 54 225 76 264 22 333 45"/>
+    <path opacity=".5" stroke-width="2" d="M460 80h73m5 0h18m-70 5h107M122 120h82m8 0h30"/>
+  </g>
+  <use href="#star" x="85" y="105"/><use href="#star" x="162" y="54"/>
+  <use href="#star" x="225" y="76"/><use href="#star" x="264" y="22"/>
+  <use href="#star" x="333" y="45"/><use href="#star" x="430" y="26"/>
+  <path fill="var(--observatory-ridge)" opacity=".6" d="M0 146l96-23 45 12 88-38 78 39 112 18 92-46 31 11 56-23 42 13v131H0z"/>
+  <path fill="var(--observatory-night)" d="M0 172l128-33 64 28 76-36 101 35 132-32 31 12 62-27 46 22v99H0z"/>
+  <path fill="var(--observatory-ridge)" d="M0 202q97-59 212-24t243-8 185 4v66H0z"/>
+  <use href="#fir" transform="translate(202 146) scale(1.2)"/><use href="#fir" x="229" y="157"/>
+  <use href="#fir" transform="translate(253 130) scale(1.55)"/>
+  <use href="#fir" transform="translate(286 153) scale(1.1)"/>
+  <use href="#fir" transform="translate(560 125) scale(1.5)"/>
+  <use href="#fir" transform="translate(593 91) scale(2.2)"/>
+  <use href="#fir" transform="translate(628 122) scale(1.7)"/>
+  <path fill="var(--observatory-forest)" d="M0 224q109-45 234-30l64-3 207-1q70 12 135-13v63H0z"/>
+  <path fill="var(--observatory-stone)" d="M319 142h166v53H319z"/>
+  <path fill="var(--atlas-trace)" d="M449 142h36v53h-36z"/>
+  <path fill="var(--observatory-forest)" d="M383 195v-24a19 19 0 0 1 38 0v24z"/>
+  <path fill="var(--observatory-light)" d="M388 173a14 14 0 0 1 28 0z"/>
+  <use href="#window" x="329" y="185"/><use href="#window" x="349" y="185"/>
+  <use href="#window" x="436" y="185"/><use href="#window" x="461" y="185"/>
+  <path fill="var(--observatory-forest)" d="M318 139a84 84 0 0 1 168 0z"/>
+  <path fill="var(--brand-bar-3)" d="M318 139a84 84 0 0 1 84-84q54 13 54 84z"/>
+  <path fill="none" stroke="var(--brand-bar-2)" stroke-width="2" d="M402 55q-47 20-47 84m47-84q25 22 25 84"/>
+  <path fill="var(--observatory-night)" d="M323 111a84 84 0 0 1 44-48l44 76h-70z"/>
+  <g transform="translate(371 119) rotate(34)">
+    <path fill="var(--observatory-forest)" d="M-112-15H0v30h-112z"/>
+    <path fill="var(--brand-bar-2)" d="M-112-11H-7v9h-105z"/>
+    <path fill="var(--brand-bar-1)" d="M-114-19h9v38h-9zm32 4h5v30h-5zm47 0h5v30h-5z"/>
+    <path fill="var(--observatory-stone)" d="M-118-18h4v36h-4z"/>
+  </g>
+  <path fill="var(--observatory-light)" d="M311 135h182v8H311zM376 194h52v5h-52zm-6 7h64v4h-64z"/>
+  <path fill="var(--observatory-ridge)" d="M131 240q137-42 240-28l76 12q96-24 193-19v35z"/>
+  <path fill="var(--observatory-forest)" d="M348 240q126-2 196-18t96-2v20z"/>
+</svg>
+</span>

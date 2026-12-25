@@ -15,11 +15,7 @@
         {% translate "Определяет срез, по которому рассчитаны меры и кривая Лоренца" as hint_text %}
         {% include "partials/_hint.html" with hint_id="hint-inequality-1" hint_text=hint_text %}
       </div>
-      <select class="select" id="inequality-year" name="year">
-        {% for item in years reversed %}
-          <option value="{{ item|year }}" {% if item == year %}selected{% endif %}>{{ item|year }}</option>
-        {% endfor %}
-      </select>
+      {% include "analytics/partials/_year_field.html" with field_id="inequality-year" name="year" selected=year %}
     </div>
   </div>
 
@@ -28,19 +24,11 @@
     <div class="field-pair">
       <div class="field">
         <label class="field__label" for="inequality-first">{% translate "Начальный год" %}</label>
-        <select class="select" id="inequality-first" name="first">
-          {% for item in years %}
-            <option value="{{ item|year }}" {% if item == first_year %}selected{% endif %}>{{ item|year }}</option>
-          {% endfor %}
-        </select>
+        {% include "analytics/partials/_year_field.html" with field_id="inequality-first" name="first" selected=first_year %}
       </div>
       <div class="field">
         <label class="field__label" for="inequality-last">{% translate "Конечный год" %}</label>
-        <select class="select" id="inequality-last" name="last">
-          {% for item in years reversed %}
-            <option value="{{ item|year }}" {% if item == last_year %}selected{% endif %}>{{ item|year }}</option>
-          {% endfor %}
-        </select>
+        {% include "analytics/partials/_year_field.html" with field_id="inequality-last" name="last" selected=last_year %}
       </div>
     </div>
   </div>

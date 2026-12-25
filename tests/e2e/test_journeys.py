@@ -384,25 +384,24 @@ class TestAnalysisPages:
         page.keyboard.press("Escape")
         expect(page.locator("#region-card")).to_be_hidden()
 
-    def test_analytics_tool_updates_without_reload(self, page: Page, site: Any) -> None:
-        """
-        Смена параметров инструмента обновляет только рабочую область.
-
-        Полная перезагрузка на каждое движение ползунка была бы заметна
-        пользователю и сбрасывала бы положение прокрутки.
-        """
+    def test_analytics_tool_updates_without_reload(
+        self, page: Page, site: Any, warehouse_committed: Any
+    ) -> None:
+        """После пересчёта фильтры, адрес и сводка показывают один год."""
         page.goto(f"{site.url}/ru/analytics/inequality/")
         page.wait_for_load_state("networkidle")
-
-        marker = page.evaluate("() => { window.__reloaded = true; return true; }")
-        assert marker is True
-
-        form = page.locator("form[hx-get], form[hx-post]")
-        if form.count() == 0:
-            pytest.skip("Инструмент не предлагает параметров при пустом складе")
-
-        page.wait_for_timeout(400)
-        assert page.evaluate("() => window.__reloaded === true")
+        page.evaluate("window.__samePage = true")
+        control = page.locator("#inequality-year")
+        year = control.locator("option").last.get_attribute("value")
+        assert year
+        control.select_option(year)
+        expect(page).to_have_url(re.compile(f"year={year}"))
+        expect(control).to_have_value(year)
+        expect(page.locator(".tool-subject__meta")).to_contain_text(year)
+        assert page.evaluate("window.__samePage")
+        page.reload()
+        expect(control).to_have_value(year)
+        expect(page.locator(".tool-subject__meta")).to_contain_text(year)
 
 
 class TestAccountJourney:

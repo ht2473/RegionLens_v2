@@ -16,8 +16,8 @@
         <span title="{% translate 'Значения не пересчитаны на рост цен' %}">
           {% if panel.code == "compare" %}
             {% translate "в ценах каждого года" %}
-          {% elif year %}
-            {% translate "в текущих ценах" %}
+          {% elif subject_year %}
+            {% blocktranslate trimmed with year=subject_year|year %}в ценах {{ year }} года{% endblocktranslate %}
           {% endif %}
         </span>
       {% endif %}

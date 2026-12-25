@@ -25,6 +25,7 @@
     </div>
     <span id="analytics-indicator" class="htmx-indicator tool-subject__busy">{% translate "Расчёт…" %}</span>
   </header>
+  {% include "analytics/partials/_other_years.html" %}
 
   {% if pair_first %}
     <div class="correlation-pair-controls" id="correlation-pair-controls" data-pair-position>
@@ -59,14 +60,6 @@
             X: {{ pair_first.title }} · {{ pair_first.year|year }}{% if pair_first.unit %} · {{ pair_first.unit }}{% endif %}<br>
             Y: {{ pair_second.title }} · {{ pair_second.year|year }}{% if pair_second.unit %} · {{ pair_second.unit }}{% endif %}
           </p>
-          {% if pair_first.year != year or pair_second.year != year %}
-            <p class="chart-frame__subtitle">
-              {% blocktranslate trimmed with requested=year|year %}
-                За {{ requested }} год данных не хватает. Для каждой оси указан ближайший год с полными
-                данными.
-              {% endblocktranslate %}
-            </p>
-          {% endif %}
           <div class="chart-frame__subtitle">
             {% include "analytics/partials/_correlation_pair_metrics.html" %}
           </div>
@@ -118,8 +111,8 @@
               {% include "partials/_hint.html" with hint_id="hint-matrix" hint_text=matrix_hint hint_label=_("Что значит серая клетка") %}
             </div>
             <p class="chart-frame__subtitle">{% translate "Нажмите на клетку, чтобы выбрать пару." %}</p>
-            <a class="chart-frame__jump" href="#pair">{% translate "К разбору пары" %}</a>
           </div>
+          <a class="chart-frame__jump" href="#pair">{% translate "К разбору пары" %}</a>
         </div>
         <details class="disclosure matrix-key" id="correlation-axis-key" data-keep-open>
           <summary>{% translate "Что означают номера на осях" %}</summary>
@@ -130,8 +123,18 @@
         <rl-chart class="chart chart--tall" id="correlation-heatmap" data-pair-position
                   data-options="correlation-matrix-option" data-chart-layout="matrix"></rl-chart>
         {{ matrix_option|json_script:"correlation-matrix-option" }}
+        <div class="matrix-legend" data-image-detail>
+          <span>{% translate "Серая клетка — связь не подтверждена после поправки." %}</span>
+          <span>{% translate "Пустая — коэффициент не рассчитан." %}</span>
+        </div>
         <p class="chart-frame__footer correlation-matrix__selected">
           {% translate "Выбранная пара" %}: {{ pair_first.title }} · {{ pair_second.title }}
+          {% if pair.is_available %}
+            · <strong class="numeric">{{ pair.coefficient|ru_number:2 }}</strong>
+            {% if not pair.is_significant %} · {% translate "связь не подтверждена" %}{% endif %}
+          {% else %}
+            · {% translate "Коэффициент не рассчитан" %}
+          {% endif %}
           · <a href="#pair">{% translate "К разбору пары" %}</a>
         </p>
       </div>

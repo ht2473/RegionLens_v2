@@ -54,6 +54,7 @@
     </div>
     <span id="analytics-indicator" class="htmx-indicator tool-subject__busy">{% translate "Расчёт…" %}</span>
   </header>
+  {% include "analytics/partials/_other_years.html" %}
 
   {% if weights.note %}
     <div class="callout callout--info" style="margin-bottom: var(--space-4)">
@@ -65,8 +66,29 @@
     </div>
   {% endif %}
 
+  {% if comparison %}<input type="hidden" name="compare" value="{{ compare }}">{% endif %}
+  {% if ranking %}
+    <section class="index-leaders" aria-labelledby="index-leaders-title">
+      <div class="card__header">
+        <h2 class="card__title" id="index-leaders-title">{% translate "Первые места" %}</h2>
+        <a href="#index-ranking">{% translate "Весь рейтинг" %} ↓</a>
+      </div>
+      <ol>
+        {% for row in ranking|slice:":3" %}
+          <li>
+            <span class="index-leaders__position numeric">{{ row.position }}</span>
+            <span>{% if row.slug %}<a href="{% url 'catalog:territory-detail' slug=row.slug %}">{{ row.score.name }}</a>{% else %}{{ row.score.name }}{% endif %}</span>
+            <strong class="numeric">{{ row.score.value|ru_number:1 }}</strong>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
   {# --- Устойчивость рейтинга -------------------------------------------------------------- #}
   {% if sensitivity %}
+    <details id="index-check" data-keep-open class="disclosure index-check"{% if comparison %} open{% endif %}>
+      <summary>{% translate "Как изменится рейтинг при другом способе расчёта" %}</summary>
     <div class="card">
       <div class="card__header">
         <h2 class="card__title">{% translate "Чувствительность к способу расчёта" %}</h2>
@@ -123,6 +145,7 @@
         {% endblocktranslate %}
       </div>
     </div>
+    </details>
   {% endif %}
 
   {# --- Состав оценки ---------------------------------------------------------------------- #}
@@ -163,7 +186,7 @@
   {# --- Рейтинг --------------------------------------------------------------------------------- #}
   <div class="card" style="margin-top: var(--space-5)">
     <div class="card__header">
-      <h2 class="card__title">{% translate "Рейтинг по интегральному индексу" %}</h2>
+      <h2 id="index-ranking" class="card__title">{% translate "Рейтинг по интегральному индексу" %}</h2>
       <span class="card__meta numeric">{{ year|year }}</span>
     </div>
 

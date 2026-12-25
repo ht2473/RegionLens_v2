@@ -1,0 +1,15 @@
+{% load i18n formatting %}
+{% if other_years %}
+  <details class="disclosure analysis-years">
+    <summary>
+      {% blocktranslate trimmed with count=other_years|length %}
+        Для части показателей взят другой год ({{ count }})
+      {% endblocktranslate %}
+    </summary>
+    <ul>
+      {% for column in other_years %}
+        <li><span{% if column.lang %} lang="{{ column.lang }}"{% endif %}>{{ column.title }}</span> · {% if column.year %}{{ column.year|year }}{% else %}{% translate "нет данных" %}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+{% endif %}

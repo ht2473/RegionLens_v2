@@ -23,8 +23,7 @@
   </p>
 
   {% if composition.outsiders %}
-    {# Длинный перечень свёрнут, короткий открыт сразу. #}
-    <details class="composition__details"{% if composition.outsiders <= 10 %} open{% endif %}>
+    <details class="composition__details">
     <summary class="composition__title">
       {% if constant_used %}
         {% blocktranslate trimmed with count=composition.outsiders %}Не вошли — {{ count }}{% endblocktranslate %}

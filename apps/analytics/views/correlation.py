@@ -13,7 +13,7 @@ import numpy as np
 from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.models import Series
-from apps.catalog.selectors import resolve_year, series_options
+from apps.catalog.selectors import series_options
 from apps.surface.findings import relation_finding
 from apps.warehouse.queries import region_panel, series_years
 
@@ -23,7 +23,8 @@ from ..selectors import (
     MAX_SERIES,
     MIN_SERIES,
     cached_result,
-    latest_full_year,
+    comparison_year,
+    population_series_key,
     region_rows,
     resolve_choice,
     resolve_many,
@@ -53,6 +54,10 @@ class CorrelationView(AnalyticsView):
         """Собрать матрицу связей, диаграмму рассеяния и профиль запаздывания."""
         request = self.request
         selected = resolve_many(request.GET.getlist("series"), limit=MATRIX_LIMIT)
+        if not request.GET.getlist("series"):
+            # В первой паре сравниваем удельные показатели, численность остаётся в матрице.
+            population = population_series_key()
+            selected.sort(key=lambda series: series.key == population)
         method = resolve_choice(
             request.GET.get("method"), correlation.METHODS, correlation.DEFAULT_METHOD
         )
@@ -72,12 +77,13 @@ class CorrelationView(AnalyticsView):
         keys = [series.key for series in selected]
         bounds = series_years(keys)
         years = year_choices(bounds)
-        year = resolve_year(request.GET.get("year"), years, default=latest_full_year(keys))
+        year = comparison_year(keys, request.GET.get("year"), years)
         context.update({"years": years, "year": year})
         if year is None:
             return context
 
         columns = series_columns(selected, year)
+        context["other_years"] = [column for column in columns if column["year"] != year]
         context["columns"] = columns
 
         matrix = correlation.correlation_matrix(columns, method)

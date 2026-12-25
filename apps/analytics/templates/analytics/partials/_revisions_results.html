@@ -18,11 +18,17 @@
       </h2>
       <p class="tool-subject__meta">
         {{ summary.first_year|year }}–{{ summary.last_year|year }}
-        · {% translate "рядов" %}: {{ summary.series }}
       </p>
     </div>
     <span id="analytics-indicator" class="htmx-indicator tool-subject__busy">{% translate "Обновление…" %}</span>
   </header>
+
+  {% if section_name %}
+    <p class="tool-note">
+      <a href="#revision-series">{{ section_name }} · {% translate "К рядам раздела" %} ↓</a>
+      {% translate "Сводка и графики охватывают все разделы." %}
+    </p>
+  {% endif %}
 
   {# --- Объём явления --------------------------------------------------------------------- #}
   <div class="grid grid--kpi">
@@ -52,20 +58,15 @@
     </div>
   </div>
 
-  <div class="callout callout--info" style="margin-top: var(--space-4)">
-    <svg class="callout__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
-    <div>
-      <div class="callout__title">{% translate "Почему медиана, а не среднее" %}</div>
-      <p>
-        {% blocktranslate trimmed with mean=summary.mean_change|percent:0 largest=summary.max_change|percent:0 %}
-          Среднее относительное изменение по всем пересмотрам составляет {{ mean }},
-          а наибольшее — {{ largest }}. Такие величины почти всегда означают смену
-          единицы измерения между изданиями, а не пересмотр самой величины, и тянут
-          среднее за собой. Типичный размер расхождения описывается медианой.
-        {% endblocktranslate %}
-      </p>
-    </div>
-  </div>
+  <details class="disclosure revision-reading">
+    <summary>{% translate "Как читать размер пересмотра" %}</summary>
+    <p>
+      {% blocktranslate trimmed with mean=summary.mean_change|percent:1 largest=summary.max_change|percent:1 %}
+        Среднее изменение составляет {{ mean }}, максимальное — {{ largest }}.
+        Крупные расхождения сильнее влияют на среднее, поэтому для типичного пересмотра показана медиана.
+      {% endblocktranslate %}
+    </p>
+  </details>
 
   {# --- Распределения ------------------------------------------------------------------------ #}
   <div class="grid grid--halves" style="margin-top: var(--space-5)">
@@ -80,8 +81,7 @@
       {{ distribution_option|json_script:"revision-distribution-option" }}
       <div class="chart-frame__footer">
         {% blocktranslate trimmed %}
-          Расхождение в сотые доли процента — округление при пересчёте; расхождение
-          в четверть величины — смена методики или исправление ошибки.
+          Небольшие расхождения могут возникать при округлении. Причину крупного изменения стоит проверить в выпусках источника.
         {% endblocktranslate %}
       </div>
     </div>
@@ -98,9 +98,7 @@
         {{ year_option|json_script:"revision-year-option" }}
         <div class="chart-frame__footer">
           {% blocktranslate trimmed %}
-            Если пересматриваются только недавние годы — это уточнение оперативных
-            данных. Если и давние тоже — пересчёт ряда по новой методике, и сравнивать
-            выводы, сделанные по разным изданиям, нельзя.
+            Год под столбцом относится к наблюдению. Уточнение могло появиться в более позднем выпуске.
           {% endblocktranslate %}
         </div>
       </div>
@@ -144,9 +142,9 @@
   {# --- Ряды ------------------------------------------------------------------------------------ #}
   <div class="card" style="margin-top: var(--space-5)">
     <div class="card__header">
-      <h2 class="card__title">{% translate "Ряды, пересматриваемые чаще всего" %}</h2>
+      <h2 id="revision-series" class="card__title">{% translate "Ряды, пересматриваемые чаще всего" %}</h2>
       {% if section %}
-        <span class="card__meta">{% translate "отобран раздел" %}</span>
+        <span class="card__meta">{{ section_name }}</span>
       {% endif %}
     </div>
     {% include "analytics/partials/_revision_summary.html" with items=series_rows for_series=True more_label=_("Остальные ряды") %}

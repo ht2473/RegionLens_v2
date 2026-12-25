@@ -10,17 +10,17 @@
 {% block content %}
 <div class="container page">
 
-  <header class="page-head section-landscape">
-    <img src="{% static 'img/atlas/kam.svg' %}" alt="">
+  <header class="page-head section-landscape analysis-cover">
+    {% include "analytics/partials/_observatory.html" %}
     <h1 class="page-head__title">{% translate "Анализ" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed %}
-        Выберите вопрос, чтобы открыть расчёт.
+        Выберите вопрос. В каждом расчёте можно менять показатели или период и проверять, как меняется результат.
       {% endblocktranslate %}
     </p>
   </header>
 
-  <ul class="tool-cards card-row">
+  <ul class="tool-cards">
     {% for tool in tools %}
       <li class="tool-card">
         <p class="tool-card__name">
@@ -29,14 +29,7 @@
         </p>
         <a class="tool-card__question" href="{{ tool.url }}">{{ tool.question }}</a>
         <p class="tool-card__summary">{{ tool.summary }}</p>
-        <div class="tool-card__foot">
-          {% for child in tool.children %}
-            <p class="tool-card__next">
-              {% translate "Продолжение:" %} <a href="{{ child.url }}">{{ child.title|lower }}</a>
-            </p>
-          {% endfor %}
-          <p class="tool-card__methods">{{ tool.methods }}</p>
-        </div>
+        <svg class="tool-card__arrow" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
       </li>
     {% endfor %}
   </ul>
@@ -52,7 +45,7 @@
           <dd>{{ summary.series_ready|ru_number:0 }}</dd>
         </div>
         <div>
-          <dt>{% translate "субъектов — единица наблюдения" %}</dt>
+          <dt>{% translate "регионов в наборе" %}</dt>
           <dd>{{ summary.regions }}</dd>
         </div>
         <div>

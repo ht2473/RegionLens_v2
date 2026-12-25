@@ -20,11 +20,11 @@
   <header class="tool-subject">
     <div class="tool-subject__text">
       <h2 class="tool-subject__title"{% if series_lang %} lang="{{ series_lang }}"{% endif %}>
-        {{ series.full_title }}
+        {{ series_title }}
       </h2>
       <p class="tool-subject__meta">
         {{ year|year }}
-        {% if series.unit %} · {{ series.unit.short_name }}{% endif %}
+        {% if series_unit %} · {{ series_unit }}{% endif %}
         · {% translate "субъектов" %}: {{ snapshot.count }}
         · {{ weighting_options|dict_value:weighting }}
       </p>
@@ -63,7 +63,7 @@
           {% endif %}
           {% if measure.note %}
             <div class="kpi__footer"><span class="text-attention">{{ measure.note }}</span></div>
-          {% elif not label.term %}
+          {% elif label.hint %}
             <div class="kpi__footer">{{ label.hint }}</div>
           {% endif %}
         </div>
@@ -115,18 +115,27 @@
         <h2 class="card__title">{% translate "Изменение за период" %}</h2>
         <span class="card__meta numeric">{{ period_change.first_year|year }}–{{ period_change.last_year|year }}</span>
       </div>
-      <dl class="definition-list definition-list--compact">
+      <dl class="measure-changes">
         {% for item in period_change.measures %}
-          <dt>{{ item.title }}</dt>
-          <dd class="numeric">
-            {{ item.start|ru_number:item.digits }} → {{ item.end|ru_number:item.digits }}
-            <b>({{ item.change|percent_delta }})</b>
-          </dd>
+          <div>
+            <dt>{{ item.title }}</dt>
+            <dd class="numeric">
+              {{ item.start|ru_number:item.digits }} → {{ item.end|ru_number:item.digits }}
+              <b>({{ item.change|percent_delta }})</b>
+            </dd>
+          </div>
         {% endfor %}
       </dl>
       {% include "analytics/partials/_composition.html" %}
       {% include "analytics/partials/_breaks_warning.html" %}
     </div>
+  {% endif %}
+
+  {% if first_year and last_year and first_year < last_year %}
+    <a class="analysis-follow" href="{% url 'analytics:convergence' %}?series={{ series.key|urlencode }}&amp;first={{ first_year|year }}&amp;last={{ last_year|year }}&amp;composition={{ composition_mode }}">
+      {% translate "Проверить сближение регионов" %}
+      <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+    </a>
   {% endif %}
 
   {# --- Кривая Лоренца и динамика --------------------------------------------------------- #}
@@ -184,9 +193,8 @@
         {{ timeline_option|json_script:"inequality-timeline-option" }}
         <div class="chart-frame__footer">
           {% blocktranslate trimmed %}
-            Меры измеряются в несопоставимых шкалах, поэтому каждая приведена к своему
-            первому году. График отвечает на вопрос о направлении изменения; сами
-            уровни приведены в таблице ниже.
+            За 100 принято значение первого года. Выше 100 разброс вырос, ниже — сократился.
+            Меры без исходного значения или с нулевой базой доступны только в таблице.
           {% endblocktranslate %}
         </div>
       </div>

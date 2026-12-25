@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 from apps.catalog.models import Series
-from apps.catalog.selectors import resolve_year, series_options
+from apps.catalog.selectors import series_options
 from apps.warehouse.queries import series_years
 from apps.warehouse.queries.common import featured_set
 
@@ -21,7 +21,7 @@ from ..core import aggregation, normalization, weighting
 from ..selectors import (
     MAX_SERIES,
     MIN_SERIES,
-    latest_full_year,
+    comparison_year,
     region_rows,
     resolve_choice,
     resolve_many,
@@ -98,13 +98,14 @@ class IndexBuilderView(AnalyticsView):
 
         keys = [series.key for series in selected]
         years = year_choices(series_years(keys))
-        year = resolve_year(request.GET.get("year"), years, default=latest_full_year(keys))
+        year = comparison_year(keys, request.GET.get("year"), years)
         context.update({"years": years, "year": year})
         if year is None:
             return context
 
         expert = _expert_weights(request, selected)
         columns = series_columns(selected, year)
+        context["other_years"] = [column for column in columns if column["year"] != year]
         for column in columns:
             column["direction"] = directions[column["key"]]
             column["polarity"] = column["direction"]["value"]
@@ -290,7 +291,7 @@ def _contribution_option(
     names = [score.name for score in top]
     components = [
         {
-            "label": str(column["label"]),
+            "label": str(column["title"]),
             "values": [_rounded_contribution(score.contributions, index) for score in top],
         }
         for index, column in enumerate(columns)

@@ -13,11 +13,7 @@
         {% translate "Для показателей без данных за этот год берётся ближайший; он указан в таблице показателей." as year_hint %}
         {% include "partials/_hint.html" with hint_id="hint-correlation-year" hint_text=year_hint hint_label=_("Если за год нет данных") %}
       </div>
-      <select class="select" id="correlation-year" name="year">
-        {% for item in years reversed %}
-          <option value="{{ item|year }}" {% if item == year %}selected{% endif %}>{{ item|year }}</option>
-        {% endfor %}
-      </select>
+      {% include "analytics/partials/_year_field.html" with field_id="correlation-year" name="year" selected=year %}
     </div>
 
     <div class="field">
