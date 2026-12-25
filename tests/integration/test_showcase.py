@@ -127,6 +127,24 @@ class TestFrames:
         assert "public" in response["Cache-Control"]
 
 
+def test_atlas_reports_agree(client: Client, warehouse: Any) -> None:
+    """Режимы используют один год и одних субъектов, меньшая безработица выше."""
+    url = reverse("core:home")
+    params = {"series": UNEMPLOYMENT, "display": "ranking"}
+    context = client.get(url, params).context
+    year = context["live"]["year"]
+    rows = context["report"]["rows"]
+    ordered = ranking_table(UNEMPLOYMENT, year, ascending=True)
+    assert [r["place"] for r in rows] == [r["rank_asc"] for r in ordered]
+    assert all(0 <= float(r["share"]) <= 1 for r in rows)
+    table = client.get(url, {**params, "display": "table"}).context["report"]
+    assert {r["name"]: r["value"] for r in table["rows"] if r["place"]} == {
+        r["name"]: r["value"] for r in rows
+    }
+    hist = client.get(url, {**params, "display": "distribution"}).context["report"]
+    assert sum(group["count"] for group in hist["bins"]) == len(rows)
+
+
 class TestHomePage:
     """Витрина целиком."""
 

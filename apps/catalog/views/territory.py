@@ -13,10 +13,11 @@ from apps.analytics.similar import similar_territories
 from apps.catalog.indicator import series_descriptor
 from apps.catalog.models import Territory
 from apps.catalog.monthly import monthly_spec, now_rows, period_text, snapshot_timeline
-from apps.catalog.passport import build_passport, position_for
+from apps.catalog.passport import Position, build_passport, position_for
+from apps.catalog.portrait import portrait
 from apps.catalog.selectors import resolve_series, series_options
 from apps.core.atlas import panorama
-from apps.core.charts import sparkline_path, timeline_option
+from apps.core.charts import SPARK_YEARS, sparkline_path, timeline_option
 from apps.core.navigation import Crumb
 from apps.core.views import BreadcrumbMixin
 from apps.maps.locator import locator_map
@@ -50,6 +51,22 @@ TIMELINE_YEARS = 25
 # ``?rows=all``. ``?themes=all`` — вся таблица сразу, для страницы без сценариев.
 ROWS_PARAM = "rows"
 ALL_THEMES = "all"
+
+
+def _metric_spark(points: list[dict[str, Any]], position: Position | None) -> dict[str, Any] | None:
+    """У миниатюры свой календарь. Пропущенный год и разрыв прерывают линию."""
+    known = {point["year"]: point["value"] for point in points if point["value"] is not None}
+    if not known:
+        return None
+    end = max(known)
+    start = max(min(known), end - SPARK_YEARS + 1)
+    years = range(start, end + 1)
+    interrupted = [y for y in position.break_years if start < y <= end] if position else []
+    spark = sparkline_path([known.get(y) for y in years], breaks={y - start for y in interrupted})
+    if not spark:
+        return None
+    marks = [f"{(y - start - 0.5) * spark['width'] / (end - start):.2f}" for y in interrupted]
+    return {**spark, "start": start, "end": end, "breaks": interrupted, "marks": marks}
 
 
 class TerritoryDetailView(BreadcrumbMixin, DetailView):
@@ -87,6 +104,8 @@ class TerritoryDetailView(BreadcrumbMixin, DetailView):
         fragment = self.fragment()
         if not fragment:
             return [self.template_name]
+        if fragment == "portrait":
+            return ["catalog/partials/_portrait.html"]
         if fragment == SIMILAR_ID:
             return ["catalog/partials/_similar.html"]
         return ["catalog/partials/_territory_timeline.html"]
@@ -111,13 +130,21 @@ class TerritoryDetailView(BreadcrumbMixin, DetailView):
 
         if not fragment:
             context["page_title"] = territory.name
-            context["panorama"] = panorama(territory.code)
+            if territory.is_region and not territory.is_aggregate:
+                context["panorama"] = panorama(territory.code)
             context["neighbours"] = _neighbours(territory)
             context["locator"] = locator_map(territory.code) if territory.is_region else None
             context.update(_similar_context(self.request, territory))
 
         try:
-            if fragment == TIMELINE_ID:
+            if fragment == "portrait":
+                context["portrait"] = portrait(
+                    build_passport(territory.code).by_key(),
+                    territory.code,
+                    self.request.GET.get("portrait", ""),
+                    self.request.GET.get("peer", ""),
+                )
+            elif fragment == TIMELINE_ID:
                 context.update(_timeline_context(self.request, territory))
             else:
                 context.update(self._warehouse_context(territory))
@@ -138,7 +165,7 @@ class TerritoryDetailView(BreadcrumbMixin, DetailView):
                 **entry,
                 "position": positions.get(entry["series"].key),
                 "basket": baskets.get(entry["series"].key),
-                "spark": sparkline_path([point["value"] for point in entry["sparkline"]]),
+                "spark": _metric_spark(entry["sparkline"], positions.get(entry["series"].key)),
             }
             for entry in featured_snapshot(territory.code)
         ]
@@ -148,6 +175,12 @@ class TerritoryDetailView(BreadcrumbMixin, DetailView):
             "now": now_rows(territory.code),
             "metrics": metrics,
             "passport": passport,
+            "portrait": portrait(
+                positions,
+                territory.code,
+                self.request.GET.get("portrait", ""),
+                self.request.GET.get("peer", ""),
+            ),
             "passport_columns": [
                 {
                     "title": _("В числе лучших"),

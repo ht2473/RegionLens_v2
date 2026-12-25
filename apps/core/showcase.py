@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from statistics import median
 from typing import Any
 
 from django.core.cache import cache
@@ -17,7 +18,7 @@ from apps.catalog.real_terms import Values, deflators, real_between
 from apps.core.charts import sparkline_path
 from apps.core.templatetags.formatting import NBSP, ru_number
 from apps.maps.cartogram import build_map
-from apps.maps.classification import classify, sequential_palette
+from apps.maps.classification import classify, histogram, sequential_palette
 from apps.warehouse.duckdb_client import warehouse_generation
 from apps.warehouse.queries import (
     COUNTRY_CODE,
@@ -464,6 +465,71 @@ def live_map(
             f".{featured_set().digest}",
         },
     }
+
+
+REPORTS = {
+    "ranking": "rankings:index",
+    "distribution": "surface:distribution",
+    "table": "surface:table",
+}
+
+
+def atlas_report(live: dict[str, Any], view: str) -> dict[str, Any]:
+    """Распределение по равным интервалам, места или алфавитный список за год карты."""
+    item = live["series"]
+    state, frame = live["state"], live["frame"]
+    ascending = item.polarity == "negative"
+    rows = ranking_table(item.key, live["year"], ascending=ascending)
+    index = {code: i for i, code in enumerate(state["codes"])}
+    ranked = [row for row in rows if row["territory_code"] in index]
+    values = [row["value"] for row in ranked]
+    report: dict[str, Any] = {
+        "view": view,
+        "url": reverse(REPORTS[view]) + f"?series={item.key}&year={live['year']}",
+        "median": ru_number(median(values), item.precision) if values else "",
+        "count": len(values),
+        "ascending": ascending,
+    }
+    if view == "distribution":
+        report["bins"] = [
+            {
+                "lo": ru_number(group["lower"], item.precision),
+                "hi": ru_number(group["upper"], item.precision),
+                "count": group["count"],
+                "width": f"{group['height']:.4f}",
+            }
+            for group in histogram(values, bins=8)
+        ]
+        return report
+
+    # На витрине величины неотрицательны. Для знакопеременных рядов полоса не строится.
+    peak = max(values, default=0) if all(v >= 0 for v in values) else 0
+    shares = (
+        {row["territory_code"]: f"{row['value'] / peak:.4f}" for row in ranked if peak}
+        if view == "ranking"
+        else {}
+    )
+    places = {
+        row["territory_code"]: row["rank_asc" if ascending else "rank_desc"] for row in ranked
+    }
+    codes = (
+        list(places)
+        if view == "ranking"
+        else sorted(index, key=lambda c: state["names"][index[c]].casefold())
+    )
+    report["rows"] = [
+        {
+            "name": state["names"][index[code]],
+            "href": state["links"][index[code]],
+            "value": frame["values"][index[code]],
+            "place": places.get(code),
+            "share": shares.get(code),
+            "versus": frame["versus"][index[code]],
+            "mine": code == state["home"],
+        }
+        for code in codes
+    ]
+    return report
 
 
 def _home_card(

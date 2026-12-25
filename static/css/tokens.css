@@ -39,6 +39,7 @@
      читается как продолжение линии (см. --series-N-ink). */
   --accent-ink: light-dark(#a53f1d, #ffac78);
   /* Столбцы знака «Линза»: ступени шкалы карты, в тёмной теме светлее. */
+  --on-honey: light-dark(#143f37, #29190e);
   --brand-bar-1: light-dark(#ecb54f, #f4c264);
   --brand-bar-2: light-dark(#3aa383, #6ec3a0);
   --brand-bar-3: light-dark(#106254, #208a77);

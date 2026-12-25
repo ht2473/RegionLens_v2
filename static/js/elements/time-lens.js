@@ -12,7 +12,14 @@ export class TimeLens {
     this.select.addEventListener("change", () => {
       this.open(true, Number(this.select.value));
     });
-    this.slider.addEventListener("input", () => this.split());
+    // На сенсорном экране WebKit может дать input без завершающего change.
+    this.slider.addEventListener("input", () => {
+      this.split();
+      clearTimeout(this.pendingSplit);
+      this.pendingSplit = setTimeout(() => {
+        if (this.layer && this.map.isConnected) this.remember();
+      }, 120);
+    });
     this.slider.addEventListener("change", () => this.remember());
     const params = new URL(location.href).searchParams;
     if (params.get("lens")) {
@@ -22,11 +29,17 @@ export class TimeLens {
   }
 
   async open(active, year) {
+    this.request?.abort();
+    this.map.stop();
     this.active = active;
     this.panel.hidden = !active;
     this.button.setAttribute("aria-pressed", String(active));
+    const mapLink = this.map.querySelector("#atlas-map");
+    if (active) mapLink.removeAttribute("aria-current");
+    else mapLink.setAttribute("aria-current", "true");
     this.reset();
-    this.panel.querySelector("[data-lens-error]").hidden = true;
+    const error = this.map.querySelector("[data-lens-error]");
+    error.hidden = true;
     if (!active) {
       this.remember();
       return;
@@ -36,20 +49,29 @@ export class TimeLens {
     this.select.value = String(years.includes(year) ? year : years[i > 0 ? i - 1 : 1]);
     const url = new URL(this.map.state.framesUrl, location.href);
     url.searchParams.set("basis", this.select.value);
-    this.button.disabled = this.select.disabled = true;
+    this.request = new AbortController();
+    const { signal } = this.request;
+    this.select.disabled = true;
+    this.panel.setAttribute("aria-busy", "true");
     try {
-      const [response] = await Promise.all([fetch(url), this.map.load()]);
+      const [response] = await Promise.all([fetch(url, { signal }), this.map.load()]);
       if (!response.ok || !this.map.frames[this.select.value]) throw new Error();
       const { scales } = await response.json();
       this.scales = scales;
       if (!scales[this.map.year]) throw new Error();
     } catch {
-      this.panel.querySelector("[data-lens-error]").hidden = false;
+      if (!signal.aborted && this.map.isConnected) {
+        this.open(false);
+        error.hidden = false;
+      }
       return;
     } finally {
-      this.button.disabled = this.select.disabled = false;
+      if (this.request.signal === signal) {
+        this.select.disabled = false;
+        this.panel.removeAttribute("aria-busy");
+      }
     }
-    if (!this.map.isConnected) return;
+    if (signal.aborted || !this.map.isConnected) return;
     this.draw();
     this.paint();
     this.remember();
@@ -102,7 +124,10 @@ export class TimeLens {
       this.split();
       this.remember();
     };
-    this.placeHandle(this.svg.parentElement);
+    const parent = this.svg.parentElement;
+    const dialog = parent.closest("dialog");
+    const years = this.placeHandle(parent);
+    if (dialog) dialog.querySelector("[data-viewer-period]").textContent = years;
     this.handle.onpointerdown = (event) => {
       event.stopPropagation();
       this.handle.setPointerCapture(event.pointerId);
@@ -114,7 +139,7 @@ export class TimeLens {
       this.slider.value = String(100 * (event.clientX - box.left) / box.width);
       this.split();
     };
-    this.handle.onlostpointercapture = () => this.remember();
+    this.handle.onlostpointercapture = () => { if (this.map.isConnected && this.layer) this.remember(); };
   }
 
   placeHandle(parent) {
@@ -137,6 +162,11 @@ export class TimeLens {
     if (!this.layer) return;
     const frame = this.map.frames[this.select.value];
     const scale = this.scales[this.map.year];
+    if (!scale) {
+      this.open(false);
+      this.map.querySelector("[data-lens-error]").hidden = false;
+      return;
+    }
     const fill = (group) => group == null ? this.map.state.noData : `var(${scale.palette[group]})`;
     for (const [shape, position] of this.fills) {
       shape.setAttribute("fill", fill(scale.left[position]));
@@ -150,6 +180,7 @@ export class TimeLens {
     }
     this.map.paintLegend(scale.legend);
     this.panel.querySelector("[data-lens-year]").textContent = this.map.year;
+    this.panel.querySelector("[data-lens-equal]").hidden = frame.year !== this.map.year;
     const [lo, hi] = [frame.year, this.map.year].sort((a, b) => a - b);
     this.panel.querySelector("[data-lens-break]").hidden = !Array.from(
       this.map.querySelectorAll(".live-map__break")
@@ -171,6 +202,7 @@ export class TimeLens {
   }
 
   remember() {
+    clearTimeout(this.pendingSplit);
     const url = new URL(location.href);
     if (this.active) {
       url.searchParams.set("lens", this.select.value);
@@ -179,6 +211,6 @@ export class TimeLens {
       url.searchParams.delete("lens");
       url.searchParams.delete("split");
     }
-    history.replaceState(history.state, "", url);
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
   }
 }

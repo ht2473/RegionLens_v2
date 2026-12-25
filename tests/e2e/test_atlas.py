@@ -161,3 +161,120 @@ def test_place_search_ignores_punctuation(
     assert picker.locator("option:checked").inner_text() in (
         page.locator(".journey__pin").get_attribute("aria-label") or ""
     )
+
+
+def test_inline_reports_keep_context(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Режимы не отправляют читателя на другой экран и сохраняют год и маршрут."""
+    page.goto(f"{site.url}/ru/?route=volga&place=RU-TA#atlas")
+    page.locator("#atlas-ranking").click()
+    expect(page.locator("#atlas-ranking")).to_have_attribute("aria-current", "true")
+    expect(page.locator("#home-map-series")).to_have_value("Y477110378:00")
+    year = page.locator("#home-map-year").select_option(index=0)[0]
+    expect(page).to_have_url(re.compile(f"year={year}"))
+    page.locator("#atlas-table").click()
+    expect(page.locator("#atlas-table")).to_have_attribute("aria-current", "true")
+    page.locator(".atlas-context input").fill("татар")
+    expect(page.locator("#atlas-rows tr:visible")).to_have_count(1)
+    page.locator("#atlas-distribution").click()
+    expect(page.locator(".atlas-bins")).to_be_visible()
+    page.locator("#atlas-lens").click()
+    handle = page.locator(".time-lens__handle")
+    expect(handle).to_be_visible()
+    page.locator(".time-lens input").evaluate(
+        "e => { e.value = 32; e.dispatchEvent(new Event('input')) }"
+    )
+    expect(page).to_have_url(re.compile("split=32"))
+    handle.press("Home")
+    expect(handle).to_have_attribute("aria-valuenow", "0")
+    handle.press("Shift+ArrowRight")
+    expect(handle).to_have_attribute("aria-valuenow", "10")
+    page.locator("#atlas-map").click()
+    expect(handle).to_have_count(0)
+    expect(page.locator("#atlas-map")).to_have_attribute("aria-current", "true")
+    assert urlsplit(page.url).path == "/ru/"
+    params = parse_qs(urlsplit(page.url).query)
+    assert params["year"] == [year] and params["place"] == ["RU-TA"]
+    assert params["route"] == ["volga"] and "lens" not in params
+    page.go_back()
+    expect(handle).to_have_attribute("aria-valuenow", "10")
+    expect(page.locator("#home-map-year")).to_have_value(year)
+
+
+def test_lens_failure_returns_to_map(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Сбой общей шкалы не оставляет ложный режим сравнения."""
+    page.goto(f"{site.url}/ru/?series=Y477110378:00")
+    page.route("**/*basis=*", lambda route: route.abort())
+    page.locator("#atlas-lens").click()
+    expect(page.locator("[data-lens-error]")).to_be_visible()
+    expect(page.locator("#atlas-map")).to_have_attribute("aria-current", "true")
+    expect(page.locator("#atlas-lens")).to_have_attribute("aria-pressed", "false")
+    page.unroute("**/*basis=*")
+    page.locator("#atlas-lens").click()
+    expect(page.locator(".time-lens__handle")).to_be_visible()
+    expect(page.locator("[data-lens-error]")).to_be_hidden()
+
+
+def test_region_preview_clears(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """После ухода с карты подпись исчезает, повторный вход снова показывает её."""
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{site.url}/ru/regions/")
+    preview = page.locator(".regions-preview")
+    region = page.locator(".regions-map a[data-territory='RU-TA']").first
+    search = page.locator(".regions input[name=q]")
+    search.hover()
+    original = search.bounding_box()
+    for _ in range(2):
+        region.dispatch_event("pointerover")
+        expect(preview).to_be_visible()
+        page.locator(".regions-map").dispatch_event("pointerleave")
+        expect(preview).to_be_hidden()
+    region.focus()
+    expect(preview).to_be_visible()
+    search.focus()
+    expect(preview).to_be_hidden()
+    assert original == search.bounding_box()
+
+
+def test_passport_comparison(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Шкала и список сравнения согласованы и переживают смену показателя."""
+    page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
+    peer = page.locator("rl-portrait:defined select")
+    peer.select_option("RU-KB")
+    page.locator("#portrait-2").click()
+    expect(page.locator("#portrait-2")).to_have_attribute("aria-current", "true")
+    page.reload()
+    expect(peer).to_have_value("RU-KB")
+    expect(page.locator(".portrait-bars .is-peer")).to_have_count(1)
+    expect(page.locator(".portrait-bars .is-own")).to_have_count(1)
+    slider = page.locator(".portrait-bars input")
+    assert slider.input_value() == peer.locator("option:checked").get_attribute("data-at")
+    page.set_viewport_size({"width": 320, "height": 760})
+    slider.scroll_into_view_if_needed()
+    for i in (0, 2, 5, 11):
+        point = page.locator(".portrait-bars i").nth(i).bounding_box()
+        assert point
+        page.mouse.click(point["x"] + point["width"] / 2, point["y"] + point["height"] / 2)
+        expect(slider).to_have_value(str(i))
+    peer.select_option("")
+    expect(page.locator(".portrait-bars .is-peer")).to_have_count(0)
+    assert "peer" not in parse_qs(urlsplit(page.url).query)
+
+
+def test_route_dialog(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Из поля маршрута можно найти поездку или рейтинг, отменить и выбрать снова."""
+    page.goto(f"{site.url}/ru/")
+    routes = page.locator("rl-journey:defined .journey__count select")
+    routes.press("Enter")
+    dialog = page.locator(".place-dialog")
+    field = dialog.locator("input")
+    field.fill("зарплата")
+    expect(dialog.locator("#place-list button:visible")).to_have_count(1)
+    field.press("Escape")
+    expect(routes).to_be_focused()
+    routes.click()
+    expect(field).to_have_value("")
+    field.fill("по волге")
+    field.press("ArrowDown")
+    page.keyboard.press("Enter")
+    expect(routes).to_have_value("volga")
+    expect(dialog).to_be_hidden()

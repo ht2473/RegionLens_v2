@@ -274,6 +274,7 @@ class TerritoryListView(BreadcrumbMixin, ListView):
             for index, row in enumerate(rows):
                 row["name_order"] = index
             by_population = sorted(rows, key=lambda row: -row["population"])
+            group["largest_population"] = by_population[0]["population"]
             for index, row in enumerate(by_population):
                 row["people_order"] = index
             if by_people:

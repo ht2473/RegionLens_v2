@@ -75,7 +75,9 @@
     </div>
   </div>
   {{ route.routes|json_script:"itineraries" }}
-  <dialog class="place-dialog" aria-labelledby="place-heading">
+  <dialog class="place-dialog" aria-labelledby="place-heading" data-dialog-light
+          data-route-heading="{% translate 'Выбрать маршрут' %}" data-route-search="{% translate 'Маршрут или показатель' %}"
+          data-trips="{% translate 'Поездки' %}" data-rankings="{% translate 'Рейтинги регионов' %}">
     <header>
       <h2 id="place-heading">{% translate "Выбрать регион" %}</h2>
       <button type="button" class="icon-button" aria-label="{% translate 'Закрыть' %}" data-dialog-close>

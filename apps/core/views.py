@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.template.response import TemplateResponse
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
 from django.utils.translation import get_language
@@ -55,13 +56,24 @@ class HomeView(TemplateView):
 
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         response = super().get(request, *args, **kwargs)
-        if request.headers.get("HX-Target") == showcase.LIVE_MAP_ID and not request.GET.get(
-            "series"
-        ):
+        if request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
             query = request.GET.copy()
-            for field in ("series", "year", "lens", "split"):
-                query.pop(field, None)
-            response["HX-Push-Url"] = request.path + (f"?{query.urlencode()}" if query else "")
+            live = (
+                (response.context_data or {}).get("live")
+                if isinstance(response, TemplateResponse)
+                else None
+            )
+            if live and live.get("series"):
+                query["series"] = live["series"].key
+                if "year" in query:
+                    query["year"] = str(live["year"])
+            else:
+                for field in ("series", "year", "lens", "split", "display"):
+                    query.pop(field, None)
+            url = request.path + (f"?{query.urlencode()}" if query else "")
+            if request.headers.get("HX-Trigger", "").startswith("atlas-"):
+                url += "#atlas"
+            response["HX-Push-Url"] = url
         if request.headers.get("HX-Target") == "pair" and request.GET.get("swap"):
             query = request.GET.copy()
             query.pop("swap")
@@ -94,6 +106,11 @@ class HomeView(TemplateView):
             choices = showcase.live_series()
             requested = self.request.GET.get("series")
             item = next((choice for choice in choices if choice.key == requested), None)
+            display = self.request.GET.get("display", "")
+            default_series = showcase.resolve_live_series(None)
+            context["default_series"] = default_series
+            if not item and display in showcase.REPORTS:
+                item = default_series
             region = my_region(self.request)
             context["live_choices"] = [
                 {"series": choice, "active": item is not None and choice.key == item.key}
@@ -123,8 +140,15 @@ class HomeView(TemplateView):
                 if item
                 else showcase.region_map()
             )
-            if item and context["live"]:
-                context["view_query"] = f"?series={item.key}&year={context['live']['year']}"
+            if context["live"] and item:
+                # Названия и ссылки уже есть в списке регионов и на самой карте.
+                context["map_state"] = {
+                    k: v
+                    for k, v in context["live"]["state"].items()
+                    if k not in {"capitals", "names", "links"}
+                }
+            if item and context["live"] and display in showcase.REPORTS:
+                context["report"] = showcase.atlas_report(context["live"], display)
             if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
                 return context
             if context["live"]:

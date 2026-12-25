@@ -29,7 +29,18 @@ class Journey extends HTMLElement {
     this.restore();
     window.addEventListener("pageshow", (event) => { if (event.persisted) this.restore(); }, options);
     document.addEventListener("htmx:configRequest", (event) => {
-      if (!["home-picker", "pair-form"].includes(event.detail.elt.id)) return;
+      const source = event.detail.elt;
+      if (source.matches(".atlas-views a")) {
+        const target = new URL(source.href).searchParams;
+        for (const [key, value] of new URL(location.href).searchParams) {
+          if (!["display", "lens", "split"].includes(key)) event.detail.parameters[key] = value;
+        }
+        for (const key of ["series", "display", "lens"]) {
+          if (target.has(key)) event.detail.parameters[key] = target.get(key);
+        }
+        return;
+      }
+      if (!["home-picker", "pair-form"].includes(source.id)) return;
       const params = new URL(location.href).searchParams;
       const pair = event.detail.elt.id === "pair-form";
       const keys = ["route", "place", "lens", "split", "questions"];
@@ -53,15 +64,21 @@ class Journey extends HTMLElement {
     const input = dialog.querySelector("input");
     const list = dialog.querySelector("#place-list");
     const empty = dialog.querySelector("[role=status]");
+    const heading = dialog.querySelector("h2");
+    const placeHeading = heading.textContent;
+    const placeSearch = input.placeholder;
     const normal = (text) => text.toLocaleLowerCase().replaceAll("ё", "е")
       .replace(/[\s\p{Pd}]+/gu, " ").trim();
     let source;
     const filter = () => {
       const terms = normal(input.value).split(" ");
       let hits = 0;
-      for (const row of list.children) {
+      for (const row of list.querySelectorAll("button")) {
         row.hidden = !terms.every((term) => row.dataset.search.includes(term));
         if (!row.hidden) hits++;
+      }
+      for (const label of list.querySelectorAll("h3")) {
+        label.hidden = !label.nextElementSibling.querySelector("button:not([hidden])");
       }
       empty.hidden = hits > 0;
       list.scrollTop = 0;
@@ -70,12 +87,23 @@ class Journey extends HTMLElement {
       if (field.disabled || dialog.open) return;
       source = field;
       source.focus({ preventScroll: true });
-      const entries = Array.from(field.options).filter((o) => !o.disabled && this.places.has(o.value));
+      const routes = field === this.route;
+      const entries = Array.from(field.options).filter((o) =>
+        !o.disabled && (routes ? Object.hasOwn(this.routes, o.value) : this.places.has(o.value)));
       if (!entries.length) return;
       const language = document.documentElement.lang;
-      entries.sort((a, b) => a.text.localeCompare(b.text, language));
-      list.replaceChildren(...entries.map((option) => {
-        const { caption, capital = "", landmark = "" } = this.places.get(option.value).dataset;
+      heading.textContent = routes ? dialog.dataset.routeHeading : placeHeading;
+      input.placeholder = routes ? dialog.dataset.routeSearch : placeSearch;
+      input.setAttribute("aria-label", input.placeholder);
+      if (!routes) entries.sort((a, b) => a.text.localeCompare(b.text, language));
+      list.replaceChildren();
+      let group = list;
+      let previous;
+      for (const option of entries) {
+        const path = routes && this.routes[option.value];
+        const { caption, capital, landmark } = routes
+          ? { caption: path.url ? dialog.dataset.rankings : dialog.dataset.trips }
+          : this.places.get(option.value).dataset;
         const row = document.createElement("button");
         row.type = "button";
         row.value = option.value;
@@ -84,20 +112,28 @@ class Journey extends HTMLElement {
         const name = document.createElement("span");
         name.textContent = option.text;
         row.append(name);
-        if (option.text !== caption) {
+        const parts = [...new Set([caption, landmark, capital])].filter((s) => s && s !== option.text);
+        if (routes && caption !== previous) {
+          const label = document.createElement("h3");
+          label.className = "kicker";
+          label.textContent = previous = caption;
+          group = document.createElement("div");
+          list.append(label, group);
+        }
+        if (!routes && parts.length) {
           const note = document.createElement("small");
-          note.textContent = [caption, landmark, capital].filter((s) => s && s !== option.text).join(" · ");
+          note.textContent = parts.join(" · ");
           row.append(note);
         }
-        return row;
-      }));
+        group.append(row);
+      }
       input.value = "";
       empty.hidden = true;
       dialog.showModal();
       list.scrollTop = 0;
       list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "center" });
     };
-    const target = ".journey__pick select, #pair-left, #pair-right, .home .live-map__region-pick";
+    const target = ".journey__count select, .journey__pick select, #pair-left, #pair-right, .home .live-map__region-pick";
     const trigger = (event) => {
       if (!event.target.matches?.(target) || event.target.disabled) return;
       if (event.type === "keydown") {
@@ -107,6 +143,9 @@ class Journey extends HTMLElement {
       open(event.target);
     };
     document.addEventListener("mousedown", trigger, options);
+    document.addEventListener("click", (event) => {
+      if (event.detail === 0) trigger(event);
+    }, options);
     document.addEventListener("keydown", trigger, options);
     input.addEventListener("input", filter, options);
     list.addEventListener("click", (event) => {
@@ -125,6 +164,11 @@ class Journey extends HTMLElement {
         return;
       }
       const rows = [...list.querySelectorAll("button:not([hidden])")];
+      if (list.contains(event.target) && ["Home", "End"].includes(event.key)) {
+        event.preventDefault();
+        rows.at(event.key === "Home" ? 0 : -1)?.focus();
+        return;
+      }
       if (event.target === input && event.key === "Enter") {
         event.preventDefault();
         if (!event.isComposing && normal(input.value)) rows[0]?.click();

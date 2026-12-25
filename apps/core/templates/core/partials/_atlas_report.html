@@ -1,0 +1,41 @@
+{% load i18n %}
+<div class="atlas-result">
+  <div class="atlas-context">
+    {% if live.frame.country %}<span>{% translate "Россия" %} <b class="numeric">{{ live.frame.country }}</b> {{ live.series.unit_label }}</span>{% endif %}
+    {% if report.median %}<span>{% translate "Медиана" %} <b class="numeric">{{ report.median }}</b> {{ live.series.unit_label }}</span>{% endif %}
+    <a href="{{ report.url }}">{% translate "Исследовать" %} ↗</a>
+  </div>
+  {% if report.view == 'distribution' %}
+    <p>{% translate "Число регионов в каждом интервале" %} · {{ live.series.unit_label }}</p>
+    <ol class="atlas-bins numeric">
+      {% for bin in report.bins %}
+        <li><span>{{ bin.lo }} – {{ bin.hi }}</span><i aria-hidden="true" style="--share: {{ bin.width }}"></i><b>{{ bin.count }}</b></li>
+      {% empty %}<li>{% translate "Недостаточно данных" %}</li>{% endfor %}
+    </ol>
+  {% else %}
+    <div class="atlas-context">
+      <input type="search" class="input" autocomplete="off" placeholder="{% translate 'Найти регион' %}" aria-label="{% translate 'Найти регион' %}" data-filter-input="#atlas-rows" data-filter-empty="#atlas-empty">
+      {% if report.ascending %}{% translate "Меньше значение — выше место" %}{% else %}{% translate "Больше значение — выше место" %}{% endif %}
+    </div>
+    <div class="atlas-scroll" tabindex="0" role="region" aria-label="{{ live.series.short_title }}">
+      <table>
+        <thead><tr>
+          <th>{% translate "Место" %}</th><th>{% translate "Регион" %}</th>
+          <th class="is-numeric">{% translate "Значение" %}, {{ live.series.unit_label }}</th>
+          {% if report.view == 'table' %}<th>{% translate "С Россией" %}</th>{% endif %}
+        </tr></thead>
+        <tbody id="atlas-rows">
+          {% for row in report.rows %}
+            <tr data-filter-item data-filter-text="{{ row.name }}"{% if row.mine %} class="is-mine"{% endif %}>
+              <td class="numeric">{{ row.place|default:"—" }}</td>
+              <th scope="row"><a href="{{ row.href }}">{{ row.name }}</a></th>
+              <td class="numeric is-numeric{% if row.share %} atlas-rank{% endif %}"{% if row.share %} style="--share: {{ row.share }}"{% endif %}>{{ row.value|default:"—" }}</td>
+              {% if report.view == 'table' %}<td>{{ row.versus|default:"—" }}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p id="atlas-empty" role="status" hidden>{% translate "Регионы не найдены" %}</p>
+    </div>
+  {% endif %}
+</div>

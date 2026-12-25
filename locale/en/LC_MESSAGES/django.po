@@ -18192,3 +18192,74 @@ msgstr "Chart series and values"
 #: templates/partials/_timeline_values.html:5
 msgid "Показать все линии"
 msgstr "Show all lines"
+
+#: apps/catalog/portrait.py:51
+#: apps/core/templates/core/partials/_atlas_report.html:18
+msgid "Меньше значение — выше место"
+msgstr "Lower values rank higher"
+
+#: apps/catalog/portrait.py:53
+#: apps/core/templates/core/partials/_atlas_report.html:18
+msgid "Больше значение — выше место"
+msgstr "Higher values rank higher"
+
+#: apps/catalog/templates/catalog/partials/_portrait.html:20
+msgid "Сравнить с"
+msgstr "Compare with"
+
+#: apps/catalog/templates/catalog/partials/_portrait.html:31
+msgid "Выбрать регион на шкале мест"
+msgstr "Select a region on the ranking chart"
+
+#: apps/catalog/templates/catalog/partials/_portrait.html:41
+#: apps/core/templates/core/partials/_atlas_report.html:13
+msgid "Недостаточно данных"
+msgstr "Not enough data"
+
+#: apps/catalog/templates/catalog/territory_detail.html:237
+msgid "Показателей по темам — %(count)s. Первое место соответствует лучшему значению, а для показателей без оценки — наибольшему."
+msgstr "%(count)s indicators by topic. The best value ranks first. For indicators without a preferred direction, the highest value ranks first."
+
+#: apps/core/templates/core/partials/_atlas_report.html:9
+msgid "Число регионов в каждом интервале"
+msgstr "Number of regions in each range"
+
+#: apps/catalog/templates/catalog/partials/_portrait.html:18
+msgid "Один столбец — один регион"
+msgstr "Each bar represents one region"
+
+#: apps/core/templates/core/partials/_live_figure.html:22
+msgid "Выбран один и тот же год. Измените год слева или справа."
+msgstr "Both sides show the same year. Change either year to compare."
+
+#: apps/core/templates/core/partials/_live_figure.html:24
+msgid "Зарплата указана в ценах каждого года, без поправки на инфляцию."
+msgstr "Wages are in current prices for each year, without adjusting for inflation."
+
+#: apps/core/templates/core/partials/_live_figure.html:31
+msgid "Не удалось загрузить данные. Выберите год ещё раз."
+msgstr "Could not load data. Select the year again."
+
+#: apps/core/templates/core/partials/_journey.html:79
+msgid "Выбрать маршрут"
+msgstr "Choose a route"
+
+#: apps/core/templates/core/partials/_journey.html:79
+msgid "Маршрут или показатель"
+msgstr "Route or indicator"
+
+#: apps/core/templates/core/partials/_journey.html:80
+msgid "Поездки"
+msgstr "Trips"
+
+#: apps/core/templates/core/partials/_journey.html:80
+msgid "Рейтинги регионов"
+msgstr "Regional rankings"
+
+#: apps/catalog/templates/catalog/territory_detail.html:121
+msgid "Значение, место среди регионов и динамика. Линия прерывается при пропуске данных или изменении методики."
+msgstr "Values, regional ranks and trends. Gaps in the line indicate missing data or a change in methodology."
+
+#: apps/catalog/templates/catalog/territory_detail.html:152
+msgid "Разрыв сопоставимости"
+msgstr "Break in comparability"

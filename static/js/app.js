@@ -19,6 +19,7 @@ const ELEMENTS = {
   "rl-combobox": () => import("./elements/combobox.js"),
   "rl-coverage": () => import("./elements/coverage.js"),
   "rl-stories": () => import("./elements/stories.js"),
+  "rl-portrait": () => import("./elements/portrait.js"),
   "rl-journey": () => import("./elements/journey.js"),
   "rl-live-map": () => import("./elements/live-map.js"),
   "rl-map-viewer": () => import("./elements/map-viewer.js"),

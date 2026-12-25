@@ -297,18 +297,26 @@ class TestAnalysisPages:
         expect(page.locator(f"#{anchor} .facts-table__title").first).to_be_visible()
 
     def test_more_sides_unfold_below_the_list(
-        self, page: Page, site: Any, warehouse_committed: Any
+        self, page: Page, site: Any, warehouse_committed: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """
         «Ещё N» у сильных и слабых сторон стоит после перечня, раскрывает остальные
         пункты и сворачивает их обратно.
         """
+        from dataclasses import replace
+
+        from apps.catalog.views import territory
+
+        passport = territory.build_passport("RU-TA")
+        positions = passport.positions[: territory.STRENGTH_LIMIT + 1]
+        assert len(positions) > territory.STRENGTH_LIMIT
+        monkeypatch.setattr(
+            territory, "build_passport", lambda code: replace(passport, strengths=positions)
+        )
         page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
         page.wait_for_load_state("networkidle")
 
         toggle = page.locator("[data-more-toggle]").first
-        if page.locator("[data-more-toggle]").count() == 0:
-            pytest.skip("У региона не больше шести сильных и слабых сторон")
         extra = page.locator("[data-more-item]").first
         expect(extra).to_be_hidden()
         expect(toggle).to_have_text(re.compile("Ещё"))

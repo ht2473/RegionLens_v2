@@ -1,3 +1,72 @@
+@layer components {
+
+/* Полоска места; положение задаёт сервер (--at, доля). */
+.rank-strip {
+  --mark: 0.75rem;
+
+  position: relative;
+  height: var(--mark);
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.rank-strip__track {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-strong);
+  transform: translateY(-50%);
+}
+
+.rank-strip--assessed .rank-strip__track::before,
+.rank-strip--assessed .rank-strip__track::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 15%;
+}
+
+.rank-strip--assessed .rank-strip__track::before {
+  inset-inline-start: 0;
+  background-color: var(--zone-bad);
+}
+
+.rank-strip--assessed .rank-strip__track::after {
+  inset-inline-end: 0;
+  background-color: var(--zone-good);
+}
+
+.rank-strip__mark {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(var(--mark) / 2 + (100% - var(--mark)) * var(--at, 0.5));
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: 50%;
+  background-color: var(--text-secondary);
+  box-shadow: 0 0 0 2px var(--surface-raised);
+  transform: translate(-50%, -50%);
+}
+
+.rank-strip__mark--good {
+  background-color: var(--positive);
+}
+
+.rank-strip__mark--bad {
+  background-color: var(--negative);
+}
+
+.rank-strip__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+}
+
 /* Паспорт региона: место среди остальных — словами и полоской (.rank-strip). */
 
 @layer pages {
@@ -11,11 +80,6 @@
 }
 
 /* --- Шапка: где это и главное --------------------------------------------------------- */
-
-.passport-head:has(> .page-head__aside) {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
-  column-gap: var(--space-10);
-}
 
 /* Вводная тремя строками: подпись слева, числа справа; на телефоне подпись над строкой. */
 .passport-lead {
@@ -100,18 +164,18 @@
 
 /* --- Сильные и слабые стороны --------------------------------------------------------- */
 
-.sides {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--space-5);
-}
-
 .sides__column {
-  padding: var(--space-5) var(--space-6) var(--space-5);
-  background-color: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--border-strong);
+}
+@media (min-width: 768px) {
+  .sides__column {
+    display: grid;
+    grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+    gap: 0 var(--space-6);
+  }
+  .sides__more { grid-column: 2; justify-self: start; }
+  .sides__title { align-self: start; padding-top: var(--space-3); }
 }
 
 .sides__title {
@@ -340,15 +404,6 @@
   color: var(--text-secondary);
 }
 
-/* Плитки паспорта: изменение — среди выводов, ход величины — во всю ширину подвала. */
-.passport .stat-tile__trend {
-  margin-top: var(--space-1);
-}
-
-.passport .stat-tile__foot .sparkline {
-  width: 100%;
-}
-
 /* --- Похожие регионы: раскрывающийся блок ---------------------------------------------- */
 
 .similar-block {
@@ -469,22 +524,6 @@
 
 /* --- Узкие экраны ---------------------------------------------------------------------- */
 
-@media (max-width: 1100px) {
-  .passport-head:has(> .page-head__aside) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .passport-head > :is(.page-head__aside, .page-head__actions) {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .passport-head__locator {
-    max-width: 36rem;
-    margin-top: var(--space-6);
-  }
-}
-
 /* На узком экране таблица по темам — стопка строк. */
 @media (max-width: 900px) {
   .facts-table thead {
@@ -498,7 +537,7 @@
 
   .facts-table tbody tr:not(.facts-table__theme) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: var(--space-1) var(--space-3);
     padding: var(--space-3);
     border-bottom: 1px solid var(--border-subtle);
@@ -571,25 +610,27 @@
 }
 
 .facts-table__verdicts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: var(--space-3);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--text-muted);
 }
 
-/* Разделитель — в конце пункта, чтобы строка не начиналась с точки. */
-.facts-table__verdicts > span:not(:last-child)::after {
-  content: "·";
-  margin-inline-start: var(--space-2);
-  color: var(--text-muted);
-}
-
 .facts-table__verdicts b {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: end;
   font-weight: var(--weight-semibold);
 }
 
+@media (max-width: 480px) {
+  .facts-table tbody tr:not(.facts-table__theme) { grid-template-columns: minmax(0, 1fr); }
+  .facts-table__value { text-align: start; }
+  .facts-table__verdicts { gap: var(--space-2); font-size: var(--text-xs); }
+  .facts-table__verdicts b { min-width: 2ch; text-align: start; }
+}
 .facts-table__verdict--good {
   color: var(--positive);
 }
@@ -635,15 +676,160 @@
 }
 
 @media (max-width: 720px) {
-  .sides,
   .passport-facts {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sides__column,
   .passport-facts__card {
     padding: var(--space-4);
   }
 }
 
+}
+
+@layer pages {
+.passport-route {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--shadow-sm);
+}
+.passport-route svg { width: var(--space-4); height: var(--space-4); }
+.passport-route .rose { width: var(--space-6); height: var(--space-6); color: var(--accent-ink); }
+.passport .section-landscape { margin-bottom: var(--space-5); }
+.passport .section-landscape .page-head__title { text-wrap: balance; overflow-wrap: anywhere; }
+.portrait-facts { margin: var(--space-3) 0 0; color: var(--text-secondary); }
+.portrait-facts strong { color: var(--text-primary); }
+.passport-head .page-head__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+.passport .passport-lead { gap: 0 var(--space-4); max-width: none; }
+.passport-lead__line { padding-block: var(--space-3); border-block-start: 1px solid var(--border-subtle); }
+.passport-head__locator { background: transparent; padding: 0; border: 0; margin-bottom: var(--space-4); }
+.passport-head__locator .geo-map__backdrop { fill: transparent; }
+.passport-facts { align-items: start; }
+.passport-facts__card { min-width: 0; }
+.passport__toc a { padding-inline: var(--space-2); border: none; border-radius: 0; border-bottom: 3px solid transparent; }
+.passport__toc a.is-current { background: transparent; border-color: var(--brand-bar-1); }
+@media screen and (max-width: 600px) {
+  .passport .section-landscape { padding-bottom: 44vw; }
+  .passport .section-landscape img { width: 100%; max-width: 100%; mask-image: linear-gradient(transparent, currentColor 25%); height: 43vw; }
+}
+.passport .stat-grid { gap: var(--space-4); }
+.passport .stat-tile { min-width: 0; padding: var(--space-4); }
+.passport .stat-tile__value .numeric { color: var(--atlas-ink); font-size: clamp(var(--text-xl), 12cqi, var(--text-2xl)); }
+.passport .stat-tile__title { color: var(--text-primary); font-size: var(--text-base); }
+.passport .stat-tile__title:hover { color: var(--accent-ink); }
+.passport .stat-tile__facts { gap: var(--space-1); }
+.metric-history {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.metric-history .sparkline { width: 100%; }
+.metric-gap { stroke: var(--attention); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+@media (min-width: 481px) {
+  .passport .stat-tile__title { min-height: calc(2lh + 2 * var(--space-1)); }
+}
+.metric-break { color: var(--attention); }
+.metric-more { margin-top: auto; padding-top: var(--space-2); }
+.metric-more summary { width: fit-content; color: var(--atlas-ink); font-size: var(--text-sm); font-weight: var(--weight-semibold); padding-block: var(--space-1); cursor: pointer; }
+.passport-metrics .stat-grid:has(details[open]) { align-items: start; }
+@media (min-width: 920px) {
+  .facts-table__toggle:not([hidden]) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .facts-table__toggle .fold__chevron { grid-column: 3; grid-row: 1; }
+  .facts-table__verdicts { justify-content: end; gap: var(--space-6); }
+}
+@media (max-width: 639px) {
+  .passport-head .page-head__actions { display: grid; }
+  .sides__item { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .sides__detail { grid-row: 2; }
+  .passport__toc { padding-block: var(--space-1); margin-bottom: var(--space-5); }
+}
+
+/* Выбор показателя и региона на общей шкале. */
+rl-portrait { display: block; margin-block: var(--space-5); }
+.portrait-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+.portrait-tabs a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 3px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.portrait-tabs a:is(:hover,[aria-current]) {
+  text-decoration: none;
+  background: var(--surface-sunken);
+  border-color: var(--accent);
+}
+.portrait-tabs a span + span { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
+.portrait-tabs b { font-size: var(--text-2xl); color: var(--text-primary); }
+.portrait-tabs a[aria-current] { background: color-mix(in srgb, var(--brand-bar-1) 15%, var(--surface-raised)); border-color: var(--brand-bar-1); }
+.portrait-tabs [aria-current] b { color: var(--attention); }
+.portrait-plot { padding: var(--space-5); background: var(--surface-raised); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.portrait-caption, .portrait-key, .portrait-caption label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.portrait-caption h2 { font-size: var(--text-2xl); margin: 0; color: var(--text-primary); }
+.portrait-caption label { margin-left: auto; min-width: 0; }
+.portrait-caption .select { max-width: 21rem; min-width: 0; flex: 1 1 13rem; }
+.portrait-bars { cursor: ew-resize; touch-action: pan-y; position: relative; display: flex; align-items: end; height: calc(var(--space-16) * 2); gap: clamp(1px, .19vw, 4px); margin-block: var(--space-4); }
+.portrait-bars i {
+  height: calc(100% * var(--height));
+  flex: 1;
+  background: color-mix(in srgb, var(--atlas-ink) 35%, var(--surface-raised));
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+.portrait-bars .is-own, .portrait-key strong::before { background: var(--brand-bar-1); box-shadow: inset 0 0 0 1px var(--attention); }
+.portrait-key :is(strong,output)::before { content: ""; display: inline-block; width: .72em; height: .72em; margin-right: .4em; border-radius: 50%; }
+.portrait-bars .is-peer, .portrait-key output::before { background: var(--atlas-ink); }
+.portrait-bars input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; pointer-events: none; }
+.portrait-bars:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: var(--space-1); }
+.portrait-key strong { color: var(--text-primary); }
+.portrait-key output { color: var(--atlas-ink); font-weight: var(--weight-semibold); }
+.portrait-key a { margin-left: auto; }
+rl-portrait:not(:defined) :is(.portrait-caption label, input), .portrait-key output:empty { display: none; }
+@media (max-width: 900px) {
+  .portrait-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+  .portrait-tabs a { padding: var(--space-2); font-size: var(--text-sm); }
+  .portrait-caption label { width: 100%; }
+  .portrait-caption .select { max-width: 100%; }
+}
+@media (max-width: 650px) {
+  .portrait-tabs { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .portrait-tabs a { flex-direction: row; align-items: center; gap: var(--space-2); border: none; border-left: 3px solid transparent; border-radius: 0; min-height: var(--control-touch); }
+  .portrait-tabs a[aria-current] { border-color: var(--brand-bar-1); }
+  .portrait-tabs a span + span { text-align: right; flex: 0 0 38%; font-size: var(--text-xs); }
+  .portrait-tabs b { display: block; font-size: var(--text-lg); }
+  .portrait-plot { padding: var(--space-3); }
+  .portrait-caption h2 { font-size: var(--text-xl); }
+  .portrait-bars { height: calc(var(--space-12) * 2); }
+  .portrait-caption .select { flex-basis: 100%; }
+}
+@media (max-width: 600px) {
+  .passport-route { font-size: var(--text-xs); }
+}
+@media print { .passport-route { display: none; } }
 }

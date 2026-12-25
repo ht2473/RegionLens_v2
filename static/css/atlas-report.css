@@ -1,0 +1,48 @@
+/* Срезы показателя внутри главной страницы. */
+@layer pages {
+.atlas-report { display: block; margin-bottom: var(--space-16); }
+.atlas-report .live-map__pick { grid-template-columns: minmax(0, 1fr) auto; max-width: 40rem; margin-block: var(--space-5); }
+.atlas-report #home-map-year { padding-left: var(--space-3); }
+.atlas-context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-block: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+.atlas-context a { margin-left: auto; font-weight: var(--weight-semibold); }
+.atlas-context .input { max-width: 24rem; }
+.home .atlas-report .live-map__choices { padding: 0; margin: 0; border: 0; background: transparent; }
+.atlas-report .live-map__pick .select { border: 1px solid var(--border-strong); background-color: var(--surface-raised); }
+.atlas-scroll :is(th,td):first-child { white-space: nowrap; }
+.atlas-scroll tbody tr.is-mine { box-shadow: inset 3px 0 var(--brand-bar-1); }
+.atlas-rank { position: relative; }
+.atlas-rank::after { content: ""; position: absolute; inset: auto 0 0 auto; width: calc(100% * var(--share)); height: 3px; background: var(--atlas-ink); }
+.atlas-scroll thead { z-index: 1; }
+.atlas-report .live-map__pick .select { text-overflow: ellipsis; }
+.atlas-scroll { max-height: 55vh; overflow: auto; border-block: 1px solid var(--border-strong); }
+.atlas-scroll table { width: 100%; font-size: var(--text-sm); text-align: left; }
+.atlas-scroll :is(th,td) { padding: var(--space-3); border-bottom: 1px solid var(--border-subtle); }
+.atlas-scroll thead { position: sticky; top: 0; background: var(--surface-sunken); }
+.atlas-scroll tr:is(.is-mine,:hover,:focus-within) { background: var(--surface-accent-soft); }
+.atlas-scroll .is-numeric { text-align: right; }
+.atlas-bins { list-style: none; padding: 0; }
+.atlas-bins li { display: grid; grid-template-columns: minmax(10ch, 22%) 1fr 3ch; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.atlas-bins i { height: var(--space-5); background: var(--atlas-ink); transform: scaleX(var(--share)); transform-origin: left; border-radius: var(--radius-sm); }
+@media (max-width: 600px) {
+  .atlas-report .live-map__pick { grid-template-columns: minmax(0, 1fr); margin-block: var(--space-3); }
+  .atlas-report #home-map-year { width: auto; justify-self: start; }
+  .atlas-report #home-map-series { padding-left: var(--space-8); }
+  .atlas-scroll :is(th,td) { padding: var(--space-2) var(--space-1); overflow-wrap: anywhere; }
+  .atlas-scroll table, .atlas-bins { font-size: var(--text-xs); }
+  .atlas-bins li { grid-template-columns: 41% 1fr 3ch; }
+}
+@media (max-width: 520px) {
+  .atlas-scroll table, .atlas-scroll tbody, .atlas-scroll thead { display: block; }
+  .atlas-scroll tr:not([hidden]) { display: grid; grid-template-columns: 6ch minmax(0, 1fr) minmax(7ch, 31%); border-bottom: 1px solid var(--border-subtle); }
+  .atlas-scroll tr :is(th,td) { border: none; }
+  .atlas-scroll tr :nth-child(4) { grid-column: 2 / -1; padding-top: 0; color: var(--text-secondary); }
+}
+}

@@ -22,6 +22,7 @@
         {% blocktranslate trimmed with total=total_regions count=districts|length %}
           Регионов — {{ total }} · Округов — {{ count }}
         {% endblocktranslate %}
+        {% if population_year %} · {% translate "Население" %} · {{ population_year|year }}{% endif %}
       </p>
       <form class="filter-form" method="get">
         {% if selected_district %}<input type="hidden" name="district" value="{{ selected_district }}">{% endif %}
@@ -69,6 +70,11 @@
           </ul>
         </details>
       {% endif %}
+      <div class="regions-preview" hidden>
+        <span class="kicker" data-district></span>
+        <strong data-passport></strong>
+        <span data-facts></span>
+      </div>
     </header>
 
     {% if regions_map %}
@@ -104,10 +110,11 @@
                aria-labelledby="district-{{ group.district.code|default:'none' }}-title">
         <div class="page-section__head">
           <h2 class="page-section__title" id="district-{{ group.district.code|default:'none' }}-title">
-            {{ group.district.name|default:_("Без округа") }}
+            <span class="chapter-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span> {{ group.district.name|default:_("Без округа") }}
           </h2>
           <p class="page-section__note">
             {% translate "Регионов" %}: <span class="numeric" data-filter-count>{{ group.count }}</span>{% if group.people_text %}<span data-district-total{% if query %} hidden{% endif %}> · {% blocktranslate trimmed with people=group.people_text %}население {{ people }}{% endblocktranslate %}</span>{% endif %}
+            <span class="regions-scale"> · {% translate "Длина полосы — относительно самого населённого региона округа" %}</span>
           </p>
         </div>
 
@@ -126,7 +133,7 @@
                 <div class="region-entry__body">
                   <a class="region-entry__name" href="{% url 'catalog:territory-detail' slug=territory.slug %}">{{ territory.name }}</a>
                   <span class="region-entry__meta">
-                    {% if territory.capital %}<span>{{ territory.capital }}</span>{% endif %}
+                    {% if territory.capital and territory.capital != territory.name %}<span>{{ territory.capital }}</span>{% endif %}
                     {% if row.people %}<span class="numeric"><svg aria-hidden="true"><use href="#icon-users"></use></svg>{{ row.people }}</span>{% endif %}
                   </span>
                   {% if territory.data_since_year %}
@@ -137,6 +144,11 @@
                     </span>
                   {% endif %}
                 </div>
+                {% if row.population >= 0 and group.largest_population > 0 %}
+                  <svg class="region-entry__bar" viewBox="0 0 1000 1" preserveAspectRatio="none" aria-hidden="true">
+                    <rect width="{% widthratio row.population group.largest_population 1000 %}" height="1" fill="var({{ group.colour }})"></rect>
+                  </svg>
+                {% endif %}
                 <svg class="region-entry__arrow" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
               </li>
             {% endwith %}

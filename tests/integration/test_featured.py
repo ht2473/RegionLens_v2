@@ -17,6 +17,7 @@ from apps.catalog.constants import BreakKind
 from apps.catalog.models import Series, SeriesBreak, Territory
 from apps.catalog.passport import build_passport
 from apps.catalog.selectors import series_options, series_options_version
+from apps.catalog.views.territory import _metric_spark
 from apps.exports.constants import ReportKind
 from apps.exports.reports import build_report
 from apps.warehouse.queries import featured_set, featured_snapshot, territory_positions
@@ -85,6 +86,17 @@ class TestPassport:
         changed = build_passport(TATARSTAN).by_key()[target.series.key]
         assert changed.break_year == target.year
         assert "разрыв сопоставимости" in changed.trend
+        spark = _metric_spark(
+            [
+                {"year": target.year - 3, "value": 0},
+                {"year": target.year - 1, "value": 12},
+                {"year": target.year, "value": 13},
+            ],
+            changed,
+        )
+        assert spark and spark["breaks"] == [target.year]
+        assert "L" not in spark["path"]  # Между точками пропущен год и сменена методика.
+        assert _metric_spark([{"year": target.year, "value": 0}], changed) is None
 
     def test_territory_break_keeps_region_change(self, featured_keys: list[str]) -> None:
         """Смена состава округов прерывает ряд страны, но не ряд субъекта."""
