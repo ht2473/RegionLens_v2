@@ -28,7 +28,9 @@
 {% endif %}
 <div class="geo-map-wrapper" data-map-overview>
   <svg class="geo-map" viewBox="{{ geo_map.view_box }}" role="group"
-       preserveAspectRatio="xMidYMid meet" aria-label="{{ geo_caption }}"
+       {% if expand_map %}style="--map-overview-ratio: {{ geo_map.width|unlocalize }} / {{ geo_map.map_height|unlocalize }}"
+       preserveAspectRatio="xMidYMin slice"{% else %}preserveAspectRatio="xMidYMid meet"{% endif %}
+       aria-label="{{ geo_caption }}"
        data-geo-map data-map-height="{{ geo_map.map_height|unlocalize }}">
     <defs>
       {# Штриховка «нет данных». #}

@@ -21,6 +21,7 @@ class MapViewer extends HTMLElement {
     const reset = dialog.querySelector("[data-map-reset]");
     const pan = dialog.querySelector(".map-viewer__pan");
     const overviewLabel = reset.textContent;
+    map.setAttribute("preserveAspectRatio", "xMidYMid meet");
     const originalViewBox = map.getAttribute("viewBox");
     const { x, y, width, height } = map.viewBox.baseVal;
     const whole = { x, y, width, height: Number(map.dataset.mapHeight) || height };

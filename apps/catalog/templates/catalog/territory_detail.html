@@ -9,6 +9,7 @@
 {% block meta_description %}{% blocktranslate trimmed with name=territory.name %}{{ name }}: ключевые социально-экономические показатели, позиции в рейтингах регионов, динамика и полнота данных.{% endblocktranslate %}{% endblock %}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/toc.css' %}">
   <link rel="stylesheet" href="{% static 'css/region-summary.css' %}">
   <link rel="stylesheet" href="{% static 'css/passport.css' %}">
 {% endblock %}

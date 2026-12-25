@@ -307,6 +307,20 @@ abbr[title] {
   display: none !important;
 }
 
+/* Кнопки занимают своё место, но недоступны до подключения обработчиков. */
+@media screen {
+  html[data-js] :is(.breadcrumbs-bar:has(+ main [data-jump-label]) [data-page-jump],
+    rl-map-viewer:not(:defined) [data-map-open],
+    [data-year-table]:not([data-year-ready]) [data-year-open])[hidden] {
+    display: inline-flex !important;
+    visibility: hidden;
+  }
+  html[data-js] [data-timeline-period-controls][hidden] {
+    display: grid !important;
+    visibility: hidden;
+  }
+}
+
 /* --- Раскрытая панель поверх страницы ------------------------------------------------------ */
 
 /* Страница под модальным окном и нижним листом не прокручивается. */
@@ -543,6 +557,28 @@ abbr[title] {
 }
 
 @layer utilities {
+
+/* Пока toc.js собирает список, оставляем высоту однострочного выбора раздела. */
+@media screen and (max-width: 900px) {
+  html[data-js] .catalog-index[data-toc-picker]:not([data-toc-picker-ready]) {
+    padding: var(--space-2) 0;
+    block-size: calc(var(--control-touch) + 2 * var(--space-2));
+    overflow: hidden;
+    visibility: hidden;
+  }
+}
+@media screen and (max-width: 767px) {
+  html[data-js] :is(.reading-toc, .toc-pills)[data-toc-picker]:not([data-toc-picker-ready]) {
+    display: block;
+    box-sizing: content-box;
+    block-size: var(--control-touch);
+    overflow: hidden;
+    visibility: hidden;
+  }
+  html[data-js] .reading-toc[data-toc-picker]:not([data-toc-picker-ready]) {
+    padding-block: var(--space-2);
+  }
+}
 
 /* --- Служебные классы ---------------------------------------------------------------------- */
 

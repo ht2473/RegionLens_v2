@@ -262,6 +262,8 @@
   --control-touch: 2.75rem;
   /* На телефоне действия пустого списка кабинета занимают до двух строк. */
   --cabinet-empty-height: 17rem;
+  --chart-strip-height: 15rem;
+  --chart-save-width: 8rem;
   --map-detail-width: 45rem;
   /* Высота органов управления шапки: поиск, язык, тема, вход. */
   --control-height: 40px;

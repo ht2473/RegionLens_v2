@@ -1,0 +1,54 @@
+@layer components {
+
+/* --- Страница ошибки ------------------------------------------------------------------------------ */
+
+.error-page {
+  max-width: 44rem;
+  padding: var(--space-8);
+  background: var(--surface-raised);
+  border-top: var(--space-1) solid var(--brand-bar-1);
+  border-radius: var(--radius-lg);
+  margin: var(--space-6) auto;
+}
+
+@media (max-width: 640px) {
+  .error-page { padding: var(--space-5); margin-block: var(--space-3); }
+}
+
+.error-page__brand {
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.error-page__code {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-numeric);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  color: var(--accent-ink);
+}
+
+.error-page__title {
+  margin: 0 0 var(--space-3);
+  font: var(--weight-regular) var(--display-medium)/var(--leading-tight) var(--font-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.error-page__lead {
+  max-width: var(--measure-lead);
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+}
+
+.error-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+}

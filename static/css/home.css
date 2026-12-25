@@ -421,7 +421,7 @@
   }
   .home .live-map rl-map-viewer { display: flex; flex-direction: column; }
   .home .live-map .geo-map-wrapper { order: -1; }
-  .home rl-live-map:defined .live-map__tools {
+  html[data-js] .home rl-live-map .live-map__tools {
     margin-block: var(--space-3) 0;
   }
   .home .live-map__tools .map-viewer__open { flex: 1 1 auto; }
@@ -442,7 +442,7 @@
 }
 
 @media (min-width: 721px) {
-  .home rl-live-map:defined .live-map__tools {
+  html[data-js] .home rl-live-map .live-map__tools {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -450,7 +450,7 @@
     margin-block-end: var(--space-3);
   }
   .home .live-map__tools .map-viewer__open { margin: 0; }
-  .home rl-live-map:defined .live-map__region-pick {
+  html[data-js] .home rl-live-map .live-map__region-pick {
     display: inline-flex;
     align-items: center;
     justify-content: space-between;

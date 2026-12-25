@@ -402,6 +402,13 @@ export function init() {
       dialog.close();
     }
   });
+  // При смене года окно переносится в новый фрагмент. Снимок промежуточного
+  // состояния показывает страницу под ним, а в WebKit мешает быстрому выходу по Esc.
+  document.body.addEventListener("htmx:beforeTransition", (event) => {
+    if (event.detail.target?.id === "surface-main" && prior?.dialog) {
+      event.preventDefault();
+    }
+  });
   narrow.addEventListener("change", () => {
     document.querySelectorAll(selector).forEach((section) => {
       section.dispatchEvent(new Event("year-table:resize"));

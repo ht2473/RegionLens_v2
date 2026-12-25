@@ -337,7 +337,46 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: flex; }
+html[data-js] .distribution-selection .map-mobile-actions { display: flex; }
+
+/* Резерв под панель сохранения карты и графика до инициализации. */
+@media screen {
+  html[data-js] .surface-canvas {
+    --save-height: var(--space-8);
+  }
+  html[data-js] .surface-canvas :is(rl-choropleth, .chart-frame:has(> rl-chart)) > .chart-frame__header {
+    min-block-size: var(--save-height);
+  }
+  html[data-js] .surface-canvas rl-choropleth:not(:has(> .chart-frame__header, .chart-save-group))
+    > rl-map-viewer::after {
+    content: "";
+    display: block;
+    height: var(--save-height);
+    margin-block: var(--space-2);
+  }
+  /* Подпись и пара кнопок могут занять две строки. */
+  html[data-js] .surface-canvas .chart-frame:has(> .chart--strip)
+    > .chart-frame__header:not(:has(.chart-save-group))::after {
+    content: "";
+    flex: none;
+    inline-size: var(--chart-save-width);
+    block-size: var(--save-height);
+  }
+  .surface-canvas .chart--strip {
+    min-height: var(--chart-strip-height);
+  }
+  @media (max-width: 767px) {
+    html[data-js] .surface-canvas {
+      --save-height: var(--control-touch);
+    }
+  }
+  /* В узкой полосе точки чаще укладываются друг над другом. */
+  @media (max-width: 359px) {
+    .surface-canvas .chart--strip {
+      min-height: calc(var(--chart-strip-height) + var(--space-4));
+    }
+  }
+}
 
 /* --- Год в рейле --------------------------------------------------------------------- */
 
@@ -874,7 +913,8 @@ html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: f
   .surface-head > .page-head__aside { margin-top: 0; }
   .surface-head__source { font-size: var(--text-xs); }
   .surface-head__source > * { font-size: inherit; }
-  .surface-canvas .chart-frame__header:has(.chart-save-group) {
+  .surface-canvas .chart-frame__header:has(.chart-save-group),
+  html[data-js] .surface-canvas .chart-frame:has(> rl-chart) > .chart-frame__header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -993,7 +1033,7 @@ html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: f
     min-block-size: var(--control-touch);
   }
 
-  html[data-rail="sheet"] .map-mobile-actions {
+  html[data-js] .map-mobile-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
@@ -1083,7 +1123,25 @@ html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: f
 }
 
 @media screen {
-  [data-year-ready] .year-table-tools {
+  /* До подключения таблицы на телефоне уже виден выбранный год. */
+  @media (max-width: 767px) {
+    html[data-js] [data-year-table]:not([data-year-ready], [data-year-default="all"]) {
+      & :is(.year-table-current, .year-table-history) { display: block; }
+      & .year-table-period,
+      & .year-table tr > :not(:first-child, .is-current) { display: none; }
+      & .year-table tbody th { min-width: 0; }
+      & .year-table td.is-numeric { white-space: normal; }
+    }
+  }
+
+  html[data-js] [data-year-table]:not([data-year-ready]) .year-table-tools {
+    visibility: hidden;
+  }
+  [data-year-table]:not([data-year-ready]):not(:has(tr.is-selected)) .year-table-tools .checkbox {
+    display: none;
+  }
+
+  :where(html[data-js]) [data-year-table] .year-table-tools {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
@@ -1092,7 +1150,7 @@ html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: f
   }
 
   @media (min-width: 768px) {
-    [data-year-ready] .year-table-tools {
+    :where(html[data-js]) [data-year-table] .year-table-tools {
       display: flex;
       flex-wrap: wrap;
       align-items: end;
@@ -1113,7 +1171,7 @@ html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: f
     }
   }
 
-  [data-year-ready] .year-table-tools :is(.filter-field, .year-table-periods) {
+  :where(html[data-js]) [data-year-table] .year-table-tools :is(.filter-field, .year-table-periods) {
     grid-column: 1 / -1;
   }
 
@@ -1360,7 +1418,7 @@ html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: f
   flex-wrap: wrap;
   margin-block-end: var(--space-3);
 }
-.surface-map-tools .map-viewer__open:not([hidden]), .surface-map-tools .map-regions {
+.surface-map-tools .map-viewer__open, .surface-map-tools .map-regions {
   margin-block: 0;
 }
 .surface-map-tools .map-regions { flex: 1 1 8rem; min-width: 0; }
@@ -1383,11 +1441,11 @@ html[data-rail="sheet"] .distribution-selection .map-mobile-actions { display: f
 
 
 @media (max-width: 420px) {
-  [data-year-ready]:not([data-all-years]) .year-table :is(td, th) {
+  html[data-js] [data-year-table]:not([data-all-years]) .year-table :is(td, th) {
     padding-inline: var(--space-2);
   }
 
-  [data-year-ready]:not([data-all-years]) .year-table .name-line {
+  html[data-js] [data-year-table]:not([data-all-years]) .year-table .name-line {
     min-width: 0;
     overflow-wrap: anywhere;
   }

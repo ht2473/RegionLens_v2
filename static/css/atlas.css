@@ -1,10 +1,9 @@
 /* Витрина атласа. Панорама остаётся неподвижной во всех режимах. */
 @layer pages {
-.app-header, .app-footer .container, .home, .journey__cover, .journey__strip {
+.app-footer .container, .home, .journey__cover, .journey__strip {
   max-width: none;
   padding-inline: var(--atlas-gutter);
 }
-.app-header { gap: var(--space-8); }
 .home { padding-block-start: var(--atlas-block); }
 .journey { display: block; }
 .journey__cover {
@@ -96,12 +95,12 @@
   cursor: pointer;
 }
 .atlas-choice > [aria-hidden] { display: none; }
-main:has(> rl-journey:defined) .atlas-choice {
+html[data-js] main:has(> rl-journey) .atlas-choice {
   padding-inline-end: var(--space-6);
   cursor: pointer;
 }
-main:has(> rl-journey:defined) .atlas-choice > [aria-hidden] { display: block; }
-main:has(> rl-journey:defined) .atlas-choice select {
+html[data-js] main:has(> rl-journey) .atlas-choice > [aria-hidden] { display: block; }
+html[data-js] main:has(> rl-journey) .atlas-choice select {
   position: absolute;
   inset: 0;
   height: 100%;
@@ -228,7 +227,8 @@ main:has(> rl-journey:defined) .atlas-choice select {
   border: 1px solid var(--border-strong);
 }
 .journey__arrows [data-step="-1"] svg { transform: rotate(180deg); }
-.journey:not(:defined) :is(.journey__arrows,.journey__pick) { display: none; }
+html:not([data-js]) .journey :is(.journey__arrows, .journey__pick) { display: none; }
+.journey:not(:defined) :is(.journey__arrows, .journey__pick) { visibility: hidden; }
 .atlas-head { grid-area: title; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--space-4); }
 .atlas-views {
   flex-wrap: wrap;
@@ -254,7 +254,6 @@ main:has(> rl-journey:defined) .atlas-choice select {
 .home .home-preview h2 { font: var(--display-small)/1.1 var(--font-display); letter-spacing: var(--tracking-tight); }
 .home .home-start__links { margin: 0; }
 @media (max-width: 1360px) {
-  .app-header { padding-inline: var(--page-gutter); gap: var(--space-3); }
   .journey__strip { gap: var(--space-4); }
   .journey__stop strong { font-size: var(--text-base); }
 }
@@ -599,8 +598,8 @@ rl-stories .journey__arrows { flex-direction: row; }
   .journey__intro .home-question { display: none; }
   .journey__pin { max-width: 83%; }
   .journey__stop strong { line-height: var(--leading-snug); display: block; }
-  rl-journey:defined .journey__stops { grid-template-columns: minmax(0, 1fr); }
-  rl-journey:defined .journey__stop:not([aria-current="true"]) { display: none; }
+  html[data-js] rl-journey .journey__stops { grid-template-columns: minmax(0, 1fr); }
+  html[data-js] rl-journey .journey__stop:not([aria-current="true"]) { display: none; }
   .journey__stop[aria-current="true"] { flex-direction: row; text-align: left; font-size: var(--text-sm); }
   .journey__stop[aria-current="true"] strong { font-size: inherit; }
   .journey__stop small { display: block; }

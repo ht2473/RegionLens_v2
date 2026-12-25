@@ -131,7 +131,10 @@ def walk(page: Page, url: str) -> list[str]:
         if target is None:
             failures.append(f"«{action['label']}»: действие пропало при перезагрузке")
             continue
-        target.scroll_into_view_if_needed()
+        # Между закреплённой шапкой и нижней панелью нужна видимая точка нажатия.
+        target.evaluate(
+            "el => el.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'})"
+        )
         before = page.evaluate(VIEW_SCRIPT)
         errors.clear()
         try:

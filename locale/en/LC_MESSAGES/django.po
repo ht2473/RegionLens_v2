@@ -11019,6 +11019,10 @@ msgstr "Enquiry No. %(number)s of %(date)s · %(topic)s"
 msgid "Ответ написан %(date)s"
 msgstr "Answered on %(date)s"
 
+#: apps/feedback/templates/feedback/my_tickets.html:12
+msgid "Задайте вопрос о данных или сообщите об ошибке."
+msgstr "Ask a question about the data or report a problem."
+
 #: apps/feedback/templates/feedback/my_tickets.html:9
 msgid "Обращений пока нет"
 msgstr "No enquiries yet"
@@ -16443,13 +16447,6 @@ msgstr "Which tables fit"
 msgid "Длинный формат"
 msgstr "Long format"
 
-#: apps/userdata/templates/userdata/index.html:197
-#: apps/userdata/templates/userdata/index.html:206
-#: apps/userdata/templates/userdata/index.html:215
-#: apps/userdata/templates/userdata/index.html:224
-msgid "Схема таблицы"
-msgstr "Table layout"
-
 #: apps/userdata/templates/userdata/index.html:198
 #: apps/userdata/templates/userdata/index.html:207
 #: apps/userdata/templates/userdata/index.html:216
@@ -16464,18 +16461,10 @@ msgstr "region"
 msgid "значение"
 msgstr "value"
 
-#: apps/userdata/templates/userdata/index.html:202
-msgid "Регион, год, показатель, разрезы и значение — в своих столбцах. Так выгружают открытые наборы."
-msgstr "Region, year, indicator, breakdowns and value are each in their own column. This is how open datasets are published."
-
 #: apps/userdata/templates/userdata/index.html:205
 #: apps/userdata/templates/userdata/upload.html:98
 msgid "Годы в столбцах"
 msgstr "Years in columns"
-
-#: apps/userdata/templates/userdata/index.html:211
-msgid "Как в статистических сборниках. Шапка может быть в несколько строк."
-msgstr "As in statistical yearbooks. The header may span several rows."
 
 #: apps/userdata/templates/userdata/index.html:214
 #: apps/userdata/templates/userdata/upload.html:102
@@ -16485,10 +16474,6 @@ msgstr "Periods in columns"
 #: apps/userdata/templates/userdata/index.html:216
 msgid "январь–июль"
 msgstr "January–July"
-
-#: apps/userdata/templates/userdata/index.html:220
-msgid "Месяцы, кварталы, «с начала года»: каждый месяц или квартал станет отдельным показателем по годам."
-msgstr "Months, quarters, “year to date”: each month or quarter becomes a separate indicator by year."
 
 #: apps/userdata/templates/userdata/index.html:223
 #: apps/userdata/templates/userdata/upload.html:106
@@ -16502,10 +16487,6 @@ msgstr "accidents"
 #: apps/userdata/templates/userdata/index.html:225
 msgid "погибло"
 msgstr "killed"
-
-#: apps/userdata/templates/userdata/index.html:229
-msgid "Несколько показателей за один год; год, если его нет в таблице, сайт спросит."
-msgstr "Several indicators for one year; if the year is not in the table, the site will ask for it."
 
 #: apps/userdata/templates/userdata/index.html:249
 msgid "Кто видит таблицу и сколько она хранится"
@@ -16547,9 +16528,49 @@ msgstr "studies: %(count)s"
 msgid "не собрана · начата %(moment)s"
 msgstr "not built · started %(moment)s"
 
-#: apps/userdata/templates/userdata/index.html:188
-msgid "Подойдут CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, текстовый PDF до %(pages)s страниц или ZIP с таблицами. Можно вставить данные из буфера. Нужны названия субъектов РФ. Скан без текста не читается. Города, районы и округа на карту не попадут."
-msgstr "Use CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, a text PDF of up to %(pages)s pages or a ZIP of tables. You can also paste data. Russian region names are required. Scans without text are unsupported. Cities, local and federal districts are excluded from the map."
+#: apps/userdata/templates/userdata/index.html:189
+msgid "Форматы файлов"
+msgstr "File formats"
+
+#: apps/userdata/templates/userdata/index.html:196
+msgid "Регионы на карте"
+msgstr "Regions on the map"
+
+#: apps/userdata/templates/userdata/index.html:197
+msgid "Укажите названия субъектов РФ в отдельном столбце. Данные по районам, округам и городам без статуса субъекта РФ на карту не попадут."
+msgstr "List Russian region names in a separate column. Districts and cities without federal subject status are not shown on the map."
+
+#: apps/userdata/templates/userdata/index.html:200
+msgid "В примерах приведены условные значения."
+msgstr "The values in these examples are illustrative."
+
+#: apps/userdata/templates/userdata/index.html:201
+msgid "Карелия"
+msgstr "Karelia"
+
+#: apps/userdata/templates/userdata/index.html:202
+msgid "Коми"
+msgstr "Komi"
+
+#: apps/userdata/templates/userdata/index.html:215
+msgid "Каждая строка содержит значение для одного региона за один год."
+msgstr "Each row gives a value for one region in one year."
+
+#: apps/userdata/templates/userdata/index.html:228
+msgid "У каждого региона своя строка, у каждого года свой столбец."
+msgstr "Each region has its own row and each year has its own column."
+
+#: apps/userdata/templates/userdata/index.html:241
+msgid "Общий заголовок показывает, за какие месяцы каждого года приведены данные."
+msgstr "The shared heading shows which months the figures cover each year."
+
+#: apps/userdata/templates/userdata/index.html:254
+msgid "Все показатели относятся к одному году. Если год не указан, сайт его уточнит."
+msgstr "All indicators are for the same year. If the year is missing, you’ll be asked to enter it."
+
+#: apps/userdata/templates/userdata/index.html:190
+msgid "Подойдут CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, текстовый PDF до %(pages)s страниц или ZIP с таблицами. Можно вставить данные из буфера. Сканы без текста не читаются."
+msgstr "Use CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, a text PDF of up to %(pages)s pages or a ZIP of tables. You can also paste data. Scans without text are unsupported."
 
 #: apps/userdata/templates/userdata/index.html:236
 msgid "Примеры таблиц ведомств — %(count)s"
@@ -18418,3 +18439,67 @@ msgstr "When comparing ranks"
 #: apps/rankings/templates/rankings/partials/_ranking_results.html:111
 msgid "Наведите на серую линию, чтобы выделить её. Выберите округ — останутся только его регионы. Линия прерывается при пропуске года или смене методики."
 msgstr "Hover over a grey line to highlight it. Select a district to see only its regions. A missing year or a change in methodology interrupts the line."
+
+#: apps/catalog/templates/catalog/territory_detail.html:242
+msgid "«Лучше» и «хуже» — в сравнении с большинством регионов."
+msgstr "“Better” and “worse” refer to comparisons with the majority of regions."
+
+#: apps/catalog/templates/catalog/territory_detail.html:284
+msgid "Лучше"
+msgstr "Better"
+
+#: apps/catalog/templates/catalog/territory_detail.html:285
+msgid "Хуже"
+msgstr "Worse"
+
+#: apps/catalog/templates/catalog/territory_list.html:117
+msgid "Длина полосы — относительно самого населённого региона округа"
+msgstr "Bar lengths are relative to the most populous region in the district"
+
+#: apps/catalog/templates/catalog/indicator_themes.html:58
+msgid "Улучшение"
+msgstr "Improvement"
+
+#: apps/catalog/templates/catalog/indicator_themes.html:59
+msgid "Ухудшение"
+msgstr "Deterioration"
+
+#: apps/content/templates/content/_series_key.html:15
+msgid "Пропуск"
+msgstr "Missing observation"
+
+#: apps/content/templates/content/_series_key.html:16
+msgid "За год нет значения. Линия прерывается."
+msgstr "No value is available for that year. The line stops."
+
+#: apps/content/templates/content/_series_key.html:19
+msgid "Пунктир отделяет годы с разными правилами расчёта."
+msgstr "The dashed line separates years with different calculation methods."
+
+#: apps/content/templates/content/_term_example.html:6
+msgid "Пример · темп роста"
+msgstr "Example · growth rate"
+
+#: apps/content/templates/content/_term_example.html:15
+msgid "Логарифм начального уровня"
+msgstr "Log of the initial level"
+
+#: apps/content/templates/content/_term_example.html:24
+msgid "В этом ряду медиана равна 6."
+msgstr "The median of these values is 6."
+
+#: apps/content/templates/content/_term_example.html:27
+msgid "Размах"
+msgstr "Range"
+
+#: apps/content/templates/content/_series_key.html:18
+msgid "Схема"
+msgstr "Illustration"
+
+#: apps/analytics/templates/analytics/partials/_correlation_results.html:127
+msgid "Серая клетка — связь не подтверждена после поправки."
+msgstr "Grey cell — the association is not significant after correction."
+
+#: apps/analytics/templates/analytics/partials/_correlation_results.html:128
+msgid "Пустая — коэффициент не рассчитан."
+msgstr "Empty cell — no coefficient was calculated."

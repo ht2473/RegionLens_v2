@@ -2,7 +2,8 @@
 
 import { say } from "../lib/toasts.js";
 
-const pending = new WeakMap();
+const LOADING_DELAY = 250;
+let active = null;
 const failed = new WeakMap();
 
 function workspaceOf(target) {
@@ -20,6 +21,31 @@ function showError(workspace, visible) {
   if (visible) {
     say(notices[0]?.querySelector("[data-filter-error-text]")?.textContent.trim());
   }
+}
+
+/** Общая область объявлений остаётся доступной и при открытом листе фильтров. */
+function showLoading() {
+  const status = document.getElementById("live-status");
+  if (!status || !active?.target.isConnected) return;
+  active.target.classList.add("is-filter-loading");
+  status.classList.remove("visually-hidden");
+  status.setAttribute("data-filter-loading", "");
+  status.textContent = active.message;
+}
+
+/** Убрать временное оформление до сохранения страницы в истории. */
+function finishLoading() {
+  if (!active) return;
+  window.clearTimeout(active.timer);
+  active.target.removeAttribute("aria-busy");
+  active.target.classList.remove("is-filter-loading");
+  const status = document.querySelector("#live-status[data-filter-loading]");
+  if (status) {
+    status.classList.add("visually-hidden");
+    status.removeAttribute("data-filter-loading");
+    if (status.textContent === active.message) status.textContent = "";
+  }
+  active = null;
 }
 
 /* --- Отборы, применяемые сразу (data-autosubmit); поиск — по Enter; кнопка скрыта,
@@ -49,30 +75,29 @@ export function init() {
   enhanceAutoSubmit();
   document.body.addEventListener("htmx:afterSwap", enhanceAutoSubmit);
 
-  document.body.addEventListener("htmx:beforeRequest", (event) => {
+  document.body.addEventListener("htmx:beforeSend", (event) => {
     const { target, xhr } = event.detail;
     const workspace = workspaceOf(target);
     if (!workspace) {
       return;
     }
-    pending.get(workspace)?.target.removeAttribute("aria-busy");
-    pending.set(workspace, { target, xhr });
+    finishLoading();
+    active = {
+      target,
+      xhr,
+      message: workspace.querySelector("[data-filter-loading-text]").dataset.filterLoadingText,
+      timer: window.setTimeout(showLoading, LOADING_DELAY),
+    };
     failed.delete(workspace);
     showError(workspace, false);
     target.setAttribute("aria-busy", "true");
-    workspace.querySelectorAll("[data-filter-loading]").forEach((hint) => { hint.hidden = false; });
+    // При смене вкладки HTMX заменяет саму рабочую область до события afterRequest.
+    xhr.addEventListener("loadend", () => {
+      if (active?.xhr === xhr) finishLoading();
+    }, { once: true });
   });
-
-  document.body.addEventListener("htmx:afterRequest", (event) => {
-    const { target, xhr } = event.detail;
-    const workspace = workspaceOf(target);
-    if (!target?.isConnected || pending.get(workspace)?.xhr !== xhr) {
-      return;
-    }
-    pending.delete(workspace);
-    target.removeAttribute("aria-busy");
-    workspace.querySelectorAll("[data-filter-loading]").forEach((hint) => { hint.hidden = true; });
-  });
+  document.body.addEventListener("htmx:beforeHistorySave", finishLoading);
+  window.addEventListener("pagehide", finishLoading);
 
   for (const name of ["sendError", "timeout", "responseError"]) {
     document.body.addEventListener(`htmx:${name}`, (event) => {
@@ -82,7 +107,7 @@ export function init() {
         return;
       }
       // Ответ отменённого запроса не относится к действующим настройкам.
-      if (pending.has(workspace) && pending.get(workspace).xhr !== xhr) {
+      if (active?.xhr !== xhr) {
         return;
       }
       failed.set(workspace, {

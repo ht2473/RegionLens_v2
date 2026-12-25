@@ -590,11 +590,19 @@ def test_full_table_keeps_year_and_position(
     opener.click()
     dialog = section.locator(".year-dialog")
     expect(dialog).to_be_visible()
+    page.evaluate(
+        """() => document.addEventListener('htmx:beforeTransition', event => {
+            if (event.detail.target.id === 'surface-main') {
+                window.yearTransition = !event.defaultPrevented;
+            }
+        })"""
+    )
     year = dialog.locator("[data-year-period]")
     previous = year.locator("option").last.get_attribute("value")
     assert previous and previous != year.input_value()
     year.select_option(previous)
     expect(dialog.locator("thead .is-current")).to_have_text(previous)
+    assert page.evaluate("window.yearTransition") is False
     name = dialog.locator("[data-year-name]").first.inner_text()
     dialog.locator("[data-year-search]").fill(name)
     if width == 320:

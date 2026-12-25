@@ -1,68 +1,696 @@
+@layer layout {
+
+/* --- Рабочая область с рейлем: рейль — пульт на подложке темнее бумаги, без рамки -------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: var(--filter-rail-width) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.filter-rail {
+  position: sticky;
+  /* z-index рейля поднимает и его выпадающую панель над холстом. */
+  z-index: var(--z-base);
+  top: calc(var(--header-height) + var(--breadcrumbs-height) + var(--space-4));
+  max-height: calc(100vh - var(--header-height) - var(--breadcrumbs-height) - var(--space-8));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* По вертикали плотнее: рейль поверхности помещается в окно 1366 × 768. */
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-lg);
+}
+
+.filter-rail__group + .filter-rail__group {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-strong);
+}
+
+/* Заголовок группы и подпись первого поля — одного рисунка; прочие подписи мелкие. */
+.filter-rail__title,
+.filter-rail__group > .field:first-child > .field__label,
+.filter-rail__group > .field:first-child > .field__head > .field__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.filter-rail__group > .field:first-child > .field__label,
+.filter-rail__group > .field:first-child > .field__head {
+  margin-bottom: var(--space-1);
+}
+
+.filter-rail__group > .field:first-child > .field__head > .field__label {
+  margin-bottom: 0;
+}
+
+.filter-rail__count {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.filter-rail__title > .field__head {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.filter-rail__title:has(> .field__head > .hint) {
+  align-items: center;
+}
+
+/* Сброс — тихая ссылка в конце рейля. */
+.filter-rail__foot {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-strong);
+}
+
+.filter-rail__reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+
+.filter-rail__reset:hover {
+  color: var(--text-accent);
+  text-decoration: none;
+}
+
+.filter-rail__reset svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.workspace__content {
+  min-width: 0;
+}
+
+/* На планшете и телефоне рейль уходит под холст. */
+@media (max-width: 1023px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace__content {
+    order: 1;
+  }
+
+  .filter-rail {
+    order: 2;
+    position: static;
+    max-height: none;
+  }
+}
+
+/* --- Рейль нижним выдвижным листом (data-rail="sheet" ставит static/js/app.js) ------------
+   Без сценариев рейль — блок под холстом. Закрытый лист скрыт visibility, чтобы выйти
+   из порядка обхода клавиатурой; поля формы при этом отправляются. */
+
+@media (max-width: 1023px) {
+  html[data-rail="sheet"] body {
+    padding-bottom: var(--rail-dock-height);
+  }
+
+  /* Полоса вызова закреплена внизу: элемент в фокусе прокручивается выше неё, а не под неё
+     (WCAG 2.4.11), так же как под шапкой сверху (base.css). */
+  html[data-rail="sheet"] {
+    scroll-padding-bottom: calc(
+      var(--rail-dock-height) + env(safe-area-inset-bottom, 0px) + var(--space-4)
+    );
+  }
+
+  html[data-rail="sheet"] .filter-rail {
+    position: fixed;
+    inset: auto 0 var(--rail-viewport-bottom, 0px) 0;
+    z-index: var(--z-drawer);
+    /* dvh — по видимой высоте окна; первая строка — запасная без dvh. */
+    max-height: 85vh;
+    max-height: min(85dvh, calc(100dvh - var(--rail-viewport-bottom, 0px)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-top: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-lg);
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+
+  html[data-rail="sheet"] .filter-rail.is-open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  /* Заголовок листа закреплён у самого края: сверху — на величину отступа листа,
+     иначе в полосе отступа видна прокрученная часть. */
+  html[data-rail="sheet"] .filter-rail__head {
+    position: sticky;
+    top: calc(-1 * var(--space-4));
+    z-index: var(--z-base);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--surface-sunken);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  html[data-rail="sheet"] .filter-rail__head [data-rail-close] {
+    min-block-size: var(--control-touch);
+  }
+
+  html[data-rail="sheet"] .rail-dock {
+    display: block;
+  }
+
+  /* hidden назван в правиле: иначе условие по ширине перебило бы его. */
+  html[data-rail="sheet"] .rail-backdrop:not([hidden]) {
+    display: block;
+  }
+}
+
+/* Заголовок листа на широком экране не показывается. */
+.filter-rail__head {
+  display: none;
+}
+
+/* Один статус вне рабочей области, в том числе при замене всей вкладки. */
+[data-filter-loading] {
+  position: fixed;
+  z-index: var(--z-toast);
+  inset-inline: var(--space-3);
+  top: calc(var(--header-height) + var(--breadcrumbs-height) / 2);
+  transform: translateY(-50%);
+  width: fit-content;
+  max-width: calc(100% - var(--space-6));
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  background: var(--surface-overlay);
+  color: var(--text-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  [data-filter-loading] {
+    top: auto;
+    transform: none;
+    bottom: calc(var(--rail-dock-height) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .is-rail-open [data-filter-loading] {
+    /* Лист занимает до 85% высоты, над ним остаётся полоса затемнения. */
+    top: min(calc(var(--header-height) + var(--space-2)), max(var(--space-1), 15dvh - var(--space-10)));
+    bottom: auto;
+  }
+}
+
+/* Блокировка холста действует сразу, приглушение — с появлением статуса. */
+[data-filter-result].htmx-request:not(.is-filter-loading)::after {
+  opacity: 0;
+}
+
+[data-filter-result].htmx-request::before {
+  content: none;
+}
+
+.workspace :is(.surface-actions__busy, .tool-subject__busy) {
+  display: none;
+}
+
+.filter-error:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.filter-error[hidden],
+.filter-rail:not(.is-open) > [data-filter-error],
+.is-rail-open .workspace__content > [data-filter-error] {
+  display: none;
+}
+
+.filter-error p {
+  margin: 0;
+}
+
+.filter-rail__head-title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+@media (min-width: 861px) {
+  .filter-rail {
+    background: linear-gradient(155deg, var(--surface-sunken), var(--surface-raised));
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+  }
+  .filter-rail__title { color: var(--text-primary); }
+}
+
+}
+
 @layer components {
 
-/* Правка на месте (лаборатория, «Сохранённое»): кнопка выглядит текстом, поле — на её месте. */
+/* --- Поле выбора с поиском <rl-combobox>; select скрывается, только когда элемент определён -- */
 
-.inplace {
-  max-width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  cursor: text;
+.combobox {
+  position: relative;
 }
 
-.inplace:hover {
-  text-decoration: underline dotted var(--text-muted);
-  text-underline-offset: 0.2em;
+/* Скрытый select отправляется с формой; скрыт и от фокуса — его принимает кнопка. */
+rl-combobox:defined > select {
+  display: none;
 }
 
-.inplace--text {
-  display: block;
+.combobox__trigger,
+.combobox__measure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
+  min-height: 34px;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.combobox__trigger:hover {
+  border-color: var(--accent);
+}
+
+.combobox__trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.combobox__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .combobox__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .position-list .position-list__name,
+  .similar-list__name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.combobox__chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.combobox__trigger[aria-expanded="true"] .combobox__chevron {
+  transform: rotate(180deg);
+}
+
+.combobox__panel {
+  position: absolute;
+  z-index: var(--z-sticky);
+  /* Свойства перехода перечислены явно: переход `all` перебил бы места, поставленные сценарием. */
+  transition: none;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: min(360px, 60vh);
+  background-color: var(--surface-overlay);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* Панель поверх страницы: рейль обрезал бы её по ширине. Место и размеры считает сценарий. */
+
+.combobox__panel.is-floating {
+  position: fixed;
+  right: auto;
+  max-height: none;
+}
+
+.filter-rail.is-open .combobox__panel:not(.is-floating) {
+  position: static;
+  margin-block-start: var(--space-2);
+}
+
+.filter-rail.is-open .combobox__list {
+  overscroll-behavior-y: auto;
+}
+
+.filter-rail.is-open .combobox__trigger,
+.filter-rail.is-open .combobox__option {
+  min-block-size: var(--control-touch);
+}
+
+.combobox__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Число найденного — в строке поиска, вне прокрутки. */
+
+.combobox__count {
+  flex-shrink: 0;
+  padding-inline: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.combobox__search:has(.combobox__retry:not([hidden])) {
+  display: grid;
+}
+
+.combobox__search:has(.combobox__retry:not([hidden])) .combobox__count {
   white-space: normal;
 }
 
-.inplace__field {
+.combobox__retry {
+  justify-self: start;
+  min-block-size: var(--control-touch);
+}
+
+.combobox__search input {
   width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.combobox__search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.combobox__list {
+  flex: 1;
+  margin: 0;
+  /* Без поля сверху: иначе под закреплённым заголовком видна полоса. */
+  padding: 0 0 var(--space-1);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Раздел перечня — свой контейнер, чтобы закреплённый заголовок уходил вместе с разделом. */
+
+.combobox__section {
+  display: block;
+}
+
+.combobox__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Заголовок раздела закреплён, пока идут его пункты; фон непрозрачный. */
+
+.combobox__group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--surface-sunken);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  /* Заголовок — в одну строку, полное название — в подсказке. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Линия над заголовком раздела, кроме первого. */
+
+.combobox__section + .combobox__section .combobox__group {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.combobox__option {
+  padding: var(--space-2) var(--space-3);
+  /* Отступ прокрутки к пункту — под закреплённым заголовком. */
+  scroll-margin-top: 2.25rem;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.combobox__option.is-active {
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+.combobox__option.is-selected {
+  color: var(--text-accent);
+  font-weight: var(--weight-medium);
+}
+
+/* Широкая панель выбора показателя: слева недавние и темы, справа список с единицей,
+   годами и ходом по России. */
+.combobox__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.combobox__body > .combobox__list {
+  min-width: 0;
+}
+
+.combobox__nav {
+  display: flex;
+  flex: 0 0 11rem;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+}
+
+.combobox__nav[hidden] {
+  display: none;
+}
+
+.combobox__nav-item {
+  padding: var(--space-1) var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
   font: inherit;
-  letter-spacing: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.combobox__nav-item:hover,
+.combobox__nav-item.is-current {
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+.combobox__nav-item.is-current {
+  font-weight: var(--weight-semibold);
+}
+
+.combobox__panel--wide .combobox__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+}
+
+.combobox__name,
+.combobox__hint {
+  grid-column: 1;
+}
+
+.combobox__hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.combobox__spark {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 4.5rem;
+  height: 1.5rem;
+}
+
+@media (max-width: 767px) {
+  .combobox__body {
+    flex-direction: column;
+  }
+
+  .combobox__nav {
+    flex: none;
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    overflow-x: auto;
+  }
+
+  .combobox__nav-item {
+    white-space: nowrap;
+  }
+}
+
+.combobox__empty {
+  padding: var(--space-4) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* --- Полоса вызова рейля у нижнего края телефона и затемнение под листом (режим — layout.css) */
+
+.rail-dock {
+  display: none;
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-sticky);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background-color: var(--surface-raised);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+.rail-dock__button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--rail-dock-height);
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.rail-dock__icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* Строки сводки укорачиваются многоточием. */
+.rail-dock__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rail-dock__title,
+.rail-dock__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-dock__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+}
+
+.rail-dock__summary {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.rail-dock__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-accent);
+}
+
+/* Стрелка указывает вверх: лист выезжает снизу. Значок в наборе один, повёрнутый. */
+.rail-dock__chevron {
+  width: 14px;
+  height: 14px;
+  transform: rotate(180deg);
+}
+
+/* Затемнение — между полосой вызова и листом. */
+.rail-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  background-color: var(--scrim);
 }
 
 }
 
 /* Карты, рейтинги, матрицы и паспорта за пределами витрины. */
 @layer components {
-
-/* --- Соответствие номеров на осях матрицы связей названиям --------------------------------- */
-
-.matrix-key {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: var(--space-1) var(--space-4);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-}
-
-.matrix-key__item {
-  display: flex;
-  gap: var(--space-2);
-  align-items: baseline;
-}
-
-.matrix-key__number {
-  flex-shrink: 0;
-  min-width: 1.4em;
-  font-weight: var(--weight-semibold);
-  color: var(--text-muted);
-  text-align: right;
-}
 
 /* --- Легенда карты ------------------------------------------------------------------------------------------------ */
 
@@ -244,67 +872,6 @@
 
 .map-legend__count {
   color: var(--text-muted);
-}
-
-/* --- Перечень позиций рейтинга ------------------------------------------------------------------------------------ */
-
-.rank-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rank-list__item {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr auto auto;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: var(--text-sm);
-}
-
-.rank-list__item:last-child {
-  border-bottom: none;
-}
-
-.rank-list__place {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.rank-list__name a {
-  display: inline-block;
-  min-block-size: var(--space-6);
-  padding-block: var(--space-1);
-}
-
-.rank-list__value {
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-
-.rank-list__ratio {
-  min-width: 5ch;
-  text-align: right;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-@media (max-width: 359px) {
-  .rank-list__item {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-1);
-  }
-
-  .rank-list__name {
-    grid-column: 2 / -1;
-  }
-
-  .rank-list__value {
-    grid-column: 2;
-  }
 }
 
 /* --- Изменение позиции -------------------------------------------------------------------------------------------- */

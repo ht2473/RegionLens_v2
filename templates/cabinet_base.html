@@ -4,6 +4,9 @@
 {# Каркас личного кабинета: заголовок и кто вошёл, вкладки разделов из apps/accounts/cabinet.py. #}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/inplace.css' %}">
+  <link rel="stylesheet" href="{% static 'css/thumb.css' %}">
+  <link rel="stylesheet" href="{% static 'css/toc.css' %}">
   <link rel="stylesheet" href="{% static 'css/cabinet.css' %}">
 {% endblock %}
 

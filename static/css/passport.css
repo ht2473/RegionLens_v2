@@ -817,7 +817,8 @@ rl-portrait { display: block; margin-block: var(--space-5); }
 .portrait-key strong { color: var(--text-primary); }
 .portrait-key output { color: var(--atlas-ink); font-weight: var(--weight-semibold); }
 .portrait-key a { margin-left: auto; }
-rl-portrait:not(:defined) :is(.portrait-caption label, input), .portrait-key output:empty { display: none; }
+html:not([data-js]) rl-portrait :is(.portrait-caption label, input), .portrait-key output:empty { display: none; }
+rl-portrait:not(:defined) :is(.portrait-caption label, input) { visibility: hidden; }
 @media (max-width: 900px) {
   .portrait-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
   .portrait-tabs a { padding: var(--space-2); font-size: var(--text-sm); }

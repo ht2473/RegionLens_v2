@@ -1,5 +1,10 @@
 @layer pages {
 
+/* Ручная отправка нужна без сценариев или при уже выбранном файле. */
+html[data-js] form:has([data-file-drop="submit"] input[type="file"]:invalid) [data-file-drop-fallback] {
+  display: none;
+}
+
 /* Поле файла: зона перетаскивания с кнопкой выбора; системное поле скрыто, но в фокусе. */
 .file-drop {
   position: relative;
