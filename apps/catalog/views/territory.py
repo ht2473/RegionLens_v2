@@ -15,6 +15,7 @@ from apps.catalog.models import Territory
 from apps.catalog.monthly import monthly_spec, now_rows, period_text, snapshot_timeline
 from apps.catalog.passport import build_passport, position_for
 from apps.catalog.selectors import resolve_series, series_options
+from apps.core.atlas import panorama
 from apps.core.charts import sparkline_path, timeline_option
 from apps.core.navigation import Crumb
 from apps.core.views import BreadcrumbMixin
@@ -110,6 +111,7 @@ class TerritoryDetailView(BreadcrumbMixin, DetailView):
 
         if not fragment:
             context["page_title"] = territory.name
+            context["panorama"] = panorama(territory.code)
             context["neighbours"] = _neighbours(territory)
             context["locator"] = locator_map(territory.code) if territory.is_region else None
             context.update(_similar_context(self.request, territory))

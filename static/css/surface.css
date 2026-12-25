@@ -7,38 +7,42 @@
 
 .surface-bar {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-6);
-  border-bottom: 1px solid var(--border-subtle);
 }
 
 .tabs--surface {
   gap: var(--space-1);
-  margin: 0 0 -1px;
-  border-bottom: 0;
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
 }
 
 .tabs--surface .tabs__tab {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-3);
-  border-bottom-width: 3px;
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  color: var(--text-muted);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
 }
 
 .tabs--surface .tabs__tab:hover {
+  background: var(--surface-raised);
   color: var(--text-primary);
 }
 
 .tabs--surface .tabs__tab.is-active {
-  color: var(--text-primary);
-  border-bottom-color: var(--accent);
+  color: var(--text-on-accent);
+  background: var(--accent);
 }
 
 .tabs__icon {
@@ -53,7 +57,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   min-width: 0;
-  padding-bottom: var(--space-2);
+  padding-bottom: 0;
 }
 
 /* Запрет сжатия — у кнопок, а не у полосы: иначе полоса не переносится. */
@@ -762,6 +766,8 @@
   }
 
   .tabs--surface {
+    background: transparent;
+    padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
     width: 100%;

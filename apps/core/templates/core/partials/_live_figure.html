@@ -6,6 +6,22 @@
     {% include "maps/partials/_geo_map.html" with geo_map=live.geo_map geo_caption=live.series.short_title|default:regions_title plain=True expand_map=True region_picker=live.region_choices %}
   </div>
 
+  {% if home_picker and live.years|length > 1 %}
+    <div class="time-lens" data-lens hidden>
+      <div class="time-lens__controls">
+        <select id="lens-year" class="select numeric" aria-label="{% translate 'Год слева' %}">
+          {% for item in live.years %}<option>{{ item|year }}</option>{% endfor %}
+        </select>
+        <input type="range" min="0" max="100" value="50" aria-label="{% translate 'Граница между годами' %}">
+        <strong class="numeric" data-lens-year>{{ live.year }}</strong>
+      </div>
+      <p data-lens-values></p>
+      <p class="field__hint">{% translate "Оба года показаны в одной шкале. Передвиньте разделитель, чтобы увидеть изменения." %}</p>
+      <p class="field__hint" data-lens-break hidden>{% translate "Между годами есть разрыв сопоставимости." %}</p>
+      <p role="alert" data-lens-error hidden>{% translate "Не удалось загрузить годы. Откройте линзу ещё раз." %}</p>
+    </div>
+  {% endif %}
+
   {% if live.years|length > 1 %}
     {# Перебор годов — при нескольких годах; скрыт, пока элемент карты не определён. #}
     <div class="live-map__time">
@@ -33,7 +49,7 @@
           <input type="range" min="{{ live.first_year }}" max="{{ live.last_year }}" step="1"
                  value="{{ live.year }}" aria-label="{% translate 'Год' %}" data-live="range">
           {% for mark in live.breaks %}
-            <span class="live-map__break" style="--offset: {{ mark.offset }}"
+            <span class="live-map__break" data-year="{{ mark.year|year }}" style="--offset: {{ mark.offset }}"
                   title="{{ mark.title }}"></span>
           {% endfor %}
         </div>

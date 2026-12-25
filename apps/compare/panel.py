@@ -200,7 +200,7 @@ def _timeline_context(
     if not years:
         return {"timeline_option": None}
 
-    breaks = _breaks(series, codes, years)
+    breaks = timeline_breaks(series, codes, years)
     comparable_from = _comparable_from(breaks, years)
     trimmed = span == SPAN_COMPARABLE and comparable_from is not None
     if trimmed and comparable_from is not None:
@@ -282,7 +282,7 @@ def _timeline_multiples(lines: list[dict[str, Any]], unit: str) -> dict[str, Any
     return {"cells": cells, "low": low, "high": high, "unit": unit} if cells else None
 
 
-def _breaks(series: Series, codes: list[str], years: list[int]) -> list[dict[str, Any]]:
+def timeline_breaks(series: Series, codes: list[str], years: list[int]) -> list[dict[str, Any]]:
     """
     Собрать разрывы, относящиеся к графику: всего ряда и показанных территорий, в его годах.
     """

@@ -325,7 +325,7 @@
 .tool-cards {
   --parts: 4;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
   gap: var(--space-4);
   margin: 0 0 var(--space-16);
   padding: 0;
@@ -369,9 +369,8 @@
 }
 
 .tool-card__question {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
+  font: var(--weight-regular) var(--atlas-card-title)/1.12 var(--font-display);
+  letter-spacing: var(--tracking-tight);
   color: var(--text-primary);
   outline: none;
 }

@@ -318,7 +318,8 @@ class MapViewer extends HTMLElement {
       }
       const live = this.closest("rl-live-map");
       live?.stop?.();
-      dialog.querySelector("[data-viewer-period]").textContent = index?.dataset.mapPeriod || live?.year || "";
+      const years = live?.lens?.placeHandle(stage);
+      dialog.querySelector("[data-viewer-period]").textContent = years || index?.dataset.mapPeriod || live?.year || "";
       dialog.showModal();
       if (area) area.value = district;
       setView(null, district);
@@ -342,6 +343,7 @@ class MapViewer extends HTMLElement {
       pointers.clear();
       scroll.removeAttribute("data-map-dragging");
       overview.append(map);
+      liveMap?.lens?.placeHandle(overview);
       this.resizeObserver.disconnect();
       overview.style.removeProperty("height");
       fitOverview();

@@ -17,7 +17,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 EXCLUDED_NAMESPACES = frozenset({"api"})
 
 # Маршруты, проверяемые отдельно: служебные без склада отвечают отказом, выгрузке нужны
-# параметры запроса (test_exports.py), кадрам живой карты — склад (test_showcase.py).
+# параметры запроса (test_exports.py), карте и маршруту — ряд и склад (test_showcase.py).
 EXCLUDED_NAMES = frozenset(
     {
         "healthz",
@@ -26,6 +26,7 @@ EXCLUDED_NAMES = frozenset(
         "exports:data-csv",
         "exports:document",
         "core:home-frames",
+        "core:home-route",
     }
 )
 

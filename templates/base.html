@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/layout.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block research_css %}<link rel="stylesheet" href="{% static 'css/research.css' %}">{% endblock %}
   {% block extra_css %}{% endblock %}
 
   {# Тема — до отрисовки, без вспышки светлого фона. #}

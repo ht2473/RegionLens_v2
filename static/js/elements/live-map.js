@@ -56,6 +56,11 @@ class LiveMap extends HTMLElement {
     this.syncSelection();
     window.addEventListener("pageshow", this.syncSelection);
     this.bind();
+    if (this.querySelector("[data-lens-toggle]")) {
+      import("./time-lens.js").then(({ TimeLens }) => {
+        if (this.isConnected) this.lens = new TimeLens(this);
+      });
+    }
     this.revealChoice();
     this.fitBounds();
     this.onResize = () => this.fitBounds();
@@ -111,7 +116,14 @@ class LiveMap extends HTMLElement {
     }
 
     const year = this.slots["year-select"];
-    year?.addEventListener("change", () => year.form.requestSubmit());
+    year?.addEventListener("change", () => {
+      if (this.lens?.active) {
+        this.stop();
+        this.setYear(Number(year.value));
+      } else {
+        year.form.requestSubmit();
+      }
+    });
 
     const range = this.slots.range;
     if (range) {
@@ -269,6 +281,7 @@ class LiveMap extends HTMLElement {
    */
   showCard(code) {
     this.hovered = code;
+    this.lens?.describe();
     if (this.overviewTitle) {
       const index = this.index.get(code);
       this.slots["preview-name"].textContent = this.state.names[index] || this.overviewTitle;
@@ -521,6 +534,7 @@ class LiveMap extends HTMLElement {
       link.href = url.href;
     }
     this.remember(frame.year);
+    this.lens?.paint();
   }
 
   /**

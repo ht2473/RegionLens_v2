@@ -16,14 +16,21 @@
 <div class="container page passport">
 
   {# --- Шапка: где это и главное ------------------------------------------------------- #}
+  {% if panorama %}
+    <div class="section-landscape section-landscape--passport">
+      <img src="{{ panorama }}" alt="">
+      <p class="kicker">{{ territory.parent.name }}</p>
+      <h1 class="page-head__title">{{ territory.name }}</h1>
+    </div>
+  {% endif %}
   <header class="page-head passport-head">
     <p class="kicker">
-      {% if territory.parent %}{{ territory.parent.name }}{% endif %}
-      {% if territory.capital %} · {% translate "центр" %}: {{ territory.capital }}{% endif %}
+      {% if territory.parent and not panorama %}{{ territory.parent.name }}{% endif %}
+      {% if territory.capital %}{% if not panorama %} · {% endif %}{% translate "центр" %}: {{ territory.capital }}{% endif %}
       {% if territory.area_km2 %} · {{ territory.area_km2|ru_number:0 }} {% translate "км²" %}{% endif %}
       {% if territory.utc_offset %} · UTC+{{ territory.utc_offset }}{% endif %}
     </p>
-    <h1 class="page-head__title">{{ territory.name }}</h1>
+    {% if not panorama %}<h1 class="page-head__title">{{ territory.name }}</h1>{% endif %}
 
     {% if warehouse_ready and passport.lead %}
       {# Главное тремя строками с числами — из тех же чисел, что ниже. #}

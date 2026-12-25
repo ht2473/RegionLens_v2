@@ -16,16 +16,17 @@
 
 .live-map {
   display: grid;
-  grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
   grid-template-areas:
-    "find    map"
-    "choices map"
-    "head    map"
-    "card    map"
-    "links   map"
-    "legend  map"
-    "note    map";
-  grid-template-rows: repeat(6, auto) 1fr;
+    "title title"
+    "map    find"
+    "map choices"
+    "map head"
+    "map card"
+    "map links"
+    "map legend"
+    "map note";
+  grid-template-rows: repeat(7, auto) 1fr;
   column-gap: var(--space-10);
   row-gap: var(--space-5);
   align-items: start;
@@ -85,13 +86,6 @@
   grid-area: map;
 }
 
-.home-start {
-  margin-bottom: var(--space-4);
-  font-size: clamp(var(--text-2xl), 2.4vw, var(--text-3xl));
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
-  text-wrap: balance;
-}
 
 .home .live-map__head .page-head__title {
   font-size: var(--text-2xl);
@@ -146,7 +140,6 @@
 
 /* Вопросы с готовым ответом. */
 .question-grid {
-  --parts: 5;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-5);
@@ -155,12 +148,12 @@
   list-style: none;
 }
 
-/* Карточка — ссылка внутри пункта ряда: её части стоят на строках ряда. */
+/* Внутри ряда выравниваем вопросы и нижние ссылки. */
+.question-grid > li { min-width: 0; }
 .question-card {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-  row-gap: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   padding: var(--space-5) var(--space-6) var(--space-5);
   background-color: var(--surface-raised);
   border: 1px solid var(--border-subtle);
@@ -198,8 +191,8 @@
 .question-card__answer {
   display: grid;
   gap: var(--space-1);
-  margin: var(--space-4) 0 var(--space-4);
-  padding: 0;
+  margin: auto 0 var(--space-4);
+  padding: var(--space-4) 0 0;
   list-style: none;
   font-size: var(--text-base);
   color: var(--text-secondary);
@@ -233,7 +226,6 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2);
-  align-self: end;
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   color: var(--text-muted);
@@ -324,6 +316,7 @@
   .live-map {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
+      "title"
       "find"
       "choices"
       "map"
@@ -348,8 +341,7 @@
 
   .home .live-map__range { display: none; }
   .home .live-map__head .page-head__title { font-size: var(--text-xl); }
-  .home-start { margin-bottom: var(--space-3); font-size: var(--text-xl); }
-  .home .home-start__links { margin-top: 0; }
+    .home .home-start__links { margin-top: 0; }
   .home .home-start__links a { font-size: var(--text-xs); }
   .home .live-map__search { margin-bottom: calc(-1 * var(--space-2)); }
 
@@ -377,8 +369,8 @@
 }
 
 .live-map--overview {
-  grid-template-areas: "find map" "choices map" "card map" "districts map";
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas: "title title" "map find" "map choices" "map card" "map districts";
+  grid-template-rows: auto auto auto auto 1fr;
   --map-border: var(--map-backdrop);
 }
 
@@ -449,8 +441,6 @@
   font-weight: var(--weight-medium);
 }
 .home-preview [data-live="preview-capital"]:not([hidden]) + .field__hint { display: none; }
-.live-map__search .find-field input,
-.live-map__search .home-question,
 .live-map__tools .live-map__region-pick { font-weight: var(--weight-medium); }
 
 @media (min-width: 721px) {
@@ -460,7 +450,7 @@
 
 @media (max-width: 1180px) {
   .live-map--overview {
-    grid-template-areas: "find" "choices" "map" "districts";
+    grid-template-areas: "title" "find" "choices" "map" "districts";
     grid-template-rows: none;
   }
   .home-preview { display: none; }

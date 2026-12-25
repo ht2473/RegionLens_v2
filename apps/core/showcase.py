@@ -11,7 +11,7 @@ from django.utils.translation import get_language, gettext
 
 from apps.catalog.constants import BreakKind
 from apps.catalog.models import SeriesBreak, Territory
-from apps.catalog.passport import Position
+from apps.catalog.passport import Position, ordinal
 from apps.catalog.provenance import origin_of_year
 from apps.catalog.real_terms import Values, deflators, real_between
 from apps.core.charts import sparkline_path
@@ -26,7 +26,7 @@ from apps.warehouse.queries import (
     featured_set,
     featured_snapshot,
     ranked_years,
-    series_leaders,
+    ranking_table,
     series_ranked_panel,
     series_statistics_timeline,
 )
@@ -45,7 +45,7 @@ LIVE_MAP_ID = "live-map"
 FRAMES_MAX_AGE = 24 * 3600
 
 # Редакция устройства кадров в ключе кэша: при правке их состава старые не находятся.
-FRAMES_LAYOUT = 4
+FRAMES_LAYOUT = 5
 
 # Сколько регионов в перечнях «больше всего» и «меньше всего» рядом с картой.
 FRAME_LEADERS = 5
@@ -200,6 +200,7 @@ def live_frames(item: FeaturedSeries) -> dict[str, Any]:
         "unit": item.unit_label,
         "codes": [place.code for place in places],
         "names": [place.name for place in places],
+        "capitals": [place.capital for place in places],
         "abbreviations": [place.abbreviation for place in places],
         "links": [place.href for place in places],
         "cards": [place.card for place in places],
@@ -209,6 +210,32 @@ def live_frames(item: FeaturedSeries) -> dict[str, Any]:
     }
     cache.set(key, result, GENERATION_CACHE_TTL)
     return result
+
+
+def lens_scales(item: FeaturedSeries, frames: dict[str, Any], base: int) -> dict[str, Any]:
+    """Общая шкала двух лет. Правую сторону можно проигрывать без запроса на каждый год."""
+    by_year: dict[int, dict[str, float]] = {}
+    for row in series_ranked_panel(item.key):
+        if row["value"] is not None:
+            by_year.setdefault(row["year"], {})[row["territory_code"]] = row["value"]
+
+    pairs = {}
+    left = by_year.get(base, {})
+    for year in frames["years"]:
+        right = by_year.get(year, {})
+        scale = classify(
+            [*left.values(), *right.values()], method=LIVE_METHOD, class_count=LIVE_CLASSES
+        )
+        if scale is None:
+            continue
+        palette = sequential_palette(scale.class_count)
+        pairs[str(year)] = {
+            "left": [scale.class_of(left.get(code)) for code in frames["codes"]],
+            "right": [scale.class_of(right.get(code)) for code in frames["codes"]],
+            "palette": palette,
+            "legend": scale_legend(scale, palette, item.precision),
+        }
+    return pairs
 
 
 def _frame(
@@ -426,6 +453,7 @@ def live_map(
             "unit": item.unit_label,
             "codes": frames["codes"],
             "names": frames["names"],
+            "capitals": frames["capitals"],
             "links": frames["links"],
             "cards": frames["cards"],
             "frame": frame,
@@ -506,43 +534,63 @@ def _resolve_year(value: str | None, years: list[int]) -> int:
 # ---------------------------------------------------------------------------------------
 
 
-def answered_questions(home_code: str | None = None) -> list[dict[str, Any]]:
+def answered_questions(
+    home_code: str | None = None,
+    *,
+    limit: int | None = HOME_QUESTIONS,
+    pair: tuple[str, ...] = (),
+    period: int | None = None,
+) -> list[dict[str, Any]]:
     """
     Вопросы-входы, не занятые живой картой: первые три региона и место моего региона.
 
     Все вопросы спрашивают о наибольшем значении, поэтому ответ — начало рейтинга.
     """
-    from apps.catalog.passport import build_passport
-
     on_map = {item.key for item in live_series()}
-    positions = build_passport(home_code).by_key() if home_code else {}
+    english = get_language() == "en"
     cards: list[dict[str, Any]] = []
     for item in featured_series():
-        if len(cards) >= HOME_QUESTIONS:
+        if limit is not None and len(cards) >= limit:
             break
         if not item.question_ru or item.key in on_map:
             continue
         years = ranked_years(item.key)
         if not years:
             continue
-        year = years[-1]
-        leaders = series_leaders(item.key, year, limit=ANSWER_TOP)
-        if not leaders:
+        year = max((y for y in years if period and y <= period), default=years[-1])
+        # Тот же срез и порядок при равенстве, что и при переходе в полный рейтинг.
+        rows = ranking_table(item.key, year)
+        if not rows:
             continue
-        english = get_language() == "en"
+        by_code = {row["territory_code"]: row for row in rows}
+        selected = [code for code in pair if year == period and code in by_code]
+        top = [row["territory_code"] for row in rows[:ANSWER_TOP]]
+        answer = []
+        for code in top + [code for code in selected if code not in top]:
+            row = by_code[code]
+            answer.append(
+                {
+                    "place": row["rank_desc"],
+                    "name": row["name_en"] if english and row["name_en"] else row["name_ru"],
+                    "value": ru_number(row["value"], item.precision),
+                    "side": pair.index(code) + 1 if code in selected else 0,
+                    "extra": code not in top,
+                }
+            )
+        mine = ""
+        if home_code and home_code in by_code:
+            mine = gettext("%(place)s место из %(total)s") % {
+                "place": ordinal(by_code[home_code]["rank_desc"]),
+                "total": len(rows),
+            }
         cards.append(
             {
                 "series": item,
                 "year": year,
-                "leaders": [
-                    {
-                        "name": (row["name_en"] if english and row["name_en"] else row["name_ru"]),
-                        "value": ru_number(row["value"], item.precision),
-                    }
-                    for row in leaders
-                ],
-                "href": reverse("rankings:index") + f"?series={item.key}&year={year}",
-                "mine": positions[item.key].place_text if item.key in positions else "",
+                "selected": selected,
+                "answer": answer,
+                "href": reverse("rankings:index") + f"?series={item.key}&year={year}&order=desc",
+                "mine": mine,
             }
         )
     return cards

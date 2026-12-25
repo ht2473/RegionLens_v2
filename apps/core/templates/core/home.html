@@ -3,9 +3,11 @@
 
 {# Витрина: мой регион, живая карта, вопросы с готовым ответом, главное о стране и входы вглубь (showcase.py). #}
 
+{% block research_css %}{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/live-map.css' %}">
   <link rel="stylesheet" href="{% static 'css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atlas.css' %}">
 {% endblock %}
 
 {% block extra_js %}
@@ -14,6 +16,7 @@
 {% endblock %}
 
 {% block content %}
+{% if route %}{% include "core/partials/_journey.html" %}{% endif %}
 <div class="container page home">
 
   {% if not warehouse_ready %}
@@ -31,7 +34,10 @@
   {% endif %}
 
   {% if live %}
-    {% include "core/partials/_live_map.html" %}
+    <section id="atlas" aria-labelledby="atlas-heading">
+      {% include "core/partials/_live_map.html" %}
+    </section>
+    {% include "core/partials/_pair.html" %}
   {% else %}
     <header class="page-head">
       <h1 class="page-head__title">{% translate "Социально-экономические показатели регионов России" %}</h1>
@@ -39,41 +45,7 @@
   {% endif %}
 
   {# --- Где больше, где меньше: показатель, вопрос над ним, первые три и мой регион --------- #}
-  {% if questions %}
-    <section class="page-section" aria-labelledby="home-questions">
-      <div class="page-section__head">
-        <h2 class="page-section__title" id="home-questions">{% translate "Где больше, где меньше" %}</h2>
-        <a href="{% url 'catalog:indicator-list' %}">{% translate "Все основные показатели по темам" %}</a>
-      </div>
-      <ul class="question-grid card-row">
-        {% for card in questions %}
-          <li>
-            <a class="question-card" href="{{ card.href }}">
-              <span class="question-card__question">{{ card.series.question }}</span>
-              <span class="question-card__title">{{ card.series.short_title }}</span>
-              <ol class="question-card__answer">
-                {% for row in card.leaders %}
-                  <li>
-                    <span class="question-card__place numeric" aria-hidden="true">{{ forloop.counter }}</span>
-                    <span class="question-card__name">{{ row.name }}</span>
-                    <span class="question-card__value numeric">{{ row.value }}</span>
-                  </li>
-                {% endfor %}
-              </ol>
-              <span class="question-card__mine">{% if card.mine %}{% blocktranslate trimmed with place=card.mine %}Мой регион: {{ place }}{% endblocktranslate %}{% endif %}</span>
-              <span class="question-card__foot">
-                <span>{{ card.series.unit_label }} · {{ card.year }}</span>
-                <span class="question-card__more">
-                  {% translate "Весь рейтинг" %}
-                  <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-                </span>
-              </span>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
+  {% include "core/partials/_stories.html" %}
 
   {# --- Россия: главное ------------------------------------------------------------------ #}
   {% if tiles %}

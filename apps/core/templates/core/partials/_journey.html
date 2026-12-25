@@ -1,0 +1,90 @@
+{% load i18n %}
+<rl-journey class="journey" aria-labelledby="journey-title" role="region">
+  <div class="journey__cover">
+    <img class="journey__scene" src="{{ route.first.image }}" alt="" width="1200" height="560" fetchpriority="high">
+    <div class="journey__intro">
+      <div class="journey__eyebrow">
+        {% include "core/partials/_compass.html" %}
+        <span class="kicker" data-start{% if not route.at_start %} hidden{% endif %}>{% if route.mine %}{% translate "Мой регион" %}{% else %}{% translate "Регион дня" %}{% endif %}</span>
+        <span class="kicker" data-browse{% if route.at_start %} hidden{% endif %}>{% translate "Маршрут" %}</span>
+        <label class="journey__pick atlas-choice">
+          <span class="visually-hidden">{% translate "Выбрать панораму" %}</span>
+          <span class="journey__place-name" aria-hidden="true">{{ route.first.name }}</span>
+          <select autocomplete="off">
+            {% for stop in route.scenes %}
+              <option value="{{ stop.code }}"{% if stop.code == route.first.code %} selected{% endif %} data-image="{{ stop.image }}" data-href="{{ stop.href }}"
+                      data-caption="{{ stop.caption }}"{% if stop.landmark %} data-landmark="{{ stop.landmark }}"{% endif %}{% if stop.capital != stop.caption %} data-capital="{{ stop.capital }}"{% endif %}>{{ stop.name }}</option>
+            {% endfor %}
+          </select>
+          <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+        </label>
+      </div>
+      <h1 id="journey-title">{% translate "Россия" %} <em>{% translate "в деталях" %}</em></h1>
+      <p>{% blocktranslate trimmed with count=route.count %}Как живут люди в {{ count }} регионах страны? Изучайте карту, сравнивайте регионы и следите за изменениями по годам.{% endblocktranslate %}</p>
+      {% include "search/_field.html" with shortcut=True %}
+      <div class="journey__actions">
+        <a href="#atlas" class="button button--primary button--lg">{% translate "Открыть карту" %}
+          <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+        <a href="{% if pair %}#pair{% else %}{% url 'compare:index' %}{% endif %}" class="journey__compare">
+          <svg aria-hidden="true"><use href="#icon-compare"></use></svg>{% translate "Сравнить регионы" %}
+        </a>
+      </div>
+      {% if search_examples %}
+        <p class="home-question">
+          {% translate "Например:" %}
+          <a href="{% url 'search:results' %}?q={{ search_examples.0|urlencode }}">{{ search_examples.0|capfirst }}?</a>
+        </p>
+      {% endif %}
+    </div>
+    <a class="journey__pin" href="{{ route.first.href }}">
+      <svg aria-hidden="true"><use href="#icon-map-pin"></use></svg>
+      <span aria-live="polite">{{ route.first.value|default:route.first.landmark|default:route.first.caption }}</span>
+      <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+    </a>
+  </div>
+  <div class="journey__strip">
+    <div class="journey__count numeric">
+      <label class="atlas-choice">
+        <span aria-hidden="true">{{ route.title }}</span>
+        <select aria-label="{% translate 'Маршрут' %}" autocomplete="off">
+          {% for key, path in route.routes.items %}
+            <option value="{{ key }}"{% if key == route.active %} selected{% endif %}>{{ path.title }}</option>
+          {% endfor %}
+        </select>
+        <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      </label>
+      <span><b>{{ route.position|stringformat:"02d" }}</b> / <span data-total>{{ route.total }}</span><span data-route-year>{% if route.year %} · {{ route.year|stringformat:"d" }}{% endif %}</span></span>
+      <span role="alert" data-route-error hidden>{% translate "Маршрут временно недоступен" %}</span>
+    </div>
+    <div class="journey__stops">
+      {% for stop in route.visible %}
+        <a class="journey__stop" href="{{ stop.href }}"{% if stop.code == route.first.code %} aria-current="true"{% endif %}>
+          <img alt="" src="{{ stop.image }}" width="60" height="60">
+          <span><strong>{% if stop.value %}{{ stop.name }}{% else %}{{ stop.caption }}{% endif %}</strong><small>{% if stop.value %}{{ stop.value }}{% elif stop.name != stop.caption %}{{ stop.name }}{% endif %}</small></span>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="journey__arrows">
+      <button class="icon-button" type="button" data-step="-1" aria-label="{% translate 'Предыдущая панорама' %}">
+        <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+      </button>
+      <button class="icon-button" type="button" data-step="1" aria-label="{% translate 'Следующая панорама' %}">
+        <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+      </button>
+    </div>
+  </div>
+  {{ route.routes|json_script:"itineraries" }}
+  <dialog class="place-dialog" aria-labelledby="place-heading">
+    <header>
+      <h2 id="place-heading">{% translate "Выбрать регион" %}</h2>
+      <button type="button" class="icon-button" aria-label="{% translate 'Закрыть' %}" data-dialog-close>
+        <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </header>
+    <input autofocus class="input" type="search" autocomplete="off" aria-controls="place-list"
+           aria-label="{% translate 'Регион или город' %}" placeholder="{% translate 'Регион или город' %}">
+    <p class="field__hint" role="status" hidden>{% translate "Ничего не найдено" %}</p>
+    <div id="place-list"></div>
+  </dialog>
+</rl-journey>

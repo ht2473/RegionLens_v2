@@ -18,6 +18,8 @@ const ELEMENTS = {
   "rl-choropleth": () => import("./elements/choropleth.js"),
   "rl-combobox": () => import("./elements/combobox.js"),
   "rl-coverage": () => import("./elements/coverage.js"),
+  "rl-stories": () => import("./elements/stories.js"),
+  "rl-journey": () => import("./elements/journey.js"),
   "rl-live-map": () => import("./elements/live-map.js"),
   "rl-map-viewer": () => import("./elements/map-viewer.js"),
   "rl-time-slider": () => import("./elements/time-slider.js"),
@@ -253,13 +255,18 @@ function showLensOnce() {
     return;
   }
   const key = "regionlens:lens-shown";
-  try {
-    if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, "1");
-  } catch {
-    return;
+  let recorded = false;
+  for (const name of ["localStorage", "sessionStorage"]) {
+    try {
+      if (window[name].getItem(key)) return;
+      window[name].setItem(key, "1");
+      recorded = true;
+      break;
+    } catch {
+      // При запрете постоянного хранения пробуем запомнить показ на время вкладки.
+    }
   }
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!recorded || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const timing = { fill: "backwards", easing: "cubic-bezier(.28,.04,.22,1)" };
   logo.querySelectorAll(".bar").forEach((bar, i) => {

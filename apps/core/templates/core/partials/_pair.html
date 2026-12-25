@@ -1,0 +1,68 @@
+{% load i18n formatting %}
+{% if pair %}
+<section id="pair" aria-labelledby="pair-title">
+  <form method="get" action="{% url 'core:home' %}#pair" id="pair-form"{% if request.GET.metric %} data-pair-selected{% endif %} autocomplete="off" data-autosubmit
+        hx-get="{% url 'core:home' %}" hx-target="#pair" hx-sync="#pair:replace" hx-push-url="true"
+        hx-swap="outerHTML settle:0ms focus-scroll:false" hx-include="#home-picker">
+    <div class="atlas-head">
+      <h2 class="page-section__title" id="pair-title">{% translate "Два региона" %} <em>{% translate "рядом" %}</em></h2>
+      <select class="select" name="metric" id="pair-metric" data-current="{{ pair.item.key }}" aria-label="{% translate 'Показатель для сравнения' %}">
+        {% for choice in live_choices %}
+          <option value="{{ choice.series.key }}"{% if choice.series.key == pair.item.key %} selected{% endif %}>{{ choice.series.short_title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="pair-grid">
+      <div class="pair-summary">
+        {% for row in pair.rows %}
+          <div class="pair-row pair-row--{{ row.key }}">
+            <label class="atlas-choice">
+              <span aria-hidden="true" data-summary-of="pair-{{ row.key }}">{{ row.name }}</span>
+              <select name="{{ row.key }}" id="pair-{{ row.key }}"
+                      aria-label="{% if forloop.first %}{% translate 'Первый регион' %}{% else %}{% translate 'Второй регион' %}{% endif %}">
+                {% for code, name in pair.regions %}
+                  <option value="{{ code }}"{% if code == row.code %} selected{% elif code == pair.rows.0.code or code == pair.rows.1.code %} disabled{% endif %}>{{ name }}</option>
+                {% endfor %}
+              </select>
+              <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+            </label>
+            <strong class="numeric">{{ row.label }}</strong>
+            {% if row.share %}<span class="pair-bar" aria-hidden="true"><i style="--share: {{ row.share }}"></i></span>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="pair-result" aria-live="polite">
+          {% if pair.difference %}{% translate "Разница" %} · <strong>{{ pair.difference }}</strong>{% else %}{% translate "Нет данных для сравнения за этот год" %}{% endif %}
+          {% if pair.country %}<span>{% translate "Россия" %} · {{ pair.country }}</span>{% endif %}
+        </div>
+        <div class="pair-menu">
+          <button type="submit" class="button button--ghost" name="swap" value="1" id="pair-swap">{% translate "Поменять местами" %}</button>
+          <a href="{% url 'exports:data-csv' %}?{{ pair.csv }}" aria-label="{% translate 'Скачать сравнение в CSV' %}">
+            <svg aria-hidden="true"><use href="#icon-download"></use></svg> CSV
+          </a>
+        </div>
+        <a class="button button--primary" href="{% url 'compare:index' %}?{{ pair.query }}">{% translate "Подробное сравнение" %}
+          <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+      </div>
+      <div class="pair-plot">
+        <div class="pair-controls">
+          <select class="select numeric" name="period" id="pair-period" aria-label="{% translate 'Год сравнения' %}">
+            {% for year in pair.years %}<option{% if year == pair.year %} selected{% endif %}>{{ year|year }}</option>{% endfor %}
+          </select>
+          <select class="select" name="national" id="pair-national" aria-label="{% translate 'Линия России' %}">
+            <option value="1"{% if pair.country %} selected{% endif %}>{% translate "С Россией" %}</option>
+            <option value="0"{% if not pair.country %} selected{% endif %}>{% translate "Только регионы" %}</option>
+          </select>
+          <button type="submit" class="button button--secondary" data-autosubmit-button>{% translate "Применить" %}</button>
+        </div>
+        <rl-chart class="chart" data-options="pair-chart"></rl-chart>
+        {{ pair.chart|json_script:"pair-chart" }}
+        <p class="field__hint">
+          {% if pair.breaks %}<span class="pair-breaks">{% translate "Разрывы сопоставимости" %} · {{ pair.breaks|join:", " }}.</span>{% endif %}
+          {% translate "Разница по округлённым значениям." %}
+        </p>
+      </div>
+    </div>
+  </form>
+</section>
+{% endif %}

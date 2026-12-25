@@ -9,15 +9,35 @@
              data-label-play="{% translate 'Показать по годам' %}"
              data-label-pause="{% translate 'Пауза' %}"
              data-label-missing="{% translate 'нет данных за этот год' %}">
+  <div class="atlas-head">
+    <h2 class="page-section__title" id="atlas-heading">{% translate "Россия на карте" %}</h2>
+    <nav class="atlas-views" aria-label="{% translate 'Исследовать показатель' %}">
+      <a href="{% url 'maps:choropleth' %}{{ view_query }}" data-live-link>
+        <svg aria-hidden="true"><use href="#icon-map"></use></svg>{% translate "Карта" %}
+      </a>
+      <a href="{% url 'rankings:index' %}{{ view_query }}" data-live-link>
+        <svg aria-hidden="true"><use href="#icon-ranking"></use></svg>{% translate "Рейтинг" %}
+      </a>
+      <a href="{% url 'surface:distribution' %}{{ view_query }}" data-live-link>
+        <svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>{% translate "Распределение" %}
+      </a>
+      <a href="{% url 'surface:table' %}{{ view_query }}" data-live-link>
+        <svg aria-hidden="true"><use href="#icon-table"></use></svg>{% translate "Таблица" %}
+      </a>
+      {% if live_choices %}
+        {% if live.overview %}
+          <a class="lens-button" href="{% url 'core:home' %}{% querystring series=live_choices.0.series.key lens='1' %}#atlas">
+            <svg aria-hidden="true"><use href="#icon-compare"></use></svg>{% translate "Линза времени" %}
+          </a>
+        {% elif live.years|length > 1 %}
+          <button type="button" class="button lens-button" data-lens-toggle aria-pressed="false" disabled>
+            <svg aria-hidden="true"><use href="#icon-compare"></use></svg>{% translate "Линза времени" %}
+          </button>
+        {% endif %}
+      {% endif %}
+    </nav>
+  </div>
   <div class="live-map__search">
-    <h1 class="home-start">{% translate "Что хотите узнать о регионах?" %}</h1>
-    {% include "search/_field.html" %}
-    {% if search_examples %}
-      <p class="find-form__hint home-question">
-        <span>{% translate "Например:" %}</span>
-        <a href="{% url 'search:results' %}?q={{ search_examples.0|urlencode }}">{{ search_examples.0|capfirst }}?</a>
-      </p>
-    {% endif %}
     <div class="home-paths home-start__links">
       <a href="{% url 'catalog:territory-list' %}">
         <svg aria-hidden="true"><use href="#icon-map-pin"></use></svg>{% translate "Все регионы" %}
@@ -30,7 +50,7 @@
 
   <div class="live-map__choices">
     <form id="home-picker" class="live-map__pick" autocomplete="off" method="get" action="{% url 'core:home' %}" data-autosubmit
-          hx-get="{% url 'core:home' %}" hx-target="#{{ live_map_id }}" hx-sync="#{{ live_map_id }}:replace"
+          hx-get="{% url 'core:home' %}" hx-target="#{{ live_map_id }}" hx-include="[data-pair-selected]" hx-sync="#{{ live_map_id }}:replace"
           hx-swap="outerHTML settle:0ms focus-scroll:false" hx-push-url="true">
       <div class="field">
         <svg class="home-layer" aria-hidden="true"><use href="#icon-layers"></use></svg>

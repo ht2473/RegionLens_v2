@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 09:24+0000\n"
+"POT-Creation-Date: 2026-12-20 16:33+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -28,7 +28,7 @@ msgstr "My region, what is new for your saved items and recently opened views"
 #: apps/accounts/cabinet.py:44
 #: apps/accounts/templates/accounts/settings.html:239
 #: apps/workspace/templates/workspace/saved.html:23
-#: templates/partials/_header.html:161
+#: templates/partials/_header.html:150
 msgid "Сохранённое"
 msgstr "Saved"
 
@@ -49,7 +49,7 @@ msgid "Ваши обращения, их состояние и ответы"
 msgstr "Your enquiries, their status and the answers"
 
 #: apps/accounts/cabinet.py:56
-#: templates/partials/_header.html:167
+#: templates/partials/_header.html:156
 msgid "Настройки"
 msgstr "Settings"
 
@@ -175,42 +175,42 @@ msgid "При открытии таблицы по годам"
 msgstr "When opening a table by year"
 
 #: apps/accounts/forms.py:232
-#: apps/catalog/views/series.py:260
+#: apps/catalog/views/series.py:268
 #: apps/core/navigation.py:53
-#: apps/maps/templates/maps/partials/_geo_map.html:133
+#: apps/core/templates/core/partials/_live_map.html:16
 #: apps/maps/templates/maps/partials/_geo_map.html:136
 msgid "Карта"
 msgstr "Map"
 
 #: apps/accounts/forms.py:233
-#: apps/catalog/templates/catalog/territory_detail.html:309
-#: apps/catalog/templates/catalog/territory_detail.html:96
-#: apps/catalog/views/series.py:266
+#: apps/catalog/templates/catalog/territory_detail.html:108
+#: apps/catalog/templates/catalog/territory_detail.html:321
+#: apps/catalog/views/series.py:274
 #: apps/core/navigation.py:59
 msgid "Динамика"
 msgstr "Dynamics"
 
 #: apps/accounts/forms.py:234
-#: apps/catalog/views/series.py:272
+#: apps/catalog/views/series.py:280
 #: apps/core/navigation.py:65
-#: apps/core/templates/core/partials/_live_map.html:109
-#: apps/exports/reports/builders.py:541
+#: apps/core/templates/core/partials/_live_map.html:129
+#: apps/core/templates/core/partials/_live_map.html:19
 msgid "Рейтинг"
 msgstr "Ranking"
 
 #: apps/accounts/forms.py:235
-#: apps/catalog/views/series.py:284
+#: apps/catalog/views/series.py:292
 #: apps/core/navigation.py:77
-#: apps/core/templates/core/partials/_live_map.html:112
-#: apps/exports/renderers/xlsx.py:238
+#: apps/core/templates/core/partials/_live_map.html:132
+#: apps/core/templates/core/partials/_live_map.html:25
 msgid "Таблица"
 msgstr "Table"
 
 #: apps/accounts/forms.py:236
-#: apps/analytics/templates/analytics/index.html:14
+#: apps/analytics/templates/analytics/index.html:15
+#: apps/analytics/templates/analytics/tool.html:19
 #: apps/analytics/views/base.py:57
 #: apps/analytics/views/overview.py:25
-#: apps/analytics/views/overview.py:30
 msgid "Анализ"
 msgstr "Analysis"
 
@@ -223,7 +223,7 @@ msgid "Показатели"
 msgstr "Indicators"
 
 #: apps/accounts/forms.py:238
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:315
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:322
 #: apps/catalog/templates/catalog/territory_list.html:20
 #: apps/catalog/views/catalog.py:194
 #: apps/catalog/views/catalog.py:224
@@ -284,15 +284,15 @@ msgstr "This address is already used by another account"
 #: apps/accounts/templates/accounts/partials/_my_region_button.html:16
 #: apps/accounts/templates/accounts/partials/_overview_region.html:9
 #: apps/catalog/templates/catalog/partials/_region_band.html:9
-#: apps/core/templates/core/partials/_live_card.html:10
+#: apps/core/templates/core/partials/_journey.html:8
 msgid "Мой регион"
 msgstr "My region"
 
 #: apps/accounts/forms.py:206
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:5
 #: apps/userdata/templates/userdata/_versions.html:21
-#: apps/userdata/templates/userdata/dataset.html:76
-#: apps/userdata/templates/userdata/index.html:135
+#: apps/userdata/templates/userdata/dataset.html:77
+#: apps/userdata/templates/userdata/index.html:140
 msgid "Продолжить"
 msgstr "Continue"
 
@@ -384,7 +384,7 @@ msgid "Отображается в интерфейсе и в колонтиту
 msgstr "Shown in the interface and in the footers of exported reports"
 
 #: apps/accounts/models.py:52
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:189
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:201
 #: apps/surface/picks.py:112
 #: apps/surface/templates/surface/panels/_table.html:120
 #: apps/userdata/templates/userdata/cards/_multiples.html:19
@@ -510,7 +510,7 @@ msgstr "— your questions and the answers in one place."
 #: apps/accounts/templates/accounts/login_code.html:36
 #: apps/accounts/templates/accounts/password_reset_complete.html:17
 #: apps/accounts/templates/accounts/register.html:14
-#: apps/userdata/templates/userdata/index.html:35
+#: apps/userdata/templates/userdata/index.html:37
 msgid "Войти"
 msgstr "Sign in"
 
@@ -673,7 +673,8 @@ msgid "Настройки действуют на всех устройства�
 msgstr "Settings apply on every device when signed in."
 
 #: apps/accounts/templates/accounts/overview.html:39
-#: apps/core/templates/core/partials/_live_map.html:45
+#: apps/core/templates/core/partials/_live_map.html:65
+#: apps/core/templates/core/partials/_pair.html:52
 #: apps/dashboard/templates/dashboard/quality.html:49
 msgid "Применить"
 msgstr "Apply"
@@ -710,8 +711,8 @@ msgid "Обновления временно недоступны. Попроб�
 msgstr "Updates are temporarily unavailable. Check your account again later."
 
 #: apps/accounts/templates/accounts/partials/_overview_news.html:17
-#: apps/catalog/templates/catalog/dataset.html:40
-#: apps/catalog/templates/catalog/sources.html:14
+#: apps/catalog/templates/catalog/dataset.html:41
+#: apps/catalog/templates/catalog/sources.html:15
 #: apps/catalog/views/sources.py:34
 #: apps/catalog/views/sources.py:40
 msgid "Источники данных"
@@ -742,15 +743,15 @@ msgid "Сохранённые виды и отметки"
 msgstr "Saved views and bookmarks"
 
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:16
-#: apps/userdata/templates/userdata/index.html:97
+#: apps/userdata/templates/userdata/index.html:100
 #: apps/workspace/templates/workspace/partials/_save_menu.html:79
 msgid "Новое исследование"
 msgstr "New study"
 
 #: apps/accounts/templates/accounts/partials/_overview_recent.html:24
 #: apps/core/navigation.py:162
-#: apps/core/templates/core/home.html:148
-#: apps/userdata/templates/userdata/index.html:42
+#: apps/core/templates/core/home.html:120
+#: apps/userdata/templates/userdata/index.html:44
 #: apps/userdata/templates/userdata/study.html:66
 msgid "Загрузить таблицу"
 msgstr "Upload a table"
@@ -801,7 +802,7 @@ msgstr "Next"
 #: apps/catalog/templates/catalog/partials/_series_results.html:142
 #: apps/content/templates/content/glossary.html:128
 #: apps/content/templates/content/glossary.html:140
-#: apps/exports/templates/exports/interactive.html:77
+#: apps/core/templates/core/partials/_journey.html:83
 msgid "Ничего не найдено"
 msgstr "Nothing found"
 
@@ -938,7 +939,7 @@ msgid "Регистрация"
 msgstr "Registration"
 
 #: apps/accounts/templates/accounts/register.html:70
-#: apps/userdata/templates/userdata/index.html:36
+#: apps/userdata/templates/userdata/index.html:38
 #: templates/partials/_mobile_nav.html:134
 msgid "Зарегистрироваться"
 msgstr "Register"
@@ -951,14 +952,14 @@ msgstr "I already have an account"
 #: apps/api/templates/api/docs.html:131
 #: apps/core/navigation.py:198
 #: apps/core/navigation.py:252
-#: apps/core/templates/core/about.html:131
+#: apps/core/templates/core/about.html:132
 msgid "Условия использования"
 msgstr "Terms of use"
 
 #: apps/accounts/templates/accounts/register.html:77
 #: apps/accounts/templates/accounts/settings.html:272
 #: apps/core/navigation.py:204
-#: apps/core/templates/core/about.html:132
+#: apps/core/templates/core/about.html:133
 #: apps/core/templates/core/privacy.html:20
 msgid "Политика обработки персональных данных"
 msgstr "Personal data processing policy"
@@ -1168,7 +1169,7 @@ msgstr "This is the last administrator account: make someone else an administrat
 #: apps/dashboard/templates/dashboard/content.html:117
 #: apps/dashboard/templates/dashboard/content_confirm_delete.html:35
 #: apps/userdata/templates/userdata/groups.html:39
-#: apps/userdata/templates/userdata/index.html:136
+#: apps/userdata/templates/userdata/index.html:141
 msgid "Удалить"
 msgstr "Delete"
 
@@ -1766,44 +1767,44 @@ msgstr "If a year has no data"
 msgid "Какой коэффициент выбрать"
 msgstr "Which coefficient to choose"
 
-#: apps/analytics/templates/analytics/index.html:34
+#: apps/analytics/templates/analytics/index.html:35
 msgid "Продолжение:"
 msgstr "Continued in:"
 
-#: apps/analytics/templates/analytics/index.html:46
+#: apps/analytics/templates/analytics/index.html:47
 msgid "На чём выполняются расчёты"
 msgstr "What the calculations are performed on"
 
-#: apps/analytics/templates/analytics/index.html:50
+#: apps/analytics/templates/analytics/index.html:51
 msgid "рядов пригодны для сравнения"
 msgstr "series fit for comparison"
 
-#: apps/analytics/templates/analytics/index.html:54
+#: apps/analytics/templates/analytics/index.html:55
 msgid "субъектов — единица наблюдения"
 msgstr "regions — the unit of observation"
 
-#: apps/analytics/templates/analytics/index.html:58
-#: apps/core/templates/core/about.html:180
+#: apps/analytics/templates/analytics/index.html:59
+#: apps/core/templates/core/about.html:181
 msgid "годы наблюдений"
 msgstr "years of observation"
 
-#: apps/analytics/templates/analytics/index.html:72
+#: apps/analytics/templates/analytics/index.html:73
 msgid "Как читать результаты расчётов"
 msgstr "How to read the results of the calculations"
 
-#: apps/analytics/templates/analytics/index.html:80
+#: apps/analytics/templates/analytics/index.html:81
 msgid "Методика: формулы, условия применимости и ограничения каждого метода"
 msgstr "Methodology: formulas, conditions of use and limitations of each method"
 
-#: apps/analytics/templates/analytics/index.html:16
+#: apps/analytics/templates/analytics/index.html:17
 msgid "Выберите вопрос, чтобы открыть расчёт."
 msgstr "Choose a question to open the analysis."
 
-#: apps/analytics/templates/analytics/index.html:63
+#: apps/analytics/templates/analytics/index.html:64
 msgid "Для сравнения нужны данные минимум по 80 %% регионов за десять лет или больше."
 msgstr "Comparison requires data for at least 80%% of regions for ten years or more."
 
-#: apps/analytics/templates/analytics/index.html:75
+#: apps/analytics/templates/analytics/index.html:76
 msgid "Проверьте, какие годы и регионы вошли в расчёт. Смена метода может изменить вывод."
 msgstr "Check which years and regions are included. Changing the method can affect the result."
 
@@ -1959,7 +1960,7 @@ msgstr "No steady change in the spread was found."
 
 #: apps/analytics/templates/analytics/partials/_convergence_results.html:55
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:211
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:506
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:513
 #: apps/userdata/operations.py:32
 #: apps/userdata/templates/userdata/version.html:109
 msgid "Изменение"
@@ -2222,8 +2223,8 @@ msgstr "Relations between indicators"
 
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:22
 #: apps/analytics/templates/analytics/partials/_index_results.html:48
-#: apps/catalog/templates/catalog/dataset.html:53
-#: apps/catalog/templates/catalog/territory_detail.html:266
+#: apps/catalog/templates/catalog/dataset.html:54
+#: apps/catalog/templates/catalog/territory_detail.html:278
 msgid "показателей"
 msgstr "indicators"
 
@@ -2552,7 +2553,7 @@ msgstr "Regional ranking by the index"
 #: apps/exports/reports/builders.py:296
 #: apps/exports/reports/builders.py:472
 #: apps/exports/reports/builders.py:626
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:155
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:167
 msgid "Место"
 msgstr "Place"
 
@@ -2565,7 +2566,7 @@ msgid "Субъект"
 msgstr "Region"
 
 #: apps/analytics/templates/analytics/partials/_index_results.html:194
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:390
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:397
 msgid "Оценка"
 msgstr "Score"
 
@@ -2787,7 +2788,7 @@ msgstr "too few regions to compute"
 
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:341
 #: apps/catalog/templates/catalog/partials/_indicator_map.html:40
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:206
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:213
 #: apps/exports/renderers/overview.py:40
 #: apps/maps/templates/maps/partials/_map_surface.html:81
 msgid "Наибольшие значения"
@@ -2795,7 +2796,7 @@ msgstr "Largest values"
 
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:361
 #: apps/catalog/templates/catalog/partials/_indicator_map.html:46
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:217
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:224
 #: apps/maps/templates/maps/partials/_map_surface.html:88
 #: apps/search/templates/search/answers/_rank.html:14
 msgid "Наименьшие значения"
@@ -2876,7 +2877,7 @@ msgstr "The mix of regions varies. A sudden change may reflect that change in co
 #: apps/analytics/templates/analytics/partials/_revision_summary_rows.html:7
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:123
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:160
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:543
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:550
 #: apps/dashboard/templates/dashboard/data.html:187
 msgid "Наблюдений"
 msgstr "Observations"
@@ -2888,7 +2889,7 @@ msgstr "Territories"
 
 #: apps/analytics/templates/analytics/partials/_revision_summary_rows.html:12
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:162
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:323
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:330
 #: apps/catalog/templates/catalog/partials/_series_results.html:37
 #: apps/dashboard/templates/dashboard/release.html:56
 msgid "Годы"
@@ -2927,13 +2928,13 @@ msgid "Значение в разных изданиях"
 msgstr "The value in different editions"
 
 #: apps/analytics/templates/analytics/partials/_revision_trace.html:27
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:542
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:549
 #: apps/dashboard/templates/dashboard/sources.html:189
 msgid "Выпуск"
 msgstr "Release"
 
 #: apps/analytics/templates/analytics/partials/_revision_trace.html:28
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:541
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:548
 msgid "Издание"
 msgstr "Edition"
 
@@ -2983,7 +2984,7 @@ msgid "Расхождения значений между выпусками и�
 msgstr "Differences in values between editions"
 
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:21
-#: apps/catalog/templates/catalog/dataset.html:57
+#: apps/catalog/templates/catalog/dataset.html:58
 msgid "рядов"
 msgstr "series"
 
@@ -3054,7 +3055,7 @@ msgstr "by the number of revised observations"
 
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:122
 #: apps/analytics/templates/analytics/partials/_revisions_results.html:159
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:406
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:413
 #: apps/exports/templates/exports/interactive.html:81
 msgid "Раздел"
 msgstr "Section"
@@ -3228,7 +3229,7 @@ msgid "значение территории и среднее значение 
 msgstr "the value of the territory and the mean value of its neighbours"
 
 #: apps/analytics/templates/analytics/partials/_spatial_results.html:175
-#: apps/catalog/templates/catalog/territory_detail.html:248
+#: apps/catalog/templates/catalog/territory_detail.html:260
 #: apps/exports/reports/builders.py:294
 #: apps/exports/reports/builders.py:476
 #: apps/exports/reports/builders.py:624
@@ -3291,15 +3292,15 @@ msgstr "About the table"
 
 #: apps/analytics/templates/analytics/revision_trace.html:12
 #: apps/analytics/tools.py:102
-#: apps/catalog/views/series.py:305
+#: apps/catalog/views/series.py:313
 #: apps/core/navigation.py:147
 #: apps/feedback/templates/feedback/feedback_form.html:89
 msgid "Пересмотры статистики"
 msgstr "Statistical revisions"
 
 #: apps/analytics/templates/analytics/revisions.html:10
-#: apps/catalog/templates/catalog/indicator_list.html:86
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:406
+#: apps/catalog/templates/catalog/indicator_list.html:87
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:413
 msgid "Раздел сборника"
 msgstr "Section of the edition"
 
@@ -3312,7 +3313,7 @@ msgid "все разделы"
 msgstr "all sections"
 
 #: apps/analytics/templates/analytics/revisions.html:28
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:533
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:540
 msgid "Выпуски изданий"
 msgstr "Editions"
 
@@ -3344,48 +3345,48 @@ msgstr "The conclusion depends on the neighbourhood scheme; one that holds under
 msgid "При множестве проверок часть связей может оказаться случайной. Поправка Бенджамини — Хохберга ограничивает долю ложных находок."
 msgstr "With many tests, some results may be due to chance. The Benjamini–Hochberg correction controls the false discovery rate."
 
-#: apps/analytics/templates/analytics/tool.html:23
+#: apps/analytics/templates/analytics/tool.html:27
 msgid "Продолжение разбора:"
 msgstr "Continued in:"
 
-#: apps/analytics/templates/analytics/tool.html:33
+#: apps/analytics/templates/analytics/tool.html:37
 #: apps/content/templates/content/glossary.html:109
 #: templates/partials/_term.html:4
 msgid "Как это считается"
 msgstr "How it is calculated"
 
-#: apps/analytics/templates/analytics/tool.html:44
+#: apps/analytics/templates/analytics/tool.html:48
 #: apps/catalog/templates/catalog/indicator_themes.html:45
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:184
-#: apps/catalog/templates/catalog/territory_detail.html:80
-#: apps/core/templates/core/home.html:23
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:191
+#: apps/catalog/templates/catalog/territory_detail.html:92
+#: apps/core/templates/core/home.html:26
 msgid "Данные ещё не загружены"
 msgstr "The data have not been loaded yet"
 
-#: apps/analytics/templates/analytics/tool.html:45
+#: apps/analytics/templates/analytics/tool.html:49
 #: apps/catalog/templates/catalog/indicator_themes.html:46
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:185
-#: apps/catalog/templates/catalog/territory_detail.html:81
-#: apps/core/templates/core/home.html:24
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:192
+#: apps/catalog/templates/catalog/territory_detail.html:93
+#: apps/core/templates/core/home.html:27
 msgid "Страница заработает, когда администратор загрузит набор данных."
 msgstr "The page will work once the administrator loads the dataset."
 
-#: apps/analytics/templates/analytics/tool.html:59
-#: apps/analytics/templates/analytics/tool.html:60
-#: apps/analytics/templates/analytics/tool.html:81
+#: apps/analytics/templates/analytics/tool.html:63
+#: apps/analytics/templates/analytics/tool.html:64
+#: apps/analytics/templates/analytics/tool.html:85
 msgid "Параметры расчёта"
 msgstr "Calculation parameters"
 
-#: apps/analytics/templates/analytics/tool.html:68
+#: apps/analytics/templates/analytics/tool.html:72
 msgid "Сбросить параметры"
 msgstr "Reset the parameters"
 
-#: apps/analytics/templates/analytics/tool.html:75
+#: apps/analytics/templates/analytics/tool.html:79
 msgid "Расчёт обновлён"
 msgstr "Calculation updated"
 
 #: apps/analytics/tools.py:41
-#: apps/catalog/views/series.py:290
+#: apps/catalog/views/series.py:298
 #: apps/core/navigation.py:129
 #: apps/core/navigation.py:236
 #: apps/workspace/constants.py:30
@@ -3441,7 +3442,7 @@ msgid "Пирсон · Спирмен · Кендалл · частная кор
 msgstr "Pearson · Spearman · Kendall · partial correlation · regression"
 
 #: apps/analytics/tools.py:78
-#: apps/catalog/views/series.py:296
+#: apps/catalog/views/series.py:304
 #: apps/content/constants.py:19
 #: apps/core/navigation.py:141
 #: apps/workspace/constants.py:33
@@ -3555,8 +3556,8 @@ msgstr "The change in the measures over the period compares values computed unde
 
 #: apps/analytics/views/revisions.py:112
 #: apps/analytics/views/revisions.py:133
-#: apps/catalog/templates/catalog/dataset.html:45
-#: apps/core/templates/core/about.html:168
+#: apps/catalog/templates/catalog/dataset.html:46
+#: apps/core/templates/core/about.html:169
 msgid "наблюдений"
 msgstr "observations"
 
@@ -3876,6 +3877,7 @@ msgid "Ряд"
 msgstr "Series"
 
 #: apps/attest/templates/attest/verify.html:33
+#: apps/core/templates/core/partials/_pair.html:45
 #: apps/exports/reports/builders.py:531
 msgid "Год сравнения"
 msgstr "Comparison year"
@@ -3902,7 +3904,7 @@ msgid "Периоды"
 msgstr "Periods"
 
 #: apps/attest/templates/attest/verify.html:36
-#: apps/catalog/templates/catalog/territory_list.html:110
+#: apps/catalog/templates/catalog/territory_list.html:115
 #: apps/exports/templates/exports/partials/_export_button.html:13
 msgid "Регионов"
 msgstr "Regions"
@@ -4059,7 +4061,7 @@ msgstr "Not determined"
 
 #: apps/catalog/indicator.py:232
 #: apps/catalog/passport.py:201
-#: apps/core/showcase.py:633
+#: apps/core/showcase.py:685
 #: apps/userdata/answers.py:407
 msgid "%(points)s п. п."
 msgstr "%(points)s pp"
@@ -4315,9 +4317,9 @@ msgstr "%(sign)s%(value)s pp over the year"
 
 #: apps/catalog/monthly.py:468
 #: apps/catalog/templates/catalog/partials/_indicator_month.html:11
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:259
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:88
-#: apps/catalog/views/series.py:340
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:266
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:95
+#: apps/catalog/views/series.py:348
 msgid "Россия"
 msgstr "Russia"
 
@@ -4541,12 +4543,12 @@ msgid "%(value)s %(unit)s, %(place)s"
 msgstr "%(value)s %(unit)s, %(place)s"
 
 #: apps/catalog/passport.py:592
-#: apps/catalog/views/territory.py:151
+#: apps/catalog/views/territory.py:154
 msgid "В числе лучших"
 msgstr "Among the best"
 
 #: apps/catalog/passport.py:599
-#: apps/catalog/views/territory.py:159
+#: apps/catalog/views/territory.py:162
 msgid "В числе худших"
 msgstr "Among the worst"
 
@@ -4567,7 +4569,7 @@ msgid "Население"
 msgstr "Population"
 
 #: apps/catalog/passport.py:610
-#: apps/catalog/templates/catalog/territory_detail.html:360
+#: apps/catalog/templates/catalog/territory_detail.html:372
 msgid "Полнота данных"
 msgstr "Completeness of the data"
 
@@ -4711,7 +4713,7 @@ msgstr "publication stopped in %(year)s"
 msgid "Значения собираются из выпусков источника: %(source)s."
 msgstr "Values are collected from the source’s releases: %(source)s."
 
-#: apps/catalog/templates/catalog/dataset.html:14
+#: apps/catalog/templates/catalog/dataset.html:15
 #: apps/catalog/views/dataset.py:32
 #: apps/catalog/views/dataset.py:37
 #: apps/catalog/views/sources.py:33
@@ -4719,7 +4721,7 @@ msgstr "Values are collected from the source’s releases: %(source)s."
 msgid "О наборе данных"
 msgstr "About the dataset"
 
-#: apps/catalog/templates/catalog/dataset.html:24
+#: apps/catalog/templates/catalog/dataset.html:25
 #: apps/core/templates/core/privacy.html:31
 #: apps/core/templates/core/privacy.html:32
 #: apps/core/templates/core/terms.html:30
@@ -4727,88 +4729,88 @@ msgstr "About the dataset"
 msgid "На странице"
 msgstr "On this page"
 
-#: apps/catalog/templates/catalog/dataset.html:26
-#: apps/catalog/templates/catalog/dataset.html:37
+#: apps/catalog/templates/catalog/dataset.html:27
+#: apps/catalog/templates/catalog/dataset.html:38
 msgid "Охват данных в RegionLens"
 msgstr "Data coverage in RegionLens"
 
-#: apps/catalog/templates/catalog/dataset.html:27
-#: apps/catalog/templates/catalog/dataset.html:78
+#: apps/catalog/templates/catalog/dataset.html:28
+#: apps/catalog/templates/catalog/dataset.html:79
 #: apps/warehouse/etl/integrity.py:24
 msgid "Основной набор"
 msgstr "Core set"
 
-#: apps/catalog/templates/catalog/dataset.html:125
-#: apps/catalog/templates/catalog/dataset.html:28
+#: apps/catalog/templates/catalog/dataset.html:126
+#: apps/catalog/templates/catalog/dataset.html:29
 msgid "Полнота рядов"
 msgstr "Completeness of the series"
 
-#: apps/catalog/templates/catalog/dataset.html:156
-#: apps/catalog/templates/catalog/dataset.html:29
+#: apps/catalog/templates/catalog/dataset.html:157
+#: apps/catalog/templates/catalog/dataset.html:30
 msgid "Проверки при загрузке"
 msgstr "Load checks"
 
-#: apps/catalog/templates/catalog/dataset.html:183
-#: apps/catalog/templates/catalog/dataset.html:30
+#: apps/catalog/templates/catalog/dataset.html:184
+#: apps/catalog/templates/catalog/dataset.html:31
 msgid "Известные ограничения"
 msgstr "Known limitations"
 
-#: apps/catalog/templates/catalog/dataset.html:39
+#: apps/catalog/templates/catalog/dataset.html:40
 msgid "Наблюдения и период приведены по годовым данным. В число выпусков входят и помесячные публикации."
 msgstr "The observation counts and date range refer to annual data. The release count includes monthly publications."
 
-#: apps/catalog/templates/catalog/dataset.html:49
+#: apps/catalog/templates/catalog/dataset.html:50
 msgid "из них со значением"
 msgstr "of them with a value"
 
-#: apps/catalog/templates/catalog/dataset.html:61
+#: apps/catalog/templates/catalog/dataset.html:62
 msgid "разделов"
 msgstr "sections"
 
-#: apps/catalog/templates/catalog/dataset.html:65
+#: apps/catalog/templates/catalog/dataset.html:66
 msgid "выпусков в складе"
 msgstr "releases in the warehouse"
 
-#: apps/catalog/templates/catalog/dataset.html:69
+#: apps/catalog/templates/catalog/dataset.html:70
 #: apps/userdata/views.py:660
 msgid "период"
 msgstr "period"
 
-#: apps/catalog/templates/catalog/dataset.html:82
+#: apps/catalog/templates/catalog/dataset.html:83
 msgid "Наименование"
 msgstr "Name"
 
-#: apps/catalog/templates/catalog/dataset.html:85
+#: apps/catalog/templates/catalog/dataset.html:86
 msgid "Издатель исходных данных"
 msgstr "Original data publisher"
 
-#: apps/catalog/templates/catalog/dataset.html:88
+#: apps/catalog/templates/catalog/dataset.html:89
 #: apps/exports/reports/builders.py:689
 msgid "Обработка"
 msgstr "Processing"
 
-#: apps/catalog/templates/catalog/dataset.html:91
+#: apps/catalog/templates/catalog/dataset.html:92
 #: apps/exports/reports/builders.py:693
 msgid "Лицензия"
 msgstr "Licence"
 
-#: apps/catalog/templates/catalog/dataset.html:115
-#: apps/catalog/templates/catalog/dataset.html:94
+#: apps/catalog/templates/catalog/dataset.html:116
+#: apps/catalog/templates/catalog/dataset.html:95
 #: apps/dashboard/templates/dashboard/_candidate_report.html:18
 #: apps/dashboard/templates/dashboard/data.html:185
 #: apps/dashboard/templates/dashboard/data.html:86
 msgid "Версия"
 msgstr "Version"
 
-#: apps/catalog/templates/catalog/dataset.html:98
+#: apps/catalog/templates/catalog/dataset.html:99
 msgid "Годы в исходном файле"
 msgstr "Years covered by the source file"
 
-#: apps/catalog/templates/catalog/dataset.html:101
+#: apps/catalog/templates/catalog/dataset.html:102
 msgid "Строк в исходном файле"
 msgstr "Rows in the source file"
 
-#: apps/catalog/templates/catalog/dataset.html:106
+#: apps/catalog/templates/catalog/dataset.html:107
 #: apps/dashboard/templates/dashboard/content_confirm_delete.html:25
 #: apps/dashboard/templates/dashboard/release.html:28
 #: apps/dashboard/templates/dashboard/visits.html:164
@@ -4816,86 +4818,86 @@ msgstr "Rows in the source file"
 msgid "Адрес"
 msgstr "Address"
 
-#: apps/catalog/templates/catalog/dataset.html:111
+#: apps/catalog/templates/catalog/dataset.html:112
 #: apps/dashboard/templates/dashboard/dataset_version_form.html:29
 msgid "Ссылка для цитирования"
 msgstr "Citation reference"
 
-#: apps/catalog/templates/catalog/dataset.html:114
-#: apps/catalog/templates/catalog/sources.html:34
+#: apps/catalog/templates/catalog/dataset.html:115
+#: apps/catalog/templates/catalog/sources.html:35
 #: apps/core/citation.py:16
 #: apps/core/citation.py:25
 #: apps/core/templates/core/terms.html:117
 msgid "обработка"
 msgstr "processing"
 
-#: apps/catalog/templates/catalog/dataset.html:126
+#: apps/catalog/templates/catalog/dataset.html:127
 msgid "Все ряды каталога сгруппированы по доле субъектов, для которых есть хотя бы одно годовое значение."
 msgstr "All catalogue series are grouped by the share of regions with at least one annual value."
 
-#: apps/catalog/templates/catalog/dataset.html:148
-#: apps/catalog/templates/catalog/sources.html:153
-#: apps/catalog/templates/catalog/sources.html:200
+#: apps/catalog/templates/catalog/dataset.html:149
+#: apps/catalog/templates/catalog/sources.html:154
+#: apps/catalog/templates/catalog/sources.html:201
 msgid "Подробнее в методике"
 msgstr "More in the methodology"
 
-#: apps/catalog/templates/catalog/dataset.html:176
+#: apps/catalog/templates/catalog/dataset.html:177
 msgid "По результатам проверок замечаний нет."
 msgstr "The checks found no issues."
 
-#: apps/catalog/templates/catalog/dataset.html:188
+#: apps/catalog/templates/catalog/dataset.html:189
 msgid "Значения отстают от текущего года"
 msgstr "Values lag behind the current year"
 
-#: apps/catalog/templates/catalog/dataset.html:195
+#: apps/catalog/templates/catalog/dataset.html:196
 msgid "Какие ряды продолжаются и откуда"
 msgstr "Which series continue and from where"
 
-#: apps/catalog/templates/catalog/dataset.html:199
+#: apps/catalog/templates/catalog/dataset.html:200
 msgid "Пропуски закодированы числами"
 msgstr "Gaps are encoded by numbers"
 
-#: apps/catalog/templates/catalog/dataset.html:209
+#: apps/catalog/templates/catalog/dataset.html:210
 msgid "Единицы измерения различаются между выпусками"
 msgstr "Units of measurement differ between editions"
 
-#: apps/catalog/templates/catalog/dataset.html:219
+#: apps/catalog/templates/catalog/dataset.html:220
 msgid "Состав территорий"
 msgstr "Composition of the territories"
 
-#: apps/catalog/templates/catalog/dataset.html:229
+#: apps/catalog/templates/catalog/dataset.html:230
 msgid "Достоверность значений"
 msgstr "Reliability of the values"
 
-#: apps/catalog/templates/catalog/dataset.html:16
+#: apps/catalog/templates/catalog/dataset.html:17
 msgid "«%(title)s» в обработке проекта «%(processor)s» — основной набор RegionLens. Ниже приведены сведения о нём и обо всех данных, доступных в приложении."
 msgstr "“%(title)s”, processed by “%(processor)s”, is the main dataset in RegionLens. This page describes the source dataset and the full collection available in the application."
 
-#: apps/catalog/templates/catalog/dataset.html:144
+#: apps/catalog/templates/catalog/dataset.html:145
 msgid "Год засчитывается при наличии данных минимум по 80 %% субъектов. Ряду основного набора нужно не менее десяти таких лет, ряду внешнего источника — пяти, а ряду госдолга субъектов — трёх."
 msgstr "A year counts if at least 80 %% of regions have an observation. A core dataset series requires ten such years, an external source series requires five and a regional public debt series requires three."
 
-#: apps/catalog/templates/catalog/dataset.html:158
+#: apps/catalog/templates/catalog/dataset.html:159
 msgid "Итог последней успешной полной сборки этого набора от %(date)s."
 msgstr "Results of the latest successful full build for this dataset, completed on %(date)s."
 
-#: apps/catalog/templates/catalog/dataset.html:190
+#: apps/catalog/templates/catalog/dataset.html:191
 msgid "Версия, указанная выше, используется в RegionLens. Ряды Росстата могут продолжаться по ежемесячному бюллетеню или уточняться по таблице ВРП. По части рядов, прежде всего демографических, регулярная публикация прекращена."
 msgstr "RegionLens uses the version listed above. Rosstat’s monthly bulletin can extend some series, and its GRP table can revise values. Regular publication has stopped for some series, mainly demographic ones."
 
-#: apps/catalog/templates/catalog/dataset.html:201
+#: apps/catalog/templates/catalog/dataset.html:202
 msgid "В исходных файлах отсутствие данных записано значениями −99999999 и −77777777. При загрузке они переведены в пропуски с сохранением причины: «нет данных» и «значение скрыто источником» — разные ситуации, и ни одна из них не равна нулю."
 msgstr "In the source files the absence of data is written as the values −99999999 and −77777777. On loading they were converted into gaps with the reason preserved: “no data” and “value withheld by the source” are different situations, and neither equals zero."
 
-#: apps/catalog/templates/catalog/dataset.html:211
+#: apps/catalog/templates/catalog/dataset.html:212
 msgid "Для страны в целом источник иногда объявляет укрупнённую единицу измерения. При загрузке такие значения приведены к единице измерения территорий, иначе итог по России оказался бы в тысячу раз меньше суммы регионов."
 msgstr "For the country as a whole the source sometimes declares an enlarged unit of measurement. On loading, such values were brought to the unit of the territories, otherwise the national total would come out a thousand times smaller than the sum of the regions."
 
-#: apps/catalog/templates/catalog/dataset.html:221
+#: apps/catalog/templates/catalog/dataset.html:222
 msgid "Набор охватывает 85 субъектов Российской Федерации. Субъектов, принятых в состав Российской Федерации в 2022 году, в источнике нет. Периоды рядов по Республике Крым и Севастополю зависят от показателя."
 msgstr "The dataset covers 85 regions of Russia. The source excludes territories incorporated under Russian law in 2022. The years available for Crimea and Sevastopol vary by indicator."
 
-#: apps/catalog/templates/catalog/dataset.html:231
+#: apps/catalog/templates/catalog/dataset.html:232
 msgid "При полной сборке склада RegionLens проверяет единицы измерения, расхождения с итогами и пропуски внутри рядов. Эти проверки выявляют замечания к данным."
 msgstr "During a full warehouse build, RegionLens checks measurement units, differences from totals, and gaps within series. The results identify issues in the data."
 
@@ -4904,51 +4906,51 @@ msgstr "During a full warehouse build, RegionLens checks measurement units, diff
 msgid "Полный перечень рядов"
 msgstr "All data series"
 
-#: apps/catalog/templates/catalog/indicator_list.html:25
+#: apps/catalog/templates/catalog/indicator_list.html:26
 msgid "Основные показатели по темам"
 msgstr "Key indicators by topic"
 
-#: apps/catalog/templates/catalog/indicator_list.html:115
-#: apps/catalog/templates/catalog/indicator_list.html:40
+#: apps/catalog/templates/catalog/indicator_list.html:116
 #: apps/catalog/templates/catalog/indicator_list.html:41
+#: apps/catalog/templates/catalog/indicator_list.html:42
 msgid "Отбор рядов"
 msgstr "Filter series"
 
-#: apps/catalog/templates/catalog/indicator_list.html:44
+#: apps/catalog/templates/catalog/indicator_list.html:45
 #: apps/dashboard/templates/dashboard/ticket_list.html:68
 #: apps/dashboard/templates/dashboard/user_list.html:30
 msgid "Отобрать"
 msgstr "Filter"
 
-#: apps/catalog/templates/catalog/indicator_list.html:47
+#: apps/catalog/templates/catalog/indicator_list.html:48
 msgid "Отобрать по названию или коду"
 msgstr "Filter by name or code"
 
-#: apps/catalog/templates/catalog/indicator_list.html:49
+#: apps/catalog/templates/catalog/indicator_list.html:50
 msgid "Название или код"
 msgstr "Name or code"
 
-#: apps/catalog/templates/catalog/indicator_list.html:52
+#: apps/catalog/templates/catalog/indicator_list.html:53
 msgid "Например: безработица, ВРП, Y477110005."
 msgstr "For example: unemployment, GRP, Y477110005."
 
-#: apps/catalog/templates/catalog/indicator_list.html:53
+#: apps/catalog/templates/catalog/indicator_list.html:54
 msgid "Слова можно вводить в любом порядке; регистр и «ё» не важны."
 msgstr "Words may be entered in any order; case does not matter."
 
-#: apps/catalog/templates/catalog/indicator_list.html:58
+#: apps/catalog/templates/catalog/indicator_list.html:59
 msgid "Пригодность"
 msgstr "Suitability"
 
-#: apps/catalog/templates/catalog/indicator_list.html:62
+#: apps/catalog/templates/catalog/indicator_list.html:63
 msgid "Пригодны для сравнения регионов"
 msgstr "Fit for comparing regions"
 
-#: apps/catalog/templates/catalog/indicator_list.html:66
+#: apps/catalog/templates/catalog/indicator_list.html:67
 msgid "Без разрывов сопоставимости"
 msgstr "Without comparability breaks"
 
-#: apps/catalog/templates/catalog/indicator_list.html:72
+#: apps/catalog/templates/catalog/indicator_list.html:73
 #: apps/exports/renderers/interactive.py:65
 #: apps/exports/renderers/overview.py:51
 #: apps/exports/reports/builders.py:113
@@ -4956,12 +4958,12 @@ msgstr "Without comparability breaks"
 msgid "Единица измерения"
 msgstr "Unit of measurement"
 
-#: apps/catalog/templates/catalog/indicator_list.html:102
+#: apps/catalog/templates/catalog/indicator_list.html:103
 #: apps/catalog/templates/catalog/partials/_series_results.html:147
 msgid "Снять все отборы"
 msgstr "Clear all filters"
 
-#: apps/catalog/templates/catalog/indicator_list.html:109
+#: apps/catalog/templates/catalog/indicator_list.html:110
 msgid "Перечень обновлён"
 msgstr "List updated"
 
@@ -4987,7 +4989,7 @@ msgstr "Choose a topic"
 
 #: apps/catalog/templates/catalog/indicator_themes.html:53
 #: apps/catalog/templates/catalog/indicator_themes.html:54
-#: apps/catalog/templates/catalog/territory_detail.html:236
+#: apps/catalog/templates/catalog/territory_detail.html:248
 msgid "Темы"
 msgstr "Topics"
 
@@ -5004,20 +5006,20 @@ msgid "Все ряды · %(total)s"
 msgstr "All series · %(total)s"
 
 #: apps/catalog/templates/catalog/indicator_themes.html:92
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:102
-#: apps/core/templates/core/home.html:99
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:109
+#: apps/core/templates/core/home.html:71
 msgid "реально, %(year)s к %(previous)s; в рублях %(nominal)s"
 msgstr "real, %(year)s on %(previous)s; in roubles %(nominal)s"
 
 #: apps/catalog/templates/catalog/indicator_themes.html:96
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:106
-#: apps/core/templates/core/home.html:103
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:113
+#: apps/core/templates/core/home.html:75
 msgid "%(year)s к %(previous)s"
 msgstr "%(year)s vs %(previous)s"
 
 #: apps/catalog/templates/catalog/indicator_themes.html:103
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:113
-#: apps/core/templates/core/home.html:110
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:120
+#: apps/core/templates/core/home.html:82
 msgid "к прошлому году не сравнивается: разрыв сопоставимости в %(year)s году"
 msgstr "not compared with the previous year: comparability break in %(year)s"
 
@@ -5026,7 +5028,7 @@ msgid "Значения по России за последний доступн
 msgstr "National values for the latest available year. Colour indicates improvement or deterioration. Changes in shares are in percentage points. See the indicator page for sources and methods."
 
 #: apps/catalog/templates/catalog/partials/_indicator_map.html:9
-#: apps/core/templates/core/partials/_live_figure.html:16
+#: apps/core/templates/core/partials/_live_figure.html:32
 #: apps/core/templates/core/partials/_live_map.html:9
 msgid "Показать по годам"
 msgstr "Play through the years"
@@ -5046,7 +5048,7 @@ msgid "Карта по регионам"
 msgstr "Map by region"
 
 #: apps/catalog/templates/catalog/partials/_indicator_map.html:19
-#: apps/core/templates/core/partials/_live_map.html:60
+#: apps/core/templates/core/partials/_live_map.html:80
 #: apps/search/templates/search/answers/_rank.html:24
 #: apps/search/templates/search/answers/_value.html:12
 #: apps/userdata/templates/userdata/cards/_growth.html:23
@@ -5121,222 +5123,246 @@ msgid "рост — к худшему"
 msgstr "higher is worse"
 
 #: apps/catalog/templates/catalog/partials/_indicator_page.html:35
-#: apps/catalog/templates/catalog/territory_detail.html:30
+#: apps/catalog/templates/catalog/territory_detail.html:42
 #: apps/exports/reports/builders.py:305
 msgid "Главное"
 msgstr "At a glance"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:60
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:37
+#: apps/surface/templates/surface/panels/_distribution.html:68
+msgid "Минимум"
+msgstr "Minimum"
+
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:42
+msgid "Медиана"
+msgstr "Median"
+
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:44
+msgid "Середина списка регионов"
+msgstr "Middle of the regional ranking"
+
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:47
+#: apps/surface/templates/surface/panels/_distribution.html:72
+msgid "Максимум"
+msgstr "Maximum"
+
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:53
+#: apps/core/templates/core/partials/_pair.html:30
+msgid "Разница"
+msgstr "Difference"
+
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:67
 msgid "что изменилось"
 msgstr "what changed"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:62
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:69
 msgid "Разрывов сопоставимости источник не отмечает."
 msgstr "The source marks no comparability breaks."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:71
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:78
 msgid "Новых значений не будет."
 msgstr "No new values will appear."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:81
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:88
 #: apps/core/navigation.py:228
 #: apps/core/navigation.py:98
-#: apps/core/templates/core/home.html:162
+#: apps/core/templates/core/home.html:134
 #: apps/surface/views.py:85
 msgid "Исследовать"
 msgstr "Explore"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:118
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:125
 msgid "величина — сам темп к прошлому году"
 msgstr "the value itself is the rate against the previous year"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:131
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:138
 msgid "По стране — сумма регионов, поэтому регион с ней не сравнивается."
 msgstr "For the country it is the sum of the regions, so a region is not compared with it."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:151
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:165
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:158
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:172
 msgid "без разреза"
 msgstr "no breakdown"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:161
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:168
 msgid "Разрез показателя"
 msgstr "Breakdown of the indicator"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:169
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:176
 #: apps/dashboard/templates/dashboard/index.html:16
 #: apps/userdata/study_views.py:532
-#: apps/userdata/templates/userdata/index.html:131
+#: apps/userdata/templates/userdata/index.html:136
 #: apps/workspace/templates/workspace/query_form.html:39
 msgid "Открыть"
 msgstr "Open"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:178
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:185
 msgid "У показателя нет рядов наблюдений"
 msgstr "The indicator has no series of observations"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:201
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:208
 msgid "Данные есть меньше чем по 60 регионам, поэтому карта и места не строятся."
 msgstr "Data cover fewer than 60 regions, so no map or ranks are built."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:246
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:253
 msgid "Динамика по регионам"
 msgstr "Dynamics by region"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:263
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:270
 msgid "середина регионов: у половины больше, у половины меньше"
 msgstr "middle of the regions: half are above, half below"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:267
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:274
 msgid "половина регионов — между первым и третьим квартилем"
 msgstr "half of the regions — between the first and third quartile"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:280
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:287
+#: apps/core/templates/core/partials/_pair.html:56
 msgid "Разрывы сопоставимости"
 msgstr "Comparability breaks"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:310
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:317
 msgid "О ряде и дальнейший разбор"
 msgstr "About the series and further analysis"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:312
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:319
 msgid "О ряде"
 msgstr "About the series"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:332
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:339
 #: apps/exports/reports/builders.py:230
 msgid "Заполненность"
 msgstr "Fill rate"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:335
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:342
 msgid "ячеек «регион × год»"
 msgstr "of “region × year” cells"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:336
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:343
 msgid "что считается пропуском"
 msgstr "what counts as missing"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:350
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:357
 msgid "источник не отмечает"
 msgstr "none marked by the source"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:360
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:367
 msgid "значения между выпусками не менялись"
 msgstr "values did not change between editions"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:374
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:381
 #: apps/search/constants.py:19
 msgid "Сравнение регионов"
 msgstr "Comparing regions"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:381
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:388
 msgid "пригоден для анализа. Не менее пяти лет с охватом не ниже 80 %% субъектов в каждом."
 msgstr "Eligible for analysis. At least five years each cover 80 %% or more of the regions."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:383
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:390
 msgid "пригоден для анализа. Не менее десяти лет с охватом не ниже 80 %% субъектов в каждом."
 msgstr "Eligible for analysis. At least ten years each cover 80 %% or more of the regions."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:385
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:392
 msgid "недостаточно лет, в каждом из которых есть значения не менее чем по 80 %% субъектов."
 msgstr "Too few years have observations for at least 80 %% of the regions."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:393
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:400
 msgid "не делается: величина зависит от размера региона"
 msgstr "none: the value depends on the size of the region"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:395
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:402
 msgid "рост — к лучшему; направленность проверена вручную"
 msgstr "higher is better; the direction was checked by hand"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:397
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:404
 msgid "рост — к худшему; направленность проверена вручную"
 msgstr "higher is worse; the direction was checked by hand"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:399
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:406
 msgid "не делается: однозначно хорошего направления нет"
 msgstr "none: there is no clearly good direction"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:401
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:408
 msgid "не делается: «лучше» и «хуже» называются только у основных показателей, чья направленность проверена вручную"
 msgstr "none: “better” and “worse” are given only for the key indicators whose direction was checked by hand"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:412
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:419
 msgid "Ключ ряда"
 msgstr "Series key"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:415
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:422
 msgid "в API"
 msgstr "in the API"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:420
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:427
 #: apps/search/templates/search/_suggest.html:40
 #: apps/search/templates/search/results.html:145
 msgid "Термины"
 msgstr "Terms"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:430
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:437
 msgid "Инструменты анализа"
 msgstr "Analysis tools"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:449
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:456
 msgid "Источник и методика"
 msgstr "Source and methodology"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:451
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:458
 #: apps/search/templates/search/results.html:91
 msgid "Как устроены данные"
 msgstr "How the data are organised"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:460
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:467
 msgid "Методические примечания сборника"
 msgstr "Methodological notes of the yearbook"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:490
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:497
 msgid "Пересмотры значений"
 msgstr "Revisions of the values"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:495
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:502
 msgid "Расхождение между первым и последним выпуском сборника; самые крупные."
 msgstr "Difference between the first and the latest edition of the yearbook; the largest ones."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:501
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:508
 #: apps/userdata/export.py:50
 #: apps/userdata/templates/userdata/months.html:38
 msgid "Территория"
 msgstr "Territory"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:503
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:510
 #: apps/dashboard/templates/dashboard/sources.html:30
 msgid "Выпусков"
 msgstr "Editions"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:504
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:511
 #: apps/dashboard/templates/dashboard/_candidate_report.html:76
 #: apps/userdata/templates/userdata/version.html:107
 msgid "Было"
 msgstr "Was"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:505
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:512
 #: apps/dashboard/templates/dashboard/_candidate_report.html:77
 #: apps/userdata/templates/userdata/version.html:108
 msgid "Стало"
 msgstr "Became"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:524
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:531
 msgid "Все пересмотры ряда"
 msgstr "All revisions of the series"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:577
-#: apps/catalog/templates/catalog/territory_detail.html:221
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:584
+#: apps/catalog/templates/catalog/territory_detail.html:233
 msgid "Все основные показатели"
 msgstr "All key indicators"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:340
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:347
 msgid "Разрывы"
 msgstr "Breaks"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:355
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:362
 msgid "Пересмотры"
 msgstr "Revisions"
 
@@ -5352,120 +5378,108 @@ msgstr "In the Rosstat yearbook — “%(title)s”"
 msgid "Единица измерения — %(unit)s."
 msgstr "Unit of measurement — %(unit)s."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:37
-msgid "В %(year)s году больше всего — <a href=\"%(high_href)s\">%(high_name)s</a>: <b class=\"numeric\">%(high_value)s</b>%(unit)s, меньше всего — <a href=\"%(low_href)s\">%(low_name)s</a>: <b class=\"numeric\">%(low_value)s</b>"
-msgstr "In %(year)s the highest is <a href=\"%(high_href)s\">%(high_name)s</a>: <b class=\"numeric\">%(high_value)s</b>%(unit)s, the lowest is <a href=\"%(low_href)s\">%(low_name)s</a>: <b class=\"numeric\">%(low_value)s</b>"
-
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:39
-msgid "; разница — %(gap)s"
-msgstr "; a gap of %(gap)s"
-
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:42
-msgid "Середина списка — <b class=\"numeric\">%(median)s</b>: у половины регионов больше, у половины — меньше."
-msgstr "The middle of the list is <b class=\"numeric\">%(median)s</b>: half of the regions are above it, half below."
-
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:48
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:55
 msgid "Данные — только за %(year)s год, по %(regions)s регионам из %(total)s."
 msgstr "Data only for %(year)s, for %(regions)s of %(total)s regions."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:52
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:59
 msgid "Данные за %(first)s–%(last)s годы; в %(year)s году — по %(regions)s регионам из %(total)s."
 msgstr "Data for %(first)s–%(last)s; in %(year)s — for %(regions)s of %(total)s regions."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:57
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:64
 #: apps/search/templates/search/answers/_trend.html:20
 msgid "Разрыв сопоставимости — %(years)s:"
 msgstr "Comparability break — %(years)s:"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:90
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:97
 #: apps/surface/templates/surface/partials/_subject.html:57
 msgid "Россия, %(year)s"
 msgstr "Russia, %(year)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:142
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:149
 msgid "Разрез показателя · %(count)s"
 msgstr "Breakdown of the indicator · %(count)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:198
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:205
 msgid "Где больше, где меньше, %(year)s"
 msgstr "Where it is higher, where lower, %(year)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:241
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:248
 msgid "Как менялся показатель, %(first)s–%(last)s"
 msgstr "How the indicator changed, %(first)s–%(last)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:270
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:277
 msgid "Разрыв линии означает пропуск. Значение по России может отличаться от медианы регионов."
 msgstr "A gap in the line indicates missing data. The national figure can differ from the regional median."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:284
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:291
 msgid "Отметка на графике и шкале лет указывает на смену методики или круга наблюдения по данным Росстата. Значения по разные стороны отметки нельзя сравнивать напрямую."
 msgstr "A mark on the chart and year scale indicates a change in methodology or coverage reported by Rosstat. Values on opposite sides cannot be compared directly."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:317
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:324
 msgid "данные есть по %(count)s из %(total)s"
 msgstr "data for %(count)s of %(total)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:327
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:334
 msgid "лет с данными: %(count)s"
 msgstr "years with data: %(count)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:346
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:353
 msgid "отметок всего: %(count)s"
 msgstr "marks in total: %(count)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:358
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:365
 msgid "пересмотрено значений: %(count)s"
 msgstr "values revised: %(count)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:365
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:372
 msgid "выпусков источника: %(count)s"
 msgstr "source releases: %(count)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:367
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:374
 msgid "выпусков сборника: %(count)s"
 msgstr "yearbook editions: %(count)s"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:377
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:384
 msgid "пригоден для анализа. Требуемое число лет с охватом не менее 80 %% субъектов в каждом — %(years)s."
 msgstr "Eligible for analysis. The required number of years with at least 80 %% regional coverage in each is %(years)s."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:470
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:477
 msgid "встречается у %(count)s наблюдений"
 msgstr "occurs in %(count)s observations"
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:478
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:485
 msgid "Показаны %(shown)s самых частых из %(total)s."
 msgstr "Showing the %(shown)s most frequent of %(total)s."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:558
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:565
 msgid "Показаны данные последнего выпуска. Прежние значения доступны в пересмотрах."
 msgstr "The latest published values are shown. See revisions for earlier figures."
 
-#: apps/catalog/templates/catalog/partials/_indicator_page.html:574
+#: apps/catalog/templates/catalog/partials/_indicator_page.html:581
 msgid "Ещё в теме «%(theme)s»"
 msgstr "More in “%(theme)s”"
 
 #: apps/catalog/templates/catalog/partials/_rank_strip.html:14
-#: apps/catalog/templates/catalog/territory_detail.html:268
-#: apps/core/showcase.py:488
-#: apps/core/showcase.py:490
+#: apps/catalog/templates/catalog/territory_detail.html:280
+#: apps/core/showcase.py:516
+#: apps/core/showcase.py:518
 msgid "хуже"
 msgstr "worse"
 
 #: apps/catalog/templates/catalog/partials/_rank_strip.html:14
-#: apps/core/showcase.py:488
-#: apps/core/showcase.py:490
+#: apps/core/showcase.py:516
+#: apps/core/showcase.py:518
 msgid "лучше"
 msgstr "better"
 
 #: apps/catalog/templates/catalog/partials/_rank_strip.html:16
-#: apps/core/templates/core/partials/_live_legend.html:13
+#: apps/core/templates/core/partials/_live_legend.html:14
 msgid "меньше"
 msgstr "less"
 
 #: apps/catalog/templates/catalog/partials/_rank_strip.html:16
-#: apps/core/templates/core/partials/_live_legend.html:17
+#: apps/core/templates/core/partials/_live_legend.html:18
 msgid "больше"
 msgstr "more"
 
@@ -5621,15 +5635,16 @@ msgid "Субъектов с неполными данными, не вошед�
 msgstr "Regions with incomplete data left out of the calculation: %(skipped)s."
 
 #: apps/catalog/templates/catalog/partials/_territory_card.html:9
-#: apps/content/templates/content/methodology.html:51
-#: apps/maps/templates/maps/partials/_geo_map.html:138
+#: apps/content/templates/content/methodology.html:52
+#: apps/core/templates/core/partials/_journey.html:77
+#: apps/maps/templates/maps/partials/_geo_map.html:141
 #: apps/surface/templates/surface/panels/_table.html:25
-#: apps/userdata/templates/userdata/study.html:295
 msgid "Закрыть"
 msgstr "Close"
 
 #: apps/catalog/templates/catalog/partials/_territory_card.html:17
-#: apps/core/templates/core/partials/_live_map.html:106
+#: apps/core/templates/core/partials/_journey.html:30
+#: apps/core/templates/core/partials/_live_map.html:126
 msgid "Сравнить регионы"
 msgstr "Compare regions"
 
@@ -5674,291 +5689,298 @@ msgstr "Rosstat’s notes are translated by RegionLens and are not the official 
 msgid "%(name)s: значение по России, регионы с наибольшими и наименьшими значениями, карта по годам, динамика, разрывы сопоставимости и пересмотры."
 msgstr "%(name)s: the value for Russia, the regions with the highest and lowest values, the map by year, dynamics, comparability breaks and revisions."
 
-#: apps/catalog/templates/catalog/sources.html:27
+#: apps/catalog/templates/catalog/sources.html:28
 msgid "Издания"
 msgstr "Publications"
 
-#: apps/catalog/templates/catalog/sources.html:33
-#: apps/catalog/templates/catalog/sources.html:47
+#: apps/catalog/templates/catalog/sources.html:34
+#: apps/catalog/templates/catalog/sources.html:48
 #: apps/core/templates/core/terms.html:110
 msgid "Издатель"
 msgstr "Publisher"
 
-#: apps/catalog/templates/catalog/sources.html:35
-#: apps/catalog/templates/catalog/sources.html:49
+#: apps/catalog/templates/catalog/sources.html:36
+#: apps/catalog/templates/catalog/sources.html:50
 #: apps/core/templates/core/terms.html:111
 msgid "Условия"
 msgstr "Terms"
 
-#: apps/catalog/templates/catalog/sources.html:37
+#: apps/catalog/templates/catalog/sources.html:38
 msgid "Версия в RegionLens"
 msgstr "Version used in RegionLens"
 
-#: apps/catalog/templates/catalog/sources.html:51
+#: apps/catalog/templates/catalog/sources.html:52
 msgid "Последний разобранный выпуск"
 msgstr "Latest processed release"
 
-#: apps/catalog/templates/catalog/sources.html:56
+#: apps/catalog/templates/catalog/sources.html:57
 msgid "ещё не получен"
 msgstr "not received yet"
 
-#: apps/catalog/templates/catalog/sources.html:59
+#: apps/catalog/templates/catalog/sources.html:60
 msgid "Последняя проверка сборщиком"
 msgstr "Last collection check"
 
-#: apps/catalog/templates/catalog/sources.html:64
+#: apps/catalog/templates/catalog/sources.html:65
 msgid "ошибка проверки"
 msgstr "check failed"
 
-#: apps/catalog/templates/catalog/sources.html:72
+#: apps/catalog/templates/catalog/sources.html:73
 msgid "Свод ФНС по Санкт-Петербургу за 2025 год (ZIP)"
 msgstr "Federal Tax Service summary for Saint Petersburg, 2025 (ZIP)"
 
-#: apps/catalog/templates/catalog/sources.html:84
+#: apps/catalog/templates/catalog/sources.html:85
 msgid "Продолжение и уточнение рядов Росстата"
 msgstr "Extensions and revisions to Rosstat series"
 
-#: apps/catalog/templates/catalog/sources.html:86
+#: apps/catalog/templates/catalog/sources.html:87
 msgid "Годы из издания, способ получения годового значения и результат сверки с основным набором"
 msgstr "Years taken from each publication, how annual figures are obtained, and how they compare with the main dataset"
 
-#: apps/catalog/templates/catalog/sources.html:97
+#: apps/catalog/templates/catalog/sources.html:98
 msgid "Годы из издания"
 msgstr "Years from the publication"
 
-#: apps/catalog/templates/catalog/sources.html:98
+#: apps/catalog/templates/catalog/sources.html:99
 msgid "Сшивка с набором"
 msgstr "Splice with the dataset"
 
-#: apps/catalog/templates/catalog/sources.html:117
+#: apps/catalog/templates/catalog/sources.html:118
 msgid "все годы"
 msgstr "all years"
 
-#: apps/catalog/templates/catalog/sources.html:124
+#: apps/catalog/templates/catalog/sources.html:125
 msgid "новая редакция"
 msgstr "new edition"
 
-#: apps/catalog/templates/catalog/sources.html:126
+#: apps/catalog/templates/catalog/sources.html:127
 #: apps/dashboard/templates/dashboard/sources.html:143
 msgid "условная"
 msgstr "conditional"
 
-#: apps/catalog/templates/catalog/sources.html:128
+#: apps/catalog/templates/catalog/sources.html:129
 #: apps/dashboard/templates/dashboard/sources.html:147
 msgid "полная"
 msgstr "full"
 
-#: apps/catalog/templates/catalog/sources.html:161
+#: apps/catalog/templates/catalog/sources.html:162
 msgid "Ряды из внешних источников"
 msgstr "Series from external sources"
 
-#: apps/catalog/templates/catalog/sources.html:163
+#: apps/catalog/templates/catalog/sources.html:164
 msgid "Периоды наблюдений и способы расчёта годовых значений"
 msgstr "Coverage periods and how annual figures are calculated"
 
-#: apps/catalog/templates/catalog/sources.html:174
+#: apps/catalog/templates/catalog/sources.html:175
 msgid "Период годовых данных"
 msgstr "Years with annual data"
 
-#: apps/catalog/templates/catalog/sources.html:175
+#: apps/catalog/templates/catalog/sources.html:176
 msgid "Последний период наблюдений"
 msgstr "Latest observation period"
 
-#: apps/catalog/templates/catalog/sources.html:204
+#: apps/catalog/templates/catalog/sources.html:205
 msgid "Методика расчёта НДФЛ и госдолга"
 msgstr "Methodology for personal income tax and government debt"
 
-#: apps/catalog/templates/catalog/sources.html:213
-#: apps/catalog/templates/catalog/sources.html:218
+#: apps/catalog/templates/catalog/sources.html:214
+#: apps/catalog/templates/catalog/sources.html:219
 msgid "Какие ряды прекращены"
 msgstr "Which series are discontinued"
 
-#: apps/catalog/templates/catalog/sources.html:214
+#: apps/catalog/templates/catalog/sources.html:215
 msgid "Росстат перестал публиковать их по субъектам; новых значений не будет"
 msgstr "Rosstat stopped publishing them by region; there will be no new values"
 
-#: apps/catalog/templates/catalog/sources.html:222
+#: apps/catalog/templates/catalog/sources.html:223
 msgid "Прекращён"
 msgstr "Discontinued"
 
-#: apps/catalog/templates/catalog/sources.html:223
+#: apps/catalog/templates/catalog/sources.html:224
 msgid "Что известно"
 msgstr "What is known"
 
-#: apps/catalog/templates/catalog/sources.html:16
+#: apps/catalog/templates/catalog/sources.html:17
 msgid "Основной набор «%(title)s» собран из изданий Росстата. Бюллетень Росстата продолжает часть рядов, а таблица ВРП уточняет их значения. Банк России, ФНС и Минфин дают отдельные ряды. В карточках указан результат сбора. Даты наблюдений, доступных в RegionLens, приведены в таблицах ниже."
 msgstr "The main dataset, “%(title)s”, is compiled from Rosstat publications. Rosstat’s bulletin extends some series, and its GRP table revises values. The Bank of Russia, the Federal Tax Service and the Ministry of Finance provide additional series. The cards show the collection status, and the tables below show the observation periods available in RegionLens."
 
-#: apps/catalog/templates/catalog/sources.html:132
+#: apps/catalog/templates/catalog/sources.html:133
 msgid "совпадает с набором у %(share)s %% пар «регион × год» за %(first)s–%(last)s"
 msgstr "matches the dataset for %(share)s%% of region-year pairs in %(first)s–%(last)s"
 
-#: apps/catalog/templates/catalog/sources.html:146
+#: apps/catalog/templates/catalog/sources.html:147
 msgid "Полная сшивка — значения издания за общие годы совпадают с набором в пределах допуска не меньше чем у 90 %% пар «регион × год». Условная — ряд продолжается, но уровни до и после стыка несопоставимы: на стыке стоит разрыв, и изменение через него не считается. Новая редакция — издание заменяет значения набора как более поздняя публикация того же ряда. Значения последнего года — предварительные."
 msgstr "A full splice means the publication’s values for the shared years match the dataset within the tolerance for at least 90%% of region-year pairs. A conditional one means the series continues but levels before and after the junction are not comparable: a break stands at the junction, and change across it is not computed. A new edition means the publication replaces the dataset’s values as a later publication of the same series. Values of the latest year are preliminary."
 
-#: apps/catalog/templates/catalog/sources.html:194
+#: apps/catalog/templates/catalog/sources.html:195
 msgid "Кредиты и показатели реестра МСП на жителя делятся на численность, по которой Росстат считает ВРП на душу; после последнего опубликованного года численность не меняется. Значение по России у реестра МСП — сумма 85 субъектов: в итог ФНС входят и субъекты, которых нет в справочнике проекта."
 msgstr "Per-resident lending and SME register figures use the population Rosstat uses for GRP per capita. The latest available population is carried forward. The figure for Russia in the SME register sums the 85 regions in the directory. The Federal Tax Service publishes a total with wider coverage."
 
-#: apps/catalog/templates/catalog/territory_detail.html:22
+#: apps/catalog/templates/catalog/territory_detail.html:26
+#: apps/core/atlas.py:97
+msgid "Путешествие"
+msgstr "Journey"
+
+#: apps/catalog/templates/catalog/territory_detail.html:34
 msgid "центр"
 msgstr "capital"
 
-#: apps/catalog/templates/catalog/territory_detail.html:23
+#: apps/catalog/templates/catalog/territory_detail.html:35
 msgid "км²"
 msgstr "km²"
 
-#: apps/catalog/templates/catalog/territory_detail.html:47
+#: apps/catalog/templates/catalog/territory_detail.html:59
 msgid "Сравнить"
 msgstr "Compare"
 
-#: apps/catalog/templates/catalog/territory_detail.html:52
+#: apps/catalog/templates/catalog/territory_detail.html:64
 msgid "На карте"
 msgstr "On the map"
 
-#: apps/catalog/templates/catalog/territory_detail.html:60
+#: apps/catalog/templates/catalog/territory_detail.html:72
 msgid "Список соседних регионов"
 msgstr "List of neighbouring regions"
 
-#: apps/catalog/templates/catalog/territory_detail.html:70
+#: apps/catalog/templates/catalog/territory_detail.html:82
 msgid "Особенности учёта"
 msgstr "Notes on the data"
 
-#: apps/catalog/templates/catalog/territory_detail.html:87
+#: apps/catalog/templates/catalog/territory_detail.html:99
 msgid "Выбрать раздел"
 msgstr "Select a section"
 
-#: apps/catalog/templates/catalog/territory_detail.html:88
+#: apps/catalog/templates/catalog/territory_detail.html:100
 msgid "Разделы паспорта"
 msgstr "Profile sections"
 
-#: apps/catalog/templates/catalog/territory_detail.html:106
-#: apps/catalog/templates/catalog/territory_detail.html:90
+#: apps/catalog/templates/catalog/territory_detail.html:102
+#: apps/catalog/templates/catalog/territory_detail.html:118
 msgid "Текущее положение"
 msgstr "Current position"
 
-#: apps/catalog/templates/catalog/territory_detail.html:117
-#: apps/catalog/templates/catalog/territory_detail.html:91
+#: apps/catalog/templates/catalog/territory_detail.html:103
+#: apps/catalog/templates/catalog/territory_detail.html:129
 msgid "Главные показатели"
 msgstr "Headline indicators"
 
-#: apps/catalog/templates/catalog/territory_detail.html:171
-#: apps/catalog/templates/catalog/territory_detail.html:93
+#: apps/catalog/templates/catalog/territory_detail.html:105
+#: apps/catalog/templates/catalog/territory_detail.html:183
 msgid "Сильные и слабые стороны"
 msgstr "Strong and weak points"
 
-#: apps/catalog/templates/catalog/territory_detail.html:94
-#: apps/core/templates/core/partials/_live_map.html:26
+#: apps/catalog/templates/catalog/territory_detail.html:106
+#: apps/core/templates/core/partials/_live_map.html:46
 #: apps/userdata/templates/userdata/_dataset_data.html:61
 msgid "Все показатели"
 msgstr "All indicators"
 
-#: apps/catalog/templates/catalog/territory_detail.html:325
-#: apps/catalog/templates/catalog/territory_detail.html:97
+#: apps/catalog/templates/catalog/territory_detail.html:109
+#: apps/catalog/templates/catalog/territory_detail.html:337
 msgid "Похожие регионы"
 msgstr "Similar regions"
 
-#: apps/catalog/templates/catalog/territory_detail.html:344
-#: apps/catalog/templates/catalog/territory_detail.html:98
+#: apps/catalog/templates/catalog/territory_detail.html:110
+#: apps/catalog/templates/catalog/territory_detail.html:356
 msgid "Соседи и данные"
 msgstr "Neighbours and data"
 
-#: apps/catalog/templates/catalog/territory_detail.html:107
+#: apps/catalog/templates/catalog/territory_detail.html:119
 msgid "Последние месяцы и изменение к тому же периоду прошлого года"
 msgstr "Latest months and the change from the same period a year earlier"
 
-#: apps/catalog/templates/catalog/territory_detail.html:118
+#: apps/catalog/templates/catalog/territory_detail.html:130
 msgid "Значение, место среди регионов и ход за двенадцать лет"
 msgstr "Value, place among regions and twelve-year trend"
 
-#: apps/catalog/templates/catalog/territory_detail.html:146
+#: apps/catalog/templates/catalog/territory_detail.html:158
 msgid "фиксированного набора товаров и услуг"
 msgstr "fixed baskets of goods and services"
 
-#: apps/catalog/templates/catalog/territory_detail.html:172
+#: apps/catalog/templates/catalog/territory_detail.html:184
 msgid "Показатели, по которым регион в числе 15 %% лучших или худших"
 msgstr "Indicators on which the region is among the best or worst 15%%"
 
-#: apps/catalog/templates/catalog/territory_detail.html:199
+#: apps/catalog/templates/catalog/territory_detail.html:211
+#: apps/core/templates/core/partials/_stories.html:8
 #: apps/userdata/templates/userdata/_dataset_checks.html:140
 msgid "Свернуть"
 msgstr "Collapse"
 
-#: apps/catalog/templates/catalog/territory_detail.html:228
-#: apps/catalog/templates/catalog/territory_detail.html:229
+#: apps/catalog/templates/catalog/territory_detail.html:240
+#: apps/catalog/templates/catalog/territory_detail.html:241
 msgid "Развернуть все"
 msgstr "Expand all"
 
-#: apps/catalog/templates/catalog/territory_detail.html:229
+#: apps/catalog/templates/catalog/territory_detail.html:241
 msgid "Свернуть все"
 msgstr "Collapse all"
 
-#: apps/catalog/templates/catalog/territory_detail.html:231
+#: apps/catalog/templates/catalog/territory_detail.html:243
 msgid "Показать все показатели"
 msgstr "Show all indicators"
 
-#: apps/catalog/templates/catalog/territory_detail.html:249
+#: apps/catalog/templates/catalog/territory_detail.html:261
 msgid "Положение среди регионов"
 msgstr "Position among regions"
 
-#: apps/catalog/templates/catalog/territory_detail.html:250
+#: apps/catalog/templates/catalog/territory_detail.html:262
+#: apps/core/templates/core/partials/_pair.html:49
 #: apps/exports/reports/builders.py:299
 #: apps/exports/reports/builders.py:628
 msgid "С Россией"
 msgstr "Versus Russia"
 
-#: apps/catalog/templates/catalog/territory_detail.html:251
+#: apps/catalog/templates/catalog/territory_detail.html:263
 #: apps/exports/reports/builders.py:300
 msgid "За пять лет"
 msgstr "Over five years"
 
-#: apps/catalog/templates/catalog/territory_detail.html:267
+#: apps/catalog/templates/catalog/territory_detail.html:279
 msgid "лучше большинства"
 msgstr "better than most"
 
-#: apps/catalog/templates/catalog/territory_detail.html:327
+#: apps/catalog/templates/catalog/territory_detail.html:339
 msgid "По сочетанию шести ключевых показателей, а не по расположению на карте"
 msgstr "By a combination of six key indicators, not by location on the map"
 
-#: apps/catalog/templates/catalog/territory_detail.html:336
+#: apps/catalog/templates/catalog/territory_detail.html:348
 msgid "Показать похожие регионы"
 msgstr "Show similar regions"
 
-#: apps/catalog/templates/catalog/territory_detail.html:337
+#: apps/catalog/templates/catalog/territory_detail.html:349
 msgid "Скрыть похожие регионы"
 msgstr "Hide similar regions"
 
-#: apps/catalog/templates/catalog/territory_detail.html:347
+#: apps/catalog/templates/catalog/territory_detail.html:359
 msgid "Сопредельные субъекты"
 msgstr "Adjacent regions"
 
-#: apps/catalog/templates/catalog/territory_detail.html:354
+#: apps/catalog/templates/catalog/territory_detail.html:366
 msgid "Сухопутных и морских связей не зарегистрировано"
 msgstr "No land or sea links are registered"
 
-#: apps/catalog/templates/catalog/territory_detail.html:362
+#: apps/catalog/templates/catalog/territory_detail.html:374
 msgid "Рядов с данными"
 msgstr "Series with data"
 
-#: apps/catalog/templates/catalog/territory_detail.html:364
+#: apps/catalog/templates/catalog/territory_detail.html:376
 #: apps/userdata/templates/userdata/_dataset_data.html:72
 msgid "из"
 msgstr "of"
 
-#: apps/catalog/templates/catalog/territory_detail.html:367
+#: apps/catalog/templates/catalog/territory_detail.html:379
 msgid "Период наблюдений"
 msgstr "Period of observation"
 
-#: apps/catalog/templates/catalog/territory_detail.html:370
+#: apps/catalog/templates/catalog/territory_detail.html:382
 msgid "Данные доступны с"
 msgstr "Data available from"
 
-#: apps/catalog/templates/catalog/territory_detail.html:374
+#: apps/catalog/templates/catalog/territory_detail.html:386
 msgid "Код ОКАТО"
 msgstr "OKATO code"
 
-#: apps/catalog/templates/catalog/territory_detail.html:377
+#: apps/catalog/templates/catalog/territory_detail.html:389
 msgid "Код ISO 3166-2"
 msgstr "ISO 3166-2 code"
 
@@ -5966,36 +5988,36 @@ msgstr "ISO 3166-2 code"
 msgid "%(name)s: ключевые социально-экономические показатели, позиции в рейтингах регионов, динамика и полнота данных."
 msgstr "%(name)s: key socio-economic indicators, positions in the regional rankings, dynamics and completeness of the data."
 
-#: apps/catalog/templates/catalog/territory_detail.html:148
+#: apps/catalog/templates/catalog/territory_detail.html:160
 msgid "(по России — %(country)s)"
 msgstr "(Russia: %(country)s)"
 
-#: apps/catalog/templates/catalog/territory_detail.html:193
+#: apps/catalog/templates/catalog/territory_detail.html:205
 #: apps/userdata/templates/userdata/_dataset_checks.html:140
 msgid "Ещё %(count)s"
 msgstr "%(count)s more"
 
-#: apps/catalog/templates/catalog/territory_detail.html:209
+#: apps/catalog/templates/catalog/territory_detail.html:221
 msgid "Оценка учитывает направленность показателя: у безработицы, бедности и смертности лучшим считается низкое значение. Показатели без однозначной оценки (доля горожан, цены на жильё) и величины, зависящие от размера региона (численность, объём ВРП, выбросы), в оценку не входят."
 msgstr "The assessment takes the direction of each indicator into account: for unemployment, poverty and mortality a low value is better. Indicators with no clear-cut reading (urban share, housing prices) and values that depend on the size of the region (population, total GRP, emissions) are not assessed."
 
-#: apps/catalog/templates/catalog/territory_detail.html:223
+#: apps/catalog/templates/catalog/territory_detail.html:235
 msgid "%(count)s показателей по темам; место — среди регионов, первое — лучшее"
 msgstr "%(count)s indicators by topic; rank among regions, first is best"
 
-#: apps/catalog/templates/catalog/territory_detail.html:282
+#: apps/catalog/templates/catalog/territory_detail.html:294
 msgid "Изменение за пять лет не приводится для темпов роста и периодов, когда менялась методика или круг наблюдения."
 msgstr "Five-year changes are omitted for growth rates and periods with changes in methodology or coverage."
 
-#: apps/catalog/templates/catalog/territory_detail.html:286
+#: apps/catalog/templates/catalog/territory_detail.html:298
 msgid "Значение по России — не середина списка регионов: зарплаты и доходы по стране поднимают Москва и северные регионы. Поэтому регион может быть лучше большинства и при этом ниже, чем по России."
 msgstr "The value for Russia is not the middle of the regional list: Moscow and the northern regions pull national wages and incomes up. A region can therefore be better than most and still below Russia as a whole."
 
-#: apps/catalog/templates/catalog/territory_detail.html:291
+#: apps/catalog/templates/catalog/territory_detail.html:303
 msgid "Денежные показатели оцениваются по реальному изменению — за вычетом роста цен: по индексам реальной зарплаты и доходов Росстата, физического объёма ВРП, инвестиций и оборота торговли, для остальных — по индексу потребительских цен региона."
 msgstr "Monetary indicators are assessed by the real change, net of price growth: by Rosstat’s indices of real wages and incomes, of the physical volume of GRP, investment and trade, and for the rest by the regional consumer price index."
 
-#: apps/catalog/templates/catalog/territory_detail.html:297
+#: apps/catalog/templates/catalog/territory_detail.html:309
 msgid "По части демографических показателей Росстат прекратил публикацию: их значения больше не обновятся."
 msgstr "Rosstat has stopped publishing some demographic indicators: their values will no longer be updated."
 
@@ -6043,28 +6065,28 @@ msgstr "Show results"
 msgid "Самые населённые"
 msgstr "Most populous"
 
-#: apps/catalog/templates/catalog/territory_list.html:76
+#: apps/catalog/templates/catalog/territory_list.html:81
 msgid "Карта регионов России"
 msgstr "Map of the regions of Russia"
 
-#: apps/catalog/templates/catalog/territory_list.html:78
+#: apps/catalog/templates/catalog/territory_list.html:83
 msgid "Цвет обозначает федеральный округ. Выберите регион, чтобы открыть его паспорт."
 msgstr "Colours show federal districts. Select a region to view its profile."
 
-#: apps/catalog/templates/catalog/territory_list.html:84
+#: apps/catalog/templates/catalog/territory_list.html:89
 msgid "Выбрать округ"
 msgstr "Select a federal district"
 
-#: apps/catalog/templates/catalog/territory_list.html:85
-#: apps/core/templates/core/partials/_live_map.html:74
+#: apps/catalog/templates/catalog/territory_list.html:90
+#: apps/core/templates/core/partials/_live_map.html:94
 msgid "Федеральные округа"
 msgstr "Federal districts"
 
-#: apps/catalog/templates/catalog/territory_list.html:152
+#: apps/catalog/templates/catalog/territory_list.html:157
 msgid "Регионы не найдены"
 msgstr "No regions found"
 
-#: apps/catalog/templates/catalog/territory_list.html:153
+#: apps/catalog/templates/catalog/territory_list.html:158
 msgid "Измените условия поиска."
 msgstr "Change the search conditions."
 
@@ -6072,15 +6094,15 @@ msgstr "Change the search conditions."
 msgid "Регионов — %(total)s · Округов — %(count)s"
 msgstr "%(total)s regions · %(count)s federal districts"
 
-#: apps/catalog/templates/catalog/territory_list.html:110
+#: apps/catalog/templates/catalog/territory_list.html:115
 msgid "население %(people)s"
 msgstr "population %(people)s"
 
-#: apps/catalog/templates/catalog/territory_list.html:134
+#: apps/catalog/templates/catalog/territory_list.html:139
 msgid "данные с %(year)s года"
 msgstr "data since %(year)s"
 
-#: apps/catalog/templates/catalog/territory_list.html:158
+#: apps/catalog/templates/catalog/territory_list.html:163
 msgid "Численность населения — по последним данным Росстата (%(year)s год)."
 msgstr "Population figures are the latest Rosstat data (%(year)s)."
 
@@ -6132,47 +6154,47 @@ msgstr "All series"
 msgid "Без округа"
 msgstr "No district"
 
-#: apps/catalog/views/series.py:261
+#: apps/catalog/views/series.py:269
 msgid "Способ разбиения шкалы, округа, подписи значений"
 msgstr "Classification method, districts, value labels"
 
-#: apps/catalog/views/series.py:267
+#: apps/catalog/views/series.py:275
 msgid "Ход величины в выбранных регионах рядом со страной"
 msgstr "The course of the value in selected regions next to the country"
 
-#: apps/catalog/views/series.py:273
+#: apps/catalog/views/series.py:281
 msgid "Все регионы по местам и кто поднялся или опустился"
 msgstr "All regions by rank and who moved up or down"
 
-#: apps/catalog/views/series.py:278
+#: apps/catalog/views/series.py:286
 #: apps/core/navigation.py:71
+#: apps/core/templates/core/partials/_live_map.html:22
 #: apps/surface/panels.py:113
 #: apps/userdata/lab.py:566
-#: apps/userdata/pages.py:50
 msgid "Распределение"
 msgstr "Distribution"
 
-#: apps/catalog/views/series.py:279
+#: apps/catalog/views/series.py:287
 msgid "Как значения регионов расположены на шкале"
 msgstr "How the regions' values lie on the scale"
 
-#: apps/catalog/views/series.py:285
+#: apps/catalog/views/series.py:293
 msgid "Регионы по строкам, годы по столбцам"
 msgstr "Regions in rows, years in columns"
 
-#: apps/catalog/views/series.py:291
+#: apps/catalog/views/series.py:299
 msgid "Джини, децильный коэффициент и сближение во времени"
 msgstr "Gini, decile ratio and convergence over time"
 
-#: apps/catalog/views/series.py:297
+#: apps/catalog/views/series.py:305
 msgid "Похожи ли значения соседних регионов"
 msgstr "Whether neighbouring regions have similar values"
 
-#: apps/catalog/views/series.py:306
+#: apps/catalog/views/series.py:314
 msgid "Как Росстат уточнял значения от выпуска к выпуску"
 msgstr "How Rosstat refined the values from edition to edition"
 
-#: apps/catalog/views/series.py:345
+#: apps/catalog/views/series.py:353
 msgid "Середина регионов"
 msgstr "Middle of the regions"
 
@@ -6180,22 +6202,22 @@ msgstr "Middle of the regions"
 msgid "за %(year)s год"
 msgstr "for %(year)s"
 
-#: apps/catalog/views/territory.py:338
+#: apps/catalog/views/territory.py:341
 #: apps/compare/panel.py:223
-#: apps/surface/templates/surface/panels/_distribution.html:72
+#: apps/surface/templates/surface/panels/_distribution.html:73
 #: apps/surface/templates/surface/panels/_table.html:134
 msgid "Российская Федерация"
 msgstr "Russian Federation"
 
-#: apps/catalog/views/territory.py:156
+#: apps/catalog/views/territory.py:159
 msgid "Ни по одному основному показателю регион не входит в число лучших"
 msgstr "The region is not among the best on any key indicator"
 
-#: apps/catalog/views/territory.py:164
+#: apps/catalog/views/territory.py:167
 msgid "Ни по одному основному показателю регион не входит в число худших"
 msgstr "The region is not among the worst on any key indicator"
 
-#: apps/catalog/views/territory.py:304
+#: apps/catalog/views/territory.py:307
 msgid "На 1-е число месяца, %(first)s–%(last)s"
 msgstr "As of the first day of each month, %(first)s–%(last)s"
 
@@ -6635,28 +6657,28 @@ msgstr "Try part of a word: the search runs over the term, its synonyms and the 
 msgid "Формулы и правила, по которым RegionLens выполняет расчёты: подготовка данных, нормализация, взвешивание, статистические методы, неравенство и пространственный анализ."
 msgstr "The formulas and rules RegionLens computes by: data preparation, normalisation, weighting, statistical methods, inequality and spatial analysis."
 
-#: apps/content/templates/content/methodology.html:22
+#: apps/content/templates/content/methodology.html:23
 #: apps/content/views.py:40
 #: apps/feedback/templates/feedback/feedback_form.html:86
 msgid "Методика расчётов"
 msgstr "Calculation methodology"
 
-#: apps/content/templates/content/methodology.html:34
-#: apps/content/templates/content/methodology.html:49
+#: apps/content/templates/content/methodology.html:35
+#: apps/content/templates/content/methodology.html:50
 msgid "Содержание методики"
 msgstr "Contents of the methodology"
 
-#: apps/content/templates/content/methodology.html:37
-#: apps/content/templates/content/methodology.html:41
+#: apps/content/templates/content/methodology.html:38
 #: apps/content/templates/content/methodology.html:42
+#: apps/content/templates/content/methodology.html:43
 msgid "Содержание"
 msgstr "Contents"
 
-#: apps/content/templates/content/methodology.html:80
+#: apps/content/templates/content/methodology.html:81
 msgid "Открыть инструмент"
 msgstr "Open the tool"
 
-#: apps/content/templates/content/methodology.html:92
+#: apps/content/templates/content/methodology.html:93
 #: apps/userdata/report.py:232
 #: apps/userdata/templates/userdata/_calc_panel.html:118
 #: apps/userdata/templates/userdata/_calc_panel.html:195
@@ -6664,45 +6686,45 @@ msgstr "Open the tool"
 msgid "Формула"
 msgstr "Formula"
 
-#: apps/content/templates/content/methodology.html:107
+#: apps/content/templates/content/methodology.html:108
 msgid "Раздел приведён на языке оригинала (рус.): перевод готовится."
 msgstr "The section is given in the language of the original (Russian): a translation is being prepared."
 
-#: apps/content/templates/content/methodology.html:113
-#: apps/userdata/templates/userdata/index.html:58
+#: apps/content/templates/content/methodology.html:115
+#: apps/userdata/templates/userdata/index.html:60
 msgid "Пример"
 msgstr "Example"
 
-#: apps/content/templates/content/methodology.html:120
+#: apps/content/templates/content/methodology.html:122
 msgid "Ограничения"
 msgstr "Limitations"
 
-#: apps/content/templates/content/methodology.html:128
+#: apps/content/templates/content/methodology.html:131
 msgid "Подробнее и литература"
 msgstr "More detail and literature"
 
-#: apps/content/templates/content/methodology.html:128
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:191
+#: apps/content/templates/content/methodology.html:131
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:203
 msgid "Подробнее"
 msgstr "Details"
 
-#: apps/content/templates/content/methodology.html:134
+#: apps/content/templates/content/methodology.html:137
 msgid "Литература"
 msgstr "Literature"
 
-#: apps/content/templates/content/methodology.html:151
+#: apps/content/templates/content/methodology.html:154
 msgid "Разделы методики не заполнены"
 msgstr "The methodology sections are not filled in"
 
-#: apps/content/templates/content/methodology.html:153
+#: apps/content/templates/content/methodology.html:156
 msgid "Разделы появятся, когда администратор заполнит методику."
 msgstr "Sections will appear once the administrator fills in the methodology."
 
-#: apps/content/templates/content/methodology.html:24
+#: apps/content/templates/content/methodology.html:25
 msgid "Как рассчитаны показатели и оценки на сайте: формула, условия применения, ограничения и ссылка на инструмент."
 msgstr "How the indicators and assessments on the site are calculated: the formula, the conditions of use, the limitations and a link to the tool."
 
-#: apps/content/templates/content/methodology.html:68
+#: apps/content/templates/content/methodology.html:69
 msgid "Перечень изданий — на странице <a href=\"%(url)s\">«Источники данных»</a>."
 msgstr "The list of publications is on the <a href=\"%(url)s\">“Data sources”</a> page."
 
@@ -6710,9 +6732,202 @@ msgstr "The list of publications is on the <a href=\"%(url)s\">“Data sources�
 #: apps/core/navigation.py:169
 #: apps/dashboard/templates/dashboard/content.html:50
 #: apps/search/constants.py:24
-#: apps/userdata/templates/userdata/index.html:282
+#: apps/userdata/templates/userdata/index.html:287
 msgid "Методика"
 msgstr "Methodology"
+
+#: apps/core/atlas.py:18
+msgid "Казань"
+msgstr "Kazan"
+
+#: apps/core/atlas.py:19
+msgid "Владивосток"
+msgstr "Vladivostok"
+
+#: apps/core/atlas.py:20
+msgid "Псков"
+msgstr "Pskov"
+
+#: apps/core/atlas.py:21
+msgid "Камчатка"
+msgstr "Kamchatka"
+
+#: apps/core/atlas.py:22
+msgid "Кижи"
+msgstr "Kizhi"
+
+#: apps/core/atlas.py:23
+msgid "Нижний Новгород"
+msgstr "Nizhny Novgorod"
+
+#: apps/core/atlas.py:24
+#: apps/maps/cartogram.py:61
+msgid "Санкт-Петербург"
+msgstr "Saint Petersburg"
+
+#: apps/core/atlas.py:25
+msgid "Калининград"
+msgstr "Kaliningrad"
+
+#: apps/core/atlas.py:26
+msgid "Ярославль"
+msgstr "Yaroslavl"
+
+#: apps/core/atlas.py:27
+msgid "Дагестан"
+msgstr "Dagestan"
+
+#: apps/core/atlas.py:28
+msgid "Мурманск"
+msgstr "Murmansk"
+
+#: apps/core/atlas.py:29
+msgid "Якутия"
+msgstr "Yakutia"
+
+#: apps/core/atlas.py:30
+msgid "Сочи"
+msgstr "Sochi"
+
+#: apps/core/atlas.py:31
+msgid "Волгоград"
+msgstr "Volgograd"
+
+#: apps/core/atlas.py:32
+msgid "Красноярск"
+msgstr "Krasnoyarsk"
+
+#: apps/core/atlas.py:33
+msgid "Коломна"
+msgstr "Kolomna"
+
+#: apps/core/atlas.py:34
+msgid "Покров на Нерли"
+msgstr "Intercession on the Nerl"
+
+#: apps/core/atlas.py:35
+msgid "Воргол"
+msgstr "Vorgol"
+
+#: apps/core/atlas.py:36
+msgid "Выборг"
+msgstr "Vyborg"
+
+#: apps/core/atlas.py:37
+msgid "Маньпупунёр"
+msgstr "Manpupuner"
+
+#: apps/core/atlas.py:38
+msgid "Тундра"
+msgstr "Tundra"
+
+#: apps/core/atlas.py:39
+msgid "Лаго-Наки"
+msgstr "Lago-Naki"
+
+#: apps/core/atlas.py:40
+msgid "Ласточкино гнездо"
+msgstr "Swallow’s Nest"
+
+#: apps/core/atlas.py:41
+msgid "Эрзи"
+msgstr "Erzi"
+
+#: apps/core/atlas.py:42
+msgid "Эльбрус"
+msgstr "Mount Elbrus"
+
+#: apps/core/atlas.py:43
+msgid "Домбай"
+msgstr "Dombay"
+
+#: apps/core/atlas.py:44
+msgid "Даргавс"
+msgstr "Dargavs"
+
+#: apps/core/atlas.py:45
+msgid "Кисловодск"
+msgstr "Kislovodsk"
+
+#: apps/core/atlas.py:46
+msgid "Шиханы"
+msgstr "Shikhans"
+
+#: apps/core/atlas.py:47
+msgid "Тарханы"
+msgstr "Tarkhany"
+
+#: apps/core/atlas.py:48
+msgid "Усьва"
+msgstr "Usva"
+
+#: apps/core/atlas.py:49
+msgid "Таганай"
+msgstr "Taganay"
+
+#: apps/core/atlas.py:50
+msgid "Катунь"
+msgstr "Katun"
+
+#: apps/core/atlas.py:51
+msgid "Белокуриха"
+msgstr "Belokurikha"
+
+#: apps/core/atlas.py:52
+msgid "Хакасия"
+msgstr "Khakassia"
+
+#: apps/core/atlas.py:53
+msgid "Байкал"
+msgstr "Lake Baikal"
+
+#: apps/core/atlas.py:54
+msgid "Шерегеш"
+msgstr "Sheregesh"
+
+#: apps/core/atlas.py:55
+msgid "Иволгинская долина"
+msgstr "Ivolga Valley"
+
+#: apps/core/atlas.py:56
+msgid "Чарские пески"
+msgstr "Chara Sands"
+
+#: apps/core/atlas.py:57
+msgid "Анива"
+msgstr "Aniva"
+
+#: apps/core/atlas.py:58
+msgid "Восточный"
+msgstr "Vostochny"
+
+#: apps/core/atlas.py:59
+msgid "Чукотка"
+msgstr "Chukotka"
+
+#: apps/core/atlas.py:99
+msgid "По Волге"
+msgstr "Along the Volga"
+
+#: apps/core/atlas.py:115
+msgid "Города у моря"
+msgstr "Coastal cities"
+
+#: apps/core/atlas.py:119
+msgid "Северо-Запад"
+msgstr "Northwest"
+
+#: apps/core/atlas.py:135
+msgid "Горные тропы"
+msgstr "Mountain trails"
+
+#: apps/core/atlas.py:151
+msgid "С запада на восток"
+msgstr "West to east"
+
+#: apps/core/atlas.py:80
+msgid "Археопарк"
+msgstr "Archeopark"
 
 #: apps/core/charts.py:79
 msgid "Нижняя граница"
@@ -6776,7 +6991,7 @@ msgid "Кабинет и API"
 msgstr "Account and API"
 
 #: apps/core/navigation.py:248
-#: apps/userdata/templates/userdata/index.html:197
+#: apps/userdata/templates/userdata/index.html:202
 msgid "Справка"
 msgstr "Help"
 
@@ -6844,9 +7059,9 @@ msgstr "Programmatic access to the data over REST"
 
 #: apps/core/navigation.py:192
 #: apps/core/navigation.py:250
-#: apps/core/templates/core/about.html:17
-#: apps/core/views.py:158
-#: apps/core/views.py:163
+#: apps/core/templates/core/about.html:18
+#: apps/core/views.py:208
+#: apps/core/views.py:213
 msgid "О проекте"
 msgstr "About"
 
@@ -6864,12 +7079,14 @@ msgstr "What information about users is kept, why, for how long and how to delet
 
 #: apps/core/navigation.py:280
 #: apps/core/navigation.py:282
-#: apps/core/views.py:75
+#: apps/core/views.py:85
+#: templates/partials/_footer.html:8
+#: templates/partials/_header.html:4
 msgid "Главная"
 msgstr "Home"
 
 #: apps/core/navigation.py:254
-#: apps/core/templates/core/about.html:145
+#: apps/core/templates/core/about.html:146
 #: apps/dashboard/navigation.py:69
 #: apps/dashboard/views/tickets.py:73
 #: apps/feedback/templates/feedback/feedback_form.html:14
@@ -6904,9 +7121,14 @@ msgstr "How values changed between editions of the statistical yearbooks"
 msgid "Мой файл: загрузить свои данные из Excel, CSV или архива"
 msgstr "My file: upload your own data from Excel, CSV or an archive"
 
-#: apps/core/showcase.py:355
+#: apps/core/showcase.py:382
 msgid "%(year)s: %(what)s"
 msgstr "%(year)s: %(what)s"
+
+#: apps/core/showcase_pair.py:75
+#: apps/rankings/panel.py:231
+msgid "п. п."
+msgstr "pp"
 
 #: apps/core/structured_data.py:98
 msgid "Годовые социально-экономические показатели субъектов Российской Федерации из сборников Росстата в обработке проекта «Если быть точным»."
@@ -6941,143 +7163,143 @@ msgstr "Observations via the API"
 msgid "Наблюдений в наборе"
 msgstr "Observations in the dataset"
 
-#: apps/core/templates/core/about.html:31
+#: apps/core/templates/core/about.html:32
 msgid "Зачем"
 msgstr "Why"
 
-#: apps/core/templates/core/about.html:59
+#: apps/core/templates/core/about.html:60
 msgid "С чего начать"
 msgstr "Where to start"
 
-#: apps/core/templates/core/about.html:62
+#: apps/core/templates/core/about.html:63
 msgid "Откройте свой регион"
 msgstr "Open your region"
 
-#: apps/core/templates/core/about.html:63
+#: apps/core/templates/core/about.html:64
 msgid "— в паспорте главное словами, сильные и слабые стороны и место среди регионов."
 msgstr "— its profile gives the key points in words, strengths and weaknesses and its place among the regions."
 
-#: apps/core/templates/core/about.html:66
+#: apps/core/templates/core/about.html:67
 msgid "Найдите показатель"
 msgstr "Find an indicator"
 
-#: apps/core/templates/core/about.html:67
+#: apps/core/templates/core/about.html:68
 msgid "— у каждого своя страница: где больше, где меньше и как он менялся."
 msgstr "— each has its own page: where it is higher, where lower and how it has changed."
 
-#: apps/core/templates/core/about.html:70
+#: apps/core/templates/core/about.html:71
 msgid "Для сравнения проверьте охват в каждом году. В число лет, необходимых для допуска ряда к анализу, входят годы с данными не менее чем по 80 %% субъектов."
 msgstr "Check coverage separately for each year. Only years with data for at least 80 %% of regions count towards a series’ eligibility for analysis."
 
-#: apps/core/templates/core/about.html:73
+#: apps/core/templates/core/about.html:74
 msgid "Проверяйте отметки разрывов: если методика наблюдения менялась, сравнение во времени требует оговорки."
 msgstr "Check the break marks: if the observation method changed, comparisons over time need a caveat."
 
-#: apps/core/templates/core/about.html:83
+#: apps/core/templates/core/about.html:84
 msgid "Через поиск можно перейти к показателю, региону или разделу."
 msgstr "Use search to find an indicator, region or section."
 
-#: apps/core/templates/core/about.html:90
+#: apps/core/templates/core/about.html:91
 msgid "Как читать данные"
 msgstr "How to read the data"
 
-#: apps/core/templates/core/about.html:93
+#: apps/core/templates/core/about.html:94
 msgid "Наблюдаемое значение"
 msgstr "Observed value"
 
-#: apps/core/templates/core/about.html:94
+#: apps/core/templates/core/about.html:95
 msgid "величина присутствует в источнике."
 msgstr "the quantity is present in the source."
 
-#: apps/core/templates/core/about.html:97
+#: apps/core/templates/core/about.html:98
 #: apps/exports/templates/exports/interactive.html:78
 #: apps/maps/templates/maps/partials/_leaders.html:15
 msgid "Нет данных"
 msgstr "No data"
 
-#: apps/core/templates/core/about.html:98
+#: apps/core/templates/core/about.html:99
 msgid "сведения отсутствуют в источнике. Это не ноль."
 msgstr "the information is absent from the source. This is not a zero."
 
-#: apps/core/templates/core/about.html:101
+#: apps/core/templates/core/about.html:102
 msgid "Значение скрыто"
 msgstr "Value withheld"
 
-#: apps/core/templates/core/about.html:102
+#: apps/core/templates/core/about.html:103
 msgid "источник намеренно не публикует величину, например из-за малого числа наблюдений."
 msgstr "the source deliberately does not publish the quantity, for example because of a small number of observations."
 
-#: apps/core/templates/core/about.html:114
+#: apps/core/templates/core/about.html:115
 msgid "Разделы"
 msgstr "Sections"
 
-#: apps/core/templates/core/about.html:127
+#: apps/core/templates/core/about.html:128
 msgid "Данные — Росстат, Банк России, ФНС и Минфин России."
 msgstr "Data from Rosstat, the Bank of Russia, the Federal Tax Service and the Ministry of Finance."
 
-#: apps/core/templates/core/about.html:130
+#: apps/core/templates/core/about.html:131
 msgid "О наборе данных: охват, полнота, проверки"
 msgstr "About the dataset: coverage, completeness, checks"
 
-#: apps/core/templates/core/about.html:137
+#: apps/core/templates/core/about.html:138
 msgid "Реквизиты работы"
 msgstr "Details of the work"
 
-#: apps/core/templates/core/about.html:139
+#: apps/core/templates/core/about.html:140
 #: apps/dashboard/templates/dashboard/ticket_detail.html:136
 msgid "Автор"
 msgstr "Author"
 
-#: apps/core/templates/core/about.html:142
+#: apps/core/templates/core/about.html:143
 msgid "Тема работы"
 msgstr "Subject of the work"
 
-#: apps/core/templates/core/about.html:147
+#: apps/core/templates/core/about.html:148
 msgid "Форма обращения"
 msgstr "Feedback form"
 
-#: apps/core/templates/core/about.html:151
+#: apps/core/templates/core/about.html:152
 msgid "Версия приложения"
 msgstr "Application version"
 
-#: apps/core/templates/core/about.html:154
-#: templates/partials/_footer.html:32
+#: apps/core/templates/core/about.html:155
+#: templates/partials/_footer.html:34
 msgid "Репозиторий"
 msgstr "Repository"
 
-#: apps/core/templates/core/about.html:165
+#: apps/core/templates/core/about.html:166
 msgid "В цифрах"
 msgstr "In figures"
 
-#: apps/core/templates/core/about.html:172
+#: apps/core/templates/core/about.html:173
 msgid "рядов наблюдений"
 msgstr "observation series"
 
-#: apps/core/templates/core/about.html:176
+#: apps/core/templates/core/about.html:177
 msgid "субъектов Российской Федерации"
 msgstr "constituent entities of the Russian Federation"
 
-#: apps/core/templates/core/about.html:19
+#: apps/core/templates/core/about.html:20
 msgid "RegionLens — анализ и визуализация социально-экономических показателей регионов России: понятный ответ о регионе или показателе, а за ним — карта, рейтинги, инструменты анализа и выгрузка."
 msgstr "RegionLens analyses and visualises socio-economic indicators of Russia’s regions: a clear answer about a region or an indicator, and behind it a map, rankings, analysis tools and downloads."
 
-#: apps/core/templates/core/about.html:34
+#: apps/core/templates/core/about.html:35
 msgid "Статистика по регионам России выходит в разных изданиях Росстата, Банка России и ФНС России. Работать с ней напрямую тяжело: пропуски закодированы числами, методика наблюдения менялась, а значения за один и тот же год различаются между выпусками."
 msgstr "Statistics on the Russian regions appear in various publications of Rosstat, the Bank of Russia and the Federal Tax Service. Working with them directly is hard: gaps are coded as numbers, the observation methodology has changed, and the values for the same year differ between releases."
 
-#: apps/core/templates/core/about.html:42
+#: apps/core/templates/core/about.html:43
 msgid "RegionLens приводит наблюдения к единому виду, отмечает разрывы сопоставимости и пересмотры и считает меры сравнительного анализа; каждый расчёт описан в методике."
 msgstr "RegionLens brings the observations to a single form, marks comparability breaks and revisions and computes measures for comparative analysis; every calculation is described in the methodology."
 
-#: apps/core/templates/core/about.html:49
+#: apps/core/templates/core/about.html:50
 msgid "Страница набора указывает версию, загруженную в RegionLens. Сопоставимые ряды Росстата продолжаются по бюллетеню и таблицам ВРП. Для кредитов, малого бизнеса и госдолга используются выпуски Банка России, ФНС и Минфина соответственно."
 msgstr "The dataset page identifies the version loaded in RegionLens. Comparable Rosstat series are extended using the bulletin and GRP tables. Lending, small business and public debt series use releases from the Bank of Russia, the Federal Tax Service and the Ministry of Finance respectively."
 
-#: apps/core/templates/core/about.html:77
+#: apps/core/templates/core/about.html:78
 msgid "Сочетание клавиш <kbd>Ctrl</kbd>+<kbd>K</kbd> открывает быстрый переход к показателю, региону или разделу."
 msgstr "The <kbd>Ctrl</kbd>+<kbd>K</kbd> shortcut opens quick navigation to an indicator, region or section."
 
-#: apps/core/templates/core/about.html:106
+#: apps/core/templates/core/about.html:107
 msgid "Пропуск не заменяется расчётом и не соединяется линией на графике: показывается только то, что опубликовал источник."
 msgstr "A gap is not filled with an estimate or bridged by a line on a chart: only what the source published is shown."
 
@@ -7088,7 +7310,7 @@ msgstr "Consent to the processing of personal data on RegionLens: which data, fo
 #: apps/core/templates/core/consent.html:20
 #: apps/core/templates/core/privacy.html:382
 #: apps/core/templates/core/terms.html:393
-#: apps/core/views.py:243
+#: apps/core/views.py:293
 msgid "Согласие на обработку персональных данных"
 msgstr "Consent to the processing of personal data"
 
@@ -7130,87 +7352,121 @@ msgstr "Withdrawal: deleting the account in the <a href=\"%(data_url)s\">“Pers
 msgid "Я ознакомлен(а) с <a href=\"%(privacy_url)s\">политикой обработки персональных данных</a>."
 msgstr "I have read the <a href=\"%(privacy_url)s\">personal data processing policy</a>."
 
-#: apps/core/templates/core/home.html:37
+#: apps/core/templates/core/home.html:43
 msgid "Социально-экономические показатели регионов России"
 msgstr "Socio-economic indicators of the Russian regions"
 
-#: apps/core/templates/core/home.html:45
-msgid "Где больше, где меньше"
-msgstr "Where it is higher, where lower"
-
-#: apps/core/templates/core/home.html:46
-msgid "Все основные показатели по темам"
-msgstr "All key indicators by topic"
-
-#: apps/core/templates/core/home.html:67
-#: apps/search/answers.py:173
-msgid "Весь рейтинг"
-msgstr "Full ranking"
-
-#: apps/core/templates/core/home.html:82
+#: apps/core/templates/core/home.html:54
 msgid "Россия: ключевые показатели"
 msgstr "Russia: key indicators"
 
-#: apps/core/templates/core/home.html:83
+#: apps/core/templates/core/home.html:55
 msgid "Последний год с данными и изменение к предыдущему"
 msgstr "Latest year with data and change on the previous one"
 
-#: apps/core/templates/core/home.html:140
+#: apps/core/templates/core/home.html:112
 msgid "Своя таблица по регионам — на той же карте"
 msgstr "Your own table by region — on the same map"
 
-#: apps/core/templates/core/home.html:142
+#: apps/core/templates/core/home.html:114
 msgid "Загрузите файл или вставьте таблицу. Проверьте найденные регионы и годы."
 msgstr "Upload a file or paste a table. Check the detected regions and years."
 
-#: apps/core/templates/core/home.html:153
+#: apps/core/templates/core/home.html:125
 msgid "Попробовать на примере"
 msgstr "Try an example"
 
-#: apps/core/templates/core/home.html:160
+#: apps/core/templates/core/home.html:132
 #: apps/userdata/templates/userdata/cards/_card.html:43
 msgid "Дальше"
 msgstr "Go deeper"
 
-#: apps/core/templates/core/home.html:163
+#: apps/core/templates/core/home.html:135
 msgid "Пять способов посмотреть на показатель"
 msgstr "Five ways to look at an indicator"
 
-#: apps/core/templates/core/home.html:172
+#: apps/core/templates/core/home.html:144
 msgid "Инструменты для исследователя"
 msgstr "Tools for researchers"
 
-#: apps/core/templates/core/home.html:180
+#: apps/core/templates/core/home.html:152
 msgid "О данных"
 msgstr "About the data"
 
-#: apps/core/templates/core/home.html:181
+#: apps/core/templates/core/home.html:153
 msgid "Где данные требуют оговорки"
 msgstr "Where the data need a caveat"
 
-#: apps/core/templates/core/home.html:63
-msgid "Мой регион: %(place)s"
-msgstr "My region: %(place)s"
-
-#: apps/core/templates/core/home.html:130
+#: apps/core/templates/core/home.html:102
 msgid "Цвет показывает улучшение или ухудшение. Изменения долей указаны в процентных пунктах."
 msgstr "Colour indicates improvement or deterioration. Changes in shares are in percentage points."
 
-#: apps/core/templates/core/home.html:165
+#: apps/core/templates/core/home.html:137
 msgid "Выберите показатель, год и регионы. Переключайтесь между картой, графиком и таблицей."
 msgstr "Choose an indicator, year and regions. Switch between the map, chart and table."
 
-#: apps/core/templates/core/home.html:174
+#: apps/core/templates/core/home.html:146
 msgid "Проверьте связь показателей, сравните регионы или соберите свой индекс."
 msgstr "Explore relationships, compare regions or build your own index."
 
-#: apps/core/templates/core/home.html:184
+#: apps/core/templates/core/home.html:156
 msgid "Отметок о разрывах сопоставимости — %(breaks)s, пересмотренных значений — %(revisions)s. Пропуск не соединяется линией, а сравнение через разрыв не проводится."
 msgstr "Comparability breaks marked: %(breaks)s; revised values: %(revisions)s. A gap is never bridged by a line, and no comparison is drawn across a break."
 
-#: apps/core/templates/core/home.html:189
+#: apps/core/templates/core/home.html:161
 msgid "Отметок о разрывах сопоставимости — %(breaks)s. Пропуск не соединяется линией, а сравнение через разрыв не проводится."
 msgstr "Comparability breaks marked: %(breaks)s. A gap is never bridged by a line, and no comparison is drawn across a break."
+
+#: apps/core/templates/core/partials/_journey.html:8
+msgid "Регион дня"
+msgstr "Region of the day"
+
+#: apps/core/templates/core/partials/_journey.html:48
+#: apps/core/templates/core/partials/_journey.html:9
+msgid "Маршрут"
+msgstr "Itinerary"
+
+#: apps/core/templates/core/partials/_journey.html:11
+msgid "Выбрать панораму"
+msgstr "Select a panorama"
+
+#: apps/core/templates/core/partials/_journey.html:22
+msgid "в деталях"
+msgstr "in detail"
+
+#: apps/core/templates/core/partials/_journey.html:26
+#: apps/maps/templates/maps/partials/_geo_map.html:21
+msgid "Открыть карту"
+msgstr "Open map"
+
+#: apps/core/templates/core/partials/_journey.html:35
+#: apps/search/templates/search/_field.html:27
+msgid "Например:"
+msgstr "For example:"
+
+#: apps/core/templates/core/partials/_journey.html:54
+msgid "Маршрут временно недоступен"
+msgstr "Route temporarily unavailable"
+
+#: apps/core/templates/core/partials/_journey.html:65
+msgid "Предыдущая панорама"
+msgstr "Previous panorama"
+
+#: apps/core/templates/core/partials/_journey.html:68
+msgid "Следующая панорама"
+msgstr "Next panorama"
+
+#: apps/core/templates/core/partials/_journey.html:76
+msgid "Выбрать регион"
+msgstr "Choose a region"
+
+#: apps/core/templates/core/partials/_journey.html:82
+msgid "Регион или город"
+msgstr "Region or city"
+
+#: apps/core/templates/core/partials/_journey.html:23
+msgid "Как живут люди в %(count)s регионах страны? Изучайте карту, сравнивайте регионы и следите за изменениями по годам."
+msgstr "What is life like across Russia’s %(count)s regions? Explore the map, compare regions and track changes over time."
 
 #: apps/core/templates/core/partials/_live_card.html:4
 msgid "Регион под указателем"
@@ -7226,15 +7482,35 @@ msgid "Наведите на регион, чтобы увидеть значе�
 msgstr "Hover over a region for its value. Select it to open the card."
 
 #: apps/core/templates/core/partials/_live_figure.html:4
-#: apps/core/templates/core/partials/_live_map.html:68
+#: apps/core/templates/core/partials/_live_map.html:88
 msgid "Регионы России"
 msgstr "Regions of Russia"
 
-#: apps/core/templates/core/partials/_live_figure.html:50
+#: apps/core/templates/core/partials/_live_figure.html:12
+msgid "Год слева"
+msgstr "Year on the left"
+
+#: apps/core/templates/core/partials/_live_figure.html:15
+msgid "Граница между годами"
+msgstr "Boundary between years"
+
+#: apps/core/templates/core/partials/_live_figure.html:19
+msgid "Оба года показаны в одной шкале. Передвиньте разделитель, чтобы увидеть изменения."
+msgstr "The two years share a scale. Drag the divider to see changes."
+
+#: apps/core/templates/core/partials/_live_figure.html:20
+msgid "Между годами есть разрыв сопоставимости."
+msgstr "A break in comparability separates these years."
+
+#: apps/core/templates/core/partials/_live_figure.html:21
+msgid "Не удалось загрузить годы. Откройте линзу ещё раз."
+msgstr "Could not load years. Reopen the lens to retry."
+
+#: apps/core/templates/core/partials/_live_figure.html:66
 msgid "разрыв сопоставимости (%(years)s): менялась методика или круг наблюдения, и значения до и после сравниваются с оговоркой."
 msgstr "comparability break (%(years)s): the methodology or the scope of observation changed, so values before and after are compared with caution."
 
-#: apps/core/templates/core/partials/_live_figure.html:55
+#: apps/core/templates/core/partials/_live_figure.html:71
 msgid "Равновеликая проекция: площадь региона на карте пропорциональна настоящей. Малые регионы вынесены во врезки."
 msgstr "Equal-area projection: a region's area on the map is proportional to its real area. Small regions are shown in insets."
 
@@ -7245,7 +7521,7 @@ msgstr "Find your region"
 #: apps/core/templates/core/partials/_live_find.html:7
 #: apps/maps/templates/maps/partials/_geo_map.html:10
 #: apps/maps/templates/maps/partials/_map_regions.html:7
-#: apps/surface/templates/surface/panels/_distribution.html:98
+#: apps/surface/templates/surface/panels/_distribution.html:99
 #: apps/userdata/templates/userdata/_coverage_year.html:19
 msgid "Найти регион"
 msgstr "Find a region"
@@ -7254,7 +7530,11 @@ msgstr "Find a region"
 msgid "Квантили · в каждом классе поровну регионов"
 msgstr "Quantiles · an equal number of regions in each class"
 
-#: apps/core/templates/core/partials/_live_legend.html:38
+#: apps/core/templates/core/partials/_live_legend.html:9
+msgid "Общая шкала двух лет · квантили"
+msgstr "Shared scale for both years · quantiles"
+
+#: apps/core/templates/core/partials/_live_legend.html:39
 #: apps/maps/panel.py:371
 #: apps/maps/panel.py:98
 #: apps/maps/templates/maps/partials/_legend.html:22
@@ -7263,43 +7543,47 @@ msgid "нет данных"
 msgstr "no data"
 
 #: apps/core/templates/core/partials/_live_map.html:13
-msgid "Что хотите узнать о регионах?"
-msgstr "What would you like to know about Russia’s regions?"
+msgid "Россия на карте"
+msgstr "Russia on the map"
 
-#: apps/core/templates/core/partials/_live_map.html:17
-#: apps/search/templates/search/_field.html:26
-msgid "Например:"
-msgstr "For example:"
+#: apps/core/templates/core/partials/_live_map.html:14
+msgid "Исследовать показатель"
+msgstr "Explore the indicator"
 
-#: apps/core/templates/core/partials/_live_map.html:23
+#: apps/core/templates/core/partials/_live_map.html:30
+#: apps/core/templates/core/partials/_live_map.html:34
+msgid "Линза времени"
+msgstr "Time lens"
+
+#: apps/core/templates/core/partials/_live_map.html:43
 msgid "Все регионы"
 msgstr "All regions"
 
-#: apps/core/templates/core/partials/_live_map.html:37
+#: apps/core/templates/core/partials/_live_map.html:57
 msgid "Показатель на карте"
 msgstr "Indicator on the map"
 
-#: apps/core/templates/core/partials/_live_map.html:39
+#: apps/core/templates/core/partials/_live_map.html:59
 #: apps/userdata/templates/userdata/_calc_series.html:17
 #: apps/userdata/templates/userdata/formula.html:150
 #: apps/userdata/templates/userdata/formula.html:156
 msgid "Выберите показатель"
 msgstr "Choose an indicator"
 
-#: apps/core/templates/core/partials/_live_map.html:39
+#: apps/core/templates/core/partials/_live_map.html:59
 msgid "Карта без показателя"
 msgstr "Regions only"
 
-#: apps/core/templates/core/partials/_live_map.html:70
+#: apps/core/templates/core/partials/_live_map.html:90
 msgid "Выберите регион на карте, чтобы открыть его карточку."
 msgstr "Select a region on the map to open its profile."
 
-#: apps/core/templates/core/partials/_live_map.html:92
+#: apps/core/templates/core/partials/_live_map.html:112
 #: apps/search/constants.py:17
 msgid "Где больше и где меньше"
 msgstr "Where it is higher and lower"
 
-#: apps/core/templates/core/partials/_live_map.html:52
+#: apps/core/templates/core/partials/_live_map.html:72
 msgid "%(count)s регионов · данные Росстата · %(first)s–%(last)s"
 msgstr "%(count)s regions · Rosstat data · %(first)s–%(last)s"
 
@@ -7326,6 +7610,83 @@ msgstr "Colour shows magnitude, not assessment: for unemployment and poverty the
 #: apps/core/templates/core/partials/_live_note.html:26
 msgid "Значение по России — не середина списка: его поднимают несколько крупных регионов с высокими значениями. Поэтому регион может быть «лучше, чем в большинстве», и при этом ниже, чем по стране."
 msgstr "The figure for Russia is not the middle of the list: a few large regions with high values pull it up. So a region can be “better than in most regions” and still below the national figure."
+
+#: apps/core/templates/core/partials/_pair.html:8
+msgid "Два региона"
+msgstr "Two regions"
+
+#: apps/core/templates/core/partials/_pair.html:8
+msgid "рядом"
+msgstr "side by side"
+
+#: apps/core/templates/core/partials/_pair.html:9
+msgid "Показатель для сравнения"
+msgstr "Indicator to compare"
+
+#: apps/core/templates/core/partials/_pair.html:20
+msgid "Первый регион"
+msgstr "First region"
+
+#: apps/core/templates/core/partials/_pair.html:20
+msgid "Второй регион"
+msgstr "Second region"
+
+#: apps/core/templates/core/partials/_pair.html:30
+msgid "Нет данных для сравнения за этот год"
+msgstr "No comparable data for this year"
+
+#: apps/core/templates/core/partials/_pair.html:34
+msgid "Поменять местами"
+msgstr "Swap regions"
+
+#: apps/core/templates/core/partials/_pair.html:35
+msgid "Скачать сравнение в CSV"
+msgstr "Download comparison as CSV"
+
+#: apps/core/templates/core/partials/_pair.html:39
+msgid "Подробное сравнение"
+msgstr "Detailed comparison"
+
+#: apps/core/templates/core/partials/_pair.html:48
+msgid "Линия России"
+msgstr "National trend"
+
+#: apps/core/templates/core/partials/_pair.html:50
+msgid "Только регионы"
+msgstr "Regions only"
+
+#: apps/core/templates/core/partials/_pair.html:57
+msgid "Разница по округлённым значениям."
+msgstr "Difference based on rounded values."
+
+#: apps/core/templates/core/partials/_stories.html:5
+msgid "Вопросы о России"
+msgstr "Questions about Russia"
+
+#: apps/core/templates/core/partials/_stories.html:8
+msgid "Все вопросы"
+msgstr "All questions"
+
+#: apps/core/templates/core/partials/_stories.html:10
+msgid "Предыдущие вопросы"
+msgstr "Previous questions"
+
+#: apps/core/templates/core/partials/_stories.html:13
+msgid "Следующие вопросы"
+msgstr "Next questions"
+
+#: apps/core/templates/core/partials/_stories.html:19
+msgid "Все основные показатели по темам"
+msgstr "All key indicators by topic"
+
+#: apps/core/templates/core/partials/_stories.html:47
+#: apps/search/answers.py:173
+msgid "Весь рейтинг"
+msgstr "Full ranking"
+
+#: apps/core/templates/core/partials/_stories.html:43
+msgid "Мой регион: %(place)s"
+msgstr "My region: %(place)s"
 
 #: apps/core/templates/core/privacy.html:10
 msgid "Политика обработки персональных данных RegionLens: оператор, цели и основания, какие сведения хранятся и сколько, кому передаются, права пользователя и меры защиты."
@@ -7953,7 +8314,7 @@ msgstr "Glossary and methodology sections"
 #: apps/search/templates/search/results.html:16
 #: apps/search/views.py:176
 #: apps/search/views.py:184
-#: templates/partials/_header.html:80
+#: templates/partials/_header.html:69
 msgid "Поиск"
 msgstr "Search"
 
@@ -9107,7 +9468,7 @@ msgid "Запрос"
 msgstr "Query"
 
 #: apps/dashboard/templates/dashboard/search.html:27
-#: templates/partials/_header.html:93
+#: templates/partials/_header.html:82
 msgid "Язык"
 msgstr "Language"
 
@@ -9873,7 +10234,7 @@ msgid "с. %(page)s"
 msgstr "p. %(page)s"
 
 #: apps/exports/renderers/xlsx.py:106
-#: apps/userdata/templates/userdata/index.html:166
+#: apps/userdata/templates/userdata/index.html:171
 #: apps/userdata/templates/userdata/study.html:104
 #: apps/userdata/templates/userdata/study.html:83
 msgid "Отчёт"
@@ -10201,7 +10562,7 @@ msgstr "Too many downloads. Try again in a few minutes."
 
 #: apps/exports/templates/exports/partials/_export_button.html:11
 #: apps/exports/templates/exports/partials/_export_button.html:7
-#: apps/userdata/templates/userdata/dataset.html:44
+#: apps/userdata/templates/userdata/dataset.html:45
 msgid "Скачать"
 msgstr "Download"
 
@@ -10496,10 +10857,6 @@ msgstr "Enquiry No. %(number)s"
 msgid "Москва"
 msgstr "Moscow"
 
-#: apps/maps/cartogram.py:61
-msgid "Санкт-Петербург"
-msgstr "Saint Petersburg"
-
 #: apps/maps/cartogram.py:62
 msgid "Севастополь"
 msgstr "Sevastopol"
@@ -10586,69 +10943,65 @@ msgstr "classes: %(count)s"
 msgid "изменение"
 msgstr "change"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:21
-msgid "Открыть карту"
-msgstr "Open map"
-
-#: apps/maps/templates/maps/partials/_geo_map.html:144
-#: apps/maps/templates/maps/partials/_geo_map.html:176
+#: apps/maps/templates/maps/partials/_geo_map.html:147
+#: apps/maps/templates/maps/partials/_geo_map.html:179
 msgid "Область карты"
 msgstr "Map area"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:144
+#: apps/maps/templates/maps/partials/_geo_map.html:147
 msgid "Врезки карты"
 msgstr "Map insets"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:146
+#: apps/maps/templates/maps/partials/_geo_map.html:149
 msgid "Вся карта"
 msgstr "Full map"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:158
+#: apps/maps/templates/maps/partials/_geo_map.html:161
 msgid "Масштаб карты"
 msgstr "Map zoom"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:160
+#: apps/maps/templates/maps/partials/_geo_map.html:163
 msgid "Уменьшить масштаб"
 msgstr "Zoom out"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:161
+#: apps/maps/templates/maps/partials/_geo_map.html:164
 msgid "Вписать карту"
 msgstr "Fit map"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:163
+#: apps/maps/templates/maps/partials/_geo_map.html:166
 msgid "Увеличить масштаб"
 msgstr "Zoom in"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:165
+#: apps/maps/templates/maps/partials/_geo_map.html:168
 msgid "Перемещение по карте"
 msgstr "Pan the map"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:166
+#: apps/maps/templates/maps/partials/_geo_map.html:169
 msgid "Посмотреть левее"
 msgstr "Pan left"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:167
+#: apps/maps/templates/maps/partials/_geo_map.html:170
 msgid "Посмотреть выше"
 msgstr "Pan up"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:168
+#: apps/maps/templates/maps/partials/_geo_map.html:171
 msgid "Посмотреть ниже"
 msgstr "Pan down"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:169
+#: apps/maps/templates/maps/partials/_geo_map.html:172
 msgid "Посмотреть правее"
 msgstr "Pan right"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:172
+#: apps/maps/templates/maps/partials/_geo_map.html:175
 msgid "Условные обозначения"
 msgstr "Map legend"
 
-#: apps/maps/templates/maps/partials/_geo_map.html:151
+#: apps/maps/templates/maps/partials/_geo_map.html:154
 msgid "Врезка: %(name)s"
 msgstr "Inset: %(name)s"
 
 #: apps/maps/templates/maps/partials/_leaders.html:9
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:167
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:179
 msgid "Отношение к значению по Российской Федерации"
 msgstr "Ratio to the value for the Russian Federation"
 
@@ -10782,10 +11135,6 @@ msgstr "How a choropleth differs from proportional symbols"
 msgid "Что даёт сравнение лет"
 msgstr "What comparing years shows"
 
-#: apps/rankings/panel.py:231
-msgid "п. п."
-msgstr "pp"
-
 #: apps/rankings/panel.py:163
 msgid "первое место у наименьшего"
 msgstr "first place for the smallest"
@@ -10809,8 +11158,8 @@ msgid "вниз"
 msgstr "down"
 
 #: apps/rankings/templates/rankings/partials/_mover.html:11
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:208
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:241
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:220
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:253
 msgid "места по годам:"
 msgstr "ranks by year:"
 
@@ -10871,39 +11220,39 @@ msgstr "All ranks"
 msgid "Чем выше коэффициенты, тем больше разброс. Сравнивайте и сами значения. При близких результатах место может сильно измениться."
 msgstr "Higher coefficients indicate greater dispersion. Check the values too. Small differences can lead to large shifts in rank."
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:158
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:170
 msgid "Место среди регионов выбранного округа"
 msgstr "Rank among the regions of the selected district"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:158
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:194
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:170
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:206
 msgid "В округе"
 msgstr "In district"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:160
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:196
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:172
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:208
 msgid "Округ"
 msgstr "District"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:165
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:177
 msgid "Доля субъекта в сумме по всем субъектам"
 msgstr "The share of the region in the total across all regions"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:165
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:199
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:177
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:211
 msgid "Доля"
 msgstr "Share"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:167
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:201
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:179
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:213
 msgid "К РФ"
 msgstr "To the RF"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:170
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:182
 msgid "Изменение позиции за период"
 msgstr "Change of position over the period"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:185
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:197
 msgid "Равное значение — общее место"
 msgstr "Equal value — shared rank"
 
@@ -10940,15 +11289,15 @@ msgstr "All places · %(total)s"
 msgid "коэффициент вариации — %(cv)s, децильный — %(decile)s"
 msgstr "coefficient of variation %(cv)s, decile ratio %(decile)s"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:149
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:161
 msgid "Позиции субъектов: %(total)s строк"
 msgstr "Positions of the regions: %(total)s rows"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:176
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:188
 msgid "Места %(start)s–%(end)s"
 msgstr "Ranks %(start)s–%(end)s"
 
-#: apps/rankings/templates/rankings/partials/_ranking_results.html:254
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:266
 msgid "Нет значения за %(year)s:"
 msgstr "No value for %(year)s:"
 
@@ -11037,11 +11386,11 @@ msgstr "Term"
 msgid "Регион, показатель или вопрос"
 msgstr "Region, indicator or question"
 
-#: apps/search/templates/search/_field.html:21
+#: apps/search/templates/search/_field.html:22
 msgid "Подсказки"
 msgstr "Suggestions"
 
-#: apps/search/templates/search/_field.html:24
+#: apps/search/templates/search/_field.html:25
 msgid "Примеры запросов"
 msgstr "Example searches"
 
@@ -11417,37 +11766,29 @@ msgstr "without data"
 msgid "Классы шкалы"
 msgstr "Scale classes"
 
-#: apps/surface/templates/surface/panels/_distribution.html:46
+#: apps/surface/templates/surface/panels/_distribution.html:47
 msgid "регионов в классе"
 msgstr "regions in the class"
 
-#: apps/surface/templates/surface/panels/_distribution.html:59
+#: apps/surface/templates/surface/panels/_distribution.html:60
 msgid "Сводка распределения"
 msgstr "Summary of the distribution"
 
-#: apps/surface/templates/surface/panels/_distribution.html:67
-msgid "Минимум"
-msgstr "Minimum"
-
-#: apps/surface/templates/surface/panels/_distribution.html:71
-msgid "Максимум"
-msgstr "Maximum"
-
-#: apps/surface/templates/surface/panels/_distribution.html:88
+#: apps/surface/templates/surface/panels/_distribution.html:89
 #: apps/surface/templates/surface/partials/_subject.html:75
 #: apps/userdata/templates/userdata/cards/_settings.html:49
 msgid "Отмеченные регионы"
 msgstr "Marked regions"
 
-#: apps/surface/templates/surface/panels/_distribution.html:91
+#: apps/surface/templates/surface/panels/_distribution.html:92
 msgid "Доля показывает, сколько регионов в процентах имеют меньшее значение. Место не показывает величину разницы."
 msgstr "The share shows the percentage of regions with a lower value. Rank alone does not measure the gap."
 
-#: apps/surface/templates/surface/panels/_distribution.html:115
+#: apps/surface/templates/surface/panels/_distribution.html:116
 msgid "положение неизвестно"
 msgstr "the position is unknown"
 
-#: apps/surface/templates/surface/panels/_distribution.html:123
+#: apps/surface/templates/surface/panels/_distribution.html:124
 msgid "Отметьте регионы, чтобы увидеть их положение на шкале."
 msgstr "Select regions to see their position on the scale."
 
@@ -11455,15 +11796,15 @@ msgstr "Select regions to see their position on the scale."
 msgid "Как читать полосу точек"
 msgstr "How to read the dot strip"
 
-#: apps/surface/templates/surface/panels/_distribution.html:68
+#: apps/surface/templates/surface/panels/_distribution.html:69
 msgid "Первый квартиль"
 msgstr "First quartile"
 
-#: apps/surface/templates/surface/panels/_distribution.html:70
+#: apps/surface/templates/surface/panels/_distribution.html:71
 msgid "Третий квартиль"
 msgstr "Third quartile"
 
-#: apps/surface/templates/surface/panels/_distribution.html:92
+#: apps/surface/templates/surface/panels/_distribution.html:93
 msgid "Почему доля, а не место"
 msgstr "Why a share rather than a place"
 
@@ -11471,11 +11812,11 @@ msgstr "Why a share rather than a place"
 msgid "значение известно по %(shown)s регионам"
 msgstr "value known for %(shown)s regions"
 
-#: apps/surface/templates/surface/panels/_distribution.html:61
+#: apps/surface/templates/surface/panels/_distribution.html:62
 msgid "%(count)s субъектов со значением"
 msgstr "%(count)s regions with a value"
 
-#: apps/surface/templates/surface/panels/_distribution.html:111
+#: apps/surface/templates/surface/panels/_distribution.html:112
 msgid "выше %(share)s %% субъектов"
 msgstr "above %(share)s %% of the regions"
 
@@ -12238,7 +12579,7 @@ msgstr "Group"
 
 #: apps/userdata/export.py:237
 #: apps/userdata/templates/userdata/_shares.html:66
-#: apps/userdata/templates/userdata/index.html:211
+#: apps/userdata/templates/userdata/index.html:216
 msgid "год"
 msgstr "year"
 
@@ -12653,7 +12994,7 @@ msgstr "with missing years — %(count)s"
 #: apps/userdata/group_views.py:39
 #: apps/userdata/group_views.py:51
 #: apps/userdata/templates/userdata/groups.html:20
-#: apps/userdata/templates/userdata/index.html:172
+#: apps/userdata/templates/userdata/index.html:177
 msgid "Группы регионов"
 msgstr "Region groups"
 
@@ -12800,7 +13141,7 @@ msgid "Насколько значение выросло за год"
 msgstr "How much the value grew over the year"
 
 #: apps/userdata/lab.py:808
-#: apps/userdata/templates/userdata/index.html:161
+#: apps/userdata/templates/userdata/index.html:166
 msgid "Расчёты"
 msgstr "Calculations"
 
@@ -13065,7 +13406,7 @@ msgid "Разбор занял слишком много времени. Ост�
 msgstr "Parsing took too long. Keep only the indicators or years you need in the table and upload it again."
 
 #: apps/userdata/models.py:30
-#: apps/userdata/templates/userdata/index.html:133
+#: apps/userdata/templates/userdata/index.html:138
 msgid "черновик"
 msgstr "draft"
 
@@ -13919,7 +14260,7 @@ msgid "Свои данные · %(title)s"
 msgstr "Your own data · %(title)s"
 
 #: apps/userdata/services.py:382
-#: apps/userdata/templates/userdata/index.html:185
+#: apps/userdata/templates/userdata/index.html:190
 msgid "Вклады населения по регионам"
 msgstr "Household deposits by region"
 
@@ -13952,7 +14293,7 @@ msgstr "Pasted table"
 
 #: apps/userdata/services.py:104
 #: apps/userdata/services.py:157
-#: apps/userdata/templates/userdata/upload.html:71
+#: apps/userdata/templates/userdata/upload.html:72
 msgid "Вставка из буфера"
 msgstr "Paste from the clipboard"
 
@@ -14414,7 +14755,7 @@ msgid "регионов: %(count)s"
 msgstr "regions: %(count)s"
 
 #: apps/userdata/templates/userdata/_dataset_data.html:136
-#: apps/userdata/templates/userdata/dataset.html:32
+#: apps/userdata/templates/userdata/dataset.html:33
 #: apps/userdata/templates/userdata/series_step.html:45
 msgid "чисел: %(count)s"
 msgstr "numbers: %(count)s"
@@ -14533,7 +14874,7 @@ msgid "только значение по России: на карту и в р
 msgstr "value for Russia only: it will not appear on the map or in the ranking"
 
 #: apps/userdata/templates/userdata/_indicator.html:24
-#: apps/userdata/templates/userdata/dataset.html:56
+#: apps/userdata/templates/userdata/dataset.html:57
 #: apps/userdata/templates/userdata/groups.html:34
 msgid "Изменить"
 msgstr "Edit"
@@ -14878,8 +15219,8 @@ msgid "Данные исследования"
 msgstr "Study data"
 
 #: apps/userdata/templates/userdata/_study_panel.html:36
-#: apps/userdata/templates/userdata/index.html:49
-#: apps/userdata/templates/userdata/upload.html:65
+#: apps/userdata/templates/userdata/index.html:51
+#: apps/userdata/templates/userdata/upload.html:66
 msgid "Загрузить"
 msgstr "Upload"
 
@@ -15528,85 +15869,85 @@ msgstr "zero and gaps stay uncoloured"
 msgid "Расчёт выполняется заново на текущих данных, когда вид открыт."
 msgstr "The calculation runs anew on current data when the view is opened."
 
-#: apps/userdata/templates/userdata/dataset.html:24
+#: apps/userdata/templates/userdata/dataset.html:25
 msgid "Моя таблица"
 msgstr "My table"
 
-#: apps/userdata/templates/userdata/dataset.html:24
+#: apps/userdata/templates/userdata/dataset.html:25
 msgid "Таблица пользователя"
 msgstr "User’s table"
 
-#: apps/userdata/templates/userdata/dataset.html:36
+#: apps/userdata/templates/userdata/dataset.html:37
 msgid "источник"
 msgstr "source"
 
-#: apps/userdata/templates/userdata/dataset.html:37
+#: apps/userdata/templates/userdata/dataset.html:38
 msgid "не указан"
 msgstr "not given"
 
-#: apps/userdata/templates/userdata/dataset.html:46
+#: apps/userdata/templates/userdata/dataset.html:47
 msgid "Скачать таблицу"
 msgstr "Download the table"
 
-#: apps/userdata/templates/userdata/dataset.html:47
+#: apps/userdata/templates/userdata/dataset.html:48
 msgid "Очищенная таблица, CSV"
 msgstr "Cleaned table, CSV"
 
-#: apps/userdata/templates/userdata/dataset.html:48
+#: apps/userdata/templates/userdata/dataset.html:49
 msgid "Очищенная таблица, XLSX"
 msgstr "Cleaned table, XLSX"
 
-#: apps/userdata/templates/userdata/dataset.html:49
+#: apps/userdata/templates/userdata/dataset.html:50
 msgid "Исходный файл"
 msgstr "Source file"
 
-#: apps/userdata/templates/userdata/dataset.html:50
+#: apps/userdata/templates/userdata/dataset.html:51
 msgid "Территория с кодами справочника, год, период, показатель, разрезы, значение, единица и пометка."
 msgstr "Territory with reference codes, year, period, indicator, breakdowns, value, unit and flag."
 
-#: apps/userdata/templates/userdata/dataset.html:58
+#: apps/userdata/templates/userdata/dataset.html:59
 msgid "Изменить таблицу"
 msgstr "Edit the table"
 
-#: apps/userdata/templates/userdata/dataset.html:59
+#: apps/userdata/templates/userdata/dataset.html:60
 msgid "Столбцы и отбор разрезов"
 msgstr "Columns and breakdown selection"
 
-#: apps/userdata/templates/userdata/dataset.html:60
+#: apps/userdata/templates/userdata/dataset.html:61
 msgid "Описание показателей"
 msgstr "Indicator descriptions"
 
-#: apps/userdata/templates/userdata/dataset.html:61
+#: apps/userdata/templates/userdata/dataset.html:62
 #: apps/userdata/templates/userdata/study.html:73
 msgid "Рассчитать показатель"
 msgstr "Calculate an indicator"
 
-#: apps/userdata/templates/userdata/dataset.html:62
+#: apps/userdata/templates/userdata/dataset.html:63
 msgid "Новая версия файла"
 msgstr "New version of the file"
 
-#: apps/userdata/templates/userdata/dataset.html:73
+#: apps/userdata/templates/userdata/dataset.html:74
 msgid "Таблица ещё не собрана"
 msgstr "The table has not been built yet"
 
-#: apps/userdata/templates/userdata/dataset.html:75
+#: apps/userdata/templates/userdata/dataset.html:76
 msgid "Описание таблицы сохранено; осталось пройти шаги загрузки."
 msgstr "The table description has been saved; the remaining upload steps are still to be done."
 
-#: apps/userdata/templates/userdata/dataset.html:82
+#: apps/userdata/templates/userdata/dataset.html:83
 msgid "Разделы таблицы"
 msgstr "Table sections"
 
-#: apps/userdata/templates/userdata/dataset.html:85
+#: apps/userdata/templates/userdata/dataset.html:86
 msgid "замечаний"
 msgstr "remarks"
 
-#: apps/userdata/templates/userdata/dataset.html:31
+#: apps/userdata/templates/userdata/dataset.html:32
 #: apps/workspace/updates.py:108
 msgid "показателей: %(count)s"
 msgstr "indicators: %(count)s"
 
-#: apps/userdata/templates/userdata/dataset.html:33
+#: apps/userdata/templates/userdata/dataset.html:34
 msgid "регионов: %(count)s из 85"
 msgstr "regions: %(count)s of 85"
 
@@ -15816,210 +16157,210 @@ msgstr "Delete group “%(title)s”"
 msgid "Группа «%(title)s»"
 msgstr "Group “%(title)s”"
 
-#: apps/userdata/templates/userdata/index.html:32
+#: apps/userdata/templates/userdata/index.html:34
 msgid "Свои таблицы — после входа"
 msgstr "Your tables — after signing in"
 
-#: apps/userdata/templates/userdata/index.html:33
+#: apps/userdata/templates/userdata/index.html:35
 msgid "Таблицы и исследования доступны только вам, пока вы не поделитесь ссылкой."
 msgstr "Tables and studies are private until you share a link."
 
-#: apps/userdata/templates/userdata/index.html:53
+#: apps/userdata/templates/userdata/index.html:55
 msgid "Вставить таблицу из буфера"
 msgstr "Paste a table"
 
-#: apps/userdata/templates/userdata/index.html:72
 #: apps/userdata/templates/userdata/index.html:74
+#: apps/userdata/templates/userdata/index.html:76
 msgid "Найти исследование"
 msgstr "Find a study"
 
-#: apps/userdata/templates/userdata/index.html:98
+#: apps/userdata/templates/userdata/index.html:101
 msgid "из своих таблиц и показателей сайта"
 msgstr "from your tables and site indicators"
 
-#: apps/userdata/templates/userdata/index.html:110
+#: apps/userdata/templates/userdata/index.html:113
 msgid "Таблицы"
 msgstr "Tables"
 
-#: apps/userdata/templates/userdata/index.html:147
+#: apps/userdata/templates/userdata/index.html:152
 msgid "Что получится"
 msgstr "What you get"
 
-#: apps/userdata/templates/userdata/index.html:147
+#: apps/userdata/templates/userdata/index.html:152
 msgid "Что можно сделать со своей таблицей"
 msgstr "What you can do with your table"
 
-#: apps/userdata/templates/userdata/index.html:151
+#: apps/userdata/templates/userdata/index.html:156
 msgid "Карта и рейтинг"
 msgstr "Map and ranking"
 
-#: apps/userdata/templates/userdata/index.html:152
+#: apps/userdata/templates/userdata/index.html:157
 msgid "Где больше, где меньше и кто вырос — сразу после проверки таблицы."
 msgstr "Where it is higher, lower and who grew — right after the table is checked."
 
-#: apps/userdata/templates/userdata/index.html:156
+#: apps/userdata/templates/userdata/index.html:161
 msgid "Сравнение с официальными данными"
 msgstr "Comparison with official data"
 
-#: apps/userdata/templates/userdata/index.html:157
+#: apps/userdata/templates/userdata/index.html:162
 msgid "Сравнить с показателями Росстата и найти связь."
 msgstr "Compare with Rosstat indicators and find a relationship."
 
-#: apps/userdata/templates/userdata/index.html:162
+#: apps/userdata/templates/userdata/index.html:167
 msgid "На жителя, доля в сумме, темп роста, Россия = 100."
 msgstr "Per resident, share of total, growth rate, Russia = 100."
 
-#: apps/userdata/templates/userdata/index.html:167
+#: apps/userdata/templates/userdata/index.html:172
 msgid "Карточки и заметки исследования — в Word, Excel, печать или по закрытой ссылке."
 msgstr "Study cards and notes go to Word, Excel, print or a private link."
 
-#: apps/userdata/templates/userdata/index.html:173
+#: apps/userdata/templates/userdata/index.html:178
 msgid "свой набор регионов, итог которого сравнивается с остальными."
 msgstr "your own set of regions whose total is compared with the rest."
 
-#: apps/userdata/templates/userdata/index.html:181
+#: apps/userdata/templates/userdata/index.html:186
 msgid "Нет своей таблицы под рукой? Начните с примера"
 msgstr "No table at hand? Start with an example"
 
-#: apps/userdata/templates/userdata/index.html:186
+#: apps/userdata/templates/userdata/index.html:191
 msgid "Банк России, 2020–2026 годы: вклады в рублях и в валюте. Откроется сразу в исследовании."
 msgstr "Bank of Russia, 2020–2026: deposits in roubles and in foreign currency. Opens directly in a study."
 
-#: apps/userdata/templates/userdata/index.html:189
+#: apps/userdata/templates/userdata/index.html:194
 msgid "Открыть пример"
 msgstr "Open the example"
 
-#: apps/userdata/templates/userdata/index.html:199
-#: apps/userdata/templates/userdata/upload.html:90
+#: apps/userdata/templates/userdata/index.html:204
+#: apps/userdata/templates/userdata/upload.html:91
 msgid "Какие таблицы подходят"
 msgstr "Which tables fit"
 
-#: apps/userdata/templates/userdata/index.html:209
-#: apps/userdata/templates/userdata/upload.html:93
+#: apps/userdata/templates/userdata/index.html:214
+#: apps/userdata/templates/userdata/upload.html:94
 msgid "Длинный формат"
 msgstr "Long format"
 
-#: apps/userdata/templates/userdata/index.html:210
-#: apps/userdata/templates/userdata/index.html:219
-#: apps/userdata/templates/userdata/index.html:228
-#: apps/userdata/templates/userdata/index.html:237
+#: apps/userdata/templates/userdata/index.html:215
+#: apps/userdata/templates/userdata/index.html:224
+#: apps/userdata/templates/userdata/index.html:233
+#: apps/userdata/templates/userdata/index.html:242
 msgid "Схема таблицы"
 msgstr "Table layout"
 
-#: apps/userdata/templates/userdata/index.html:211
-#: apps/userdata/templates/userdata/index.html:220
-#: apps/userdata/templates/userdata/index.html:229
-#: apps/userdata/templates/userdata/index.html:238
+#: apps/userdata/templates/userdata/index.html:216
+#: apps/userdata/templates/userdata/index.html:225
+#: apps/userdata/templates/userdata/index.html:234
+#: apps/userdata/templates/userdata/index.html:243
 #: apps/userdata/views.py:657
 msgid "регион"
 msgstr "region"
 
-#: apps/userdata/templates/userdata/index.html:211
+#: apps/userdata/templates/userdata/index.html:216
 #: apps/userdata/templates/userdata/table_step.html:300
 #: apps/userdata/views.py:665
 msgid "значение"
 msgstr "value"
 
-#: apps/userdata/templates/userdata/index.html:215
+#: apps/userdata/templates/userdata/index.html:220
 msgid "Регион, год, показатель, разрезы и значение — в своих столбцах. Так выгружают открытые наборы."
 msgstr "Region, year, indicator, breakdowns and value are each in their own column. This is how open datasets are published."
 
-#: apps/userdata/templates/userdata/index.html:218
-#: apps/userdata/templates/userdata/upload.html:97
+#: apps/userdata/templates/userdata/index.html:223
+#: apps/userdata/templates/userdata/upload.html:98
 msgid "Годы в столбцах"
 msgstr "Years in columns"
 
-#: apps/userdata/templates/userdata/index.html:224
+#: apps/userdata/templates/userdata/index.html:229
 msgid "Как в статистических сборниках. Шапка может быть в несколько строк."
 msgstr "As in statistical yearbooks. The header may span several rows."
 
-#: apps/userdata/templates/userdata/index.html:227
-#: apps/userdata/templates/userdata/upload.html:101
+#: apps/userdata/templates/userdata/index.html:232
+#: apps/userdata/templates/userdata/upload.html:102
 msgid "Периоды в столбцах"
 msgstr "Periods in columns"
 
-#: apps/userdata/templates/userdata/index.html:229
+#: apps/userdata/templates/userdata/index.html:234
 msgid "январь–июль"
 msgstr "January–July"
 
-#: apps/userdata/templates/userdata/index.html:233
+#: apps/userdata/templates/userdata/index.html:238
 msgid "Месяцы, кварталы, «с начала года»: каждый месяц или квартал станет отдельным показателем по годам."
 msgstr "Months, quarters, “year to date”: each month or quarter becomes a separate indicator by year."
 
-#: apps/userdata/templates/userdata/index.html:236
-#: apps/userdata/templates/userdata/upload.html:105
+#: apps/userdata/templates/userdata/index.html:241
+#: apps/userdata/templates/userdata/upload.html:106
 msgid "Показатели в столбцах"
 msgstr "Indicators in columns"
 
-#: apps/userdata/templates/userdata/index.html:238
+#: apps/userdata/templates/userdata/index.html:243
 msgid "ДТП"
 msgstr "accidents"
 
-#: apps/userdata/templates/userdata/index.html:238
+#: apps/userdata/templates/userdata/index.html:243
 msgid "погибло"
 msgstr "killed"
 
-#: apps/userdata/templates/userdata/index.html:242
+#: apps/userdata/templates/userdata/index.html:247
 msgid "Несколько показателей за один год; год, если его нет в таблице, сайт спросит."
 msgstr "Several indicators for one year; if the year is not in the table, the site will ask for it."
 
-#: apps/userdata/templates/userdata/index.html:262
+#: apps/userdata/templates/userdata/index.html:267
 msgid "Кто видит таблицу и сколько она хранится"
 msgstr "Who sees the table and how long it is kept"
 
-#: apps/userdata/templates/userdata/index.html:264
+#: apps/userdata/templates/userdata/index.html:269
 msgid "Таблицу и исследования с ней видите только вы, пока не дадите закрытую ссылку. Поисковики их не индексируют. В панели управления видно только число таблиц и занятое место."
 msgstr "Only you can see the table and its studies until you share a private link. Search engines do not index them. The control panel shows only the number of tables and the space used."
 
-#: apps/userdata/templates/userdata/index.html:266
+#: apps/userdata/templates/userdata/index.html:271
 msgid "Таблицы хранятся в учётной записи, пока вы их не удалите."
 msgstr "Tables are kept in your account until you delete them."
 
-#: apps/userdata/templates/userdata/index.html:274
+#: apps/userdata/templates/userdata/index.html:279
 msgid "Удалённая таблица сразу исчезает с сайта."
 msgstr "A deleted table disappears from the site at once."
 
-#: apps/userdata/templates/userdata/index.html:277
+#: apps/userdata/templates/userdata/index.html:282
 msgid "Не загружайте таблицы со сведениями о конкретных людях: сайт рассчитан на значения по регионам."
 msgstr "Do not upload tables with information about specific people: the site is designed for values by region."
 
-#: apps/userdata/templates/userdata/index.html:21
+#: apps/userdata/templates/userdata/index.html:23
 msgid "Загрузите таблицу по регионам, чтобы построить карту и сравнить значения с официальными данными."
 msgstr "Upload a regional table to map your values and compare them with official data."
 
-#: apps/userdata/templates/userdata/index.html:87
+#: apps/userdata/templates/userdata/index.html:89
 msgid "карточек: %(count)s · изменено %(moment)s"
 msgstr "cards: %(count)s · changed %(moment)s"
 
-#: apps/userdata/templates/userdata/index.html:112
+#: apps/userdata/templates/userdata/index.html:115
 msgid "Занято %(used)s из %(quota)s · таблиц %(count)s из %(limit)s"
 msgstr "%(used)s of %(quota)s used · tables %(count)s of %(limit)s"
 
-#: apps/userdata/templates/userdata/index.html:123
+#: apps/userdata/templates/userdata/index.html:128
 msgid "регионов: %(regions)s"
 msgstr "regions: %(regions)s"
 
-#: apps/userdata/templates/userdata/index.html:124
+#: apps/userdata/templates/userdata/index.html:129
 msgid "исследований: %(count)s"
 msgstr "studies: %(count)s"
 
-#: apps/userdata/templates/userdata/index.html:126
+#: apps/userdata/templates/userdata/index.html:131
 msgid "не собрана · начата %(moment)s"
 msgstr "not built · started %(moment)s"
 
-#: apps/userdata/templates/userdata/index.html:201
+#: apps/userdata/templates/userdata/index.html:206
 msgid "Подойдут CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, текстовый PDF до %(pages)s страниц или ZIP с таблицами. Можно вставить данные из буфера. Нужны названия субъектов РФ. Скан без текста не читается. Города, районы и округа на карту не попадут."
 msgstr "Use CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, a text PDF of up to %(pages)s pages or a ZIP of tables. You can also paste data. Russian region names are required. Scans without text are unsupported. Cities, local and federal districts are excluded from the map."
 
-#: apps/userdata/templates/userdata/index.html:249
+#: apps/userdata/templates/userdata/index.html:254
 msgid "Примеры таблиц ведомств — %(count)s"
 msgstr "Agency table examples — %(count)s"
 
-#: apps/userdata/templates/userdata/index.html:251
+#: apps/userdata/templates/userdata/index.html:256
 msgid "Откройте пример, чтобы пройти загрузку на готовом файле."
 msgstr "Open an example to try importing a sample file."
 
-#: apps/userdata/templates/userdata/index.html:270
+#: apps/userdata/templates/userdata/index.html:275
 msgid "Удалённая таблица сразу исчезает с сайта, а из резервных копий — через %(days)s сут."
 msgstr "A deleted table disappears from the site at once, and from backups after %(days)s days."
 
@@ -16737,51 +17078,51 @@ msgstr "more columns with periods: %(count)s"
 msgid "Ещё столбцы с периодами: %(count)s (от «%(first)s» до «%(last)s»)"
 msgstr "More columns with periods: %(count)s (from “%(first)s” to “%(last)s”)"
 
-#: apps/userdata/templates/userdata/upload.html:17
+#: apps/userdata/templates/userdata/upload.html:18
 msgid "Своя таблица по регионам"
 msgstr "Your own table by region"
 
-#: apps/userdata/templates/userdata/upload.html:24
+#: apps/userdata/templates/userdata/upload.html:25
 msgid "Выберите файл или вставьте данные. Проверьте, как распознаны регионы, годы и показатели."
 msgstr "Choose a file or paste data. Check the regions, years and indicators identified."
 
-#: apps/userdata/templates/userdata/upload.html:33
+#: apps/userdata/templates/userdata/upload.html:34
 msgid "Открыть в новом исследовании"
 msgstr "Open in a new study instead"
 
-#: apps/userdata/templates/userdata/upload.html:35
+#: apps/userdata/templates/userdata/upload.html:36
 msgid "Собранная таблица откроется картой в новом исследовании."
 msgstr "The built table will open as a map in a new study."
 
-#: apps/userdata/templates/userdata/upload.html:43
+#: apps/userdata/templates/userdata/upload.html:44
 msgid "Таблица не принята"
 msgstr "The table was not accepted"
 
-#: apps/userdata/templates/userdata/upload.html:94
+#: apps/userdata/templates/userdata/upload.html:95
 msgid "— регион, год, показатель и значение в своих столбцах; могут быть разрезы: пол, возраст."
 msgstr "— region, year, indicator and value in their own columns; breakdowns such as sex or age are possible."
 
-#: apps/userdata/templates/userdata/upload.html:98
+#: apps/userdata/templates/userdata/upload.html:99
 msgid "— регионы в строках, по столбцу на год."
 msgstr "— regions in rows, one column per year."
 
-#: apps/userdata/templates/userdata/upload.html:102
+#: apps/userdata/templates/userdata/upload.html:103
 msgid "— месяцы, кварталы или «с начала года» под общей шапкой с годами."
 msgstr "— months, quarters or “year to date” under a common header with years."
 
-#: apps/userdata/templates/userdata/upload.html:106
+#: apps/userdata/templates/userdata/upload.html:107
 msgid "— по столбцу на показатель за один год."
 msgstr "— one column per indicator for a single year."
 
-#: apps/userdata/templates/userdata/upload.html:19
+#: apps/userdata/templates/userdata/upload.html:20
 msgid "Загрузите файл или ZIP с таблицами либо вставьте данные. На следующем шаге проверьте регионы, годы и показатели."
 msgstr "Upload a file or ZIP of tables, or paste your data. Check regions, years and indicators in the next step."
 
-#: apps/userdata/templates/userdata/upload.html:32
+#: apps/userdata/templates/userdata/upload.html:33
 msgid "Собранная таблица добавится картой в исследование «%(title)s»."
 msgstr "The built table will be added as a map to the study “%(title)s”."
 
-#: apps/userdata/templates/userdata/upload.html:110
+#: apps/userdata/templates/userdata/upload.html:111
 msgid "Нужны субъекты РФ. Районы и города на карте не появятся. Таблица доступна только вам."
 msgstr "Use Russian regions. Local districts and cities cannot be mapped. Your table is private."
 
@@ -17542,103 +17883,103 @@ msgstr "Server error"
 msgid "Страницу не удалось собрать. Сведения об ошибке сохранены; обновите страницу через минуту."
 msgstr "The page could not be assembled. The error has been logged; refresh the page in a minute."
 
-#: templates/base.html:60
+#: templates/base.html:61
 msgid "Сохранить картинкой с подписью и источником"
 msgstr "Save as an image with a caption and source"
 
-#: templates/base.html:61
+#: templates/base.html:62
 msgid "Сохранить картинкой PNG"
 msgstr "Save as a PNG image"
 
-#: templates/base.html:62
+#: templates/base.html:63
 msgid "Сохранить чертежом SVG"
 msgstr "Save as an SVG drawing"
 
-#: templates/base.html:63
+#: templates/base.html:64
 msgid "График"
 msgstr "Chart"
 
-#: templates/base.html:64
+#: templates/base.html:65
 msgid "Линий всего"
 msgstr "Lines in total"
 
-#: templates/base.html:65
+#: templates/base.html:66
 msgid "Точек"
 msgstr "Points"
 
-#: templates/base.html:66
+#: templates/base.html:67
 msgid "Всего значений"
 msgstr "Values in total"
 
-#: templates/base.html:67
+#: templates/base.html:68
 msgid "наименьшее"
 msgstr "lowest"
 
-#: templates/base.html:68
+#: templates/base.html:69
 msgid "наибольшее"
 msgstr "highest"
 
-#: templates/base.html:69
+#: templates/base.html:70
 msgid "по горизонтали"
 msgstr "horizontal axis"
 
-#: templates/base.html:70
+#: templates/base.html:71
 msgid "по вертикали"
 msgstr "vertical axis"
 
-#: templates/base.html:71
+#: templates/base.html:72
 msgid "Приблизить центральную область"
 msgstr "Zoom into the centre"
 
-#: templates/base.html:72
+#: templates/base.html:73
 msgid "Показать все точки"
 msgstr "Show all points"
 
-#: templates/base.html:73
+#: templates/base.html:74
 msgid "В приближённой области {count} из {total} точек. Поиск работает по всем регионам."
 msgstr "Showing {count} of {total} points. Search covers all regions."
 
-#: templates/base.html:74
+#: templates/base.html:75
 msgid "Годы разрывов сопоставимости отмечены пунктиром."
 msgstr "Dashed lines mark breaks in comparability."
 
-#: templates/base.html:75
+#: templates/base.html:76
 msgid "Найти регион на графике"
 msgstr "Find a region on the chart"
 
-#: templates/base.html:76
+#: templates/base.html:77
 msgid "Введите название региона"
 msgstr "Enter a region name"
 
-#: templates/base.html:78
+#: templates/base.html:79
 msgid "Масштаб сброшен, чтобы показать этот регион"
 msgstr "Zoom reset to show this region"
 
-#: templates/base.html:79
+#: templates/base.html:80
 msgid "Регион за пределами приближённой области"
 msgstr "Region outside the zoomed view"
 
-#: templates/base.html:80
+#: templates/base.html:81
 msgid "Автоматическое копирование недоступно. Выделите и скопируйте текст вручную."
 msgstr "Automatic copying is unavailable. Select and copy the text manually."
 
-#: templates/base.html:82
+#: templates/base.html:83
 msgid "Прокрутить назад"
 msgstr "Scroll back"
 
-#: templates/base.html:83
+#: templates/base.html:84
 msgid "Прокрутить вперёд"
 msgstr "Scroll forward"
 
-#: templates/base.html:84
+#: templates/base.html:85
 msgid "Перейти к содержимому"
 msgstr "Skip to content"
 
-#: templates/base.html:117
+#: templates/base.html:118
 msgid "Закрыть уведомление"
 msgstr "Close the notification"
 
-#: templates/cabinet_base.html:32
+#: templates/cabinet_base.html:35
 msgid "Разделы личного кабинета"
 msgstr "Personal account sections"
 
@@ -17654,51 +17995,51 @@ msgstr "Applying settings…"
 msgid "Не удалось применить настройки. Результат показан по предыдущему выбору."
 msgstr "Could not apply the settings. Results reflect the previous selection."
 
-#: templates/partials/_footer.html:27
+#: templates/partials/_footer.html:29
 msgid "Разработал"
 msgstr "Developed by"
 
-#: templates/partials/_header.html:20
+#: templates/partials/_header.html:9
 msgid "Основная навигация"
 msgstr "Main navigation"
 
-#: templates/partials/_header.html:78
+#: templates/partials/_header.html:67
 msgid "Поиск по показателям и регионам"
 msgstr "Search indicators and regions"
 
-#: templates/partials/_header.html:94
+#: templates/partials/_header.html:83
 msgid "Язык:"
 msgstr "Language:"
 
-#: templates/partials/_header.html:113
+#: templates/partials/_header.html:102
 #: templates/partials/_mobile_nav.html:93
 #: templates/partials/_mobile_nav.html:94
 msgid "Оформление"
 msgstr "Appearance"
 
-#: templates/partials/_header.html:122
+#: templates/partials/_header.html:111
 #: templates/partials/_mobile_nav.html:96
 msgid "Как на устройстве"
 msgstr "As on the device"
 
-#: templates/partials/_header.html:127
+#: templates/partials/_header.html:116
 msgid "Светлое"
 msgstr "Light"
 
-#: templates/partials/_header.html:132
+#: templates/partials/_header.html:121
 msgid "Тёмное"
 msgstr "Dark"
 
-#: templates/partials/_header.html:177
+#: templates/partials/_header.html:166
 #: templates/partials/_mobile_nav.html:128
 msgid "Выйти"
 msgstr "Sign out"
 
-#: templates/partials/_header.html:193
+#: templates/partials/_header.html:182
 msgid "Открыть меню"
 msgstr "Open menu"
 
-#: templates/partials/_header.html:67
+#: templates/partials/_header.html:56
 #: templates/partials/_mobile_nav.html:113
 msgid "Мой регион: %(name)s"
 msgstr "My region: %(name)s"
