@@ -17,9 +17,7 @@
       {% translate "Панель управления — изменения затрагивают всех пользователей" %}
     </p>
     <h1 class="page-head__title">{% block admin_title %}{{ page_title }}{% endblock %}</h1>
-    {% block admin_subtitle %}{% endblock %}
     <div class="page-head__actions">
-      {% block admin_actions %}{% endblock %}
       <a class="button button--ghost button--sm" href="{% url 'accounts:dashboard' %}"><svg aria-hidden="true"><use href="#icon-user"></use></svg>{% translate "В кабинет" %}</a>
     </div>
   </header>
@@ -39,6 +37,11 @@
       {% endfor %}
     </nav>
   </details>
+
+  <div class="admin-intro">
+    {% block admin_subtitle %}{% endblock %}
+    <div class="admin-actions">{% block admin_actions %}{% endblock %}</div>
+  </div>
 
   <div class="admin__content">
     {% block admin_content %}{% endblock %}

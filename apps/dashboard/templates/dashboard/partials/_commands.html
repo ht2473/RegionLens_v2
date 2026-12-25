@@ -1,0 +1,10 @@
+{# Справка по ручному запуску команд. #}
+<dl class="admin-commands">
+  {% for item in commands %}
+    <div>
+      <dt>{{ item.title }}</dt>
+      <dd><code>{{ item.command }}</code></dd>
+      <dd class="text-muted">{{ item.hint }}</dd>
+    </div>
+  {% endfor %}
+</dl>

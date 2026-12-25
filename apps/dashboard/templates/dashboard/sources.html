@@ -14,47 +14,56 @@
 {% endblock %}
 
 {% block admin_content %}
+  <nav class="admin-jumps" aria-label="{% translate 'Источники' %}">
+    <a href="#matching">{% translate "Сшивка рядов с набором" %} ↓</a>
+    <a href="#releases">{% translate "Журнал выпусков" %} ↓</a>
+  </nav>
 
   <section class="card">
     <div class="card__header">
       <h2 class="card__title">{% translate "Источники" %}</h2>
     </div>
     <div class="admin-table-wrapper">
-      <table class="admin-table">
+      <table class="admin-table admin-records" role="table">
         <caption class="visually-hidden">{% translate "Источники" %}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{% translate "Источник" %}</th>
-            <th scope="col">{% translate "Последняя проверка" %}</th>
-            <th scope="col">{% translate "Последний выпуск" %}</th>
-            <th scope="col" class="admin-table__numeric">{% translate "Выпусков" %}</th>
-            <th scope="col"></th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">{% translate "Источник" %}</th>
+            <th role="columnheader" scope="col">{% translate "Последняя проверка" %}</th>
+            <th role="columnheader" scope="col">{% translate "Последний выпуск" %}</th>
+            <th role="columnheader" scope="col" class="admin-table__numeric">{% translate "Выпусков" %}</th>
+            <th role="columnheader" scope="col"></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {% for entry in sources %}
             {% with source=entry.source latest=entry.latest %}
-              <tr {% if not source.check_ok or entry.failed %}class="is-highlighted"{% endif %}>
-                <td>
+              <tr role="row" {% if source.checked_at and not source.check_ok or entry.failed %}class="has-error"{% endif %}>
+                <td role="cell">
                   <strong>{{ source.title }}</strong>
                   <div class="text-muted text-small">
                     {{ source.publisher }} · <code>{{ source.code }}</code> ·
                     <a href="{{ source.page_url }}" rel="noopener noreferrer">{% translate "страница" %}</a>
                   </div>
                 </td>
-                <td>
+                <td role="cell" data-label="{% translate 'Последняя проверка' %}"><div>
                   {% if source.is_running %}
                     <span class="badge badge--attention">{% translate "идёт сбор" %}</span>
                   {% elif source.checked_at %}
-                    {{ source.checked_at|date:"d.m.Y H:i" }}
+                    {% if source.check_ok %}
+                      <span class="badge badge--positive">{% translate "В порядке" %}</span>
+                    {% else %}
+                      <span class="badge badge--negative">{% translate "Ошибка" %}</span>
+                    {% endif %}
+                    <div class="text-muted numeric">{{ source.checked_at|date:"d.m.Y H:i" }}</div>
                     {% if not source.check_ok %}
                       <div class="text-negative text-small">{{ source.check_error|truncatechars:160 }}</div>
                     {% endif %}
                   {% else %}
                     <span class="text-muted">{% translate "не проверялся" %}</span>
                   {% endif %}
-                </td>
-                <td>
+                </div></td>
+                <td role="cell" data-label="{% translate 'Последний выпуск' %}"><div>
                   {% if latest %}
                     <a href="{% url 'dashboard:release' pk=latest.pk %}">{{ latest.code }}</a>
                     <div class="text-muted text-small">
@@ -68,9 +77,9 @@
                       {% blocktranslate trimmed with count=entry.failed %}не разобрано: {{ count }}{% endblocktranslate %}
                     </div>
                   {% endif %}
-                </td>
-                <td class="admin-table__numeric">{{ entry.releases }}</td>
-                <td class="admin-table__actions">
+                </div></td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Выпусков' %}">{{ entry.releases }}</td>
+                <td role="cell" class="admin-table__actions">
                   <form method="post" action="{% url 'dashboard:source-collect' code=source.code %}">
                     {% csrf_token %}
                     <button class="button button--sm button--secondary" type="submit"
@@ -87,24 +96,11 @@
     </div>
     <details class="card__footer">
       <summary>{% translate "Команды для обслуживания вручную, на стенде" %}</summary>
-      <div class="admin-table-wrapper" style="margin-top: var(--space-3)">
-        <table class="admin-table">
-          <caption class="visually-hidden">{% translate "Команды для обслуживания вручную, на стенде" %}</caption>
-          <tbody>
-            {% for item in commands %}
-              <tr>
-                <th scope="row" style="width: 30%">{{ item.title }}</th>
-                <td><code>{{ item.command }}</code></td>
-                <td class="text-muted">{{ item.hint }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+      {% include "dashboard/partials/_commands.html" %}
     </details>
   </section>
 
-  <section class="card" style="margin-top: var(--space-5)">
+  <section id="matching" tabindex="-1" class="card" style="margin-top: var(--space-5)">
     <div class="card__header">
       <h2 class="card__title">{% translate "Сшивка рядов с набором" %}</h2>
     </div>
@@ -174,38 +170,38 @@
     {% endif %}
   </section>
 
-  <section class="card" style="margin-top: var(--space-5)">
+  <section id="releases" tabindex="-1" class="card" style="margin-top: var(--space-5)">
     <div class="card__header">
       <h2 class="card__title">{% translate "Журнал выпусков" %}</h2>
     </div>
     {% if releases %}
       <div class="admin-table-wrapper">
-        <table class="admin-table">
+        <table class="admin-table admin-records" role="table">
           <caption class="visually-hidden">{% translate "Журнал выпусков" %}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{% translate "Получен" %}</th>
-              <th scope="col">{% translate "Источник" %}</th>
-              <th scope="col">{% translate "Выпуск" %}</th>
-              <th scope="col">{% translate "Опубликован" %}</th>
-              <th scope="col" class="admin-table__numeric">{% translate "Размер" %}</th>
-              <th scope="col">{% translate "Состояние" %}</th>
-              <th scope="col" class="admin-table__numeric">{% translate "Значений" %}</th>
-              <th scope="col"></th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">{% translate "Получен" %}</th>
+              <th role="columnheader" scope="col">{% translate "Источник" %}</th>
+              <th role="columnheader" scope="col">{% translate "Выпуск" %}</th>
+              <th role="columnheader" scope="col">{% translate "Опубликован" %}</th>
+              <th role="columnheader" scope="col" class="admin-table__numeric">{% translate "Размер" %}</th>
+              <th role="columnheader" scope="col">{% translate "Состояние" %}</th>
+              <th role="columnheader" scope="col" class="admin-table__numeric">{% translate "Значений" %}</th>
+              <th role="columnheader" scope="col"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {% for release in releases %}
-              <tr {% if release.status == "failed" %}class="is-highlighted"{% endif %}>
-                <td class="admin-table__numeric">{{ release.fetched_at|date:"d.m.Y H:i" }}</td>
-                <td><code>{{ release.source.code }}</code></td>
-                <td>
+              <tr role="row" {% if release.status == "failed" %}class="is-highlighted"{% endif %}>
+                <td role="cell" class="admin-table__numeric">{{ release.fetched_at|date:"d.m.Y H:i" }}</td>
+                <td role="cell" data-label="{% translate 'Источник' %}"><code>{{ release.source.code }}</code></td>
+                <td role="cell" data-label="{% translate 'Выпуск' %}"><div>
                   {{ release.code }}
                   <div class="text-muted text-small">{{ release.title }}</div>
-                </td>
-                <td class="admin-table__numeric">{{ release.published_on|date:"d.m.Y" }}</td>
-                <td class="admin-table__numeric">{{ release.size_bytes|filesizeformat }}</td>
-                <td>
+                </div></td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Опубликован' %}">{{ release.published_on|date:"d.m.Y" }}</td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Размер' %}">{{ release.size_bytes|filesizeformat }}</td>
+                <td role="cell" data-label="{% translate 'Состояние' %}"><div>
                   {% if release.status == "parsed" %}
                     <span class="badge badge--positive">{{ release.get_status_display }}</span>
                   {% elif release.status == "failed" %}
@@ -214,9 +210,9 @@
                   {% else %}
                     <span class="badge badge--attention">{{ release.get_status_display }}</span>
                   {% endif %}
-                </td>
-                <td class="admin-table__numeric">{{ release.row_count|ru_number:0 }}</td>
-                <td class="admin-table__actions">
+                </div></td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Значений' %}">{{ release.row_count|ru_number:0 }}</td>
+                <td role="cell" class="admin-table__actions">
                   <a class="button button--sm button--ghost" href="{% url 'dashboard:release' pk=release.pk %}">
                     {% translate "Подробно" %}
                   </a>

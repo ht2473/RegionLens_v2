@@ -29,6 +29,63 @@ def _hold_requests(page: Page, endpoint: str) -> list[Route]:
     return requests
 
 
+@pytest.mark.parametrize("width", (320, 390))
+def test_admin_menu_loading(page: Page, site: Any, admin_panel_client: Any, width: int) -> None:
+    """Панель не сдвигается, когда подключается сворачивание разделов на телефоне."""
+    from django.conf import settings
+
+    name = settings.SESSION_COOKIE_NAME
+    page.context.add_cookies(
+        [{"name": name, "value": admin_panel_client.cookies[name].value, "url": site.url}]
+    )
+    page.set_viewport_size({"width": width, "height": 844})
+    module = "**/js/ui/fold.js"
+    pending = _hold_requests(page, module)
+    with page.expect_request(module):
+        page.goto(f"{site.url}/ru/manage/", wait_until="commit")
+    menu = page.locator(".admin-sections")
+    menu.locator("summary").wait_for()
+    expect(menu.locator("nav")).to_be_hidden()
+    offset = """el => document.querySelector('.admin__content').getBoundingClientRect().top
+        - el.getBoundingClientRect().top"""
+    before = menu.evaluate(offset)
+    pending.pop().continue_()
+    expect(menu).to_have_attribute("data-folded", "")
+    assert menu.evaluate(offset) == before
+    menu.locator("summary").click()
+    expect(menu.locator("nav a").last).to_be_visible()
+
+
+def test_admin_filters(page: Page, site: Any, admin_panel_client: Any) -> None:
+    """Отбор служб остаётся в адресе, вход в журнал выбирает только ошибки."""
+    from django.conf import settings
+
+    from apps.warehouse.models import EtlRun
+
+    name = settings.SESSION_COOKIE_NAME
+    page.context.add_cookies(
+        [{"name": name, "value": admin_panel_client.cookies[name].value, "url": site.url}]
+    )
+    EtlRun.objects.create(status=EtlRun.Status.FAILED)
+    EtlRun.objects.create(status=EtlRun.Status.SUCCESS)
+    url = f"{site.url}/ru/manage/"
+    page.goto(url)
+    page.locator("#health-all").click()
+    expect(page).to_have_url(url + "?show=all")
+    page.reload()
+    expect(page.locator("#health-all")).to_have_attribute("aria-current", "true")
+    with page.expect_response(lambda response: response.url == url + "?show=all"):
+        page.locator("#refresh-health").click()
+    expect(page.locator("#health-all")).to_have_attribute("aria-current", "true")
+    page.locator("#health-issues").click()
+    expect(page).to_have_url(url)
+    page.locator(".admin-attention__item--history").click()
+    expect(page).to_have_url(url + "data/?runs=failed#load-history")
+    expect(page.locator("#load-history tbody tr")).to_have_count(1)
+    page.locator("#load-history .admin-tabs a").first.click()
+    expect(page.locator("#load-history tbody tr")).to_have_count(2)
+
+
 @pytest.mark.parametrize(("width", "region"), [(1480, None), (390, None), (320, "RU-KHM")])
 def test_settings_loading(
     page: Page, site: Any, registered_user: Any, width: int, region: str | None

@@ -84,10 +84,15 @@
     </section>
 
     {% if chart_option %}
-      <section class="card">
+      <section class="card visits-trend">
         <div class="card__header">
           <h2 class="card__title">{% translate "Посетители по дням" %}</h2>
-          {% if beat %}
+          {% with latest=summary.days|last %}
+            <span class="visits-latest numeric">
+              {{ latest.day|date:"d.m.Y" }} · {% translate "Посетители" %} <strong>{{ latest.visitors|ru_number:0 }}</strong>
+            </span>
+          {% endwith %}
+          {% if beat and beat.ok %}
             <span class="text-muted">
               {% blocktranslate trimmed with time=beat.seen_at|date:"d.m.Y H:i" %}пересчитано {{ time }}{% endblocktranslate %}
             </span>

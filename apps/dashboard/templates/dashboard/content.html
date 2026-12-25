@@ -43,34 +43,34 @@
   </section>
 
   <nav class="admin-tabs" aria-label="{% translate 'Виды содержимого' %}">
-    <a class="admin-tabs__tab {% if active_tab == 'glossary' %}is-active{% endif %}" href="?tab=glossary">
+    <a class="admin-tabs__tab {% if active_tab == 'glossary' %}is-active{% endif %}" href="?tab=glossary" {% if active_tab == "glossary" %}aria-current="page"{% endif %}>
       {% translate "Глоссарий" %}<span class="admin-tabs__count">{{ summary.terms_total }}</span>
     </a>
-    <a class="admin-tabs__tab {% if active_tab == 'methodology' %}is-active{% endif %}" href="?tab=methodology">
+    <a class="admin-tabs__tab {% if active_tab == 'methodology' %}is-active{% endif %}" href="?tab=methodology" {% if active_tab == "methodology" %}aria-current="page"{% endif %}>
       {% translate "Методика" %}<span class="admin-tabs__count">{{ summary.sections_total }}</span>
     </a>
   </nav>
 
   {% if rows %}
     <div class="admin-table-wrapper">
-      <table class="admin-table">
+      <table class="admin-table admin-records" role="table">
         <caption class="visually-hidden">{% if active_tab == "methodology" %}{% translate "Разделы методики" %}{% else %}{% translate "Термины глоссария" %}{% endif %}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{% translate "Название" %}</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">{% translate "Название" %}</th>
             {% if active_tab == "methodology" %}
-              <th scope="col">{% translate "Блок" %}</th>
-              <th scope="col">{% translate "Порядок" %}</th>
+              <th role="columnheader" scope="col">{% translate "Блок" %}</th>
+              <th role="columnheader" scope="col">{% translate "Порядок" %}</th>
             {% endif %}
-            <th scope="col">{% translate "Показывается" %}</th>
-            <th scope="col">{% translate "Языки" %}</th>
-            <th scope="col"></th>
+            <th role="columnheader" scope="col">{% translate "Публикация" %}</th>
+            <th role="columnheader" scope="col">{% translate "Языки" %}</th>
+            <th role="columnheader" scope="col"></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {% for row in rows %}
-            <tr {% if not row.translated %}class="is-highlighted"{% endif %}>
-              <td>
+            <tr role="row" {% if not row.translated %}class="is-highlighted"{% endif %}>
+              <td role="cell">
                 <strong>{{ row.record }}</strong>
                 <div class="text-muted text-small">
                   {% if active_tab == "methodology" %}{{ row.record.code }}{% else %}{{ row.record.slug }}{% endif %}
@@ -78,29 +78,29 @@
               </td>
 
               {% if active_tab == "methodology" %}
-                <td class="text-muted">{{ row.record.get_block_display }}</td>
-                <td class="admin-table__numeric">{{ row.record.display_order }}</td>
+                <td role="cell" class="text-muted" data-label="{% translate 'Блок' %}">{{ row.record.get_block_display }}</td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Порядок' %}">{{ row.record.display_order }}</td>
               {% endif %}
-              <td>
+              <td role="cell" data-label="{% translate 'Публикация' %}"><div>
                 {% if row.record.is_published %}
-                  <span class="badge badge--positive">{% translate "да" %}</span>
+                  <span class="badge badge--positive">{% translate "Опубликовано" %}</span>
                 {% else %}
-                  <span class="badge badge--neutral">{% translate "нет" %}</span>
+                  <span class="badge badge--neutral">{% translate "Черновик" %}</span>
                 {% endif %}
-              </td>
+              </div></td>
 
-              <td>
+              <td role="cell" data-label="{% translate 'Языки' %}"><div>
                 {% for code in row.languages %}
                   <span class="badge badge--outline">{{ code }}</span>
                 {% endfor %}
                 {% if not row.translated %}
                   <span class="text-attention text-small">
-                    {% translate "нет en" %}
+                    {% translate "Нет перевода на английский" %}
                   </span>
                 {% endif %}
-              </td>
+              </div></td>
 
-              <td class="admin-table__actions">
+              <td role="cell" class="admin-table__actions">
                 {% if active_tab == "methodology" %}
                   <a class="button button--sm button--ghost"
                      href="{% url 'dashboard:methodology-edit' code=row.record.code %}">

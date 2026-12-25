@@ -37,6 +37,90 @@ msgstr "Saved"
 msgid "Регионы, показатели и виды экрана, к которым нужно возвращаться"
 msgstr "Regions, indicators and views to come back to"
 
+#: apps/dashboard/selectors.py:580
+msgid "Нет сведений о создании копии"
+msgstr "No backup has been recorded"
+
+#: apps/dashboard/selectors.py:155
+msgid "Обращения без ответа"
+msgstr "Unanswered messages"
+
+#: apps/dashboard/selectors.py:156
+msgid "К обращениям"
+msgstr "View messages"
+
+#: apps/dashboard/selectors.py:181
+msgid "Загрузки с ошибкой"
+msgstr "Failed imports"
+
+#: apps/dashboard/selectors.py:182
+msgid "За всё время, включая прошлые версии"
+msgstr "All time, including earlier versions"
+
+#: apps/dashboard/selectors.py:183
+msgid "К запускам"
+msgstr "View runs"
+
+#: apps/dashboard/templates/dashboard/content.html:86
+msgid "Опубликовано"
+msgstr "Published"
+
+#: apps/dashboard/templates/dashboard/content.html:88
+msgid "Черновик"
+msgstr "Draft"
+
+#: apps/dashboard/templates/dashboard/content.html:98
+msgid "Нет перевода на английский"
+msgstr "No English translation"
+
+#: apps/dashboard/templates/dashboard/content_form.html:31
+msgid "заполнено"
+msgstr "available"
+
+#: apps/dashboard/templates/dashboard/content_form.html:31
+msgid "нет версии"
+msgstr "missing"
+
+#: apps/dashboard/templates/dashboard/data.html:247
+msgid "Все запуски"
+msgstr "All runs"
+
+#: apps/dashboard/templates/dashboard/data.html:249
+msgid "Только с ошибкой"
+msgstr "Failed only"
+
+#: apps/dashboard/templates/dashboard/data.html:307
+msgid "Новее"
+msgstr "Newer"
+
+#: apps/dashboard/templates/dashboard/data.html:310
+msgid "Старее"
+msgstr "Older"
+
+#: apps/dashboard/templates/dashboard/data.html:315
+msgid "Загрузок с ошибкой нет."
+msgstr "No failed imports."
+
+#: apps/dashboard/templates/dashboard/data.html:253
+msgid "Запуски %(first)s–%(last)s из %(total)s, сначала новые."
+msgstr "Runs %(first)s–%(last)s of %(total)s, newest first."
+
+#: apps/dashboard/templates/dashboard/index.html:9
+msgid "Обращения и данные"
+msgstr "Messages and data"
+
+#: apps/dashboard/templates/dashboard/partials/_health.html:55
+msgid "Нет отметки ≥ %(hours)s ч"
+msgstr "No update in %(hours)s h or more"
+
+#: apps/dashboard/templates/dashboard/search.html:24
+msgid "Частые запросы помогут дополнить словарь синонимов."
+msgstr "Use common queries to expand the synonym dictionary."
+
+#: apps/dashboard/templates/dashboard/search.html:8
+msgid "Запросы, на которые поиск не нашёл ответа, за последние %(days)s дней — без адреса и учётной записи. Выберите запрос, чтобы повторить поиск."
+msgstr "Searches with no results in the past %(days)s days. Addresses and account details are not recorded. Select a query to search again."
+
 #: apps/accounts/cabinet.py:50
 #: apps/accounts/templates/accounts/_auth_aside.html:15
 #: apps/accounts/templates/accounts/settings.html:265
@@ -8625,10 +8709,6 @@ msgstr "no builds yet"
 msgid "Открыть журнал сборки"
 msgstr "Open the build log"
 
-#: apps/dashboard/selectors.py:576
-msgid "копий не отмечено"
-msgstr "no backups recorded"
-
 #: apps/dashboard/selectors.py:602
 msgid "писем ещё не отправлялось"
 msgstr "no emails sent yet"
@@ -8695,10 +8775,6 @@ msgstr "The reply is sent by email to the sender’s address"
 #: apps/dashboard/selectors.py:167
 msgid "Проверьте, не связаны ли они со сменой методики источника"
 msgstr "Check whether they are related to a change in the source’s methodology"
-
-#: apps/dashboard/selectors.py:180
-msgid "Откройте журнал запуска и устраните причину"
-msgstr "Open the run log and remove the cause"
 
 #: apps/dashboard/selectors.py:191
 msgid "Вероятно, источник сменил вид таблиц: склад остался прежним"
@@ -8776,17 +8852,9 @@ msgstr "%(free).1f GB free of %(total).1f GB"
 msgid "занято %(share).0f %%"
 msgstr "%(share).0f %% used"
 
-#: apps/dashboard/selectors.py:154
-msgid "Обращений ждут ответа: %(count)s"
-msgstr "Messages awaiting a reply: %(count)s"
-
 #: apps/dashboard/selectors.py:165
 msgid "Ошибок качества в последней сборке: %(count)s"
 msgstr "Quality errors in the latest build: %(count)s"
-
-#: apps/dashboard/selectors.py:178
-msgid "Загрузок, завершившихся с ошибкой: %(count)s"
-msgstr "Loads that ended with an error: %(count)s"
 
 #: apps/dashboard/selectors.py:190
 msgid "Выпусков источников не разобрано: %(count)s"
@@ -9007,26 +9075,14 @@ msgstr "Title"
 msgid "Блок"
 msgstr "Block"
 
-#: apps/dashboard/templates/dashboard/content.html:65
-msgid "Показывается"
-msgstr "Shown"
-
 #: apps/dashboard/templates/dashboard/content.html:66
 msgid "Языки"
 msgstr "Languages"
-
-#: apps/dashboard/templates/dashboard/content.html:86
-msgid "да"
-msgstr "yes"
 
 #: apps/dashboard/templates/dashboard/content.html:88
 #: apps/userdata/templates/userdata/cards/_settings.html:130
 msgid "нет"
 msgstr "no"
-
-#: apps/dashboard/templates/dashboard/content.html:98
-msgid "нет en"
-msgstr "no en"
 
 #: apps/dashboard/templates/dashboard/content.html:107
 #: apps/dashboard/templates/dashboard/content.html:112
@@ -9085,10 +9141,6 @@ msgstr "Reading time"
 #: apps/dashboard/templates/dashboard/content_form.html:49
 msgid "мин"
 msgstr "min"
-
-#: apps/dashboard/templates/dashboard/content_form.html:35
-msgid "Заполненная точка означает, что версия на этом языке существует."
-msgstr "A filled dot means a version in this language exists."
 
 #: apps/dashboard/templates/dashboard/content_form.html:71
 msgid "Сохранить версию «%(lang)s»"
@@ -9534,10 +9586,6 @@ msgstr "If a source is unavailable, the site continues to use the last published
 msgid "Все проверки пройдены"
 msgstr "All checks passed"
 
-#: apps/dashboard/templates/dashboard/partials/_health.html:54
-msgid "Нет отметки %(hours)s ч и более"
-msgstr "No update for at least %(hours)s hours"
-
 #: apps/dashboard/templates/dashboard/quality.html:32
 #: apps/dashboard/templates/dashboard/quality.html:42
 msgid "Любой"
@@ -9654,10 +9702,6 @@ msgstr "Last"
 #: apps/dashboard/templates/dashboard/search.html:48
 msgid "Запросов без ответа нет"
 msgstr "No unanswered queries"
-
-#: apps/dashboard/templates/dashboard/search.html:8
-msgid "Запросы, на которые поиск не нашёл ответа, за последние %(days)s дней — без адреса и учётной записи. Частые — повод дополнить словарь синонимов data/reference/search_synonyms.json."
-msgstr "Queries the search found no answer to over the last %(days)s days, kept without address or account. Frequent ones are a reason to extend the synonym dictionary data/reference/search_synonyms.json."
 
 #: apps/dashboard/templates/dashboard/search.html:19
 msgid "Всего записей: %(total)s."

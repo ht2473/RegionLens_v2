@@ -1,7 +1,7 @@
 {% extends "dashboard/base.html" %}
 {% load i18n formatting %}
 
-{# Правка одной языковой версии; точка у переключателя — заполнена ли версия. #}
+{# Правка одной языковой версии. #}
 
 {% block admin_subtitle %}
   <p class="page-head__lead">{{ entity_title }}</p>
@@ -25,17 +25,13 @@
     <span class="text-muted">{% translate "Язык версии" %}:</span>
     {% for language in languages %}
       <a class="lang-switch__option {% if language.active %}is-active{% endif %}"
-         href="?lang={{ language.code }}">
-        <span class="lang-switch__state {% if language.filled %}lang-switch__state--filled{% endif %}"
-              aria-hidden="true"></span>
+         href="?lang={{ language.code }}" {% if language.active %}aria-current="page"{% endif %}>
         {{ language.title }}
+        <span class="lang-switch__state">
+          {% if language.filled %}{% translate "заполнено" %}{% else %}{% translate "нет версии" %}{% endif %}
+        </span>
       </a>
     {% endfor %}
-    <span class="text-muted text-small">
-      {% blocktranslate trimmed %}
-        Заполненная точка означает, что версия на этом языке существует.
-      {% endblocktranslate %}
-    </span>
   </div>
 
   {% if view_count %}
@@ -66,7 +62,7 @@
         {% include "partials/_field.html" with field=field %}
       {% endfor %}
 
-      <div style="display: flex; gap: var(--space-3); margin-top: var(--space-4)">
+      <div class="admin-actions">
         <button class="button button--primary" type="submit">
           {% blocktranslate with lang=editing_language %}Сохранить версию «{{ lang }}»{% endblocktranslate %}
         </button>

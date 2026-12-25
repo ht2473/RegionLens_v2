@@ -151,7 +151,9 @@ def attention_items() -> list[dict[str, Any]]:
         items.append(
             {
                 "level": "warning",
-                "title": gettext("Обращений ждут ответа: %(count)s") % {"count": waiting},
+                "count": waiting,
+                "title": _("Обращения без ответа"),
+                "action": _("К обращениям"),
                 "hint": _("Ответ уходит письмом на адрес отправителя"),
                 "url_name": "dashboard:ticket-list",
             }
@@ -174,10 +176,13 @@ def attention_items() -> list[dict[str, Any]]:
     if failed:
         items.append(
             {
-                "level": "danger",
-                "title": gettext("Загрузок, завершившихся с ошибкой: %(count)s")
-                % {"count": failed},
-                "hint": _("Откройте журнал запуска и устраните причину"),
+                "level": "history",
+                "count": failed,
+                "title": _("Загрузки с ошибкой"),
+                "hint": _("За всё время, включая прошлые версии"),
+                "action": _("К запускам"),
+                "query": "runs=failed",
+                "fragment": "load-history",
                 "url_name": "dashboard:data",
             }
         )
@@ -282,13 +287,12 @@ def user_card(user: User) -> dict[str, Any]:
 # ---------------------------------------------------------------------------------------
 
 
-def etl_runs(limit: int = 20) -> list[EtlRun]:
-    """Последние запуски конвейера загрузки."""
-    return list(
-        EtlRun.objects.select_related("dataset_version", "started_by").order_by("-started_at")[
-            :limit
-        ]
-    )
+def etl_runs(*, failed_only: bool = False) -> QuerySet[EtlRun]:
+    """Журнал запусков, включая ошибки до последней успешной сборки."""
+    runs = EtlRun.objects.select_related("dataset_version", "started_by")
+    if failed_only:
+        runs = runs.filter(status=EtlRun.Status.FAILED)
+    return runs.order_by("-started_at", "-pk")
 
 
 def awaiting_candidates() -> list[EtlRun]:
@@ -573,7 +577,7 @@ def _check_backup(beat: ServiceBeat | None) -> dict[str, Any]:
     """Показать последнюю резервную копию, отмеченную ``record_backup``."""
     title = _("Резервная копия")
     if beat is None:
-        return {"ok": False, "title": title, "detail": _("копий не отмечено")}
+        return {"ok": False, "title": title, "detail": _("Нет сведений о создании копии")}
     detail = beat.detail or {}
     size = detail.get("size_bytes")
     extra: list[str] = []
