@@ -63,13 +63,20 @@ def build_document(
         )
 
     report = build_report(kind, parameters, max_rows=MAX_ROWS)
+    if kind == ReportKind.TERRITORY and export_format == ExportFormat.CSV:
+        sections = {"main": 3, "strengths": 1, "weaknesses": 2}
+        choice = parameters.get("section", "main")
+        if choice not in sections:
+            raise DocumentRequestError(gettext("Неизвестный раздел паспорта"))
+        report.sections = [report.sections[sections[choice]]]
+        report.calculation["section"] = choice
     report.footer = project_credit(profile)
     if site_url:
         report.footer = f"{report.footer} · {site_url}"
     return Document(
         calculation=report.calculation,
         payload=render(report, export_format),
-        filename=download_name(kind, export_format, parameters),
+        filename=download_name(kind, export_format, {**parameters, **report.calculation}),
         content_type=CONTENT_TYPES[export_format],
     )
 
@@ -81,7 +88,16 @@ def download_name(kind: str, export_format: str, parameters: dict[str, Any]) -> 
     series = str(parameters.get("series", "")).replace(":", "-")
     territory = str(parameters.get("territory", ""))
     year = str(parameters.get("year", ""))
-    parts.extend(part for part in (series, territory, year) if part)
+    parts.extend(
+        part
+        for part in (
+            series,
+            territory,
+            year,
+            parameters.get("section") if export_format == ExportFormat.CSV else "",
+        )
+        if part
+    )
     return "-".join(parts) + f".{export_format}"
 
 
@@ -109,6 +125,7 @@ def default_parameters(kind: str, source: Any) -> dict[str, Any]:
                 parameters[name] = source.get(name)
     if kind == ReportKind.TERRITORY:
         parameters["territory"] = source.get("territory", "")
+        parameters["section"] = source.get("section", "main")
     return parameters
 
 

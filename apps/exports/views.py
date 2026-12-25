@@ -14,7 +14,6 @@ from apps.warehouse.routing import exportable, is_user_key
 
 from .constants import REPORT_KINDS_BY_CODE, ExportFormat
 from .reports import ReportParameterError
-from .reports.base import profile_name
 from .services import DocumentRequestError, build_document, default_parameters
 
 # Предел документов с одного адреса за окно в секундах.
@@ -56,8 +55,6 @@ class DocumentView(View):
                 kind,
                 export_format,
                 default_parameters(kind, request.GET),
-                profile=profile_name(request.user),
-                site_url=f"{request.scheme}://{request.get_host()}",
             )
         except (DocumentRequestError, ReportParameterError) as error:
             return _refusal(error.public_message, 400)

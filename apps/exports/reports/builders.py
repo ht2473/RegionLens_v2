@@ -493,11 +493,16 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
     if not years:
         raise ReportParameterError(gettext("Рейтинг по этому ряду не рассчитан"))
 
-    year = _as_int(parameters.get("year")) or years[-1]
-    if year not in years:
-        year = years[-1]
-    # Год сравнения, порядок мест и округ — как на странице, с которой выгружают.
+    supplied = parameters.get("year")
+    year = _as_int(supplied) if supplied not in ("", None) else years[-1]
+    if year is None or year not in years:
+        closest = min(years, key=lambda item: abs(item - year)) if year else years[-1]
+        raise ReportParameterError(
+            gettext("Нет рейтинга за указанный год. Доступный год — %(year)s.") % {"year": closest}
+        )
     base = _as_int(parameters.get("base"))
+    if parameters.get("base") not in (None, "") and (base not in years or base == year):
+        raise ReportParameterError(gettext("Выберите другой доступный год сравнения."))
     previous_year = (
         base
         if base in years and base != year
@@ -593,10 +598,18 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
             Section(
                 heading=gettext("Рейтинг"),
                 paragraphs=[
-                    gettext(
-                        "Положительное изменение места означает подъём в рейтинге "
-                        "относительно года сравнения."
+                    *(
+                        [
+                            gettext(
+                                "Изменение места за %(first)s → %(last)s. "
+                                "Плюс означает подъём в рейтинге."
+                            )
+                            % {"first": min(year, previous_year), "last": max(year, previous_year)}
+                        ]
+                        if previous_year
+                        else []
                     ),
+                    gettext("Места рассчитаны до округления значений."),
                 ],
                 tables=tables,
             )

@@ -33,7 +33,6 @@ from apps.exports.reports.base import (
     ReportDocument,
     Section,
     Table,
-    profile_name,
     project_credit,
 )
 from apps.warehouse import routing
@@ -116,7 +115,7 @@ def word(request: HttpRequest, study: Study, images: dict[str, list[bytes]]) -> 
     return document.render(
         study.title,
         language="en-US" if get_language() == "en" else "ru-RU",
-        credit=project_credit(profile_name(request.user)),
+        credit=project_credit(),
     )
 
 
@@ -465,9 +464,7 @@ def interactive_report(request: HttpRequest, study: Study) -> bytes:
     from . import operations
 
     regions = region_rows()
-    report = ReportDocument(
-        title=study.title, subtitle=_lead(study), footer=project_credit(profile_name(request.user))
-    )
+    report = ReportDocument(title=study.title, subtitle=_lead(study), footer=project_credit())
     if study.description:
         report.sections.append(Section(paragraphs=[study.description]))
     for block, card in _cards(request, study):
@@ -532,7 +529,7 @@ def excel(request: HttpRequest, study: Study) -> bytes:
             *((_("Источник"), source) for source in sources),
         ],
         sections=[Section(tables=tables)],
-        footer=project_credit(profile_name(request.user)),
+        footer=project_credit(),
     )
     return xlsx.render(report)
 

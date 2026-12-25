@@ -30,24 +30,51 @@ class Portrait extends HTMLElement {
     // У системного ползунка отступы по краям зависят от браузера. Выбираем
     // столбец по координате внутри диаграммы, оставляя клавиатуру ползунку.
     const plot = slider.parentElement;
-    const point = (event) => {
+    const tip = document.createElement("span");
+    tip.className = "portrait-hover no-print";
+    tip.hidden = true;
+    tip.setAttribute("aria-hidden", "true");
+    plot.append(tip);
+    const clear = () => {
+      tip.hidden = true;
+      plot.querySelector(".is-hovered")?.classList.remove("is-hovered");
+    };
+    const point = (event, select = false) => {
       const area = slider.getBoundingClientRect();
       const gap = Number.parseFloat(getComputedStyle(plot).columnGap);
       const ratio = (event.clientX - area.left + gap / 2) / (area.width + gap);
       const index = Math.max(0, Math.min(bars.length - 1, Math.floor(ratio * bars.length)));
-      if (Number(slider.value) !== index) show(choices.get(String(index)), true);
+      const choice = choices.get(String(index));
+      if (select && Number(slider.value) !== index) show(choice, true);
+      if (event.pointerType === "touch") return;
+      clear();
+      bars[index].classList.add("is-hovered");
+      tip.textContent = choice.text + " · " + choice.dataset.result;
+      tip.hidden = false;
+      const left = Math.min(area.width - tip.offsetWidth, event.clientX - area.left - tip.offsetWidth / 2);
+      tip.style.left = Math.max(0, left) + "px";
     };
     plot.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;
       event.preventDefault();
       slider.focus({ preventScroll: true });
       plot.setPointerCapture(event.pointerId);
-      point(event);
+      point(event, true);
     }, options);
     plot.addEventListener("pointermove", (event) => {
-      if (plot.hasPointerCapture(event.pointerId)) point(event);
+      const captured = plot.hasPointerCapture(event.pointerId);
+      plot.classList.toggle("is-dragging", captured);
+      point(event, captured);
     }, options);
-    plot.addEventListener("lostpointercapture", remember, options);
+    plot.addEventListener("pointerleave", clear, options);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") clear();
+    }, options);
+    plot.addEventListener("lostpointercapture", () => {
+      plot.classList.remove("is-dragging");
+      clear();
+      remember();
+    }, options);
     slider.addEventListener("input", () => show(choices.get(slider.value)), options);
     field.addEventListener("change", () => show(field.value ? field.selectedOptions[0] : mine), options);
     document.addEventListener("htmx:configRequest", (event) => {

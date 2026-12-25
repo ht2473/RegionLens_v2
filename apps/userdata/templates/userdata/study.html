@@ -19,6 +19,7 @@
 
 {% block content %}
 <div class="container page study-page"
+     data-print-error="{% translate 'Дождитесь загрузки всех карточек и повторите печать.' %}"
      data-study="{% if owner %}{% url 'userdata:study-edit' study.public_id %}{% endif %}"
      data-my-region="{{ my_region.code|default:'' }}"
      data-label-added="{% translate 'Добавлено на поле' %}"

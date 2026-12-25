@@ -37,6 +37,7 @@ def export_button(
     base: Any = "",
     periods: Any = (),
     regions: Any = (),
+    view: str = "",
 ) -> dict[str, Any]:
     """
     Меню выгрузки по параметрам текущей страницы: каждый пункт — ссылка на готовый файл.
@@ -44,6 +45,8 @@ def export_button(
     ``ascending`` — обратный порядок рейтинга, как на холсте.
     """
     query: dict[str, str] = {"kind": kind, "series": series, "territory": territory}
+    if view:
+        query["view"] = view
     if year not in (None, ""):
         query["year"] = str(int(year))
     if ascending:
@@ -69,6 +72,14 @@ def export_button(
         }
         for code, label in available_formats(kind)
     ]
+    if kind == "territory":
+        csv = next(option for option in options if option["format"] == "csv")
+        csv["label"] = _("Основные показатели (CSV)")
+        for section, label in (
+            ("strengths", _("Сильные стороны (CSV)")),
+            ("weaknesses", _("Слабые стороны (CSV)")),
+        ):
+            options.append({**csv, "label": label, "url": csv["url"] + "&section=" + section})
     return {"export_options": options, "export_title": title, "export_kind": kind}
 
 

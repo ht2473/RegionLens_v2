@@ -1047,6 +1047,8 @@
 /* Печать: карточки друг под другом без правки, без разрыва внутри карточки. */
 @media print {
   .study-panel,
+  .study-head .kicker,
+  .study-head .inplace::after,
   .rail-dock,
   .study-card-menu,
   .is-off-report {
@@ -1061,6 +1063,14 @@
   .study-card,
   .study-note {
     margin-bottom: 8mm;
+    break-inside: auto;
+  }
+
+  .study-card :is(h2, h3, .study-card__kicker), .study-head h1 {
+    break-after: avoid;
+  }
+
+  .study-card :is(tr, figure), .study-note p {
     break-inside: avoid;
   }
 

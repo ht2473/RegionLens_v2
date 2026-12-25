@@ -17,9 +17,6 @@ from .safety import safe_text
 # Метка порядка байтов: без неё Excel читает файл в однобайтовой кодировке.
 BOM = "﻿"
 
-# Знаков после запятой: больше — след двоичного представления, а не измерения.
-DECIMALS = 6
-
 
 def render(document: ReportDocument) -> bytes:
     """Собрать CSV по первой таблице отчёта."""
@@ -56,12 +53,8 @@ def _cell(value: Any, kind: str) -> str:
 
 
 def _number(value: float, kind: str) -> str:
-    """Записать дробное значение без показателя степени."""
+    """Записать дробное значение с точностью, достаточной для обратного чтения."""
     if kind == COLUMN_INTEGER:
         return str(round(value))
 
-    text = f"{value:.{DECIMALS}f}".rstrip("0").rstrip(".")
-    # Значение меньше шага округления — показателем степени, а не нулём.
-    if text in {"", "-0", "0"} and value != 0:
-        return repr(value)
-    return text or "0"
+    return repr(value).removesuffix(".0")

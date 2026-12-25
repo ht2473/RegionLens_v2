@@ -18547,3 +18547,30 @@ msgstr "Grey cell — the association is not significant after correction."
 #: apps/analytics/templates/analytics/partials/_correlation_results.html:128
 msgid "Пустая — коэффициент не рассчитан."
 msgstr "Empty cell — no coefficient was calculated."
+
+msgid "Нет рейтинга за указанный год. Доступный год — %(year)s."
+msgstr "No ranking for the requested year. Available year — %(year)s."
+
+msgid "Выберите другой доступный год сравнения."
+msgstr "Choose a different available comparison year."
+
+msgid "Изменение места за %(first)s → %(last)s. Плюс означает подъём в рейтинге."
+msgstr "Rank change from %(first)s to %(last)s. A positive value means a move up."
+
+msgid "Места рассчитаны до округления значений."
+msgstr "Ranks are calculated before rounding."
+
+msgid "Неизвестный раздел паспорта"
+msgstr "Unknown profile section"
+
+msgid "Основные показатели (CSV)"
+msgstr "Main indicators (CSV)"
+
+msgid "Сильные стороны (CSV)"
+msgstr "Strengths (CSV)"
+
+msgid "Слабые стороны (CSV)"
+msgstr "Weaknesses (CSV)"
+
+msgid "Дождитесь загрузки всех карточек и повторите печать."
+msgstr "Wait for all cards to load and try printing again."
