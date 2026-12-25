@@ -317,23 +317,36 @@ class TestHeaderMenus:
 
         assert self._opened(page) == 0
 
-    def test_only_one_section_menu_is_open(self, page: Page, site: Any) -> None:
+    def test_only_one_section_menu_is_open(
+        self, page: Page, site: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         """
         Наведение на соседний раздел при раскрытом меню переключает панель
         и не оставляет двух панелей рядом.
         """
+        from dataclasses import replace
+
+        from apps.core import navigation
+
+        # Вторая группа нужна для проверки переключения между соседними панелями.
+        menu = tuple(
+            replace(item, children=navigation.EXPLORE_VIEWS)
+            if item.url_name == "maps:choropleth"
+            else item
+            for item in navigation.MAIN_NAVIGATION
+        )
+        monkeypatch.setattr(navigation, "MAIN_NAVIGATION", menu)
         page.set_viewport_size({"width": 1600, "height": 900})
         page.goto(site.url)
 
         items = page.locator(".main-nav__item[data-menu-switch]")
-        if items.count() < 2:
-            pytest.skip("В меню один раскрывающийся раздел")
+        assert items.count() >= 2
 
         items.nth(0).locator("button").click()
         assert self._opened(page) == 1
 
         items.nth(1).hover()
-        page.wait_for_timeout(60)
+        expect(items.nth(1).locator(".main-nav__dropdown")).to_be_visible()
         assert self._opened(page) == 1
 
     @staticmethod
@@ -841,6 +854,26 @@ class TestActionPanels:
         assert panel is not None and box is not None
         assert abs((panel["x"] + panel["width"]) - (box["x"] + box["width"])) <= 1
         assert panel["y"] >= box["y"] + box["height"]
+
+
+def test_close_report_preview(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Закрытие мышью и клавиатурой оставляет пользователя на странице расчёта."""
+    url = f"{site.url}/ru/analytics/inequality/"
+    page.goto(url)
+    dialog = page.locator("#report-preview")
+    close = dialog.locator("[data-dialog-close]")
+    for method in ("click", "Enter", "Escape"):
+        page.locator("#analysis-report [popovertarget]").click()
+        page.locator("#analysis-report [data-report-open]").click()
+        expect(dialog).to_be_visible()
+        expect(close).to_be_visible()
+        expect(close).to_have_attribute("type", "button")
+        if method == "click":
+            close.click()
+        else:
+            close.press(method)
+        expect(dialog).not_to_be_visible()
+        expect(page).to_have_url(url)
 
 
 class TestStickyTableHead:

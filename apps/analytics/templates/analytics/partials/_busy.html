@@ -1,4 +1,5 @@
 {% load i18n %}
+{% if busy_fragment %}{% include "analytics/partials/_report.html" with sync=True %}{% endif %}
 {# Предел свежих расчётов с адреса исчерпан: результат не считается, пока не пройдут минуты. #}
 <div class="callout callout--warning" role="status">
   <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>

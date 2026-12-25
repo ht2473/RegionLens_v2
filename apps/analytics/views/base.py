@@ -89,6 +89,8 @@ class AnalyticsView(BreadcrumbMixin, TemplateView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Собрать контекст страницы, отделив отказ склада от прикладных ошибок."""
+        from ..reports.endpoint import menu_url
+
         context = super().get_context_data(**kwargs)
         context["tool"] = self.tool
         context["result_template"] = self.results_template
@@ -128,12 +130,14 @@ class AnalyticsView(BreadcrumbMixin, TemplateView):
                 list(context.get("selected_keys") or [])
             )
             context["warehouse_ready"] = True
+            context["analysis_export_url"] = menu_url(context)
         except WarehouseNotBuiltError:
             context["warehouse_ready"] = False
         except ComputationLimitError:
             self.busy = True
             context["warehouse_ready"] = True
             context["busy"] = True
+            context["busy_fragment"] = self.request.headers.get("HX-Request")
 
         return context
 

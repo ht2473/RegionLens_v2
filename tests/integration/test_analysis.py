@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 from urllib.parse import urlencode
 
@@ -447,7 +448,9 @@ class TestAnalyticsTools:
         )
         assert response.context["first_year"] == 2008
         assert response.context["last_year"] == 2018
-        assert response.text.count('hx-swap-oob="true"') == 3
+        updated = re.findall(r'<select [^>]*id="([^"]+)"[^>]*hx-swap-oob="true"', response.text)
+        assert sorted(updated) == ["inequality-first", "inequality-last", "inequality-year"]
+        assert re.search(r'<div id="analysis-report"[^>]*hx-swap-oob="true"', response.text)
         assert "first=2008&last=2018" in response["HX-Push-Url"]
         assert f"year={response.context['year']}" in response["HX-Push-Url"]
 

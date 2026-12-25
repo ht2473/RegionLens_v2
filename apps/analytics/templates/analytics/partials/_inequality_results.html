@@ -115,7 +115,7 @@
     <div class="card tool-period">
       <div class="card__header">
         <h2 class="card__title">{% translate "Изменение за период" %}</h2>
-        <span class="card__meta numeric">{{ period_change.first_year|year }}–{{ period_change.last_year|year }}</span>
+        <span class="card__meta numeric">{{ period_change.first_year|year }}–{{ period_change.last_year|year }}{% if constant_used %} · {% translate "субъектов" %}: {{ period_change.count }}{% endif %}</span>
       </div>
       <dl class="measure-changes">
         {% for item in period_change.measures %}

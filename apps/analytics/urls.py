@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.urls import path
 
 from . import views
+from .reports.endpoint import report_view
 
 app_name = "analytics"
 
@@ -18,4 +19,5 @@ urlpatterns = [
     path("analytics/revisions/", views.RevisionsView.as_view(), name="revisions"),
     # Версии одного наблюдения — фрагментом из таблицы пересмотров.
     path("analytics/revisions/trace/", views.RevisionTraceView.as_view(), name="revision-trace"),
+    path("analytics/<slug:tool>/report/", report_view, name="report"),
 ]

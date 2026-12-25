@@ -18724,3 +18724,366 @@ msgstr "Appendix. Card data"
 
 msgid "Таблица %(number)s в приложении"
 msgstr "Table %(number)s in the appendix"
+
+msgid "Исходные данные"
+msgstr "Input data"
+
+msgid "Регрессия"
+msgstr "Regression"
+
+msgid "Коэффициенты регрессии"
+msgstr "Regression coefficients"
+
+msgid "Робастные стандартные ошибки."
+msgstr "Robust standard errors."
+
+msgid "Субъекты"
+msgstr "Regions"
+
+msgid "Скорректированный R²"
+msgstr "Adjusted R²"
+
+msgid "Параметр"
+msgstr "Parameter"
+
+msgid "Постоянный состав"
+msgstr "Fixed panel"
+
+msgid "Доступный состав каждого года"
+msgstr "Available regions in each year"
+
+msgid "Для постоянного состава недостаточно наблюдений."
+msgstr "Too few observations for a fixed panel."
+
+msgid "Коэффициент Джини за %(year)s год равен %(gini)s. В срез вошло субъектов — %(n)s."
+msgstr "The Gini coefficient for %(year)s is %(gini)s. The cross-section covers %(n)s regions."
+
+msgid "Сравнение сумм зависит от размера регионов."
+msgstr "Comparisons of totals depend on region size."
+
+msgid "Меры неравенства"
+msgstr "Inequality measures"
+
+msgid "Кривая Лоренца. По горизонтали — накопленная доля веса, по вертикали — доля значения. Диагональ показывает равенство."
+msgstr "Lorenz curve. Cumulative share of weights on the horizontal axis and share of the total on the vertical axis. The diagonal represents equality."
+
+msgid "Модель"
+msgstr "Model"
+
+msgid "Разброс логарифмов изменился с %(first)s до %(last)s."
+msgstr "The dispersion of log values changed from %(first)s to %(last)s."
+
+msgid "Разброс логарифмов по годам"
+msgstr "Dispersion of log values by year"
+
+msgid "Бета-конвергенция"
+msgstr "Beta convergence"
+
+msgid "По горизонтали — логарифм начального уровня, по вертикали — среднегодовой логарифмический рост в долях."
+msgstr "The horizontal axis shows the log of the initial level. The vertical axis shows average annual log growth as a fraction."
+
+msgid "расхождение"
+msgstr "divergence"
+
+msgid "Состав динамики"
+msgstr "Time series panel"
+
+msgid "Вне постоянного состава"
+msgstr "Outside the fixed panel"
+
+msgid "Коэффициент Джини не рассчитан."
+msgstr "The Gini coefficient could not be calculated."
+
+msgid "Срез за год"
+msgstr "Annual cross-section"
+
+msgid "Границы оценок"
+msgstr "Estimate bounds"
+
+msgid "Разложение индекса Тейла"
+msgstr "Theil decomposition"
+
+msgid "Проверка устойчивости"
+msgstr "Robustness check"
+
+msgid "Сигма-конвергенция"
+msgstr "Sigma convergence"
+
+msgid "Оценка сближения"
+msgstr "Convergence estimate"
+
+msgid "Рост по регионам"
+msgstr "Growth by region"
+
+msgid "Недостаточное покрытие"
+msgstr "Insufficient coverage"
+
+msgid "Мера"
+msgstr "Measure"
+
+msgid "Скрыто источником"
+msgstr "Suppressed by the source"
+
+msgid "Первый год"
+msgstr "First year"
+
+msgid "Пропуски"
+msgstr "Gaps"
+
+msgid "Коэффициент Джини по годам"
+msgstr "Gini coefficient by year"
+
+msgid "Разброс логарифмов"
+msgstr "Dispersion of log values"
+
+msgid "Скорость за год"
+msgstr "Annual rate"
+
+msgid "Логарифм уровня"
+msgstr "Log level"
+
+msgid "Рост за год"
+msgstr "Annual growth"
+
+msgid "Варианты состава"
+msgstr "Panel variants"
+
+msgid "Накопленные доли"
+msgstr "Cumulative shares"
+
+msgid "Между округами"
+msgstr "Between districts"
+
+msgid "Внутри округов"
+msgstr "Within districts"
+
+msgid "Доля между округами"
+msgstr "Between-district share"
+
+msgid "Доля внутри округов"
+msgstr "Within-district share"
+
+msgid "Изменение Джини"
+msgstr "Change in Gini"
+
+msgid "Доля веса"
+msgstr "Weight share"
+
+msgid "Доля значения"
+msgstr "Share of total"
+
+msgid "Оценка β"
+msgstr "Estimated β"
+
+msgid "Слишком много расчётов подряд. Повторите через несколько минут."
+msgstr "Too many calculations. Try again in a few minutes."
+
+msgid "Проверьте параметры расчёта и повторите выгрузку."
+msgstr "Check the calculation settings and export again."
+
+msgid "Поправка Бенджамини — Хохберга применяется ко всем парам матрицы. Уровень значимости — 5 %."
+msgstr "The Benjamini–Hochberg correction applies to all matrix pairs. The significance level is 5 %."
+
+msgid "Диаграмма рассеяния. Одна точка — один субъект."
+msgstr "Scatter plot. Each point represents a region."
+
+msgid "Матрица связей"
+msgstr "Correlation matrix"
+
+msgid "Индекс Морана равен %(index)s при p = %(p)s. Значимых локальных индексов — %(n)s."
+msgstr "Moran’s I is %(index)s at p = %(p)s. Significant local indices: %(n)s."
+
+msgid "Пространственная автокорреляция"
+msgstr "Spatial autocorrelation"
+
+msgid "Диаграмма Морана. По горизонтали — стандартная оценка, по вертикали — пространственный лаг."
+msgstr "Moran scatter plot. Standardized value on the horizontal axis and spatial lag on the vertical axis."
+
+msgid "Локальные индексы"
+msgstr "Local indices"
+
+msgid "Коэффициент корреляции"
+msgstr "Correlation coefficient"
+
+msgid "Корреляция сама по себе не доказывает причинную связь."
+msgstr "Correlation alone does not establish causation."
+
+msgid "Уникальные пары"
+msgstr "Unique pairs"
+
+msgid "Карта локальных пространственных кластеров. Цветом отмечены значимые результаты, прочерк означает отсутствие оценки."
+msgstr "Local spatial clusters. Colours mark significant results and a dash indicates no estimate."
+
+msgid "Типы значимого окружения"
+msgstr "Significant neighbourhood types"
+
+msgid "Соседи"
+msgstr "Neighbours"
+
+msgid "Лаг"
+msgstr "Lag"
+
+msgid "По субъектам"
+msgstr "By region"
+
+msgid "Тип указан только для значимых локальных индексов."
+msgstr "Only significant local indices are classified."
+
+msgid "Год относится к показателю X."
+msgstr "The year refers to indicator X."
+
+msgid "Частная"
+msgstr "Partial"
+
+msgid "Частная корреляция Пирсона рассчитана по полным наблюдениям с контролем остальных показателей. Число субъектов — %(n)s."
+msgstr "Partial Pearson correlation uses complete cases and controls for all other indicators. Regions: %(n)s."
+
+msgid "Соседство"
+msgstr "Neighbourhood"
+
+msgid "Множественные сравнения"
+msgstr "Multiple comparisons"
+
+msgid "Уровень значимости"
+msgstr "Significance level"
+
+msgid "Перестановки для локальных индексов"
+msgstr "Permutations for local indices"
+
+msgid "Начальное состояние генератора"
+msgstr "Random seed"
+
+msgid "Корреляция"
+msgstr "Correlation"
+
+msgid "без поправки"
+msgstr "unadjusted"
+
+msgid "Перестановки"
+msgstr "Permutations"
+
+msgid "Без соседей"
+msgstr "Without neighbours"
+
+msgid "Окружение"
+msgstr "Neighbourhood type"
+
+msgid "Сдвиг по времени"
+msgstr "Time lag"
+
+msgid "Первое место занимает %(region)s. Индекс — %(score)s. В рейтинге субъектов — %(n)s."
+msgstr "%(region)s ranks first with a score of %(score)s among %(n)s regions."
+
+msgid "Рейтинг по составному индексу"
+msgstr "Composite index ranking"
+
+msgid "Пересмотрено наблюдений — %(n)s. Медианный размер пересмотра — %(change)s."
+msgstr "Revised observations: %(n)s. Median revision size: %(change)s."
+
+msgid "Часть расхождений может объясняться сменой единицы измерения между выпусками."
+msgstr "Some differences may reflect a change in units between releases."
+
+msgid "Крупные"
+msgstr "Large"
+
+msgid "Нормирование"
+msgstr "Normalization"
+
+msgid "Веса"
+msgstr "Weights"
+
+msgid "Минимальное покрытие"
+msgstr "Minimum coverage"
+
+msgid "Для части показателей использованы другие годы. Год каждого ряда указан в исходных данных."
+msgstr "Some indicators use other years. The input data list the year of each series."
+
+msgid "Индекс"
+msgstr "Index"
+
+msgid "Все позиции"
+msgstr "All positions"
+
+msgid "Направления и веса"
+msgstr "Directions and weights"
+
+msgid "Число наблюдений по размеру пересмотра"
+msgstr "Observations by revision size"
+
+msgid "По отчётному году"
+msgstr "By reference year"
+
+msgid "Разделы с наибольшим числом пересмотров"
+msgstr "Sections with the most revisions"
+
+msgid "Ряды и примеры"
+msgstr "Series and examples"
+
+msgid "Чувствительность рейтинга"
+msgstr "Ranking sensitivity"
+
+msgid "Крупный пересмотр от"
+msgstr "Large revision threshold"
+
+msgid "Примеры крупнейших пересмотров"
+msgstr "Examples of the largest revisions"
+
+msgid "Все версии примеров"
+msgstr "All versions of the examples"
+
+msgid "Не задана направленность, исключены из индекса"
+msgstr "Direction unspecified, excluded from the index"
+
+msgid "Другое место"
+msgstr "Alternative rank"
+
+msgid "Другой индекс"
+msgstr "Alternative score"
+
+msgid "Сдвиг"
+msgstr "Shift"
+
+msgid "Лучшее значение"
+msgstr "Preferred value"
+
+msgid "Примечание"
+msgstr "Note"
+
+msgid "Вклад показателей в баллах"
+msgstr "Indicator contributions in points"
+
+msgid "Выбранный раздел ограничивает только перечни рядов и примеров."
+msgstr "The selected section only limits the lists of series and examples."
+
+msgid "большее"
+msgstr "higher"
+
+msgid "меньшее"
+msgstr "lower"
+
+msgid "Лидер"
+msgstr "Leader"
+
+msgid "Средний сдвиг"
+msgstr "Mean shift"
+
+msgid "Максимальный сдвиг"
+msgstr "Maximum shift"
+
+msgid "Без сдвига"
+msgstr "Unchanged"
+
+msgid "Размер пересмотра"
+msgstr "Revision size"
+
+msgid "Сначала"
+msgstr "Initial"
+
+msgid "В итоге"
+msgstr "Final"
+
+msgid "Вариант для сравнения"
+msgstr "Comparison variant"
+
+msgid "Активность выпусков"
+msgstr "Release activity"
