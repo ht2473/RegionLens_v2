@@ -18574,3 +18574,30 @@ msgstr "Weaknesses (CSV)"
 
 msgid "Дождитесь загрузки всех карточек и повторите печать."
 msgstr "Wait for all cards to load and try printing again."
+
+msgid "За всю историю ряда охвачено %(regions)s %% субъектов. Заполненность наблюдений — %(coverage)s %%."
+msgstr "Across the full series, %(regions)s %% of regions are covered. Observation coverage is %(coverage)s %%."
+
+msgid "За %(year)s год в рейтинге %(count)s из %(total)s субъектов."
+msgstr "The ranking for %(year)s includes %(count)s of %(total)s regions."
+
+msgid "В начале списка — %(name)s (%(value)s). Регионов в выборке — %(count)s."
+msgstr "First in the list — %(name)s (%(value)s). Regions in the selection — %(count)s."
+
+msgid "Динамика по годам"
+msgstr "Annual trend"
+
+msgid "Краткая версия. Показаны первые строки основной таблицы (%(shown)s из %(total)s). Остальные данные доступны в полном отчёте."
+msgstr "Brief report. The main table shows the first %(shown)s of %(total)s rows. See the full report for the remaining data."
+
+msgid "CSV в кодировке UTF-8. Разделитель — запятая, десятичный знак — точка. Пустое поле означает пропуск."
+msgstr "CSV files use UTF-8, comma separators and a decimal point. An empty field indicates a missing value."
+
+msgid "Интервалы сопоставимости"
+msgstr "Comparable periods"
+
+msgid "Печать без фильтров"
+msgstr "Print without filters"
+
+msgid "Отбор по строке"
+msgstr "Row filter"

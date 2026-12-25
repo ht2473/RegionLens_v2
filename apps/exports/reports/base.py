@@ -41,6 +41,12 @@ class Table:
     title: str = ""
     note: str = ""
     initial_period: str = ""
+    breaks: list[int] = field(default_factory=list)
+    row_breaks: list[list[int]] = field(default_factory=list)
+
+    def breaks_for(self, index: int) -> list[int]:
+        """Границы сопоставимости этого ряда или общие для всего набора."""
+        return self.row_breaks[index] if index < len(self.row_breaks) else self.breaks
 
     @property
     def row_count(self) -> int:
@@ -55,6 +61,15 @@ class Section:
     heading: str = ""
     paragraphs: list[str] = field(default_factory=list)
     tables: list[Table] = field(default_factory=list)
+    images: list[bytes] = field(default_factory=list)
+    captions: list[str] = field(default_factory=list)
+
+    def figures(self) -> list[tuple[bytes, str]]:
+        """Рисунки с подписями в порядке их следования на странице."""
+        return [
+            (image, self.captions[i] if i < len(self.captions) else self.heading)
+            for i, image in enumerate(self.images)
+        ]
 
 
 @dataclass(slots=True)
@@ -67,6 +82,8 @@ class ReportDocument:
     sections: list[Section] = field(default_factory=list)
     footer: str = ""
     calculation: dict[str, Any] = field(default_factory=dict)
+    summary: str = ""
+    brief: bool = False
 
     @property
     def row_count(self) -> int:

@@ -10,13 +10,12 @@ from collections import defaultdict
 from typing import Any
 
 from django.conf import settings
-from django.db.models import Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 
 from apps.catalog.constants import ValueFlag
 from apps.catalog.indicator import describe_series
-from apps.catalog.models import Series, SeriesBreak, Territory
+from apps.catalog.models import Series, Territory
 from apps.catalog.monthly import monthly_spec
 from apps.catalog.passport import Position, build_passport
 from apps.catalog.provenance import origin_of_year, release_phrase, source_title
@@ -137,17 +136,28 @@ def _labels(metadata: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def _break_note(key: str, years: list[int], regions: list[dict[str, Any]]) -> list[str]:
-    if years[0] == years[-1] or is_user_key(key):
-        return []
+def _breaks(
+    key: str, years: list[int], regions: list[dict[str, Any]]
+) -> tuple[list[int], list[list[int]]]:
+    """Даты вертикальных отметок и границы отрезков каждой линии."""
+    from apps.catalog.selectors import resolve_series
+    from apps.compare.panel import timeline_breaks
+
+    if len(years) <= 1:
+        return [], []
+    series = resolve_series(key)
+    if not series or series.key != key:
+        return [], []
     codes = [row["territory_code"] for row in regions]
-    breaks = SeriesBreak.objects.filter(
-        Q(territory__isnull=True) | Q(territory__code__in=codes),
-        series__key=key,
-        year__gt=years[0],
-        year__lte=years[-1],
-    ).values_list("year", flat=True)
-    if not (affected := sorted(set(breaks))):
+    marks = [m for m in timeline_breaks(series, codes, years) if m["year"] > years[0]]
+    return sorted({m["year"] for m in marks}), [
+        sorted({m["year"] for m in marks if not m.get("code") or m["code"] == code})
+        for code in codes
+    ]
+
+
+def _break_note(affected: list[int]) -> list[str]:
+    if not affected:
         return []
     return [
         gettext(
@@ -248,6 +258,7 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
     origins = _value_sources(series_key, years, counts)
 
     period = _span(years)
+    marks, boundaries = _breaks(series_key, years, regions)
     document = ReportDocument(
         calculation={
             "series": series_key,
@@ -292,7 +303,7 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
                         "Строки соответствуют субъектам Российской Федерации без составных "
                         "территорий: их включение привело бы к двойному учёту."
                     ),
-                    *_break_note(series_key, years, regions),
+                    *_break_note(marks),
                     *([origins] if origins else []),
                 ],
                 tables=[
@@ -302,6 +313,8 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
                         title=_field(metadata, "full_title"),
                         note=_coverage_note(metadata),
                         initial_period=str(_as_int(parameters.get("year")) or ""),
+                        breaks=marks,
+                        row_breaks=boundaries,
                     )
                 ],
             )
@@ -553,6 +566,17 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         }
         for row in rows_raw
     ]
+    full_count = len(region_directory())
+    slice_note = (
+        gettext("За %(year)s год в рейтинге %(count)s из %(total)s субъектов.")
+        % {
+            "year": year,
+            "count": len(rows),
+            "total": full_count,
+        }
+        if not district and full_count
+        else ""
+    )
     context_rank = rank_context(series_key)
     pair = context_rank.notice([year, previous_year or year])
     tables = [
@@ -560,7 +584,7 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
             columns=columns,
             rows=rows,
             title=_field(metadata, "full_title"),
-            note=" ".join(filter(None, [_coverage_note(metadata), pair.text])),
+            note=" ".join(filter(None, [slice_note, _coverage_note(metadata), pair.text])),
         )
     ]
     history = _places_table(series_key, rows_raw, years, year, rank_key, context_rank=context_rank)
@@ -725,7 +749,8 @@ def _coverage_note(metadata: dict[str, Any]) -> str:
     if coverage is None or completeness is None:
         return ""
     return gettext(
-        "Ряд охватывает %(regions)s %% субъектов; заполненность наблюдений — %(coverage)s %%."
+        "За всю историю ряда охвачено %(regions)s %% субъектов. "
+        "Заполненность наблюдений — %(coverage)s %%."
     ) % {"regions": f"{coverage * 100:.0f}", "coverage": f"{completeness * 100:.0f}"}
 
 

@@ -7,15 +7,19 @@
 from __future__ import annotations
 
 import io
+import math
+from typing import Any
 
 from django.utils.translation import gettext
-from reportlab.graphics.shapes import Drawing, Line, Rect
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (
+    CondPageBreak,
+    Image,
     KeepTogether,
     PageBreak,
     Paragraph,
@@ -28,18 +32,19 @@ from reportlab.platypus import (
 )
 
 from ..reports.base import Column, ReportDocument, Table, format_value
+from .figures import figure
 from .fonts import register_report_fonts
-from .overview import Overview, overview
+from .overview import publication, summary, transpose
 from .palette import document_colours
 
 # Начиная с этого числа столбцов страница разворачивается в альбомную ориентацию.
-LANDSCAPE_COLUMN_LIMIT = 8
+LANDSCAPE_COLUMN_LIMIT = 11
 
 # Наибольшее число столбцов в одной части широкой таблицы, не считая повторяемого первого.
 MAX_COLUMNS_PER_CHUNK = 11
 
-BODY_FONT_SIZE = 7.5
-HEADER_FONT_SIZE = 7.5
+BODY_FONT_SIZE = 8.5
+HEADER_FONT_SIZE = 8.5
 PAGE_MARGIN = 14 * mm
 
 
@@ -48,7 +53,9 @@ def render(document: ReportDocument) -> bytes:
     regular, bold = register_report_fonts()
     styles = _build_styles(regular, bold)
 
-    wide = any(len(table.columns) > LANDSCAPE_COLUMN_LIMIT for table in document.tables)
+    visual = figure(document)
+    document = publication(document)
+    wide = any(len(transpose(table).columns) > LANDSCAPE_COLUMN_LIMIT for table in document.tables)
     page_size = landscape(A4) if wide else A4
 
     buffer = io.BytesIO()
@@ -63,31 +70,31 @@ def render(document: ReportDocument) -> bytes:
         author=document.footer,
     )
 
-    story: list[object] = [
-        Paragraph(_escape(document.title), styles["title"]),
-    ]
+    story: list[Any] = [Paragraph(_escape(document.title), styles["title"])]
     if document.subtitle:
         story.append(Paragraph(_escape(document.subtitle), styles["subtitle"]))
-    story.append(Spacer(1, 6 * mm))
-
-    if preview := overview(document):
-        story.append(_comparison(preview, styles, page_size))
+    story.append(Spacer(1, 4 * mm))
+    if lead := summary(document):
+        story.append(Paragraph(_escape(lead), styles["lead"]))
+    if visual:
+        heading, drawing = visual
+        story.append(KeepTogether([Paragraph(_escape(heading), styles["heading"]), drawing]))
         story.append(Spacer(1, 4 * mm))
     if document.meta:
         story.append(_meta_table(document, styles, page_size))
-        story.append(Spacer(1, 6 * mm))
-
-    for index, section in enumerate(document.sections):
-        if index:
-            story.append(Spacer(1, 5 * mm))
+        story.append(Spacer(1, 4 * mm))
+    for section in document.sections:
         if section.heading:
             story.append(Paragraph(_escape(section.heading), styles["heading"]))
         for paragraph in section.paragraphs:
             story.append(Paragraph(_escape(paragraph), styles["body"]))
-        for position, table in enumerate(section.tables):
-            if position and table.title:
+        for picture, caption in section.figures():
+            story.append(_image(picture, caption, styles, page_size))
+        for table in section.tables:
+            story.append(CondPageBreak(82))
+            if table.title and table.title != section.heading and table.title not in document.title:
                 story.append(Paragraph(_escape(table.title), styles["heading"]))
-            story.extend(_table_flowables(table, styles, page_size))
+            story.extend(_table_flowables(transpose(table), styles, page_size))
 
     template.build(
         story,
@@ -115,7 +122,7 @@ def _build_styles(regular: str, bold: str) -> dict[str, ParagraphStyle]:
     )
     return {
         "title": ParagraphStyle(
-            "rl-title", parent=base, fontName=bold, fontSize=15, leading=19, spaceAfter=2
+            "rl-title", parent=base, fontName=bold, fontSize=19, leading=23, spaceAfter=3
         ),
         "subtitle": ParagraphStyle(
             "rl-subtitle",
@@ -125,14 +132,28 @@ def _build_styles(regular: str, bold: str) -> dict[str, ParagraphStyle]:
             leading=13,
             textColor=_colour(palette.muted),
         ),
+        "lead": ParagraphStyle(
+            "rl-lead",
+            parent=base,
+            fontName=regular,
+            fontSize=11,
+            leading=15,
+            borderPadding=8,
+            backColor=_colour(palette.stripe),
+            spaceBefore=6,
+            spaceAfter=15,
+            leftIndent=8,
+            rightIndent=8,
+        ),
         "heading": ParagraphStyle(
             "rl-heading",
             parent=base,
             fontName=bold,
-            fontSize=11,
-            leading=14,
+            fontSize=12,
+            textColor=_colour(palette.bar),
+            leading=15,
             keepWithNext=True,
-            spaceBefore=4,
+            spaceBefore=8,
             spaceAfter=3,
         ),
         "body": ParagraphStyle(
@@ -147,14 +168,14 @@ def _build_styles(regular: str, bold: str) -> dict[str, ParagraphStyle]:
             textColor=_colour(palette.muted),
         ),
         "cell": ParagraphStyle(
-            "rl-cell", parent=base, fontName=regular, fontSize=BODY_FONT_SIZE, leading=9
+            "rl-cell", parent=base, fontName=regular, fontSize=BODY_FONT_SIZE, leading=10.4
         ),
         "number": ParagraphStyle(
             "rl-number",
             parent=base,
             fontName=regular,
             fontSize=BODY_FONT_SIZE,
-            leading=9,
+            leading=10.4,
             alignment=TA_RIGHT,
         ),
         "cell-header": ParagraphStyle(
@@ -162,49 +183,26 @@ def _build_styles(regular: str, bold: str) -> dict[str, ParagraphStyle]:
             parent=base,
             fontName=bold,
             fontSize=HEADER_FONT_SIZE,
-            leading=9,
+            leading=10.4,
             textColor=_colour(palette.header_text),
             alignment=TA_LEFT,
         ),
     }
 
 
-def _comparison(
-    preview: Overview, styles: dict[str, ParagraphStyle], page_size: tuple[float, float]
+def _image(
+    data: bytes, caption: str, styles: dict[str, ParagraphStyle], page_size: tuple[float, float]
 ) -> KeepTogether:
-    """Полосы расходятся от общей нулевой отметки. Названия переносятся отдельно."""
-    palette = document_colours()
-    available = page_size[0] - 2 * PAGE_MARGIN - 12
-    width = available * 0.46 - 12
-    values = [value for _, value in preview.rows]
-    low, high = min(0.0, *values), max(0.0, *values)
-    scale = width / (high - low or 1)
-    zero = -low * scale
-    rows = []
-    for name, value in preview.rows:
-        bar = Drawing(width, 10)
-        bar.add(Rect(0, 1, width, 8, fillColor=_colour(palette.stripe), strokeColor=None))
-        bar.add(
-            Rect(
-                zero + min(0, value) * scale,
-                1,
-                abs(value) * scale,
-                8,
-                fillColor=_colour(palette.bar),
-                strokeColor=None,
-            )
-        )
-        bar.add(Line(zero, 0, zero, 10, strokeColor=_colour(palette.muted), strokeWidth=0.5))
-        rows.append(
-            [
-                Paragraph(_escape(name), styles["body"]),
-                bar,
-                Paragraph(format_value(value, preview.column), styles["number"]),
-            ]
-        )
-    chart = PdfTable(rows, colWidths=[available * fraction for fraction in (0.36, 0.46, 0.18)])
-    chart.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    return KeepTogether([Paragraph(_escape(preview.heading), styles["heading"]), chart])
+    """Сохранить пропорции иллюстрации и подпись на том же листе."""
+    w, h = ImageReader(io.BytesIO(data)).getSize()
+    scale = min((page_size[0] - 2 * PAGE_MARGIN - 12) / w, page_size[1] * 0.55 / h)
+    return KeepTogether(
+        [
+            Image(io.BytesIO(data), w * scale, h * scale),
+            Paragraph(_escape(caption), styles["note"]),
+            Spacer(1, 3 * mm),
+        ]
+    )
 
 
 def _meta_table(
@@ -240,13 +238,18 @@ def _table_flowables(
     """Построить элементы одной таблицы отчёта, при необходимости разрезав её."""
     flowables: list[object] = []
     if table.note:
-        flowables.append(Paragraph(_escape(table.note), styles["note"]))
-        flowables.append(Spacer(1, 2 * mm))
+        flowables.append(
+            Paragraph(
+                _escape(table.note),
+                ParagraphStyle("table-note", parent=styles["note"], spaceAfter=4),
+            )
+        )
 
     chunks = _split_columns(table.columns)
     for index, chunk in enumerate(chunks):
         if index:
-            flowables.append(PageBreak())
+            if len(table.rows) > 10:  # noqa: PLR2004
+                flowables.append(PageBreak())
             flowables.append(
                 Paragraph(
                     _escape(f"{table.title} · {index + 1}/{len(chunks)}"),
@@ -329,36 +332,44 @@ def _split_columns(columns: list[Column]) -> list[list[Column]]:
         return [columns]
 
     first, rest = columns[0], columns[1:]
-    return [
-        [first, *rest[start : start + MAX_COLUMNS_PER_CHUNK]]
-        for start in range(0, len(rest), MAX_COLUMNS_PER_CHUNK)
-    ]
+    size = math.ceil(len(rest) / math.ceil(len(rest) / MAX_COLUMNS_PER_CHUNK))
+    return [[first, *rest[start : start + size]] for start in range(0, len(rest), size)]
 
 
-def _draw_footer(canvas: object, doc: object, text: str, font: str) -> None:
+def _draw_footer(canvas: Any, doc: Any, text: str, font: str) -> None:
     """Нарисовать колонтитул с реквизитами системы и номером страницы."""
-    canvas.saveState()  # type: ignore[attr-defined]
-    canvas.setFont(font, 7)  # type: ignore[attr-defined]
-    canvas.setFillColor(_colour(document_colours().muted))  # type: ignore[attr-defined]
-    width = doc.pagesize[0]  # type: ignore[attr-defined]
+    canvas.saveState()
+    canvas.setFont(font, 7)
+    canvas.setFillColor(_colour(document_colours().muted))
+    width = doc.pagesize[0]
+    y = doc.pagesize[1] - 10 * mm
+    palette = document_colours()
+    canvas.setStrokeColor(_colour(palette.rule))
+    canvas.line(PAGE_MARGIN, y - 5, width - PAGE_MARGIN, y - 5)
+    canvas.setFillColor(_colour(palette.bar))
+    canvas.setFont(register_report_fonts()[1], 9)
+    canvas.drawString(PAGE_MARGIN, y, "RegionLens")
+    canvas.setStrokeColor(_colour(palette.series[0]))
+    canvas.line(PAGE_MARGIN, y - 5, PAGE_MARGIN + 52, y - 5)
+    canvas.setFont(font, 8)
     caption = Paragraph(
         _escape(text),
         ParagraphStyle(
             "footer",
             fontName=font,
             fontSize=7,
-            leading=9,
+            leading=10.4,
             textColor=_colour(document_colours().muted),
         ),
     )
     caption.wrap(width - 2 * PAGE_MARGIN - 42, 12 * mm)
     caption.drawOn(canvas, PAGE_MARGIN, 8 * mm)
-    canvas.drawRightString(  # type: ignore[attr-defined]
+    canvas.drawRightString(
         width - PAGE_MARGIN,
         8 * mm,
-        gettext("с. %(page)s") % {"page": doc.page},  # type: ignore[attr-defined]
+        gettext("с. %(page)s") % {"page": doc.page},
     )
-    canvas.restoreState()  # type: ignore[attr-defined]
+    canvas.restoreState()
 
 
 def _escape(value: str) -> str:
