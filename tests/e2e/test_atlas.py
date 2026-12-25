@@ -7,9 +7,73 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Route, expect
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
+
+
+def test_questions_follow_changed_metric_and_history(
+    page: Page, site: Any, warehouse_committed: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Показатель открывает первую тройку, а развёрнутая подборка остаётся целой."""
+    from apps.core import showcase
+
+    # В тестовом складе вопросов может не хватить для двух страниц.
+    sample = showcase.answered_questions()[0]
+    monkeypatch.setattr(
+        showcase, "answered_questions", lambda *a, **kw: [sample.copy() for _ in range(6)]
+    )
+    page.goto(f"{site.url}/ru/?questions=1")
+    cards = page.locator("rl-stories:defined .question-card:visible")
+    expect(cards).to_have_count(3)
+    metric = page.locator("#pair-metric")
+    initial = metric.input_value()
+    other = next(
+        k for k in metric.locator("option").evaluate_all("os=>os.map(o=>o.value)") if k != initial
+    )
+    metric.select_option(other)
+    expect(metric).to_have_attribute("data-current", other)
+    assert "questions" not in parse_qs(urlsplit(page.url).query)
+    expect(cards).to_have_count(3)
+    page.go_back()
+    expect(metric).to_have_attribute("data-current", initial)
+    expect(page.locator(".question-grid > li").first).to_be_hidden()
+    page.locator("#stories [data-all]").click()
+    expect(cards).to_have_count(6)
+    metric.select_option(other)
+    expect(metric).to_have_attribute("data-current", other)
+    expect(cards).to_have_count(6)
+    assert parse_qs(urlsplit(page.url).query)["questions"] == ["all"]
+
+
+def test_question_value_stays_together(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Длинное название региона переносится, а число с разрядами остаётся целым."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site.url}/ru/?questions=all")
+    row = page.locator(".question-card__answer li").first
+    expect(row).to_be_visible()
+    # В тестовом складе нет сочетания длинного названия с большим значением.
+    row.evaluate(
+        """li => {
+            li.querySelector('.question-card__name').textContent =
+                'Ханты-Мансийский автономный округ — Югра'
+            li.querySelector('.question-card__value').textContent = '1 234 567,8'
+        }"""
+    )
+    page.evaluate("document.fonts.ready")
+    for width in (320, 390, 720, 1024):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert row.evaluate(
+            """li => {
+                const number = li.querySelector('.question-card__value')
+                const range = document.createRange()
+                range.selectNodeContents(number)
+                return range.getClientRects().length === 1 &&
+                    li.scrollWidth <= li.clientWidth + 1 &&
+                    li.querySelector('.question-card__name').getBoundingClientRect().right <=
+                        number.getBoundingClientRect().left
+            }"""
+        ), width
 
 
 def test_itinerary_survives_reload(page: Page, site: Any, warehouse_committed: Any) -> None:
@@ -27,6 +91,23 @@ def test_itinerary_survives_reload(page: Page, site: Any, warehouse_committed: A
     expect(choice).to_have_value(place)
     expect(page.locator(".journey__count select")).to_have_value("volga")
     assert page.locator(".journey__scene").evaluate("img => img.naturalWidth > 0")
+
+
+def test_fast_journey_saves_last_stop(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Длинная серия переключений не исчерпывает лимит истории WebKit."""
+    page.goto(f"{site.url}/ru/?place=RU-KHM&route=journey#atlas")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    place = page.locator("rl-journey:defined").evaluate("""journey => {
+        const next = journey.querySelector('[data-step="1"]');
+        for (let n = 0; n < 110; n++) next.click();
+        return journey.querySelector('.journey__pick select').value;
+    }""")
+    assert place != "RU-KHM"
+    expect(page).to_have_url(re.compile(rf"place={place}&route=journey#atlas$"))
+    assert not errors
+    page.reload()
+    expect(page.locator(".journey__pick select")).to_have_value(place)
 
 
 def test_lens_and_comparison(page: Page, site: Any, warehouse_committed: Any) -> None:
@@ -120,6 +201,33 @@ def test_ranked_stops_use_territory_names(
     )
 
 
+@pytest.mark.parametrize("language", ["ru", "en"])
+def test_find_panorama_by_landmark(
+    page: Page, site: Any, warehouse_committed: Any, language: str
+) -> None:
+    """Поиск по объекту сохраняет город в ленте и выбирает нужный рисунок."""
+    query, label, city = (
+        ("жар птицами", "Дом с жар-птицами", "Томск")
+        if language == "ru"
+        else ("firebirds", "House with Firebirds", "Tomsk")
+    )
+    page.goto(f"{site.url}/{language}/?place=RU-KAM&route=journey")
+    picker = page.locator("rl-journey:defined .journey__pick select")
+    current = page.locator(".journey__stop[aria-current=true]")
+    expect(current).to_have_attribute("data-place", "RU-KAM")
+    picker.press("Enter")
+    field = page.locator(".place-dialog input")
+    field.fill(query)
+    expect(page.locator("#place-list button:visible")).to_have_count(1)
+    field.press("Enter")
+    expect(picker).to_have_value("RU-TOM")
+    expect(page.locator(".journey__pin")).to_have_text(label)
+    expect(current).to_have_attribute("data-place", "RU-TOM")
+    expect(current.locator("strong")).to_have_text(city)
+    expect(current.locator("img")).to_have_attribute("src", re.compile(r"/atlas/tom\.svg"))
+    expect(page.locator(".journey__scene")).to_have_attribute("src", re.compile(r"/atlas/tom\.svg"))
+
+
 def test_direct_route_is_ready_before_scripts(
     page: Page, site: Any, warehouse_committed: Any
 ) -> None:
@@ -133,6 +241,7 @@ def test_direct_route_is_ready_before_scripts(
     expect(page.locator("[data-total]")).to_have_text("11")
     expect(page.locator(".journey__intro > p").first).to_contain_text("85")
     active = page.locator(".journey__stop[aria-current=true]")
+    expect(active).to_have_attribute("data-place", "RU-NIZ")
     expect(active).to_contain_text("Нижний Новгород")
     assert active.get_attribute("href") == page.locator(".journey__pin").get_attribute("href")
     page.goto(f"{site.url}/en/?route=Y477110378%3A00&place=RU-MOW")
@@ -259,6 +368,24 @@ def test_region_preview_clears(page: Page, site: Any, warehouse_committed: Any) 
     assert original == search.bounding_box()
 
 
+def test_mobile_passport_panorama_fills_header(
+    page: Page, site: Any, warehouse_committed: Any
+) -> None:
+    """При object-fit: contain неверная высота оставляла полосу слева от рисунка."""
+    page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
+    image = page.locator(".section-landscape--passport img")
+    image.evaluate("img => img.decode()")
+    for width in (320, 390, 600):
+        page.set_viewport_size({"width": width, "height": 850})
+        assert image.evaluate("""img => {
+            const box = img.getBoundingClientRect();
+            const header = img.parentElement.getBoundingClientRect();
+            const height = header.width * img.naturalHeight / img.naturalWidth;
+            return Math.abs(box.width - header.width) < 1 && Math.abs(box.height - height) < 1
+                && Math.abs(box.bottom - header.bottom) < 1;
+        }""")
+
+
 def test_passport_comparison(page: Page, site: Any, warehouse_committed: Any) -> None:
     """Шкала и список сравнения согласованы и переживают смену показателя."""
     page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
@@ -302,3 +429,168 @@ def test_route_dialog(page: Page, site: Any, warehouse_committed: Any) -> None:
     page.keyboard.press("Enter")
     expect(routes).to_have_value("volga")
     expect(dialog).to_be_hidden()
+
+
+def test_mark_plays_once_and_respects_reduced_motion(page: Page, site: Any) -> None:
+    """Анимация знака относится только к шапке, повторный показ не нужен."""
+    page.add_init_script("""
+        window.markFrames = [];
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function(frames, options) {
+            if (this.closest('.brand')) {
+                const end = options.delay + options.duration;
+                window.markFrames.push([!!this.closest('header'), end]);
+            }
+            return animate.call(this, frames, options);
+        };
+    """)
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(f"{site.url}/ru/analytics/")
+    assert page.evaluate("window.markFrames.length") == 4
+    assert page.evaluate("window.markFrames.every(([inHeader, end]) => inHeader && end <= 700)")
+    page.reload()
+    page.wait_for_selector("header .brand .sun", state="attached")
+    assert page.evaluate("window.markFrames") == []
+    page.evaluate("localStorage.removeItem('regionlens:lens-shown')")
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    assert page.evaluate("window.markFrames") == []
+    expect(page.locator("header .brand .sun")).to_be_visible()
+
+
+def test_chart_motion_changes_without_reload(
+    page: Page, site: Any, warehouse_committed: Any
+) -> None:
+    """Смена темы не повторяет появление линий, сокращение движения действует сразу."""
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(f"{site.url}/ru/analytics/inequality/")
+    chart = page.locator("rl-chart").first
+    chart.scroll_into_view_if_needed()
+    expect(chart.locator("canvas").first).to_be_visible()
+    assert chart.evaluate("el => el.instance.getOption().animation")
+    page.locator(".theme-menu__trigger").click()
+    page.locator(".theme-menu [data-theme-choice=dark]").click()
+
+    # Смена темы и системной настройки доставляется на следующем кадре.
+    def motion() -> list[float]:
+        return chart.evaluate("""async el => {
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            const opt = el.instance.getOption();
+            return [opt.animation, opt.animationDuration, opt.animationDurationUpdate,
+                    opt.tooltip[0].transitionDuration];
+        }""")
+
+    assert motion() == [True, 0, 200, 0.12]
+    page.emulate_media(reduced_motion="reduce")
+    assert motion() == [False, 0, 0, 0]
+    page.emulate_media(reduced_motion="no-preference")
+    assert motion() == [True, 0, 200, 0.12]
+    expect(chart.locator("canvas").first).to_be_visible()
+
+
+@pytest.mark.parametrize("region", ["KHM", "ROS"])
+def test_panorama_changes_theme_with_page(
+    page: Page, site: Any, warehouse_committed: Any, region: str
+) -> None:
+    """Проверяем сам кадр, поскольку в WebKit адрес мог измениться без смены палитры."""
+    page.emulate_media(color_scheme="light")
+    page.goto(f"{site.url}/ru/?place=RU-{region}&route=journey")
+    page.wait_for_selector("rl-journey:defined")
+    image = page.locator(".journey__scene")
+
+    def brightness() -> int:
+        return image.evaluate("""async img => {
+            await img.decode();
+            await new Promise(requestAnimationFrame);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 120, 56);
+            const bytes = ctx.getImageData(0, 0, 120, 56).data;
+            return bytes.reduce((sum, b, i) => sum + (i % 4 === 3 ? 0 : b), 0);
+        }""")
+
+    day = brightness()
+
+    def check_palette(*, night: bool) -> None:
+        # После decode() WebKit иногда ещё один кадр показывает прежнюю тему.
+        for _ in range(30):
+            value = brightness()
+            if value < day if night else value == day:
+                return
+        pytest.fail(f"Палитра не обновилась. Дневной кадр {day}, текущий {value}")
+
+    for mode in ("dark", "light"):
+        page.locator(".theme-menu__trigger").click()
+        page.locator(f".theme-menu [data-theme-choice={mode}]").click()
+        if mode == "dark":
+            check_palette(night=True)
+            page.locator(".journey [data-step='1']").click()
+            expect(image).to_have_attribute("src", re.compile("#night-mode$"))
+            page.locator(".journey [data-step='-1']").click()
+        else:
+            check_palette(night=False)
+
+    # Системная тема не должна влиять на выбранную палитру, включая отражения в воде.
+    page.emulate_media(color_scheme="dark")
+    page.reload()
+    expect(image).to_have_attribute("src", re.compile(rf"/{region.lower()}\.svg#day-mode$"))
+    check_palette(night=False)
+
+
+def test_slow_panorama_drops_previous_region(
+    page: Page, site: Any, warehouse_committed: Any
+) -> None:
+    """Пока загружается Камчатка, под её подписью не должен оставаться Томск."""
+    page.goto(f"{site.url}/ru/?place=RU-TOM&route=journey")
+    image = page.locator("rl-journey:defined .journey__scene")
+    image.evaluate("img => img.decode()")
+    expect(image).to_have_attribute("src", re.compile(r"/tom\.svg#"))
+    pending: list[Route] = []
+
+    def hold(route: Route) -> None:
+        pending.append(route)
+
+    page.route("**/atlas/kam.svg*", hold)
+    picker = page.locator(".journey__pick select")
+    with page.expect_request("**/atlas/kam.svg*"):
+        picker.select_option("RU-KAM")
+    expect(page.locator(".journey__pin")).to_contain_text("Три Брата")
+    expect(image).to_have_js_property("complete", False)
+    assert "tom.svg" not in image.evaluate("img => img.currentSrc")
+    for route in pending:
+        route.abort()
+    expect(image).to_have_js_property("complete", True)
+    expect(image).to_have_js_property("naturalWidth", 0)
+    page.unroute("**/atlas/kam.svg*")
+    picker.select_option("RU-IRK")
+    image.evaluate("img => img.decode()")
+    expect(image).to_have_attribute("src", re.compile(r"/irk\.svg#"))
+    expect(page.locator(".journey__pin")).to_contain_text("Байкал")
+
+
+def test_chart_loading_keeps_swap_in_place(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Появление кнопок выгрузки графика не уводит кнопку из-под указателя."""
+    page.set_viewport_size({"width": 1280, "height": 720})
+    pending: list[Route] = []
+
+    def hold_library(route: Route) -> None:
+        pending.append(route)
+
+    page.route("**/echarts.min.js*", hold_library)
+    page.goto(f"{site.url}/ru/", wait_until="domcontentloaded")
+    page.wait_for_selector("rl-journey:defined")
+    page.evaluate("document.fonts.ready")
+    swap = page.locator("#pair-swap")
+    swap.scroll_into_view_if_needed()
+    for _ in range(100):
+        if pending:
+            break
+        page.wait_for_timeout(50)
+    assert pending
+    position = """el => el.getBoundingClientRect().top -
+                          el.closest('.pair-grid').getBoundingClientRect().top"""
+    before = swap.evaluate(position)
+    pending[0].continue_()
+    expect(page.locator("#pair .chart-save-group")).to_be_visible()
+    assert abs(swap.evaluate(position) - before) <= 1

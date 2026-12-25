@@ -25,8 +25,28 @@ function effective() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+/** WebKit не всегда передаёт цветовую схему страницы внутрь внешнего SVG.
+ * Фрагмент выбирает палитру в том же файле без отдельного запроса за ночной версией.
+ */
+export function setAtlasImage(image, src) {
+  const themed = src.split("#")[0] + (effective() === "dark" ? "#night-mode" : "#day-mode");
+  if (image.getAttribute("src") === themed && !(image.complete && !image.naturalWidth)) return;
+  // Firefox может показывать прежний регион до загрузки нового, а WebKit при
+  // смене только фрагмента — сохранить прежнюю палитру. Размер задан в HTML.
+  image.removeAttribute("src");
+  image.src = themed;
+}
+
+/** Обновить панорамы и обложки, в том числе в полученном с сервера фрагменте. */
+export function syncAtlasImages(scope) {
+  scope.querySelectorAll('img[src*="/img/atlas/"]').forEach((image) => {
+    setAtlasImage(image, image.getAttribute("src"));
+  });
+}
+
 /** Привести переключатель в соответствие с оформлением; значок показывает действие. */
 function reflect() {
+  syncAtlasImages(document);
   const next = effective() === "dark" ? "light" : "dark";
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
     const label = button.dataset[next === "dark" ? "labelDark" : "labelLight"];

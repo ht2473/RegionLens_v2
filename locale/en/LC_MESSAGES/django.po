@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 21:17+0000\n"
+"POT-Creation-Date: 2026-12-23 17:08+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,6 +26,7 @@ msgid "Мой регион, новое по сохранённому и посл
 msgstr "My region, what is new for your saved items and recently opened views"
 
 #: apps/accounts/cabinet.py:44
+#: apps/accounts/templates/accounts/_auth_aside.html:7
 #: apps/accounts/templates/accounts/settings.html:249
 #: apps/workspace/templates/workspace/saved.html:23
 #: templates/partials/_header.html:150
@@ -37,10 +38,10 @@ msgid "Регионы, показатели и виды экрана, к кот�
 msgstr "Regions, indicators and views to come back to"
 
 #: apps/accounts/cabinet.py:50
-#: apps/accounts/templates/accounts/login.html:32
-#: apps/accounts/templates/accounts/register.html:42
+#: apps/accounts/templates/accounts/_auth_aside.html:15
 #: apps/accounts/templates/accounts/settings.html:265
 #: apps/dashboard/templates/dashboard/index.html:146
+#: apps/dashboard/templates/dashboard/ticket_list.html:79
 msgid "Обращения"
 msgstr "Enquiries"
 
@@ -297,9 +298,7 @@ msgid "Продолжить"
 msgstr "Continue"
 
 #: apps/accounts/forms.py:207
-#: apps/accounts/templates/accounts/login.html:28
 #: apps/accounts/templates/accounts/partials/_overview_news.html:6
-#: apps/accounts/templates/accounts/register.html:38
 msgid "Новое по сохранённому"
 msgstr "New for your saved items"
 
@@ -433,6 +432,22 @@ msgstr "Confirm your registration"
 msgid "Вы уже зарегистрированы"
 msgstr "You are already registered"
 
+#: apps/accounts/templates/accounts/_auth_aside.html:8
+msgid "— ваши регионы, показатели, карты и расчёты. При открытии вы увидите свежие данные."
+msgstr "— your regions, indicators, maps and calculations. Open them to see the latest data."
+
+#: apps/accounts/templates/accounts/_auth_aside.html:11
+msgid "Обновления"
+msgstr "Updates"
+
+#: apps/accounts/templates/accounts/_auth_aside.html:12
+msgid "— новые данные Росстата, Банка России и ФНС по выбранным регионам и показателям."
+msgstr "— new data from Rosstat, the Bank of Russia and the Federal Tax Service for your regions and indicators."
+
+#: apps/accounts/templates/accounts/_auth_aside.html:16
+msgid "— ваши вопросы и ответы на них в одном месте."
+msgstr "— your questions and the answers in one place."
+
 #: apps/accounts/templates/accounts/email_confirm.html:12
 #: apps/accounts/views/security.py:87
 #: apps/accounts/views/security.py:92
@@ -469,44 +484,14 @@ msgid "Превышено число неудачных попыток вход�
 msgstr "Too many failed sign-in attempts. Try again in an hour or recover the password by the link from the message."
 
 #: apps/accounts/templates/accounts/login.html:12
-#: apps/accounts/templates/accounts/login.html:42
+#: apps/accounts/templates/accounts/login.html:24
 #: apps/accounts/templates/accounts/settings.html:269
 #: apps/accounts/views/auth.py:68
 #: apps/accounts/views/auth.py:73
 msgid "Вход"
 msgstr "Sign-in"
 
-#: apps/accounts/templates/accounts/login.html:20
-#: apps/accounts/templates/accounts/register.html:30
-msgid "Регионы и показатели"
-msgstr "Regions and indicators"
-
-#: apps/accounts/templates/accounts/login.html:21
-#: apps/accounts/templates/accounts/register.html:31
-msgid "— свои, собраны в разделе «Сохранённое» личного кабинета."
-msgstr "— your own, gathered in the “Saved” section of your account."
-
-#: apps/accounts/templates/accounts/login.html:24
-#: apps/accounts/templates/accounts/register.html:34
-msgid "Виды экрана"
-msgstr "Views"
-
-#: apps/accounts/templates/accounts/login.html:25
-#: apps/accounts/templates/accounts/register.html:35
-msgid "— карта, рейтинг или расчёт с теми же настройками; открываются заново на свежих данных."
-msgstr "— a map, ranking or calculation with the same settings; reopened on fresh data."
-
-#: apps/accounts/templates/accounts/login.html:29
-#: apps/accounts/templates/accounts/register.html:39
-msgid "— какие выпуски Росстата, Банка России и ФНС принесли данные по вашим регионам и показателям."
-msgstr "— which releases of Rosstat, the Bank of Russia and the Federal Tax Service brought data on your regions and indicators."
-
-#: apps/accounts/templates/accounts/login.html:33
-#: apps/accounts/templates/accounts/register.html:43
-msgid "— ваши вопросы и ответы на них в одном месте."
-msgstr "— your questions and the answers in one place."
-
-#: apps/accounts/templates/accounts/login.html:62
+#: apps/accounts/templates/accounts/login.html:44
 #: apps/accounts/templates/accounts/login_code.html:36
 #: apps/accounts/templates/accounts/password_reset_complete.html:17
 #: apps/accounts/templates/accounts/register.html:14
@@ -514,11 +499,11 @@ msgstr "— your questions and the answers in one place."
 msgid "Войти"
 msgstr "Sign in"
 
-#: apps/accounts/templates/accounts/login.html:67
+#: apps/accounts/templates/accounts/login.html:49
 msgid "Забыли пароль?"
 msgstr "Forgot your password?"
 
-#: apps/accounts/templates/accounts/login.html:69
+#: apps/accounts/templates/accounts/login.html:51
 msgid "Создать учётную запись"
 msgstr "Create an account"
 
@@ -945,7 +930,7 @@ msgid "Приглашение"
 msgstr "Invitation"
 
 #: apps/accounts/templates/accounts/register.html:19
-#: apps/accounts/templates/accounts/register.html:70
+#: apps/accounts/templates/accounts/register.html:52
 #: apps/accounts/views/auth.py:269
 msgid "Принять приглашение"
 msgstr "Accept invitation"
@@ -962,17 +947,17 @@ msgstr "Enter your name and set a password for RegionLens."
 msgid "Регистрация"
 msgstr "Registration"
 
-#: apps/accounts/templates/accounts/register.html:70
+#: apps/accounts/templates/accounts/register.html:52
 #: apps/userdata/templates/userdata/index.html:40
 #: templates/partials/_mobile_nav.html:134
 msgid "Зарегистрироваться"
 msgstr "Register"
 
-#: apps/accounts/templates/accounts/register.html:75
+#: apps/accounts/templates/accounts/register.html:57
 msgid "У меня уже есть учётная запись"
 msgstr "I already have an account"
 
-#: apps/accounts/templates/accounts/register.html:76
+#: apps/accounts/templates/accounts/register.html:58
 #: apps/api/templates/api/docs.html:142
 #: apps/core/navigation.py:198
 #: apps/core/navigation.py:252
@@ -980,7 +965,7 @@ msgstr "I already have an account"
 msgid "Условия использования"
 msgstr "Terms of use"
 
-#: apps/accounts/templates/accounts/register.html:77
+#: apps/accounts/templates/accounts/register.html:59
 #: apps/accounts/templates/accounts/settings.html:282
 #: apps/core/navigation.py:204
 #: apps/core/templates/core/about.html:104
@@ -5979,7 +5964,7 @@ msgid "км²"
 msgstr "km²"
 
 #: apps/catalog/templates/catalog/territory_detail.html:32
-#: apps/core/atlas.py:102
+#: apps/core/atlas.py:113
 msgid "Путешествие"
 msgstr "Journey"
 
@@ -7000,8 +6985,8 @@ msgid "Кисловодск"
 msgstr "Kislovodsk"
 
 #: apps/core/atlas.py:46
-msgid "Шиханы"
-msgstr "Shikhans"
+msgid "Торатау"
+msgstr "Toratau"
 
 #: apps/core/atlas.py:47
 msgid "Тарханы"
@@ -7055,29 +7040,49 @@ msgstr "Vostochny"
 msgid "Чукотка"
 msgstr "Chukotka"
 
-#: apps/core/atlas.py:104
+#: apps/core/atlas.py:65
+msgid "Водяная мельница"
+msgstr "Watermill"
+
+#: apps/core/atlas.py:66
+msgid "Гуниб"
+msgstr "Gunib"
+
+#: apps/core/atlas.py:67
+msgid "Скалы Три Брата"
+msgstr "Three Brothers Rocks"
+
+#: apps/core/atlas.py:68
+msgid "Археопарк"
+msgstr "Archeopark"
+
+#: apps/core/atlas.py:69
+msgid "Дом с жар-птицами"
+msgstr "House with Firebirds"
+
+#: apps/core/atlas.py:70
+msgid "Центр Азии"
+msgstr "Center of Asia"
+
+#: apps/core/atlas.py:115
 msgid "По Волге"
 msgstr "Along the Volga"
 
-#: apps/core/atlas.py:120
+#: apps/core/atlas.py:131
 msgid "Города у моря"
 msgstr "Coastal cities"
 
-#: apps/core/atlas.py:124
+#: apps/core/atlas.py:135
 msgid "Северо-Запад"
 msgstr "Northwest"
 
-#: apps/core/atlas.py:140
+#: apps/core/atlas.py:151
 msgid "Горные тропы"
 msgstr "Mountain trails"
 
-#: apps/core/atlas.py:156
+#: apps/core/atlas.py:167
 msgid "С запада на восток"
 msgstr "West to east"
-
-#: apps/core/atlas.py:85
-msgid "Археопарк"
-msgstr "Archeopark"
 
 #: apps/core/charts.py:64
 msgid "Нижняя граница"
@@ -10410,7 +10415,7 @@ msgid "с. %(page)s"
 msgstr "p. %(page)s"
 
 #: apps/exports/renderers/xlsx.py:106
-#: apps/userdata/templates/userdata/_tasks.html:82
+#: apps/userdata/templates/userdata/_tasks.html:95
 #: apps/userdata/templates/userdata/study.html:105
 #: apps/userdata/templates/userdata/study.html:84
 msgid "Отчёт"
@@ -13338,7 +13343,7 @@ msgid "Насколько значение выросло за год"
 msgstr "How much the value grew over the year"
 
 #: apps/userdata/lab.py:808
-#: apps/userdata/templates/userdata/_tasks.html:60
+#: apps/userdata/templates/userdata/_tasks.html:73
 msgid "Расчёты"
 msgstr "Calculations"
 
@@ -13376,7 +13381,7 @@ msgstr "Visualisation"
 
 #: apps/userdata/lab.py:510
 #: apps/userdata/operations.py:33
-#: apps/userdata/templates/userdata/_tasks.html:38
+#: apps/userdata/templates/userdata/_tasks.html:39
 msgid "Сравнение"
 msgstr "Comparison"
 
@@ -15483,23 +15488,23 @@ msgstr "Show on the cards"
 msgid "Регионы карточек — не больше %(count)s"
 msgstr "Regions of the cards — no more than %(count)s"
 
-#: apps/userdata/templates/userdata/_tasks.html:17
+#: apps/userdata/templates/userdata/_tasks.html:18
 msgid "Карта и рейтинг"
 msgstr "Map and ranking"
 
-#: apps/userdata/templates/userdata/_tasks.html:18
+#: apps/userdata/templates/userdata/_tasks.html:19
 msgid "Посмотрите, где значения выше и какое место занимает ваш регион."
 msgstr "See where values are higher and how your region ranks."
 
-#: apps/userdata/templates/userdata/_tasks.html:39
+#: apps/userdata/templates/userdata/_tasks.html:40
 msgid "Сопоставьте свой ряд с данными Росстата и проверьте связь показателей."
 msgstr "Compare your series with Rosstat data and check how the indicators relate."
 
-#: apps/userdata/templates/userdata/_tasks.html:61
+#: apps/userdata/templates/userdata/_tasks.html:74
 msgid "Рассчитайте долю, темп роста или значение на одного жителя."
 msgstr "Calculate a share, growth rate or per capita value."
 
-#: apps/userdata/templates/userdata/_tasks.html:83
+#: apps/userdata/templates/userdata/_tasks.html:96
 msgid "Сохраните результаты в Word или Excel, распечатайте или поделитесь ссылкой."
 msgstr "Save results in Word or Excel, print them or share a link."
 
@@ -18390,3 +18395,20 @@ msgstr "Chart series and values"
 #: templates/partials/_timeline_values.html:5
 msgid "Показать все линии"
 msgstr "Show all lines"
+
+# --- Устаревшие переводы: строк с такими идентификаторами в коде нет ---
+
+#~ msgid "Регионы и показатели"
+#~ msgstr "Regions and indicators"
+
+#~ msgid "— свои, собраны в разделе «Сохранённое» личного кабинета."
+#~ msgstr "— your own, gathered in the “Saved” section of your account."
+
+#~ msgid "Виды экрана"
+#~ msgstr "Views"
+
+#~ msgid "— карта, рейтинг или расчёт с теми же настройками; открываются заново на свежих данных."
+#~ msgstr "— a map, ranking or calculation with the same settings; reopened on fresh data."
+
+#~ msgid "— какие выпуски Росстата, Банка России и ФНС принесли данные по вашим регионам и показателям."
+#~ msgstr "— which releases of Rosstat, the Bank of Russia and the Federal Tax Service brought data on your regions and indicators."

@@ -22,7 +22,7 @@
         {% for card in questions %}
           <li>
             <a class="question-card" href="{{ card.href }}">
-              {% if card.image %}<img src="{{ card.image }}" alt="" loading="lazy" class="story-cover">{% endif %}
+              {% if card.image %}<img src="{{ card.image }}" width="1200" height="560" alt="" loading="lazy" class="story-cover">{% endif %}
               <span class="question-card__title">{{ card.series.short_title }}</span>
               <span class="question-card__question">{{ card.series.question }}</span>
               <ol class="question-card__answer">
@@ -36,7 +36,7 @@
               </ol>
               <span class="question-card__mine">{% if card.mine %}{% blocktranslate trimmed with place=card.mine %}Мой регион: {{ place }}{% endblocktranslate %}{% endif %}</span>
               <span class="question-card__foot">
-                <span>{{ card.series.unit_label }} · {{ card.year }}</span>
+                <span>{{ card.series.unit_label }} ·&nbsp;{{ card.year }}</span>
                 <span class="question-card__more">
                   {% translate "Весь рейтинг" %}
                   <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
@@ -47,4 +47,6 @@
         {% endfor %}
       </ul>
     </rl-stories>
-  {% endif %}
+{% else %}
+    <div id="stories" hidden{% if swap_stories %} hx-swap-oob="outerHTML"{% endif %}></div>
+{% endif %}

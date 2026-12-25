@@ -1,7 +1,10 @@
 /* Маршруты по атласу. В адресе сохраняются только явно выбранные остановки. */
+import { setAtlasImage } from "../lib/theme.js";
+
 class Journey extends HTMLElement {
   connectedCallback() {
     this.events = new AbortController();
+    this.addressWrites = [];
     const options = { signal: this.events.signal };
     this.list = this.querySelector(".journey__pick select");
     this.route = this.querySelector(".journey__count select");
@@ -32,7 +35,7 @@ class Journey extends HTMLElement {
       const source = event.detail.elt;
       if (source.matches(".atlas-views a")) {
         const target = new URL(source.href).searchParams;
-        for (const [key, value] of new URL(location.href).searchParams) {
+        for (const [key, value] of this.currentAddress().searchParams) {
           if (!["display", "lens", "split", "lensRegion"].includes(key)) event.detail.parameters[key] = value;
         }
         for (const key of ["series", "display", "lens", "year"]) {
@@ -42,7 +45,7 @@ class Journey extends HTMLElement {
         return;
       }
       if (!["home-picker", "pair-form"].includes(source.id)) return;
-      const params = new URL(location.href).searchParams;
+      const params = this.currentAddress().searchParams;
       const pair = event.detail.elt.id === "pair-form";
       const keys = ["route", "place", "lens", "split", "lensRegion", "questions"];
       for (const key of keys) {
@@ -52,8 +55,10 @@ class Journey extends HTMLElement {
         const metric = this.ownerDocument.getElementById("pair-metric");
         const year = this.ownerDocument.getElementById("pair-period");
         const latest = year.selectedIndex === year.options.length - 1;
-        if (metric.value !== metric.dataset.current && latest) {
-          delete event.detail.parameters.period;
+        if (metric.value !== metric.dataset.current) {
+          if (latest) delete event.detail.parameters.period;
+          // При смене показателя новые связанные вопросы идут в первой тройке.
+          if (params.get("questions") !== "all") delete event.detail.parameters.questions;
         }
       }
     }, options);
@@ -184,9 +189,12 @@ class Journey extends HTMLElement {
 
   disconnectedCallback() {
     this.events.abort();
+    clearTimeout(this.addressTimer);
   }
 
   restore() {
+    clearTimeout(this.addressTimer);
+    this.addressTimer = null;
     const params = new URL(location.href).searchParams;
     const route = params.get("route");
     this.route.value = Object.hasOwn(this.routes, route) ? route : "journey";
@@ -227,10 +235,6 @@ class Journey extends HTMLElement {
     return (index + this.path.stops.length) % this.path.stops.length;
   }
 
-  illustration(image, scene) {
-    if (image.getAttribute("src") !== scene.image) image.src = scene.image;
-  }
-
   go(index, remember = true) {
     this.index = this.at(index);
     const code = this.path.stops[this.index];
@@ -253,7 +257,7 @@ class Journey extends HTMLElement {
     const name = this.places.get(code).text;
     pin.querySelector("span").textContent = label;
     pin.setAttribute("aria-label", name === label ? name : `${name} · ${label}`);
-    this.illustration(this.querySelector(".journey__scene"), scene);
+    setAtlasImage(this.querySelector(".journey__scene"), scene.image);
     const first = this.index === 0 && this.route.value === "journey";
     this.querySelector("[data-start]").hidden = !first;
     this.querySelector("[data-browse]").hidden = first;
@@ -267,19 +271,41 @@ class Journey extends HTMLElement {
       const id = this.path.stops[current];
       if (!id) return;
       const option = this.places.get(id);
+      stop.dataset.place = id;
       stop.href = option.dataset.href;
       // Рейтинг относится ко всему субъекту, даже если на панораме отдельный город.
       stop.querySelector("strong").textContent = this.path.values ? option.text : option.dataset.caption;
       stop.querySelector("small").textContent = this.path.values?.[id] || (option.text === option.dataset.caption ? "" : option.text);
-      this.illustration(stop.querySelector("img"), option.dataset);
+      setAtlasImage(stop.querySelector("img"), option.dataset.image);
       stop.setAttribute("aria-current", String(current === this.index));
     });
-    if (remember) {
-      const url = new URL(location.href);
-      url.searchParams.set("place", code);
-      url.searchParams.set("route", this.route.value);
-      history.replaceState(history.state, "", url);
+    if (remember) this.saveAddress();
+  }
+
+  currentAddress(includeStop = Boolean(this.addressTimer)) {
+    const url = new URL(location.href);
+    if (includeStop) {
+      url.searchParams.set("place", this.list.value);
+      url.searchParams.set("route", this.activeRoute);
     }
+    return url;
+  }
+
+  saveAddress() {
+    // У WebKit есть лимит на частые replaceState. В быстрой серии объединяем
+    // записи, но выбор, подписи и параметры запросов меняются сразу.
+    if (this.addressTimer) return;
+    const now = performance.now();
+    this.addressWrites = this.addressWrites.filter((time) => now - time < 1000);
+    const write = () => {
+      this.addressTimer = null;
+      const url = this.currentAddress(true);
+      if (url.href === location.href) return;
+      history.replaceState(history.state, "", url);
+      this.addressWrites.push(performance.now());
+    };
+    if (this.addressWrites.length < 7) write();
+    else this.addressTimer = setTimeout(write, 160);
   }
 }
 

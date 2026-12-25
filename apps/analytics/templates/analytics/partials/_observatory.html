@@ -23,11 +23,11 @@
     <circle cx="548" cy="58" r="29"/>
   </g>
   <g stroke="var(--observatory-stone)" fill="none" stroke-linecap="round">
-    <path opacity=".55" d="M75 100L135 55 185 80 218 25M428 36l34-14 28 24"/>
-    <path opacity=".45" stroke-width="2" d="M480 82h58m6 0h26M122 120h82m8 0h30"/>
+    <path opacity=".7" d="M75 100L135 55 185 80 226 29M428 36l34-14 28 24"/>
+    <path opacity=".45" stroke-width="2" d="M490 97h68m6 0h30M122 120h82m8 0h30"/>
   </g>
   <use href="#star" x="75" y="100"/><use href="#star" x="135" y="55"/>
-  <use href="#star" x="185" y="80"/><use href="#star" x="218" y="25"/>
+  <use href="#star" x="185" y="80"/><use href="#star" x="226" y="29"/>
   <use href="#star" x="428" y="36"/><use href="#star" x="462" y="22"/>
   <use href="#star" x="490" y="46"/>
   <path fill="var(--observatory-ridge)" opacity=".6" d="M0 146l96-23 45 12 88-38 78 39 112 18 92-46 31 11 56-23 42 13v131H0z"/>
@@ -38,35 +38,39 @@
   <use href="#fir" transform="translate(286 153) scale(1.1)"/>
   <use href="#fir" transform="translate(527 147) scale(1.15)"/>
   <use href="#fir" transform="translate(563 128) scale(1.6)"/>
-  <use href="#fir" transform="translate(600 94) scale(2.15)"/>
+  <use href="#fir" transform="translate(600 108) scale(1.95)"/>
   <path fill="var(--observatory-forest)" d="M0 224q109-45 234-30l64-3 207-1q70 12 135-13v63H0z"/>
 
   {# Дальний край проёма, труба и ближняя створка купола. #}
-  <path fill="var(--observatory-forest)" d="M318 139a84 84 0 0 1 168 0z"/>
-  <path fill="var(--brand-bar-3)" d="M318 139a84 84 0 0 1 71-83q-47 20-47 83z"/>
+  <path fill="var(--desk-ink)" d="M318 139a84 84 0 0 1 168 0z"/>
+  <path fill="var(--brand-bar-3)" d="M318 139a84 84 0 0 1 71-83Q331 78 331 139Z"/>
+  <path fill="none" stroke="var(--brand-bar-2)" stroke-width="2" d="M332 135Q332 80 389 56"/>
   <g transform="translate(402 139) rotate(32)">
-    <path fill="var(--observatory-night)" d="M-142-12H0v24h-142z"/>
-    <path fill="var(--brand-bar-2)" d="M-142-11H0v7h-142z"/>
-    <path fill="var(--observatory-forest)" d="M-142 4H0v8h-142zM-149-17h24v34h-24z"/>
-    <path fill="var(--brand-bar-3)" d="M-149-16h24v9h-24z"/>
-    <path fill="var(--observatory-light)" d="M-150-18h5v36h-5zm24 1h4v34h-4zm33 4h4v26h-4zm28 0h4v26h-4z"/>
-    <ellipse cx="-150" rx="4" ry="18" fill="var(--observatory-stone)"/>
+    <rect x="-136" y="-13" width="136" height="26" fill="var(--observatory-night)"/>
+    <path fill="var(--brand-bar-2)" d="M-136 -11H0v7H-136Z"/>
+    <path fill="var(--observatory-forest)" d="M-136 5H0v8H-136ZM-155 -18h30v36h-30Z"/>
+    <path fill="var(--brand-bar-3)" d="M-155 -16h30v10h-30Z"/>
+    <path fill="var(--observatory-light)" d="M-155 -19h5v38h-5ZM-128 -18h5v36h-5ZM-100 -14h4v28h-4ZM-74 -14h4v28h-4Z"/>
+    <ellipse cx="-155" rx="6" ry="19" fill="var(--observatory-light)"/>
+    <ellipse cx="-156" rx="4" ry="15" fill="var(--desk-glass)"/>
+    <path stroke="var(--desk-paper)" stroke-width="2" stroke-linecap="round" d="M-157 -9v8"/>
   </g>
-  <path fill="var(--brand-bar-3)" d="M363 139q0-60 39-84a84 84 0 0 1 84 84z"/>
+  <path fill="var(--brand-bar-3)" d="M373 139Q373 79 402 55a84 84 0 0 1 84 84z"/>
   <path fill="var(--observatory-forest)" d="M402 55a84 84 0 0 1 84 84h-24q0-67-60-84"/>
-  <path fill="none" stroke="var(--brand-bar-2)" stroke-width="2" d="M363 139q0-60 39-84q28 25 28 84m-28-84q-9 24-9 84"/>
+  <path fill="none" stroke="var(--brand-bar-2)" stroke-width="2" d="M373 139Q373 79 402 55Q434 79 434 139M402 55Q397 80 397 139M402 55Q461 72 461 139"/>
   <path fill="var(--observatory-stone)" d="M322 141h160v52H322z"/>
   <path fill="var(--observatory-light)" d="M322 141h160v7H322z"/>
-  <path fill="var(--observatory-forest)" opacity=".32" d="M448 143h34v50h-34z"/>
+  <path fill="var(--observatory-forest)" opacity=".26" d="M456 143h26v50h-26z"/>
   <path fill="var(--observatory-forest)" d="M315 132h174v9H315zM317 190h170v6H317z"/>
   <path fill="var(--observatory-light)" d="M314 138h176v5H314zM317 189h170v3H317z"/>
   <path fill="var(--observatory-forest)" d="M383 196v-24a19 19 0 0 1 38 0v24z"/>
   <path fill="var(--observatory-light)" d="M388 173a14 14 0 0 1 28 0zM401 176h2v18h-2z"/>
   <use href="#window" x="330" y="183"/><use href="#window" x="353" y="183"/>
   <use href="#window" x="439" y="183"/><use href="#window" x="462" y="183"/>
-  <path fill="var(--observatory-light)" d="M376 194h52v4h-52zm-5 5h62v4h-62zm-5 5h72v4h-72z"/>
   <path fill="var(--observatory-ridge)" d="M131 240q137-42 240-28l76 12q96-24 193-19v35z"/>
-  <path fill="var(--observatory-stone)" opacity=".83" d="M374 208h56q-83 12-112 32h-96q66-21 152-32"/>
+  <path fill="var(--observatory-stone)" d="M377 205H427C416 223 347 218 306 240H219C261 211 366 222 377 205Z"/>
+  <path fill="var(--observatory-forest)" d="M365 203h74v6h-74z"/>
+  <path fill="var(--observatory-light)" d="M376 194h52v4h-52zm-5 5h62v4h-62zm-5 5h72v4h-72z"/>
   <path fill="var(--observatory-forest)" d="M348 240q126-2 196-18t96-2v20z"/>
 </svg>
 </span>

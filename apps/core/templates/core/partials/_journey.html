@@ -59,7 +59,7 @@
     </div>
     <div class="journey__stops">
       {% for stop in route.visible %}
-        <a class="journey__stop" href="{{ stop.href }}"{% if stop.code == route.first.code %} aria-current="true"{% endif %}>
+        <a class="journey__stop" data-place="{{ stop.code }}" href="{{ stop.href }}"{% if stop.code == route.first.code %} aria-current="true"{% endif %}>
           <img alt="" src="{{ stop.image }}" width="60" height="60">
           <span><strong>{% if stop.value %}{{ stop.name }}{% else %}{{ stop.caption }}{% endif %}</strong><small>{% if stop.value %}{{ stop.value }}{% elif stop.name != stop.caption %}{{ stop.name }}{% endif %}</small></span>
         </a>

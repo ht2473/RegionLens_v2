@@ -717,8 +717,15 @@
 .passport__toc a { padding-inline: var(--space-2); border: none; border-radius: 0; border-bottom: 3px solid transparent; }
 .passport__toc a.is-current { background: transparent; border-color: var(--brand-bar-1); }
 @media screen and (max-width: 600px) {
-  .passport .section-landscape { padding-bottom: 44vw; }
-  .passport .section-landscape img { width: 100%; max-width: 100%; mask-image: linear-gradient(transparent, currentColor 25%); height: 43vw; }
+  /* Высота панорамы зависит от ширины шапки с учётом полей страницы. */
+  .passport .section-landscape { padding-bottom: calc(100% * 560 / 1200 + var(--space-2)); }
+  .passport .section-landscape img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 560;
+    mask-image: linear-gradient(transparent, currentColor 25%);
+  }
 }
 .passport .stat-grid { gap: var(--space-4); }
 .passport .stat-tile { min-width: 0; padding: var(--space-4); }

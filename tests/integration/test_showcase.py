@@ -282,6 +282,21 @@ class TestAtlas:
                         assert 0 <= group < len(pair["palette"])
         assert client.get(address, {"series": WAGE, "basis": 0}).status_code == 404
 
+    def test_empty_questions_clear_previous_cards(
+        self, client: Client, warehouse: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """При пустой подборке старые карточки уходят, место для следующей остаётся."""
+        monkeypatch.setattr(showcase, "answered_questions", lambda *args, **kwargs: [])
+        response = client.get(
+            reverse("core:home"),
+            {"metric": WAGE},
+            HTTP_HX_TARGET="pair",
+            HTTP_HX_REQUEST="true",
+        )
+        body = response.content.decode()
+        assert '<div id="stories" hidden hx-swap-oob="outerHTML"></div>' in body
+        assert "story-cover" not in body
+
     def test_pair_is_restorable_and_limits_input(self, client: Client, warehouse: Any) -> None:
         address = reverse("core:home")
         params = {"metric": WAGE, "left": "RU-TA", "right": "RU-TA", "period": "bad"}

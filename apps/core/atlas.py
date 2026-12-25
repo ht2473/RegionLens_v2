@@ -43,7 +43,7 @@ PANORAMAS = {
     "RU-KC": _("Домбай"),
     "RU-SE": _("Даргавс"),
     "RU-STA": _("Кисловодск"),
-    "RU-BA": _("Шиханы"),
+    "RU-BA": _("Торатау"),
     "RU-PNZ": _("Тарханы"),
     "RU-PER": _("Усьва"),
     "RU-CHE": _("Таганай"),
@@ -57,6 +57,17 @@ PANORAMAS = {
     "RU-SAK": _("Анива"),
     "RU-AMU": _("Восточный"),
     "RU-CHU": _("Чукотка"),
+}
+
+# Подпись на самой панораме и дополнительное имя для поиска. В ленте
+# остаётся город или местность, а порядок маршрута задаёт PANORAMAS.
+LANDMARKS = {
+    "RU-ALT": _("Водяная мельница"),
+    "RU-DA": _("Гуниб"),
+    "RU-KAM": _("Скалы Три Брата"),
+    "RU-KHM": _("Археопарк"),
+    "RU-TOM": _("Дом с жар-птицами"),
+    "RU-TY": _("Центр Азии"),
 }
 
 
@@ -82,7 +93,7 @@ def itinerary(
             "name": name,
             "href": href,
             "caption": PANORAMAS.get(code, capital or name),
-            "landmark": _("Археопарк") if code == "RU-KHM" else "",
+            "landmark": LANDMARKS.get(code, ""),
             "capital": capital,
             "image": panorama(code),
         }

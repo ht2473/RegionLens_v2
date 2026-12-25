@@ -215,6 +215,7 @@
 }
 
 .question-card__value {
+  flex: none;
   font-weight: var(--weight-semibold);
   color: var(--text-primary);
   white-space: nowrap;
@@ -362,7 +363,7 @@
     flex-wrap: wrap;
   }
 
-  .home :is(.question-card__value, .stat-tile__value .numeric, .own-data-strip__actions .button) {
+  .home :is(.stat-tile__value .numeric, .own-data-strip__actions .button) {
     white-space: normal;
     overflow-wrap: anywhere;
   }

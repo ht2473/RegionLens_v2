@@ -1,6 +1,9 @@
 /* Вопросы идут тройками. Без сценариев открыта вся подборка. */
+import { syncAtlasImages } from "../lib/theme.js";
+
 class Stories extends HTMLElement {
   connectedCallback() {
+    syncAtlasImages(this);
     const cards = Array.from(this.querySelectorAll(".question-grid > li"));
     const size = 3;
     if (cards.length <= size) return;

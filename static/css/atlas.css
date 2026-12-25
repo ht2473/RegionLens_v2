@@ -22,8 +22,21 @@
   max-height: 100%;
   object-fit: contain;
   object-position: right bottom;
-  mask-image: linear-gradient(to right, transparent 9%, currentColor 39%);
+  --scene-side: linear-gradient(to right, transparent 14%, currentColor 40%);
+  --scene-sky: linear-gradient(to bottom, transparent, currentColor 6%);
+  mask-image: var(--scene-side);
   pointer-events: none;
+}
+/* При дробном масштабе край маски даёт шов. Отсекаем его внутри прозрачной части. */
+@media (width > 780px) {
+  .journey__scene { clip-path: inset(0 0 0 var(--space-1)); }
+}
+/* Если панорама ниже обложки, верхний край свечения плавно уходит в небо. */
+@supports (mask-composite: intersect) {
+  .journey__scene {
+    mask-image: var(--scene-side), var(--scene-sky);
+    mask-composite: intersect;
+  }
 }
 .journey__intro {
   position: relative;
@@ -176,13 +189,24 @@ main:has(> rl-journey:defined) .atlas-choice select {
   width: var(--atlas-stop);
   height: var(--atlas-stop);
   object-fit: cover;
-  object-position: 70% center;
+  object-position: 80% center;
   background: var(--atlas-sky);
   outline: 1px solid var(--border-strong);
   outline-offset: var(--space-1);
   border-radius: 50%;
   margin: var(--space-1);
 }
+/* В круге остаётся 560 из 1200 единиц панорамы. Удерживаем в кадре
+   корабль, широкие силуэты и объекты у правого края соответственно. */
+.journey__stop[data-place="RU-ARK"] img { object-position: 57% center; }
+.journey__stop:is(
+  [data-place="RU-ALT"], [data-place="RU-KEM"], [data-place="RU-KHA"],
+  [data-place="RU-CR"], [data-place="RU-AL"], [data-place="RU-VGG"]
+) img { object-position: 70% center; }
+.journey__stop:is(
+  [data-place="RU-TY"], [data-place="RU-KIR"], [data-place="RU-BEL"],
+  [data-place="RU-ULY"], [data-place="RU-ORL"], [data-place="RU-YAR"]
+) img { object-position: 90% center; }
 .journey__stop strong { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
 .journey__stop small { display: block; color: var(--text-muted); font-size: var(--text-sm); }
 .journey__stop:hover, .journey__stop[aria-current="true"] { color: var(--accent-ink); text-decoration: none; }
@@ -236,7 +260,7 @@ main:has(> rl-journey:defined) .atlas-choice select {
 }
 @media (max-width: 1180px) {
   .journey__intro { width: 57%; }
-  .journey__scene { mask-image: linear-gradient(to right, transparent 21%, currentColor 44%); }
+  .journey__scene { --scene-side: linear-gradient(to right, transparent 21%, currentColor 44%); }
   .journey__strip { grid-template-columns: 1fr auto; }
   .journey__stops { gap: var(--space-3); }
   .journey__actions { gap: var(--space-3); }
@@ -252,7 +276,7 @@ main:has(> rl-journey:defined) .atlas-choice select {
 }
 @media (max-width: 780px) {
   .journey__cover { padding-inline: 0; flex-direction: column; }
-  .journey__scene { position: static; order: 1; width: 100%; mask-image: none; }
+  .journey__scene { position: static; order: 1; width: 100%; mask-image: var(--scene-sky); }
   .journey__intro { width: 100%; padding: var(--space-6) var(--page-gutter) var(--space-2); }
   .journey__intro h1 { font-size: clamp(2rem, 10.1vw, 4rem); margin-block: var(--space-4); }
   .journey__intro p, .journey__intro .find-form { width: 100%; max-width: none; font-size: var(--text-base); }
@@ -324,9 +348,11 @@ html:has(.journey) { --page-sticky-top: var(--header-height); }
 .pair-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-  align-items: center;
+  align-items: start;
   gap: var(--atlas-block);
 }
+/* Первая строка на уровне графика. Появление кнопок выгрузки не сдвигает сравнение. */
+.pair-summary { padding-block-start: calc(var(--control-touch) + var(--space-3)); }
 .pair-plot, .pair-summary { min-width: 0; }
 .pair-plot .chart { height: clamp(14rem, 19vw, 22rem); }
 .pair-row {
@@ -391,7 +417,8 @@ rl-stories .journey__arrows { flex-direction: row; }
 }
 .story-cover {
   width: 100%;
-  aspect-ratio: 2.15;
+  height: auto;
+  aspect-ratio: 15 / 7;
   object-fit: cover;
   object-position: 65% bottom;
   border-radius: var(--radius-lg);
@@ -433,6 +460,7 @@ rl-stories .journey__arrows { flex-direction: row; }
 }
 @media (max-width: 960px) {
   .pair-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .pair-summary { padding-block-start: 0; }
   .pair-row .atlas-choice { font-size: var(--text-base); }
   .home .own-data-strip { padding: var(--space-5); }
   .question-grid { grid-template-columns: minmax(0, 1fr); }
