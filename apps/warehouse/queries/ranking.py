@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import duckdb
+
 from ..duckdb_client import fetch_dicts, placeholders, validate_identifier
 from ..routing import by_key
 from .common import by_generation
@@ -188,3 +190,45 @@ def ranked_years(series_key: str) -> list[int]:
         [series_key],
     )
     return [row["year"] for row in rows]
+
+
+@by_key()
+@by_generation("rank_members")
+def rank_members(series_key: str) -> dict[int, set[str]]:
+    """Участники национального рейтинга до применения фильтра округа."""
+    rows = fetch_dicts(
+        """
+        SELECT year, list(territory_code) AS codes FROM mart_rank
+        WHERE series_key = ? GROUP BY year
+        """,
+        [series_key],
+    )
+    return {row["year"]: set(row["codes"]) for row in rows}
+
+
+@by_generation("rank_census")
+def census_notes(series_key: str) -> list[dict[str, Any]]:
+    """Сноски именно выбранного выпуска для однозначных совпадений года, единицы и значения."""
+    try:
+        return fetch_dicts(
+            """
+            SELECT r.year, r.territory_code, min(s.comment) AS note
+            FROM mart_rank r
+            JOIN fact_observation f USING (series_key, territory_code, year)
+            JOIN map_series m ON m.series_key = r.series_key
+            JOIN dim_territory t ON t.territory_code = r.territory_code
+            JOIN dim_edition e ON e.edition_code = f.edition_code
+            JOIN src s ON s.indicator_code = m.indicator_code
+                AND coalesce(s.subsection, '') = m.subsection_raw
+                AND s.object_name = t.source_name AND s.source = e.source_name
+                AND s.year = r.year AND s.indicator_unit = m.source_unit
+                AND s.indicator_value = r.value
+            WHERE r.series_key = ? AND s.indicator_code = ?
+            GROUP BY r.year, r.territory_code
+            HAVING count(*) = 1 AND min(s.comment) LIKE '%ВПН-2020%'
+            """,
+            [series_key, series_key.partition(":")[0]],
+        )
+    except duckdb.IOException, duckdb.CatalogException:
+        # В автономной копии склада исходный файл может быть недоступен.
+        return []

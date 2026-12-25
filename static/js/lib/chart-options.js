@@ -472,7 +472,7 @@ export function prepare(options, element) {
       delete series.valueLabelDigits;
     }
   }
-  if (prepared.series?.some((part) => part.segmentGroup != null)) {
+  if (prepared.tooltip?.trigger !== "item" && prepared.series?.some((part) => part.segmentGroup != null)) {
     const precision = element?.parentElement?.querySelector("[data-timeline-controls]")?.dataset.precision;
     // В подсказке одна строка на показатель независимо от числа разрывов.
     prepared.tooltip.formatter = (points) => {

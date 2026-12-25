@@ -29,20 +29,12 @@
     </div>
   {% endif %}
 
-  {% if breaks %}
-    {# Смена методики между годами: сдвиг мест может быть её следствием. #}
+  {% if pair_notice %}
     <div class="callout callout--warning">
       <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
       <div>
-        <div class="callout__title">
-          {% blocktranslate trimmed with start=period_start|year end=period_end|year %}
-            Между {{ start }} и {{ end }} годом значения считались по-разному
-          {% endblocktranslate %}
-        </div>
-        <p style="margin: 0">
-          {% for item in breaks %}{{ item.year|year }} — {{ item.kind|lower }}{% if item.territory %} ({{ item.territory }}){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.
-          {% translate "Сдвиг мест может быть следствием этого, а не перемены в регионах." %}
-        </p>
+        <div class="callout__title">{% translate "При сравнении мест" %}{% if period_start %} · {{ period_start|year }}–{{ period_end|year }}{% endif %}</div>
+        <p>{{ pair_notice }}</p>
       </div>
     </div>
   {% endif %}
@@ -96,6 +88,7 @@
           {% blocktranslate trimmed with start=mover_years.0|year end=mover_years|last|year %}
             Линия у региона — его места за {{ start }}–{{ end }} годы, первое место вверху.
           {% endblocktranslate %}
+          {% if mover_notice.text and mover_notice != history_notice %}{{ mover_notice.text }}{% endif %}
           {% if not bump_option %}
             {% translate "Отметьте регионы, чтобы увидеть график их мест по годам." %}
           {% endif %}
@@ -115,14 +108,19 @@
               {{ history_years.0|year }}–{{ history_years|last|year }} · {% translate "первое место вверху" %} ·
               {% translate "серым — остальные регионы" %}
             </span>
-            {% translate "Наведите на серую линию, чтобы выделить её. Выберите округ — останутся только его регионы. Обрыв линии — в этом году региона нет в рейтинге." as bump_hint %}
+            {% translate "Наведите на серую линию, чтобы выделить её. Выберите округ — останутся только его регионы. Линия прерывается при пропуске года или смене методики." as bump_hint %}
             {% include "partials/_hint.html" with hint_id="hint-bump" hint_text=bump_hint hint_label=_("Как читать места по годам") %}
           </div>
         </div>
       </div>
       <rl-chart class="chart chart--tall" data-options="ranking-bump-option"></rl-chart>
       {{ bump_option|json_script:"ranking-bump-option" }}
+      {% if history_notice.text %}
+        <p class="surface-block__footnote{% if history_notice.marks %} rank-history{% endif %}" data-image-detail>{{ history_notice.text }}</p>
+      {% endif %}
     </div>
+  {% elif history_notice.text and history_years|length > 1 %}
+    <p class="surface-block__footnote">{% translate "Места по годам" %} · {{ history_years.0|year }}–{{ history_years|last|year }}. {{ history_notice.text }}</p>
   {% endif %}
 
   {# --- Где каждый и куда шёл: таблица рейтинга ------------------------------------------ #}
@@ -246,8 +244,7 @@
                 <td class="rank-table__history"{% if row.spark %} title="{{ row.spark.text }}"{% endif %}>
                   {% if row.spark %}
                     <svg class="rank-spark" viewBox="0 0 84 22" aria-hidden="true">
-                      <path class="rank-spark__line" d="{{ row.spark.path }}"></path>
-                      <circle class="rank-spark__dot" cx="{{ row.spark.dot_x|stringformat:'s' }}" cy="{{ row.spark.dot_y|stringformat:'s' }}" r="2.5"></circle>
+                      {% include "rankings/partials/_spark.html" with spark=row.spark only %}
                     </svg>
                     {% include "rankings/partials/_movement.html" with movement=row.spark.change movement_abs=row.spark.change_abs %}
                     <span class="visually-hidden">{% translate "места по годам:" %} {{ row.spark.text }}</span>

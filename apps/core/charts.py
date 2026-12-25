@@ -463,6 +463,8 @@ def bump_option(
     lines: list[dict[str, Any]],
     *,
     max_rank: int,
+    marks: Sequence[int] = (),
+    cuts: Sequence[int] = (),
 ) -> dict[str, Any]:
     """
     Места в рейтинге по годам: первое место вверху. Все линии серые; цветные и подписанные —
@@ -507,7 +509,8 @@ def bump_option(
 
     series: list[dict[str, Any]] = []
     colour_index = 0
-    for line in lines:
+    boundaries = [i for i, year in enumerate(years) if year in cuts]
+    for group, line in enumerate(lines):
         entry: dict[str, Any] = {"name": line["name"], "data": line["values"]}
         if line.get("primary"):
             index = line.get("palette_index", colour_index)
@@ -521,7 +524,20 @@ def bump_option(
         else:
             entry["seriesTemplate"] = True
         entry.setdefault("endLabel", {})["formatter"] = line.get("label") or line["name"]
-        series.append(entry)
+        if boundaries:
+            for segment in _segments(entry, boundaries):
+                if any(value is not None for value in segment["data"]):
+                    segment["segmentGroup"] = group
+                    segment["showAllSymbol"] = True
+                    series.append(segment)
+        else:
+            series.append(entry)
+    if marks and series:
+        # Ось мест направлена вниз. Подпись конца вертикали совпала бы с годом на оси.
+        markers = time_marks([{"year": year} for year in marks])
+        for mark in markers["data"]:
+            mark["label"] = {"show": False}
+        series[0]["markLine"] = markers
 
     return {
         "grid": layout.grid(axis_name=True, end_labels=True),

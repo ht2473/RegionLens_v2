@@ -16,12 +16,13 @@ from django.http import HttpRequest
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from apps.catalog.constants import BreakKind, Polarity, territory_short_code
+from apps.catalog.constants import Polarity, territory_short_code
 from apps.catalog.indicator import describe_series
-from apps.catalog.models import SeriesBreak, Territory
+from apps.catalog.models import Territory
 from apps.catalog.selectors import resolve_year
 from apps.core.charts import bump_option
 from apps.core.templatetags.formatting import ru_number
+from apps.rankings.comparability import Notice, rank_context
 from apps.surface.findings import ranking_finding
 from apps.surface.state import SurfaceState
 from apps.warehouse.queries import (
@@ -124,23 +125,25 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
         else {"risen": [], "fallen": [], "risen_more": 0, "fallen_more": 0}
     )
     window = [entry for entry in years if year - HISTORY_YEARS < entry <= year]
+    context_rank = rank_context(series.key)
+    history = context_rank.notice(window)
     places = _places_by_year(series.key, rows, window, rank_key)
     for row in rows:
-        row["spark"] = _spark(window, places.get(row["territory_code"], {}))
+        row["spark"] = _spark(window, places.get(row["territory_code"], {}), history)
     # Линия в списках — до конца сравниваемого периода: год сравнения бывает позже года рейтинга.
     mover_window, mover_places = window, places
     if period and period[1] != year:
         mover_window = [entry for entry in years if period[1] - HISTORY_YEARS < entry <= period[1]]
         mover_places = _places_by_year(series.key, rows, mover_window, rank_key)
+    mover_history = context_rank.notice(mover_window)
     for mover in (*movers["risen"], *movers["fallen"]):
         mover["slug"] = slugs.get(mover["territory_code"], "")
         mover["change"] = _value_change(item, mover)
-        mover["spark"] = _spark(mover_window, mover_places.get(mover["territory_code"], {}))
+        mover["spark"] = _spark(
+            mover_window, mover_places.get(mover["territory_code"], {}), mover_history
+        )
 
-    # Цвет определяется порядком выбора и сохраняется при смене года и места.
-    marked = {code: index for index, code in enumerate(state.codes)}
-    if mine:
-        marked.setdefault(mine, len(marked))
+    marked = _marked(state.codes, mine)
     return {
         "ranking_year": year,
         "ranking_year_shifted": year != state.year,
@@ -157,9 +160,11 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
         "missing": _missing(rows, district),
         "movers": movers,
         "finding": ranking_finding(movers, period),
-        "breaks": _breaks(series.key, period),
+        "pair_notice": context_rank.notice(period or [year]).text,
+        "history_notice": history,
+        "mover_notice": mover_history,
         # График — по отметке: отмеченные регионы цветом, мой регион — тоже.
-        "bump_option": _bump(rows, window, places, marked) if selected else None,
+        "bump_option": _bump(rows, window, places, marked, history) if selected else None,
         "statistics": series_statistics(series.key, year),
         "ranked_total": len(rows),
         "view_summary": [
@@ -171,6 +176,14 @@ def build(request: HttpRequest, state: SurfaceState) -> dict[str, Any]:
             ),
         ],
     }
+
+
+def _marked(codes: list[str], mine: str) -> dict[str, int]:
+    # Цвет определяется порядком выбора и сохраняется при смене года и места.
+    marked = {code: index for index, code in enumerate(codes)}
+    if mine:
+        marked.setdefault(mine, len(marked))
+    return marked
 
 
 def _value_bars(rows: list[dict[str, Any]]) -> None:
@@ -265,31 +278,6 @@ def _missing(rows: list[dict[str, Any]], district: str) -> list[str]:
     )
 
 
-def _breaks(series_key: str, period: list[int] | None) -> list[dict[str, Any]]:
-    """
-    Разрывы сопоставимости между годом сравнения и годом рейтинга: сдвиг мест может
-    быть следствием смены методики. Смена состава территорий меняет итог по стране,
-    а не места субъектов, если не отнесена к субъекту явно.
-    """
-    if not period:
-        return []
-    start, end = period
-    found = (
-        SeriesBreak.objects.filter(series__key=series_key, year__gt=start, year__lte=end)
-        .select_related("territory")
-        .order_by("year")
-    )
-    return [
-        {
-            "year": entry.year,
-            "kind": entry.get_kind_display(),
-            "territory": entry.territory.name if entry.territory else "",
-        }
-        for entry in found
-        if entry.territory is not None or entry.kind != BreakKind.TERRITORY
-    ]
-
-
 def _places_by_year(
     series_key: str, rows: list[dict[str, Any]], window: list[int], rank_key: str
 ) -> dict[str, dict[int, int]]:
@@ -304,11 +292,12 @@ def _places_by_year(
     }
 
 
-def _spark(window: list[int], places: dict[int, int]) -> dict[str, Any] | None:
+def _spark(window: list[int], places: dict[int, int], notice: Notice) -> dict[str, Any] | None:
     """
     Мини-график мест в строке: первое место вверху, своя шкала строки не уже
     ``SPARK_MIN_SPAN`` мест; сдвиг за окно числом — форма линии его не заменяет.
     """
+    window = list(range(window[0], window[-1] + 1)) if window else []
     known = [(index, places[year]) for index, year in enumerate(window) if year in places]
     if len(known) < MIN_BUMP_YEARS:
         return None
@@ -318,17 +307,31 @@ def _spark(window: list[int], places: dict[int, int]) -> dict[str, Any] | None:
     inner_width = SPARK_WIDTH - 2 * SPARK_PAD
     inner_height = SPARK_HEIGHT - 2 * SPARK_PAD
 
-    def point(index: int, place: int) -> tuple[float, float]:
+    def point(index: float, place: int) -> tuple[float, float]:
         x = SPARK_PAD + index * inner_width / max(len(window) - 1, 1)
         y = SPARK_PAD + (place - top) / span * inner_height
         return round(x, 1), round(y, 1)
 
     parts: list[str] = []
+    isolated = []
     previous_index = None
     for index, place in known:
         x, y = point(index, place)
         # Пропуск года — разрыв линии, а не прямая через него.
-        command = "L" if previous_index is not None and index == previous_index + 1 else "M"
+        year = window[index]
+        command = (
+            "L"
+            if previous_index is not None
+            and index == previous_index + 1
+            and year not in notice.cuts
+            else "M"
+        )
+        if (
+            command == "M"
+            and (year + 1 not in places or year + 1 in notice.cuts)
+            and index != known[-1][0]
+        ):
+            isolated.append((x, y))
         parts.append(f"{command}{x} {y}")
         previous_index = index
     last_index, last_place = known[-1]
@@ -337,6 +340,12 @@ def _spark(window: list[int], places: dict[int, int]) -> dict[str, Any] | None:
     last_year = window[last_index]
     return {
         "path": " ".join(parts),
+        "isolated": isolated,
+        "marks": [
+            point(i - 0.5, 0)[0]
+            for i, y in enumerate(window)
+            if y in notice.marks and first_year < y <= last_year
+        ],
         "dot_x": dot_x,
         "dot_y": dot_y,
         "change": first_place - last_place,
@@ -352,10 +361,12 @@ def _bump(
     window: list[int],
     places: dict[str, dict[int, int]],
     marked: dict[str, int],
+    notice: Notice,
 ) -> dict[str, Any] | None:
     """Места по годам одним графиком: цветом — отмеченные регионы и мой, остальные — серым."""
     if not places or len(window) < MIN_BUMP_YEARS:
         return None
+    window = list(range(window[0], window[-1] + 1))
     lines = []
     for row in rows:
         code = row["territory_code"]
@@ -376,4 +387,4 @@ def _bump(
         (place for points in places.values() for place in points.values()),
         default=len(rows),
     )
-    return bump_option(window, lines, max_rank=max_rank)
+    return bump_option(window, lines, max_rank=max_rank, marks=notice.marks, cuts=notice.cuts)

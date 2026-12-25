@@ -22,6 +22,7 @@ from apps.catalog.passport import Position, build_passport
 from apps.catalog.provenance import origin_of_year, release_phrase, source_title
 from apps.catalog.status import series_status
 from apps.catalog.versions import current_version_code
+from apps.rankings.comparability import RankContext, rank_context
 from apps.sources.collect import SOURCES
 from apps.sources.registry import registry
 from apps.warehouse.queries import (
@@ -547,15 +548,17 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         }
         for row in rows_raw
     ]
+    context_rank = rank_context(series_key)
+    pair = context_rank.notice([year, previous_year or year])
     tables = [
         Table(
             columns=columns,
             rows=rows,
             title=_field(metadata, "full_title"),
-            note=_coverage_note(metadata),
+            note=" ".join(filter(None, [_coverage_note(metadata), pair.text])),
         )
     ]
-    history = _places_table(series_key, rows_raw, years, year, rank_key)
+    history = _places_table(series_key, rows_raw, years, year, rank_key, context_rank=context_rank)
     if history is not None:
         tables.append(history)
 
@@ -640,6 +643,8 @@ def _places_table(
     years: list[int],
     year: int,
     rank_key: str,
+    *,
+    context_rank: RankContext,
 ) -> Table | None:
     """Места по годам за последние годы до года рейтинга: регионы × годы, числами."""
     window = [item for item in years if year - RANKING_HISTORY_YEARS < item <= year]
@@ -658,7 +663,12 @@ def _places_table(
         table_rows.append(
             {"territory": _field(row, "name"), **{f"y{item}": places.get(item) for item in window}}
         )
-    return Table(columns=columns, rows=table_rows, title=gettext("Места по годам"))
+    return Table(
+        columns=columns,
+        rows=table_rows,
+        title=gettext("Места по годам"),
+        note=context_rank.notice(window).text,
+    )
 
 
 # ---------------------------------------------------------------------------------------

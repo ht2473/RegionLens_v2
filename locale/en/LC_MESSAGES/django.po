@@ -18395,3 +18395,26 @@ msgstr "Chart series and values"
 #: templates/partials/_timeline_values.html:5
 msgid "Показать все линии"
 msgstr "Show all lines"
+#: apps/rankings/comparability.py:124
+msgid "учёт итогов переписи 2020 года"
+msgstr "2020 census results taken into account"
+
+#: apps/rankings/comparability.py:90
+msgid "Это могло повлиять на места."
+msgstr "This may have affected the rankings."
+
+#: apps/rankings/comparability.py:68
+msgid "Изменился состав рейтинга (%(years)s)."
+msgstr "The set of ranked regions changed (%(years)s)."
+
+#: apps/rankings/comparability.py:83
+msgid "%(years)s — в рейтинге есть оценки населения до и после пересчёта по переписи 2020 года."
+msgstr "%(years)s — the ranking includes population estimates from both before and after the 2020 census revision."
+
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:36
+msgid "При сравнении мест"
+msgstr "When comparing ranks"
+
+#: apps/rankings/templates/rankings/partials/_ranking_results.html:111
+msgid "Наведите на серую линию, чтобы выделить её. Выберите округ — останутся только его регионы. Линия прерывается при пропуске года или смене методики."
+msgstr "Hover over a grey line to highlight it. Select a district to see only its regions. A missing year or a change in methodology interrupts the line."
