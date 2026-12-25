@@ -93,6 +93,7 @@ class TestPublicAccess:
         """Оболочка Swagger запускается сценарием-файлом: встроенный CSP не пропустит."""
         page = client.get(reverse("api:swagger")).content.decode()
         assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", page), "встроенный сценарий"
+        assert "img/favicon.svg" in page
         assert '<html lang="ru">' in page, "язык страницы"
         script = client.get(reverse("api:swagger") + "?script=")
         assert script.status_code == 200

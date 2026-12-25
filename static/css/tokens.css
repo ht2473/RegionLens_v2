@@ -38,11 +38,14 @@
   /* Текстовая ступень главного цвета: подпись у конца линии, набранная им,
      читается как продолжение линии (см. --series-N-ink). */
   --accent-ink: light-dark(#a53f1d, #ffac78);
-  /* Столбцы знака «Линза»: ступени шкалы карты, в тёмной теме светлее. */
   --on-honey: light-dark(#143f37, #29190e);
+  --brand-green: light-dark(#3aa383, #6ec3a0);
+  --brand-green-deep: light-dark(#106254, #208a77);
+
+  /* Знак «Баланс» сохраняет свои оттенки при изменении шкал карт и графиков. */
   --brand-bar-1: light-dark(#ecb54f, #f4c264);
-  --brand-bar-2: light-dark(#3aa383, #6ec3a0);
-  --brand-bar-3: light-dark(#106254, #208a77);
+  --brand-bar-2: light-dark(#237e84, #6ac8c7);
+  --brand-bar-3: light-dark(#326180, #94c4c7);
 
   --attention: light-dark(#8c6004, #dca85c);
   --attention-soft: light-dark(#f7ebd2, #352a17);

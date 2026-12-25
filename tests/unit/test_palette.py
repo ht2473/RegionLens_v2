@@ -9,6 +9,7 @@ import math
 import re
 from itertools import combinations, pairwise
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 from django.conf import settings
@@ -389,3 +390,18 @@ class TestSeriesPalette:
         """
         light, dark = themes
         assert [light[name] for name in SERIES] != [dark[name] for name in SERIES]
+
+
+def test_lens_colours_match_standalone_assets() -> None:
+    """У значка на бумаге светлые цвета знака, у отдельного SVG обе темы."""
+    images = Path(settings.BASE_DIR) / "static" / "img"
+    logo = ElementTree.parse(images / "logo.svg")
+    icon = ElementTree.parse(images / "favicon.svg")
+    style = logo.findtext("{*}style", "")
+    light, dark = blocks()
+    for number in (1, 2, 3):
+        token = f"--brand-bar-{number}"
+        for mark in (logo, icon):
+            bar = mark.find(f".//{{*}}path[@class='bar b{number}']")
+            assert bar is not None and bar.get("fill") == light[token]
+        assert re.search(rf"\.b{number}\s*\{{\s*fill:\s*{dark[token]}\b", style)

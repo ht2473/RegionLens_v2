@@ -90,7 +90,7 @@ details[open] .bar-head::before { content: "−"; }
 .bar-head span { flex: 1; }
 .bar-head b { text-align: right; max-width: 50%; }
 .track { display: block; height: var(--space-2); position: relative; margin-top: var(--space-2); background: var(--surface-sunken); }
-.track i { position: absolute; height: 100%; background: var(--brand-bar-3); }
+.track i { position: absolute; height: 100%; background: var(--brand-green-deep); }
 .track i.negative { background: var(--accent); }
 .track i.zero {
   width: var(--space-2);

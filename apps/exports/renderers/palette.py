@@ -52,5 +52,5 @@ def document_colours() -> DocumentColours:
         rule=token("--border-subtle"),
         paper=token("--surface-raised"),
         stripe=token("--surface-base"),
-        bar=token("--brand-bar-3"),
+        bar=token("--brand-green-deep"),
     )

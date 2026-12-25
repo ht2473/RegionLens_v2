@@ -583,7 +583,7 @@ SPECTACULAR_SETTINGS = {
     "LICENSE": {"name": "Условия источников данных", "url": "/ru/terms/#api"},
     # Файлы Swagger UI — из приложения, без внешней сети доставки.
     "SWAGGER_UI_DIST": "SIDECAR",
-    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": None,  # Шаблон подключает общий значок сайта.
     "TAGS": [
         {"name": "Территории", "description": "Справочник субъектов и федеральных округов"},
         {"name": "Показатели", "description": "Каталог показателей и их рядов"},

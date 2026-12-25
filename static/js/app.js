@@ -268,20 +268,25 @@ function showLensOnce() {
       // При запрете постоянного хранения пробуем запомнить показ на время вкладки.
     }
   }
-  if (!recorded || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!recorded || reduced.matches) return;
 
   const timing = { fill: "backwards", easing: "cubic-bezier(.28,.04,.22,1)" };
   logo.querySelectorAll(".bar").forEach((bar, i) => {
     bar.animate(
-      [{ transform: `translateY(${35 + i * 10}px)` }, { transform: "translateY(0)" }],
+      [{ transform: `translateY(${10 + i * 4}px)` }, { transform: "translateY(0)" }],
       { ...timing, delay: i * 90, duration: 320 + i * 40 },
     );
   });
   const sun = logo.querySelector(".sun");
-  sun.animate(
-    [{ opacity: 0, transform: "scale(.25)" }, { opacity: 1, transform: "scale(1)" }],
+  const accent = sun.animate(
+    [{ opacity: 0.55, transform: "scale(.72)" }, { opacity: 1, transform: "scale(1)" }],
     { ...timing, delay: 535, duration: 165 },
   );
+  const finish = () => logo.getAnimations({ subtree: true }).forEach((item) => item.finish());
+  reduced.addEventListener("change", finish, { once: true });
+  const cleanup = () => reduced.removeEventListener("change", finish);
+  accent.finished.then(cleanup, cleanup);
 }
 
 showLensOnce();

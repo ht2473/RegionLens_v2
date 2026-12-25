@@ -47,3 +47,23 @@ def test_atlas_illustrations_are_static_and_self_contained() -> None:
         geometry = tuple(node.attrib["d"] for node in root.iter() if "d" in node.attrib)
         assert geometry and geometry not in drawings, (file, drawings.get(geometry))
         drawings[geometry] = file
+
+
+def test_lens_mark_is_consistent() -> None:
+    """Выравнивание столбцов и перекрытие их краёв ободом во всех размерах."""
+    marks = [IMAGES / "logo.svg", IMAGES / "favicon.svg", ROOT / "templates/partials/_lens.html"]
+    bars = []
+    for mark in marks:
+        root = ElementTree.parse(mark)
+        group = root.find(f".//{SVG}g[@clip-path]")
+        rim = root.find(f".//{SVG}circle[@class='rim']")
+        clip = root.find(f".//{SVG}clipPath/{SVG}circle")
+        assert group is not None and rim is not None and clip is not None
+        assert group.find(f"{SVG}circle[@class='sun']") is not None
+        assert list(root.iter()).index(group) < list(root.iter()).index(rim)
+        for key in ("cx", "cy"):
+            assert rim.get(key) == clip.get(key)
+        inner = float(rim.attrib["r"]) - float(rim.attrib["stroke-width"]) / 2
+        assert inner < float(clip.attrib["r"]) < float(rim.attrib["r"])
+        bars.append([item.attrib["d"] for item in group.findall(f"{SVG}path")])
+    assert len(bars[0]) == 3 and bars[0] == bars[1] == bars[2]

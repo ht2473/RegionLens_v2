@@ -834,7 +834,7 @@ a.glossary__letter:hover {
 }
 
 .coverage-bars__bar--full { background-color: var(--atlas-ink); }
-.coverage-bars__bar--high { background-color: var(--brand-bar-2); }
+.coverage-bars__bar--high { background-color: var(--brand-green); }
 .coverage-bars__bar--medium { background-color: var(--brand-bar-1); }
 .coverage-bars__bar--low { background-color: var(--accent); }
 
