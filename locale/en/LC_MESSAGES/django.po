@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RegionLens\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:46+0000\n"
+"POT-Creation-Date: 2026-12-20 21:17+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,7 +40,7 @@ msgstr "Regions, indicators and views to come back to"
 #: apps/accounts/templates/accounts/login.html:32
 #: apps/accounts/templates/accounts/register.html:42
 #: apps/accounts/templates/accounts/settings.html:265
-#: apps/dashboard/templates/dashboard/index.html:149
+#: apps/dashboard/templates/dashboard/index.html:146
 msgid "Обращения"
 msgstr "Enquiries"
 
@@ -133,7 +133,7 @@ msgid "Шесть цифр, которые показывает приложен
 msgstr "The six digits shown by the app"
 
 #: apps/accounts/forms.py:50
-#: apps/feedback/forms.py:60
+#: apps/feedback/forms.py:55
 msgid "Не заполняйте это поле"
 msgstr "Do not fill in this field"
 
@@ -150,7 +150,7 @@ msgid "Принимаю условия использования"
 msgstr "I accept the terms of use"
 
 #: apps/accounts/forms.py:101
-#: apps/feedback/forms.py:54
+#: apps/feedback/forms.py:49
 msgid "Даю согласие на обработку персональных данных"
 msgstr "I consent to the processing of personal data"
 
@@ -813,7 +813,7 @@ msgid "Нажмите «Сохранить» на странице расчёт�
 msgstr "Select Save on a results page. Data refreshes when you reopen it."
 
 #: apps/accounts/templates/accounts/partials/_overview_region.html:14
-#: apps/attest/templates/attest/verify.html:30
+#: apps/attest/templates/attest/verify.html:31
 #: apps/catalog/templates/catalog/partials/_similar.html:40
 #: apps/core/templates/core/partials/_atlas_report.html:23
 #: apps/maps/templates/maps/partials/_geo_map.html:11
@@ -973,17 +973,17 @@ msgid "У меня уже есть учётная запись"
 msgstr "I already have an account"
 
 #: apps/accounts/templates/accounts/register.html:76
-#: apps/api/templates/api/docs.html:131
+#: apps/api/templates/api/docs.html:142
 #: apps/core/navigation.py:198
 #: apps/core/navigation.py:252
-#: apps/core/templates/core/about.html:132
+#: apps/core/templates/core/about.html:103
 msgid "Условия использования"
 msgstr "Terms of use"
 
 #: apps/accounts/templates/accounts/register.html:77
 #: apps/accounts/templates/accounts/settings.html:282
 #: apps/core/navigation.py:204
-#: apps/core/templates/core/about.html:133
+#: apps/core/templates/core/about.html:104
 #: apps/core/templates/core/privacy.html:20
 msgid "Политика обработки персональных данных"
 msgstr "Personal data processing policy"
@@ -1799,7 +1799,7 @@ msgid "регионов в наборе"
 msgstr "regions in the dataset"
 
 #: apps/analytics/templates/analytics/index.html:52
-#: apps/core/templates/core/about.html:181
+#: apps/core/templates/core/about.html:35
 msgid "годы наблюдений"
 msgstr "years of observation"
 
@@ -2787,7 +2787,7 @@ msgid "Разложение индекса Тейла по федеральны�
 msgstr "Decomposition of the Theil index by federal district"
 
 #: apps/analytics/templates/analytics/partials/_inequality_results.html:272
-#: apps/attest/templates/attest/verify.html:31
+#: apps/attest/templates/attest/verify.html:32
 #: apps/exports/reports/builders.py:431
 #: apps/exports/reports/builders.py:524
 #: apps/exports/reports/builders.py:582
@@ -3343,7 +3343,7 @@ msgstr "About the table"
 #: apps/analytics/tools.py:82
 #: apps/catalog/views/series.py:316
 #: apps/core/navigation.py:147
-#: apps/feedback/templates/feedback/feedback_form.html:89
+#: apps/feedback/templates/feedback/feedback_form.html:96
 msgid "Пересмотры статистики"
 msgstr "Statistical revisions"
 
@@ -3626,7 +3626,7 @@ msgstr "The change in the measures over the period compares values computed unde
 #: apps/analytics/views/revisions.py:115
 #: apps/analytics/views/revisions.py:136
 #: apps/catalog/templates/catalog/dataset.html:48
-#: apps/core/templates/core/about.html:169
+#: apps/core/templates/core/about.html:23
 msgid "наблюдений"
 msgstr "observations"
 
@@ -3664,7 +3664,7 @@ msgstr "per day"
 
 #: apps/api/docs.py:165
 #: apps/api/docs.py:170
-#: apps/api/templates/api/docs.html:14
+#: apps/api/templates/api/docs.html:15
 #: apps/core/navigation.py:244
 #: apps/core/templates/core/terms.html:172
 msgid "Программный интерфейс"
@@ -3839,59 +3839,63 @@ msgstr "desc or asc"
 msgid "Интерфейс отдаёт только открытые данные сайта; ряды своих таблиц в нём недоступны."
 msgstr "The API serves only the site’s open data; series from your own tables are not available in it."
 
-#: apps/api/templates/api/docs.html:29
+#: apps/api/templates/api/docs.html:30
 msgid "Начало работы"
 msgstr "Getting started"
 
-#: apps/api/templates/api/docs.html:33
+#: apps/api/templates/api/docs.html:34
 msgid "Откройте интерфейс в браузере после входа в RegionLens."
 msgstr "Sign in to RegionLens, then open the API in your browser."
 
-#: apps/api/templates/api/docs.html:50
+#: apps/api/templates/api/docs.html:51
 msgid "Точки интерфейса"
 msgstr "Endpoints"
 
-#: apps/api/templates/api/docs.html:84
+#: apps/api/templates/api/docs.html:82
+msgid "Открыть пример"
+msgstr "Open example"
+
+#: apps/api/templates/api/docs.html:95
 msgid "Предел числа обращений"
 msgstr "Request limit"
 
-#: apps/api/templates/api/docs.html:104
+#: apps/api/templates/api/docs.html:115
 msgid "Правила и ограничения"
 msgstr "Rules and limits"
 
-#: apps/api/templates/api/docs.html:16
+#: apps/api/templates/api/docs.html:17
 msgid "Чтение показателей регионов России программой: справочники, значения рядов и рейтинги. Формат ответа — JSON, протокол — REST."
 msgstr "Programmatic reading of Russian regional indicators: reference lists, series values and rankings. Responses are JSON over REST."
 
-#: apps/api/templates/api/docs.html:35
+#: apps/api/templates/api/docs.html:36
 msgid "Данные открыты: ключ и вход не нужны. Предел — %(rate)s с одного адреса."
 msgstr "The data are open: no key and no sign-in are needed. The limit is %(rate)s from one address."
 
-#: apps/api/templates/api/docs.html:87
+#: apps/api/templates/api/docs.html:98
 msgid "Предел — %(rate)s с одного адреса."
 msgstr "Limit per address — %(rate)s."
 
-#: apps/api/templates/api/docs.html:89
+#: apps/api/templates/api/docs.html:100
 msgid "Интерфейс открыт, ключ не нужен. Предел — %(rate)s с одного адреса: этого хватает, чтобы выгрузить несколько рядов целиком."
 msgstr "The interface is open and needs no key. The limit is %(rate)s per address — enough to download several series in full."
 
-#: apps/api/templates/api/docs.html:96
+#: apps/api/templates/api/docs.html:107
 msgid "При превышении возвращается ответ 429 с полем retry_after — числом секунд до следующей допустимой попытки."
 msgstr "When the limit is exceeded, a 429 response is returned with a retry_after field — the number of seconds until the next permitted attempt."
 
-#: apps/api/templates/api/docs.html:107
+#: apps/api/templates/api/docs.html:118
 msgid "Интерфейс только читает данные."
 msgstr "The interface only reads data."
 
-#: apps/api/templates/api/docs.html:112
+#: apps/api/templates/api/docs.html:123
 msgid "Пропуски различаются: «нет данных» и «сведения скрыты» — разные признаки качества."
 msgstr "Gaps differ: “no data” and “data withheld” are different quality flags."
 
-#: apps/api/templates/api/docs.html:118
+#: apps/api/templates/api/docs.html:129
 msgid "Наблюдения без указания территории возвращаются только по субъектам: страна и округа — агрегаты, и их включение дало бы двойной учёт."
 msgstr "Observations without a territory given are returned for the regions only: the country and the districts are aggregates, and including them would give double counting."
 
-#: apps/api/templates/api/docs.html:124
+#: apps/api/templates/api/docs.html:135
 msgid "Данные используются на условиях их источников: при публикации результатов ссылка на источник обязательна."
 msgstr "Data are used on the terms of their sources: when results are published, the source must be cited."
 
@@ -3913,156 +3917,174 @@ msgstr "No ranking has been calculated for this series"
 msgid "Нет рейтинга за этот год. Доступны: %s"
 msgstr "There is no ranking for this year. Available: %s"
 
-#: apps/attest/templates/attest/verify.html:9
+#: apps/attest/templates/attest/verify.html:10
 msgid "Узнайте, совпадает ли файл с выгрузкой RegionLens. На сервер уйдёт только контрольная сумма SHA-256."
 msgstr "Check whether your file matches a RegionLens export. Only its SHA-256 checksum is sent to the server."
 
-#: apps/attest/templates/attest/verify.html:13
+#: apps/attest/templates/attest/verify.html:14
 msgid "Файл совпадает с выгрузкой"
 msgstr "The file matches a RegionLens export"
 
-#: apps/attest/templates/attest/verify.html:15
+#: apps/attest/templates/attest/verify.html:16
 msgid "Первая зарегистрированная выдача"
 msgstr "First recorded export"
 
-#: apps/attest/templates/attest/verify.html:16
+#: apps/attest/templates/attest/verify.html:17
 #: apps/dashboard/templates/dashboard/dataset_version_form.html:7
 msgid "Версия набора данных"
 msgstr "Data set version"
 
-#: apps/attest/templates/attest/verify.html:17
+#: apps/attest/templates/attest/verify.html:18
 msgid "Подпись подтверждает неизменность файла. Она не оценивает исходные данные и методику расчёта."
 msgstr "The signature confirms the file has not changed. It does not validate the source data or calculation method."
 
-#: apps/attest/templates/attest/verify.html:20
+#: apps/attest/templates/attest/verify.html:21
 msgid "Паспорт расчёта"
 msgstr "Calculation details"
 
-#: apps/attest/templates/attest/verify.html:29
+#: apps/attest/templates/attest/verify.html:30
 #: apps/dashboard/templates/dashboard/quality.html:61
 #: apps/dashboard/templates/dashboard/sources.html:124
 #: apps/userdata/templates/userdata/version.html:104
 msgid "Ряд"
 msgstr "Series"
 
-#: apps/attest/templates/attest/verify.html:33
+#: apps/attest/templates/attest/verify.html:34
 #: apps/core/templates/core/partials/_pair.html:49
 #: apps/exports/reports/builders.py:581
 msgid "Год сравнения"
 msgstr "Comparison year"
 
-#: apps/attest/templates/attest/verify.html:34
+#: apps/attest/templates/attest/verify.html:35
 #: apps/catalog/templates/catalog/partials/_series_results.html:11
 #: apps/dashboard/templates/dashboard/content.html:63
 #: apps/workspace/templates/workspace/saved.html:35
 msgid "Порядок"
 msgstr "Order"
 
-#: apps/attest/templates/attest/verify.html:34
+#: apps/attest/templates/attest/verify.html:35
 #: apps/exports/reports/builders.py:562
 msgid "по возрастанию значения"
 msgstr "lowest to highest"
 
-#: apps/attest/templates/attest/verify.html:34
+#: apps/attest/templates/attest/verify.html:35
 #: apps/exports/reports/builders.py:562
 msgid "по убыванию значения"
 msgstr "highest to lowest"
 
-#: apps/attest/templates/attest/verify.html:35
+#: apps/attest/templates/attest/verify.html:36
 msgid "Периоды"
 msgstr "Periods"
 
-#: apps/attest/templates/attest/verify.html:36
+#: apps/attest/templates/attest/verify.html:37
 #: apps/catalog/templates/catalog/territory_list.html:115
 #: apps/exports/templates/exports/partials/_export_button.html:13
 msgid "Регионов"
 msgstr "Regions"
 
-#: apps/attest/templates/attest/verify.html:39
+#: apps/attest/templates/attest/verify.html:40
 msgid "Для своих данных сохраняется только подтверждение выдачи."
 msgstr "For private data, only the proof of issue is stored."
 
-#: apps/attest/templates/attest/verify.html:41
-#: apps/attest/templates/attest/verify.html:49
+#: apps/attest/templates/attest/verify.html:42
+#: apps/attest/templates/attest/verify.html:50
 msgid "Выпуск источников"
 msgstr "Source release"
 
-#: apps/attest/templates/attest/verify.html:42
+#: apps/attest/templates/attest/verify.html:43
 msgid "Подписанная опись выпуска входит в ZIP."
 msgstr "The ZIP includes the signed release manifest."
 
-#: apps/attest/templates/attest/verify.html:46
+#: apps/attest/templates/attest/verify.html:47
 msgid "Сведения о подписи"
 msgstr "Signature details"
 
-#: apps/attest/templates/attest/verify.html:48
+#: apps/attest/templates/attest/verify.html:49
 msgid "Сборка базы"
 msgstr "Database build"
 
-#: apps/attest/templates/attest/verify.html:50
+#: apps/attest/templates/attest/verify.html:51
 msgid "Открытый ключ"
 msgstr "Public key"
 
-#: apps/attest/templates/attest/verify.html:51
+#: apps/attest/templates/attest/verify.html:52
 msgid "Отпечаток ключа"
 msgstr "Key fingerprint"
 
-#: apps/attest/templates/attest/verify.html:52
+#: apps/attest/templates/attest/verify.html:53
 msgid "В архиве — сведения о выдаче, их подпись Ed25519 и открытый ключ."
 msgstr "The archive contains the export receipt, its Ed25519 signature and the public key."
 
-#: apps/attest/templates/attest/verify.html:56
+#: apps/attest/templates/attest/verify.html:57
 msgid "Скачать подтверждение (ZIP)"
 msgstr "Download receipt (ZIP)"
 
-#: apps/attest/templates/attest/verify.html:60
+#: apps/attest/templates/attest/verify.html:61
 msgid "Запись не найдена"
 msgstr "No record found"
 
-#: apps/attest/templates/attest/verify.html:61
+#: apps/attest/templates/attest/verify.html:62
 msgid "Файл мог быть сохранён повторно, изменён или выдан до начала регистрации. Проверьте исходную выгрузку."
 msgstr "The file may have been saved again, edited or exported before registration began. Try the original download."
 
-#: apps/attest/templates/attest/verify.html:63
+#: apps/attest/templates/attest/verify.html:64
 msgid "Подпись записи не подтверждена. Скачайте отчёт заново или обратитесь в поддержку."
 msgstr "The signature could not be verified. Download the report again or contact support."
 
-#: apps/attest/templates/attest/verify.html:65
+#: apps/attest/templates/attest/verify.html:66
 msgid "Слишком много проверок. Повторите через несколько минут."
 msgstr "Too many checks. Try again in a few minutes."
 
-#: apps/attest/templates/attest/verify.html:67
+#: apps/attest/templates/attest/verify.html:68
+#: apps/attest/templates/attest/verify.html:95
 msgid "Для проверки нужны 64 шестнадцатеричных символа SHA-256."
 msgstr "Enter the 64 hexadecimal characters of the SHA-256 checksum."
 
-#: apps/attest/templates/attest/verify.html:69
+#: apps/attest/templates/attest/verify.html:70
 msgid "Проверка временно недоступна. Повторите позже."
 msgstr "Verification is temporarily unavailable. Please try again later."
 
-#: apps/attest/templates/attest/verify.html:76
+#: apps/attest/templates/attest/verify.html:81
 msgid "Файл отчёта"
 msgstr "Report file"
 
-#: apps/attest/templates/attest/verify.html:78
+#: apps/attest/templates/attest/verify.html:82
+msgid "До 128 МБ. Для файлов большего размера введите SHA-256 вручную."
+msgstr "Up to 128 MB. For larger files, enter the SHA-256 checksum manually."
+
+#: apps/attest/templates/attest/verify.html:84
+#: apps/userdata/templates/userdata/_file_drop.html:14
+msgid "Выбрать файл"
+msgstr "Choose a file"
+
+#: apps/attest/templates/attest/verify.html:86
 msgid "Вычисляем контрольную сумму…"
 msgstr "Calculating checksum…"
 
-#: apps/attest/templates/attest/verify.html:79
+#: apps/attest/templates/attest/verify.html:87
+msgid "Файл больше 128 МБ. Введите его SHA-256 вручную."
+msgstr "This file exceeds 128 MB. Enter its SHA-256 checksum manually."
+
+#: apps/attest/templates/attest/verify.html:88
+msgid "Контрольная сумма готова. Нажмите «Проверить»."
+msgstr "Checksum ready. Select “Verify”."
+
+#: apps/attest/templates/attest/verify.html:89
 msgid "Не удалось прочитать файл. Выберите его ещё раз или вставьте SHA-256."
 msgstr "Cannot read this file. Select it again or paste the SHA-256 checksum."
 
-#: apps/attest/templates/attest/verify.html:82
+#: apps/attest/templates/attest/verify.html:92
 msgid "Ввести SHA-256 вручную"
 msgstr "Enter SHA-256 manually"
 
-#: apps/attest/templates/attest/verify.html:86
+#: apps/attest/templates/attest/verify.html:97
 #: apps/dashboard/templates/dashboard/partials/_health.html:56
 #: apps/userdata/templates/userdata/_calc_panel.html:203
 #: apps/userdata/templates/userdata/formula.html:187
 msgid "Проверить"
 msgstr "Check"
 
-#: apps/attest/templates/attest/verify.html:88
+#: apps/attest/templates/attest/verify.html:99
 msgid "К показателям"
 msgstr "View indicators"
 
@@ -6792,7 +6814,7 @@ msgstr "The formulas and rules RegionLens computes by: data preparation, normali
 
 #: apps/content/templates/content/methodology.html:23
 #: apps/content/views.py:41
-#: apps/feedback/templates/feedback/feedback_form.html:86
+#: apps/feedback/templates/feedback/feedback_form.html:93
 msgid "Методика расчётов"
 msgstr "Calculation methodology"
 
@@ -7187,7 +7209,7 @@ msgstr "Programmatic access to the data over REST"
 
 #: apps/core/navigation.py:192
 #: apps/core/navigation.py:250
-#: apps/core/templates/core/about.html:18
+#: apps/core/templates/core/about.html:13
 #: apps/core/views.py:243
 #: apps/core/views.py:248
 msgid "О проекте"
@@ -7214,10 +7236,10 @@ msgid "Главная"
 msgstr "Home"
 
 #: apps/core/navigation.py:254
-#: apps/core/templates/core/about.html:146
+#: apps/core/templates/core/about.html:129
 #: apps/dashboard/navigation.py:69
 #: apps/dashboard/views/tickets.py:73
-#: apps/feedback/templates/feedback/feedback_form.html:14
+#: apps/feedback/templates/feedback/feedback_form.html:15
 msgid "Обратная связь"
 msgstr "Feedback"
 
@@ -7291,143 +7313,132 @@ msgstr "Observations via the API"
 msgid "Наблюдений в наборе"
 msgstr "Observations in the dataset"
 
-#: apps/core/templates/core/about.html:32
-msgid "Зачем"
-msgstr "Why"
+#: apps/core/templates/core/about.html:15
+msgid "RegionLens помогает сравнивать регионы России и следить за изменениями от года к году."
+msgstr "RegionLens helps you compare Russian regions and track changes from year to year."
 
-#: apps/core/templates/core/about.html:60
+#: apps/core/templates/core/about.html:20
+msgid "В цифрах"
+msgstr "In figures"
+
+#: apps/core/templates/core/about.html:27
+msgid "рядов наблюдений"
+msgstr "observation series"
+
+#: apps/core/templates/core/about.html:31
+msgid "субъектов Российской Федерации"
+msgstr "constituent entities of the Russian Federation"
+
+#: apps/core/templates/core/about.html:45
 msgid "С чего начать"
 msgstr "Where to start"
 
-#: apps/core/templates/core/about.html:63
+#: apps/core/templates/core/about.html:48
 msgid "Откройте свой регион"
 msgstr "Open your region"
 
-#: apps/core/templates/core/about.html:64
-msgid "— в паспорте главное словами, сильные и слабые стороны и место среди регионов."
-msgstr "— its profile gives the key points in words, strengths and weaknesses and its place among the regions."
+#: apps/core/templates/core/about.html:49
+msgid "и посмотрите, по каким показателям он опережает другие регионы, а по каким отстаёт."
+msgstr "and see which indicators put it ahead of or behind other regions."
 
-#: apps/core/templates/core/about.html:67
+#: apps/core/templates/core/about.html:52
 msgid "Найдите показатель"
 msgstr "Find an indicator"
 
-#: apps/core/templates/core/about.html:68
-msgid "— у каждого своя страница: где больше, где меньше и как он менялся."
-msgstr "— each has its own page: where it is higher, where lower and how it has changed."
+#: apps/core/templates/core/about.html:53
+msgid "и сравните его значения по регионам и годам."
+msgstr "and compare values across regions and years."
 
-#: apps/core/templates/core/about.html:71
-msgid "Для сравнения проверьте охват в каждом году. В число лет, необходимых для допуска ряда к анализу, входят годы с данными не менее чем по 80 %% субъектов."
-msgstr "Check coverage separately for each year. Only years with data for at least 80 %% of regions count towards a series’ eligibility for analysis."
-
-#: apps/core/templates/core/about.html:74
-msgid "Проверяйте отметки разрывов: если методика наблюдения менялась, сравнение во времени требует оговорки."
-msgstr "Check the break marks: if the observation method changed, comparisons over time need a caveat."
-
-#: apps/core/templates/core/about.html:84
+#: apps/core/templates/core/about.html:63
 msgid "Через поиск можно перейти к показателю, региону или разделу."
 msgstr "Use search to find an indicator, region or section."
 
-#: apps/core/templates/core/about.html:91
+#: apps/core/templates/core/about.html:69
 msgid "Как читать данные"
 msgstr "How to read the data"
 
-#: apps/core/templates/core/about.html:94
+#: apps/core/templates/core/about.html:72
 msgid "Наблюдаемое значение"
 msgstr "Observed value"
 
-#: apps/core/templates/core/about.html:95
+#: apps/core/templates/core/about.html:73
 msgid "величина присутствует в источнике."
 msgstr "the quantity is present in the source."
 
-#: apps/core/templates/core/about.html:98
+#: apps/core/templates/core/about.html:76
 #: apps/exports/templates/exports/interactive.html:78
 #: apps/maps/templates/maps/partials/_leaders.html:15
 msgid "Нет данных"
 msgstr "No data"
 
-#: apps/core/templates/core/about.html:99
+#: apps/core/templates/core/about.html:77
 msgid "сведения отсутствуют в источнике. Это не ноль."
 msgstr "the information is absent from the source. This is not a zero."
 
-#: apps/core/templates/core/about.html:102
+#: apps/core/templates/core/about.html:80
 msgid "Значение скрыто"
 msgstr "Value withheld"
 
-#: apps/core/templates/core/about.html:103
+#: apps/core/templates/core/about.html:81
 msgid "источник намеренно не публикует величину, например из-за малого числа наблюдений."
 msgstr "the source deliberately does not publish the quantity, for example because of a small number of observations."
 
-#: apps/core/templates/core/about.html:115
+#: apps/core/templates/core/about.html:92
+msgid "Как подготовлены данные"
+msgstr "How the data is prepared"
+
+#: apps/core/templates/core/about.html:94
+msgid "RegionLens объединяет статистику из разных изданий, отмечает пересмотры значений и изменения методики наблюдения."
+msgstr "RegionLens brings together statistics from multiple editions and flags revisions and changes in methodology."
+
+#: apps/core/templates/core/about.html:95
+msgid "Для сравнения проверьте охват в каждом году. В число лет, необходимых для допуска ряда к анализу, входят годы с данными не менее чем по 80 %% субъектов."
+msgstr "Check coverage separately for each year. Only years with data for at least 80 %% of regions count towards a series’ eligibility for analysis."
+
+#: apps/core/templates/core/about.html:100
+msgid "Росстат публикует региональную статистику, Банк России — данные о кредитах, ФНС — о малом бизнесе, Минфин — о госдолге."
+msgstr "Rosstat publishes regional statistics, the Bank of Russia reports on lending, the Federal Tax Service on small businesses and the Ministry of Finance on public debt."
+
+#: apps/core/templates/core/about.html:102
+msgid "Открыть список источников"
+msgstr "Browse data sources"
+
+#: apps/core/templates/core/about.html:110
 msgid "Разделы"
 msgstr "Sections"
 
-#: apps/core/templates/core/about.html:128
-msgid "Данные — Росстат, Банк России, ФНС и Минфин России."
-msgstr "Data from Rosstat, the Bank of Russia, the Federal Tax Service and the Ministry of Finance."
-
-#: apps/core/templates/core/about.html:131
-msgid "О наборе данных: охват, полнота, проверки"
-msgstr "About the dataset: coverage, completeness, checks"
-
-#: apps/core/templates/core/about.html:138
+#: apps/core/templates/core/about.html:121
 msgid "Реквизиты работы"
 msgstr "Details of the work"
 
-#: apps/core/templates/core/about.html:140
+#: apps/core/templates/core/about.html:123
 #: apps/dashboard/templates/dashboard/ticket_detail.html:136
 msgid "Автор"
 msgstr "Author"
 
-#: apps/core/templates/core/about.html:143
+#: apps/core/templates/core/about.html:126
 msgid "Тема работы"
 msgstr "Subject of the work"
 
-#: apps/core/templates/core/about.html:148
+#: apps/core/templates/core/about.html:131
+#: apps/dashboard/templates/dashboard/ticket_list.html:132
 msgid "Форма обращения"
 msgstr "Feedback form"
 
-#: apps/core/templates/core/about.html:152
+#: apps/core/templates/core/about.html:135
 msgid "Версия приложения"
 msgstr "Application version"
 
-#: apps/core/templates/core/about.html:155
+#: apps/core/templates/core/about.html:138
 #: templates/partials/_footer.html:34
 msgid "Репозиторий"
 msgstr "Repository"
 
-#: apps/core/templates/core/about.html:166
-msgid "В цифрах"
-msgstr "In figures"
-
-#: apps/core/templates/core/about.html:173
-msgid "рядов наблюдений"
-msgstr "observation series"
-
-#: apps/core/templates/core/about.html:177
-msgid "субъектов Российской Федерации"
-msgstr "constituent entities of the Russian Federation"
-
-#: apps/core/templates/core/about.html:20
-msgid "RegionLens — анализ и визуализация социально-экономических показателей регионов России: понятный ответ о регионе или показателе, а за ним — карта, рейтинги, инструменты анализа и выгрузка."
-msgstr "RegionLens analyses and visualises socio-economic indicators of Russia’s regions: a clear answer about a region or an indicator, and behind it a map, rankings, analysis tools and downloads."
-
-#: apps/core/templates/core/about.html:35
-msgid "Статистика по регионам России выходит в разных изданиях Росстата, Банка России и ФНС России. Работать с ней напрямую тяжело: пропуски закодированы числами, методика наблюдения менялась, а значения за один и тот же год различаются между выпусками."
-msgstr "Statistics on the Russian regions appear in various publications of Rosstat, the Bank of Russia and the Federal Tax Service. Working with them directly is hard: gaps are coded as numbers, the observation methodology has changed, and the values for the same year differ between releases."
-
-#: apps/core/templates/core/about.html:43
-msgid "RegionLens приводит наблюдения к единому виду, отмечает разрывы сопоставимости и пересмотры и считает меры сравнительного анализа; каждый расчёт описан в методике."
-msgstr "RegionLens brings the observations to a single form, marks comparability breaks and revisions and computes measures for comparative analysis; every calculation is described in the methodology."
-
-#: apps/core/templates/core/about.html:50
-msgid "Страница набора указывает версию, загруженную в RegionLens. Сопоставимые ряды Росстата продолжаются по бюллетеню и таблицам ВРП. Для кредитов, малого бизнеса и госдолга используются выпуски Банка России, ФНС и Минфина соответственно."
-msgstr "The dataset page identifies the version loaded in RegionLens. Comparable Rosstat series are extended using the bulletin and GRP tables. Lending, small business and public debt series use releases from the Bank of Russia, the Federal Tax Service and the Ministry of Finance respectively."
-
-#: apps/core/templates/core/about.html:78
+#: apps/core/templates/core/about.html:57
 msgid "Сочетание клавиш <kbd>Ctrl</kbd>+<kbd>K</kbd> открывает быстрый переход к показателю, региону или разделу."
 msgstr "The <kbd>Ctrl</kbd>+<kbd>K</kbd> shortcut opens quick navigation to an indicator, region or section."
 
-#: apps/core/templates/core/about.html:107
+#: apps/core/templates/core/about.html:85
 msgid "Пропуск не заменяется расчётом и не соединяется линией на графике: показывается только то, что опубликовал источник."
 msgstr "A gap is not filled with an estimate or bridged by a line on a chart: only what the source published is shown."
 
@@ -7438,7 +7449,7 @@ msgstr "Consent to the processing of personal data on RegionLens: which data, fo
 #: apps/core/templates/core/consent.html:20
 #: apps/core/templates/core/privacy.html:382
 #: apps/core/templates/core/terms.html:393
-#: apps/core/views.py:328
+#: apps/core/views.py:337
 msgid "Согласие на обработку персональных данных"
 msgstr "Consent to the processing of personal data"
 
@@ -8466,7 +8477,7 @@ msgid "Обращения пользователей и ответы на них
 msgstr "User enquiries and answers to them"
 
 #: apps/dashboard/navigation.py:76
-#: apps/dashboard/templates/dashboard/index.html:181
+#: apps/dashboard/templates/dashboard/index.html:178
 #: apps/dashboard/views/content.py:112
 #: apps/dashboard/views/content.py:45
 msgid "Содержимое"
@@ -8955,7 +8966,7 @@ msgid "Терминов опубликовано"
 msgstr "Terms published"
 
 #: apps/dashboard/templates/dashboard/content.html:34
-#: apps/dashboard/templates/dashboard/index.html:188
+#: apps/dashboard/templates/dashboard/index.html:185
 msgid "Разделов методики"
 msgstr "Methodology sections"
 
@@ -9121,7 +9132,6 @@ msgid "МБ"
 msgstr "MB"
 
 #: apps/dashboard/templates/dashboard/data.html:63
-#: apps/dashboard/templates/dashboard/index.html:110
 msgid "Склад недоступен"
 msgstr "The warehouse is unavailable"
 
@@ -9409,52 +9419,52 @@ msgstr "Findings of the latest build"
 msgid "пригодных"
 msgstr "suitable"
 
-#: apps/dashboard/templates/dashboard/index.html:117
+#: apps/dashboard/templates/dashboard/index.html:114
 msgid "Загрузка данных и версии"
 msgstr "Data loading and versions"
 
-#: apps/dashboard/templates/dashboard/index.html:125
+#: apps/dashboard/templates/dashboard/index.html:122
 msgid "Роли пользователей"
 msgstr "User roles"
 
-#: apps/dashboard/templates/dashboard/index.html:141
+#: apps/dashboard/templates/dashboard/index.html:138
 msgid "Все учётные записи"
 msgstr "All accounts"
 
-#: apps/dashboard/templates/dashboard/index.html:153
+#: apps/dashboard/templates/dashboard/index.html:150
 msgid "Всего"
 msgstr "Total"
 
-#: apps/dashboard/templates/dashboard/index.html:156
+#: apps/dashboard/templates/dashboard/index.html:153
 #: apps/dashboard/templates/dashboard/ticket_list.html:25
 #: apps/dashboard/templates/dashboard/ticket_list.html:49
 msgid "Ждут ответа"
 msgstr "Awaiting a reply"
 
-#: apps/dashboard/templates/dashboard/index.html:159
+#: apps/dashboard/templates/dashboard/index.html:156
 #: apps/dashboard/templates/dashboard/ticket_list.html:29
 #: apps/feedback/constants.py:25
 msgid "Отвечено"
 msgstr "Answered"
 
-#: apps/dashboard/templates/dashboard/index.html:162
+#: apps/dashboard/templates/dashboard/index.html:159
 msgid "Среднее время до ответа"
 msgstr "Average time to reply"
 
-#: apps/dashboard/templates/dashboard/index.html:165
+#: apps/dashboard/templates/dashboard/index.html:162
 #: apps/dashboard/templates/dashboard/ticket_detail.html:163
 msgid "ч"
 msgstr "h"
 
-#: apps/dashboard/templates/dashboard/index.html:173
+#: apps/dashboard/templates/dashboard/index.html:170
 msgid "Разбор обращений"
 msgstr "Handling of enquiries"
 
-#: apps/dashboard/templates/dashboard/index.html:185
+#: apps/dashboard/templates/dashboard/index.html:182
 msgid "Терминов глоссария"
 msgstr "Glossary terms"
 
-#: apps/dashboard/templates/dashboard/index.html:193
+#: apps/dashboard/templates/dashboard/index.html:190
 msgid "Управление содержимым"
 msgstr "Content management"
 
@@ -9746,8 +9756,8 @@ msgstr "The check uses the three shared years before the dataset’s last year. 
 
 #: apps/dashboard/templates/dashboard/ticket_detail.html:27
 #: apps/dashboard/templates/dashboard/ticket_list.html:83
-#: apps/feedback/templates/feedback/feedback_form.html:24
-#: apps/feedback/templates/feedback/feedback_sent.html:27
+#: apps/feedback/templates/feedback/feedback_form.html:25
+#: apps/feedback/templates/feedback/feedback_sent.html:23
 msgid "Обращение"
 msgstr "Enquiry"
 
@@ -9762,7 +9772,7 @@ msgstr "Sent from the page"
 
 #: apps/dashboard/templates/dashboard/ticket_detail.html:159
 #: apps/dashboard/templates/dashboard/ticket_detail.html:53
-#: apps/feedback/forms.py:97
+#: apps/feedback/forms.py:95
 #: apps/feedback/templates/feedback/my_ticket_detail.html:28
 msgid "Ответ"
 msgstr "Answer"
@@ -9863,7 +9873,7 @@ msgstr "All"
 #: apps/dashboard/templates/dashboard/ticket_list.html:84
 #: apps/exports/reports/builders.py:341
 #: apps/feedback/forms.py:33
-#: apps/feedback/templates/feedback/feedback_sent.html:36
+#: apps/feedback/templates/feedback/feedback_sent.html:32
 msgid "Тема"
 msgstr "Topic"
 
@@ -9881,13 +9891,17 @@ msgstr "Filter"
 msgid "Заголовок, текст или адрес отправителя"
 msgstr "Title, text or sender’s address"
 
-#: apps/dashboard/templates/dashboard/ticket_list.html:127
-msgid "Обращений нет"
-msgstr "No requests"
+#: apps/dashboard/templates/dashboard/ticket_list.html:128
+msgid "По этим условиям обращений нет"
+msgstr "No requests match these filters"
 
 #: apps/dashboard/templates/dashboard/ticket_list.html:129
-msgid "Форма обратной связи доступна посетителям по адресу /feedback/."
-msgstr "The feedback form is available to visitors at /feedback/."
+msgid "Показать все обращения"
+msgstr "Show all requests"
+
+#: apps/dashboard/templates/dashboard/ticket_list.html:131
+msgid "Обращений нет"
+msgstr "No requests"
 
 #: apps/dashboard/templates/dashboard/ticket_list.html:8
 msgid "Ответ уходит письмом на адрес отправителя. Среднее время до ответа считается только по тем обращениям, на которые ответили."
@@ -10260,27 +10274,27 @@ msgstr "Collection not started: %s"
 msgid "Обращения пользователей"
 msgstr "User enquiries"
 
-#: apps/dashboard/views/tickets.py:109
+#: apps/dashboard/views/tickets.py:110
 msgid "Это действие для обращения сейчас недоступно"
 msgstr "This action is not available for the enquiry now"
 
-#: apps/dashboard/views/tickets.py:106
+#: apps/dashboard/views/tickets.py:107
 msgid "Обращение закрыто без ответа"
 msgstr "The enquiry has been closed without a reply"
 
-#: apps/dashboard/views/tickets.py:100
+#: apps/dashboard/views/tickets.py:101
 msgid "Письмо с ответом отправлено"
 msgstr "The answer has been emailed"
 
-#: apps/dashboard/views/tickets.py:120
+#: apps/dashboard/views/tickets.py:121
 msgid "Ответ сохранён, но письмо не ушло. Отправьте его ещё раз позже."
 msgstr "The reply is saved, but the email was not sent. Send it again later."
 
-#: apps/dashboard/views/tickets.py:102
+#: apps/dashboard/views/tickets.py:103
 msgid "Письмо снова не ушло: %s"
 msgstr "The email failed again: %s"
 
-#: apps/dashboard/views/tickets.py:125
+#: apps/dashboard/views/tickets.py:126
 msgid "Ответ сохранён и отправлен на %(email)s"
 msgstr "The answer has been saved and sent to %(email)s"
 
@@ -10821,125 +10835,130 @@ msgid "Адрес для ответа"
 msgstr "Reply address"
 
 #: apps/feedback/forms.py:30
-msgid "Ответ придёт на этот адрес; другим он не показывается"
-msgstr "The reply will come to this address; it is not shown to anyone else"
+msgid "Ответ придёт на этот адрес."
+msgstr "We will reply to this address."
 
 #: apps/feedback/forms.py:39
-#: apps/feedback/templates/feedback/feedback_sent.html:39
+#: apps/feedback/templates/feedback/feedback_sent.html:35
 msgid "Заголовок"
 msgstr "Subject"
 
-#: apps/feedback/forms.py:42
-msgid "Одна строка, по которой понятно существо вопроса"
-msgstr "A single line making the substance of the question clear"
-
-#: apps/feedback/forms.py:45
+#: apps/feedback/forms.py:44
 msgid "Сообщение"
 msgstr "Message"
 
-#: apps/feedback/forms.py:47
-msgid "Если речь об ошибке в данных, укажите показатель, регион и год — это избавит от уточняющего вопроса"
-msgstr "If this is about an error in the data, state the indicator, the region and the year — that saves a clarifying question"
+#: apps/feedback/forms.py:64
+msgid "Минимум %(count)s символов. Для вопроса о данных укажите показатель, регион и год."
+msgstr "At least %(count)s characters. For data questions, include the indicator, region and year."
 
-#: apps/feedback/forms.py:74
+#: apps/feedback/forms.py:72
 msgid "Берётся из вашей учётной записи"
 msgstr "Taken from your account"
 
-#: apps/feedback/forms.py:99
+#: apps/feedback/forms.py:97
 msgid "Письмо начнётся с обращения по имени и закончится текстом самого обращения"
 msgstr "The email opens with the sender's name and ends with the text of the enquiry"
 
-#: apps/feedback/forms.py:81
-msgid "Опишите вопрос подробнее — так ответ будет по существу с первого раза"
-msgstr "Describe the question in more detail — that way the reply will be to the point the first time"
-
-#: apps/feedback/forms.py:89
+#: apps/feedback/forms.py:87
 msgid "Обращение не принято"
 msgstr "The enquiry was not accepted"
 
-#: apps/feedback/forms.py:106
+#: apps/feedback/forms.py:104
 msgid "Текст ответа не может быть пустым"
 msgstr "The text of the reply cannot be empty"
 
-#: apps/feedback/services.py:132
+#: apps/feedback/forms.py:79
+msgid "Добавьте подробности. Минимум %(count)s символов."
+msgstr "Please add more detail. Enter at least %(count)s characters."
+
+#: apps/feedback/services.py:148
 msgid "Ответ на обращение № %(number)s: %(subject)s"
 msgstr "Reply to enquiry No. %(number)s: %(subject)s"
 
-#: apps/feedback/templates/feedback/feedback_form.html:27
+#: apps/feedback/templates/feedback/feedback_form.html:28
 msgid "В продолжение обращения"
 msgstr "Following up on"
 
-#: apps/feedback/templates/feedback/feedback_form.html:39
+#: apps/feedback/templates/feedback/feedback_form.html:38
 msgid "Обращение не отправлено"
 msgstr "The enquiry was not sent"
 
-#: apps/feedback/templates/feedback/feedback_form.html:62
+#: apps/feedback/templates/feedback/feedback_form.html:65
 msgid "Отправить обращение"
 msgstr "Send the request"
 
-#: apps/feedback/templates/feedback/feedback_form.html:70
+#: apps/feedback/templates/feedback/feedback_form.html:73
 msgid "Что происходит дальше"
 msgstr "What happens next"
 
-#: apps/feedback/templates/feedback/feedback_form.html:72
+#: apps/feedback/templates/feedback/feedback_form.html:75
 msgid "Обращение получает номер и попадает к администратору."
 msgstr "The enquiry gets a number and goes to the administrator."
 
-#: apps/feedback/templates/feedback/feedback_form.html:73
+#: apps/feedback/templates/feedback/feedback_form.html:76
 msgid "Ответ приходит письмом на указанный адрес — обычно за один-два рабочих дня."
 msgstr "The reply arrives by email at the address you gave, usually within one or two working days."
 
-#: apps/feedback/templates/feedback/feedback_form.html:74
+#: apps/feedback/templates/feedback/feedback_form.html:78
+msgid "Мои обращения"
+msgstr "My requests"
+
+#: apps/feedback/templates/feedback/feedback_form.html:78
+#: apps/feedback/templates/feedback/feedback_sent.html:44
+msgid "Ответ и уточнения доступны в кабинете."
+msgstr "You can view the reply and ask follow-up questions in your account."
+
+#: apps/feedback/templates/feedback/feedback_form.html:80
 msgid "Если вопрос не исчерпан, напишите новое обращение и укажите номер прежнего."
 msgstr "If the question is not settled, write a new enquiry and quote the number of the previous one."
 
-#: apps/feedback/templates/feedback/feedback_form.html:79
+#: apps/feedback/templates/feedback/feedback_form.html:86
 msgid "Прежде чем писать"
 msgstr "Before writing"
 
-#: apps/feedback/templates/feedback/feedback_form.html:87
+#: apps/feedback/templates/feedback/feedback_form.html:94
 msgid "Глоссарий терминов"
 msgstr "Glossary of terms"
 
-#: apps/feedback/templates/feedback/feedback_form.html:90
+#: apps/feedback/templates/feedback/feedback_form.html:97
 msgid "О проекте и как пользоваться"
 msgstr "About the project and how to use it"
 
-#: apps/feedback/templates/feedback/feedback_form.html:95
+#: apps/feedback/templates/feedback/feedback_form.html:102
 msgid "О данных, которые вы указываете"
 msgstr "About the data you provide"
 
-#: apps/feedback/templates/feedback/feedback_form.html:16
+#: apps/feedback/templates/feedback/feedback_form.html:17
 msgid "Сообщите об ошибке, задайте вопрос или предложите улучшение."
 msgstr "Report an error, ask a question or suggest an improvement."
 
-#: apps/feedback/templates/feedback/feedback_form.html:81
+#: apps/feedback/templates/feedback/feedback_form.html:88
 msgid "Значение могло измениться после пересмотра данных. Смена методики отмечена на графике."
 msgstr "Revisions can change published values. Methodology changes are marked on the chart."
 
-#: apps/feedback/templates/feedback/feedback_form.html:97
+#: apps/feedback/templates/feedback/feedback_form.html:104
 msgid "Имя и адрес нужны для ответа. При отправке письма почтовые службы обрабатывают адрес и его содержимое. IP-адрес и сведения о браузере хранятся %(days)s суток для защиты формы от автоматических сообщений."
 msgstr "Your name and address are used to reply. When email is sent, mail providers process the address and message content. Your IP address and browser details are retained for %(days)s days to protect the form from automated submissions."
 
-#: apps/feedback/templates/feedback/feedback_sent.html:14
-#: apps/feedback/views.py:115
-#: apps/feedback/views.py:121
+#: apps/feedback/templates/feedback/feedback_sent.html:15
+#: apps/feedback/views.py:130
+#: apps/feedback/views.py:136
 msgid "Обращение принято"
 msgstr "Request received"
 
-#: apps/feedback/templates/feedback/feedback_sent.html:21
-msgid "Обращение отправлено. Ответ придёт на указанный адрес электронной почты."
-msgstr "The enquiry has been sent. The reply will come to the email address given."
-
-#: apps/feedback/templates/feedback/feedback_sent.html:30
+#: apps/feedback/templates/feedback/feedback_sent.html:26
 msgid "номер обращения — сохраните его"
 msgstr "request number — keep it"
 
-#: apps/feedback/templates/feedback/feedback_sent.html:42
+#: apps/feedback/templates/feedback/feedback_sent.html:38
 msgid "Принято"
 msgstr "Accepted"
 
-#: apps/feedback/templates/feedback/feedback_sent.html:56
+#: apps/feedback/templates/feedback/feedback_sent.html:46
+msgid "Для уточнений укажите этот номер в новом обращении."
+msgstr "For follow-up questions, include this number in a new message."
+
+#: apps/feedback/templates/feedback/feedback_sent.html:53
 #: apps/userdata/templates/userdata/share_gone.html:22
 #: templates/403.html:16
 #: templates/403_csrf.html:16
@@ -10947,21 +10966,17 @@ msgstr "Accepted"
 msgid "На главную"
 msgstr "To the home page"
 
-#: apps/feedback/templates/feedback/feedback_sent.html:60
+#: apps/feedback/templates/feedback/feedback_sent.html:57
 msgid "Обращение в кабинете"
 msgstr "The enquiry in your account"
 
-#: apps/feedback/templates/feedback/feedback_sent.html:64
+#: apps/feedback/templates/feedback/feedback_sent.html:61
 msgid "Написать ещё"
 msgstr "Write another"
 
 #: apps/feedback/templates/feedback/feedback_sent.html:17
 msgid "Ответ придёт на адрес %(email)s. Обычно это занимает один-два рабочих дня."
 msgstr "The reply will come to the address %(email)s. This usually takes one or two working days."
-
-#: apps/feedback/templates/feedback/feedback_sent.html:47
-msgid "Для уточнений укажите этот номер в новом обращении."
-msgstr "For follow-up questions, include this number in a new message."
 
 #: apps/feedback/templates/feedback/my_ticket_detail.html:17
 msgid "Вы писали"
@@ -11023,7 +11038,7 @@ msgstr "answered %(date)s"
 msgid "Уточнение к обращению № %(number)s"
 msgstr "Follow-up to ticket #%(number)s"
 
-#: apps/feedback/views.py:172
+#: apps/feedback/views.py:182
 msgid "Обращение № %(number)s"
 msgstr "Enquiry No. %(number)s"
 
@@ -15013,10 +15028,6 @@ msgstr "Uploading"
 #: apps/userdata/templates/userdata/_file_drop.html:9
 msgid "Перетащите файл сюда"
 msgstr "Drop a file here"
-
-#: apps/userdata/templates/userdata/_file_drop.html:14
-msgid "Выбрать файл"
-msgstr "Choose a file"
 
 #: apps/userdata/templates/userdata/_file_drop.html:16
 msgid "Выберите один файл или объедините таблицы в архив ZIP."

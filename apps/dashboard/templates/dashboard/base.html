@@ -20,7 +20,7 @@
     {% block admin_subtitle %}{% endblock %}
     <div class="page-head__actions">
       {% block admin_actions %}{% endblock %}
-      <a class="button button--ghost button--sm" href="{% url 'accounts:dashboard' %}">{% translate "В кабинет" %}</a>
+      <a class="button button--ghost button--sm" href="{% url 'accounts:dashboard' %}"><svg aria-hidden="true"><use href="#icon-user"></use></svg>{% translate "В кабинет" %}</a>
     </div>
   </header>
 

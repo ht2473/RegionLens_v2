@@ -5,10 +5,11 @@
 {% block content %}
 <div class="container page">
   <article class="file-check">
+    <p class="kicker"><svg aria-hidden="true"><use href="#icon-shield"></use></svg>RegionLens</p>
     <h1 class="page-head__title">{{ page_title }}</h1>
     <p>{% translate "Узнайте, совпадает ли файл с выгрузкой RegionLens. На сервер уйдёт только контрольная сумма SHA-256." %}</p>
     {% if status %}
-      <section class="file-check__result" role="status">
+      <section class="file-check__result{% if status == 'verified' %} file-check__result--verified{% endif %}" role="status">
         {% if status == "verified" %}
           <h2 class="text-positive">{% translate "Файл совпадает с выгрузкой" %}</h2>
           <p>RegionLens {{ version }} · {{ record.export_format|upper }} · {{ record.size|filesizeformat }}</p>
@@ -73,15 +74,25 @@
     <form method="post" class="file-check__form" data-file-check>
       {% csrf_token %}
       <div hidden data-picker>
-        <label class="field__label" for="file">{% translate "Файл отчёта" %}</label>
-        <input class="input" type="file" id="file">
-        <p role="status" data-check-state data-reading="{% translate 'Вычисляем контрольную сумму…' %}"
+        <label class="file-check__picker" for="file">
+          <input class="visually-hidden" type="file" id="file" aria-describedby="check-state">
+          <svg aria-hidden="true"><use href="#icon-file-text"></use></svg>
+          <span>
+            <strong data-file-title data-default="{% translate 'Файл отчёта' %}">{% translate "Файл отчёта" %}</strong>
+            <span class="field__hint">{% translate "До 128 МБ. Для файлов большего размера введите SHA-256 вручную." %}</span>
+          </span>
+          <span class="button button--secondary">{% translate "Выбрать файл" %}</span>
+        </label>
+        <p role="status" id="check-state" data-check-state data-reading="{% translate 'Вычисляем контрольную сумму…' %}"
+           data-large="{% translate 'Файл больше 128 МБ. Введите его SHA-256 вручную.' %}"
+           data-ready="{% translate 'Контрольная сумма готова. Нажмите «Проверить».' %}"
            data-error="{% translate 'Не удалось прочитать файл. Выберите его ещё раз или вставьте SHA-256.' %}"></p>
       </div>
       <details open>
         <summary>{% translate "Ввести SHA-256 вручную" %}</summary>
-        <input class="input" aria-label="SHA-256" type="text" name="sha256" autocomplete="off"
-               maxlength="64" pattern="[0-9a-fA-F]{64}" required>
+        <input class="input" aria-label="SHA-256" aria-describedby="check-hint" type="text" name="sha256"
+               autocomplete="off" spellcheck="false" pattern="[0-9a-fA-F]{64}" required>
+        <p class="field__hint" id="check-hint">{% translate "Для проверки нужны 64 шестнадцатеричных символа SHA-256." %}</p>
       </details>
       <button class="button button--primary" type="submit">{% translate "Проверить" %}</button>
     </form>

@@ -124,10 +124,13 @@
   {% else %}
     <div class="empty-state">
       <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-mail"></use></svg>
-      <div class="empty-state__title">{% translate "Обращений нет" %}</div>
-      <p class="empty-state__hint">
-        {% translate "Форма обратной связи доступна посетителям по адресу /feedback/." %}
-      </p>
+      {% if statistics.open or statistics.answered or statistics.closed %}
+        <div class="empty-state__title">{% translate "По этим условиям обращений нет" %}</div>
+        <a href="{% url 'dashboard:ticket-list' %}?status=">{% translate "Показать все обращения" %}</a>
+      {% else %}
+        <div class="empty-state__title">{% translate "Обращений нет" %}</div>
+        <a href="{% url 'feedback:create' %}">{% translate "Форма обращения" %}</a>
+      {% endif %}
     </div>
   {% endif %}
 

@@ -3,6 +3,25 @@
 
 @layer pages {
 
+.admin .page-head { margin-bottom: var(--space-5); }
+.admin .page-head__lead { font-size: var(--text-base); max-width: var(--measure); }
+.admin .page-head__title { font-size: var(--display-medium); }
+.admin .kicker { line-height: var(--leading-snug); }
+.admin .kicker svg { flex: none; color: var(--atlas-ink); }
+.admin .admin-overview { align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-sections .cabinet-tabs { gap: var(--space-1) var(--space-3); }
+.admin .admin-tile__value { overflow-wrap: anywhere; color: var(--atlas-ink); }
+.admin .admin-tile--danger .admin-tile__value { color: var(--negative); }
+.admin .admin-tile--attention .admin-tile__value { color: var(--attention); }
+.admin .admin-tile:only-child { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  .admin .admin-overview { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .admin-tile { overflow-wrap: anywhere; }
+  .admin .admin-tile__value { font-size: var(--text-2xl); }
+}
+
 .admin__content {
   min-width: 0;
 }
@@ -15,7 +34,7 @@
 
 .admin-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-6);
 }
@@ -24,10 +43,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4);
   background: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-top: var(--space-1) solid var(--border-strong);
+  border-radius: var(--radius-sm);
 }
 
 .admin-tile__value {
@@ -48,7 +67,7 @@
   color: var(--text-muted);
 }
 
-/* Плитка с ненулевым числом требующего разбора — в рамке. */
+/* Выделение показателей, требующих разбора. */
 .admin-tile--attention {
   border-color: var(--attention);
 }
@@ -439,6 +458,7 @@
 }
 
 .role-choices__list {
+  max-inline-size: var(--measure);
   margin: var(--space-2) 0 0 var(--space-4);
   font-size: var(--text-xs);
 }

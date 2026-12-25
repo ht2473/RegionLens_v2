@@ -207,12 +207,27 @@ class TestPublicPages:
             "Пересмотры статистики",
         ]
 
-    def test_convergence_continues_inequality(self, client: Client, seeded: None) -> None:
-        """Со страницы неравенства ведёт ссылка на конвергенцию, путь к ней — через неравенство."""
-        inequality = client.get(reverse("analytics:inequality")).content.decode("utf-8")
-        assert f'href="{reverse("analytics:convergence")}"' in inequality
+    def test_convergence_continues_inequality(self, client: Client, warehouse: Any) -> None:
+        """Из расчёта неравенства переходят к конвергенции с теми же данными и периодом."""
+        from html import unescape
 
-        response = client.get(reverse("analytics:convergence"))
+        from apps.catalog.models import Series
+        from tests.support import synthetic
+
+        key = Series.objects.get(indicator__code=synthetic.POPULATION_CODE).key
+        inequality = client.get(
+            reverse("analytics:inequality"),
+            {"series": key, "first": 2008, "last": 2018, "year": 2018},
+        )
+        link = re.search(r'class="analysis-follow" href="([^"]+)"', inequality.text)
+        assert link
+        response = client.get(unescape(link[1]))
+        assert response.status_code == 200
+        assert response.request["PATH_INFO"] == reverse("analytics:convergence")
+        assert response.context["series"].key == key
+        assert response.context["first_year"] == 2008
+        assert response.context["last_year"] == 2018
+        assert response.context["composition_mode"] == inequality.context["composition_mode"]
         assert [str(crumb.title) for crumb in response.context["breadcrumbs"]][-2:] == [
             "Неравенство",
             "Конвергенция",
@@ -536,14 +551,12 @@ class TestAnalyticsSection:
     """Раздел «Анализ»: инструменты и обзорная страница."""
 
     def test_section_lists_every_tool(self, client: Client, seeded: None) -> None:
-        """
-        Обзорная страница перечисляет все инструменты раздела.
-
-        Кроме конвергенции: она продолжает разбор неравенства и открывается с его страницы.
-        """
+        """На обзорной странице есть отдельная ссылка на каждый инструмент."""
         response = client.get(reverse("analytics:index"))
         listed = {f"analytics:{tool.url_name}" for tool in response.context["tools"]}
-        assert listed == set(ANALYTICS_TOOLS) - {"analytics:convergence"}
+        assert listed == set(ANALYTICS_TOOLS)
+        for route in listed:
+            assert f'href="{reverse(route)}"' in response.text
 
     @pytest.mark.parametrize("route", ANALYTICS_TOOLS)
     def test_tool_opens_without_warehouse(self, client: Client, seeded: None, route: str) -> None:

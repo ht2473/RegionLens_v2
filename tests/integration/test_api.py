@@ -228,9 +228,13 @@ def test_docs_examples_return_data(client: Client, warehouse: object, language: 
     page = client.get(reverse("api:docs"), HTTP_ACCEPT_LANGUAGE=language).content.decode("utf-8")
     commands = re.findall(r'curl "https?://[^/]+(/api/v1/[^"]+)"', page.replace("&amp;", "&"))
     assert commands
+    links = re.findall(r'class="api-example" href="([^"]+)"', page.replace("&amp;", "&"))
+    assert set(examples).issubset(links)
     for example in [*examples, *commands]:
         response = client.get(example)
         assert response.status_code == 200, example
         payload = response.json()
         rows = payload.get("results", payload) if isinstance(payload, dict) else payload
+        if example.startswith("/api/v1/territories/"):
+            assert payload["count"] == 85
         assert rows, example

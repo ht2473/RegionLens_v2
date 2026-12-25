@@ -44,7 +44,7 @@ ENDPOINTS: tuple[Endpoint, ...] = (
             ("level", _("region, federal_district или country")),
             ("is_aggregate", _("исключить составные территории: false")),
         ),
-        example="/api/v1/territories/?level=region",
+        example="/api/v1/territories/?level=region&is_aggregate=false",
         detail_hint=_("Карточка территории: /api/v1/territories/<код>/"),
     ),
     Endpoint(

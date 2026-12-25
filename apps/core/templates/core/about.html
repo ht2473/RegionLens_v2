@@ -1,77 +1,56 @@
 {% extends "base.html" %}
 {% load i18n static formatting %}
 
-{% comment %}
-  О проекте: назначение, первые шаги, как читать данные, разделы, источник и автор.
-  Текст — колонкой, справа — сводка в цифрах.
-{% endcomment %}
-
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/content.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container page">
+<div class="container page project-guide">
 
   <header class="page-head section-landscape">
     <img src="{% static 'img/atlas/topics/project.svg' %}" alt="">
     <h1 class="page-head__title">{% translate "О проекте" %}</h1>
     <p class="page-head__lead">
-      {% blocktranslate trimmed %}
-        RegionLens — анализ и визуализация социально-экономических показателей регионов
-        России: понятный ответ о регионе или показателе, а за ним — карта, рейтинги,
-        инструменты анализа и выгрузка.
-      {% endblocktranslate %}
+      {% translate "RegionLens помогает сравнивать регионы России и следить за изменениями от года к году." %}
     </p>
   </header>
 
-  <div class="about">
-    <div class="about__main">
-
-      <section class="about__section" aria-labelledby="about-purpose">
-        <h2 class="about__title" id="about-purpose">{% translate "Зачем" %}</h2>
-        <div class="prose">
-          <p>
-            {% blocktranslate trimmed %}
-              Статистика по регионам России выходит в разных изданиях Росстата, Банка России
-              и ФНС России. Работать с ней напрямую тяжело: пропуски закодированы числами,
-              методика наблюдения менялась, а значения за один и тот же год различаются
-              между выпусками.
-            {% endblocktranslate %}
-          </p>
-          <p>
-            {% blocktranslate trimmed %}
-              RegionLens приводит наблюдения к единому виду, отмечает разрывы сопоставимости
-              и пересмотры и считает меры сравнительного анализа; каждый расчёт описан
-              в методике.
-            {% endblocktranslate %}
-          </p>
-          <p>
-            {% blocktranslate trimmed %}
-              Страница набора указывает версию, загруженную в RegionLens. Сопоставимые ряды Росстата продолжаются
-              по бюллетеню и таблицам ВРП. Для кредитов, малого бизнеса и госдолга используются выпуски Банка
-              России, ФНС и Минфина соответственно.
-            {% endblocktranslate %}
-          </p>
+  {% if summary %}
+    <aside class="project-guide__facts" aria-label="{% translate 'В цифрах' %}">
+      <dl class="figure-list">
+        <div>
+          <dt>{% translate "наблюдений" %}</dt>
+          <dd class="numeric">{{ summary.observations|ru_number:0 }}</dd>
         </div>
-      </section>
+        <div>
+          <dt>{% translate "рядов наблюдений" %}</dt>
+          <dd class="numeric">{{ summary.series|ru_number:0 }}</dd>
+        </div>
+        <div>
+          <dt>{% translate "субъектов Российской Федерации" %}</dt>
+          <dd class="numeric">{{ summary.regions }}</dd>
+        </div>
+        <div>
+          <dt>{% translate "годы наблюдений" %}</dt>
+          <dd class="numeric">{{ summary.first_year|year }}–{{ summary.last_year|year }}</dd>
+        </div>
+      </dl>
+    </aside>
+  {% endif %}
 
+  <div class="project-guide__body">
+    <div>
       <section class="about__section" aria-labelledby="about-start">
         <h2 class="about__title" id="about-start">{% translate "С чего начать" %}</h2>
         <ol class="about-steps">
           <li>
             <a href="{% url 'catalog:territory-list' %}">{% translate "Откройте свой регион" %}</a>
-            {% translate "— в паспорте главное словами, сильные и слабые стороны и место среди регионов." %}
+            {% translate "и посмотрите, по каким показателям он опережает другие регионы, а по каким отстаёт." %}
           </li>
           <li>
             <a href="{% url 'catalog:indicator-list' %}">{% translate "Найдите показатель" %}</a>
-            {% translate "— у каждого своя страница: где больше, где меньше и как он менялся." %}
-          </li>
-          <li>
-            {% translate "Для сравнения проверьте охват в каждом году. В число лет, необходимых для допуска ряда к анализу, входят годы с данными не менее чем по 80 % субъектов." %}
-          </li>
-          <li>
-            {% translate "Проверяйте отметки разрывов: если методика наблюдения менялась, сравнение во времени требует оговорки." %}
+            {% translate "и сравните его значения по регионам и годам." %}
           </li>
           <li>
             <span class="keyboard-hint">
@@ -86,7 +65,6 @@
           </li>
         </ol>
       </section>
-
       <section class="about__section" aria-labelledby="about-marks">
         <h2 class="about__title" id="about-marks">{% translate "Как читать данные" %}</h2>
         <dl class="about-marks">
@@ -110,30 +88,35 @@
           {% endblocktranslate %}
         </p>
       </section>
-
+      <section class="about__section" aria-labelledby="about-purpose">
+        <h2 class="about__title" id="about-purpose">{% translate "Как подготовлены данные" %}</h2>
+        <div class="prose">
+          <p>{% translate "RegionLens объединяет статистику из разных изданий, отмечает пересмотры значений и изменения методики наблюдения." %}</p>
+          <p>{% translate "Для сравнения проверьте охват в каждом году. В число лет, необходимых для допуска ряда к анализу, входят годы с данными не менее чем по 80 % субъектов." %}</p>
+        </div>
+      </section>
+      <section class="about__section" aria-labelledby="about-source">
+        <h2 class="about__title" id="about-source">{% translate "Источники данных" %}</h2>
+        <p class="about__cite">{% translate "Росстат публикует региональную статистику, Банк России — данные о кредитах, ФНС — о малом бизнесе, Минфин — о госдолге." %}</p>
+        <p class="about__links">
+          <a href="{% url 'catalog:sources' %}">{% translate "Открыть список источников" %}</a>
+          <a href="{% url 'core:terms' %}">{% translate "Условия использования" %}</a>
+          <a href="{% url 'core:privacy' %}">{% translate "Политика обработки персональных данных" %}</a>
+        </p>
+      </section>
+    </div>
+    <div>
       <section class="about__section" aria-labelledby="about-sections">
         <h2 class="about__title" id="about-sections">{% translate "Разделы" %}</h2>
         <ul class="about-sections">
-          {% for section in sections %}
+          {% for section in related_sections %}
             <li>
-              <a href="{{ section.resolve }}">{{ section.title }}</a>
+              <a href="{{ section.resolve }}"><svg aria-hidden="true"><use href="#icon-{{ section.icon }}"></use></svg>{{ section.title }}</a>
               {% if section.hint %}<span>{{ section.hint }}</span>{% endif %}
             </li>
           {% endfor %}
         </ul>
       </section>
-
-      <section class="about__section" aria-labelledby="about-source">
-        <h2 class="about__title" id="about-source">{% translate "Источники данных" %}</h2>
-        <p class="about__cite">{% translate "Данные — Росстат, Банк России, ФНС и Минфин России." %}</p>
-        <p class="about__links">
-          <a href="{% url 'catalog:sources' %}">{% translate "Источники данных" %}</a>
-          <a href="{% url 'catalog:dataset' %}">{% translate "О наборе данных: охват, полнота, проверки" %}</a>
-          <a href="{% url 'core:terms' %}">{% translate "Условия использования" %}</a>
-          <a href="{% url 'core:privacy' %}">{% translate "Политика обработки персональных данных" %}</a>
-        </p>
-      </section>
-
       <section class="about__section" aria-labelledby="about-credits">
         <h2 class="about__title" id="about-credits">{% translate "Реквизиты работы" %}</h2>
         <dl class="about-credits">
@@ -161,30 +144,6 @@
         </dl>
       </section>
     </div>
-
-    {% if summary %}
-      <aside class="about__figures" aria-label="{% translate 'В цифрах' %}">
-        <dl class="figure-list">
-          <div>
-            <dt>{% translate "наблюдений" %}</dt>
-            <dd class="numeric">{{ summary.observations|ru_number:0 }}</dd>
-          </div>
-          <div>
-            <dt>{% translate "рядов наблюдений" %}</dt>
-            <dd class="numeric">{{ summary.series|ru_number:0 }}</dd>
-          </div>
-          <div>
-            <dt>{% translate "субъектов Российской Федерации" %}</dt>
-            <dd class="numeric">{{ summary.regions }}</dd>
-          </div>
-          <div>
-            <dt>{% translate "годы наблюдений" %}</dt>
-            <dd class="numeric">{{ summary.first_year|year }}–{{ summary.last_year|year }}</dd>
-          </div>
-        </dl>
-      </aside>
-    {% endif %}
   </div>
-
 </div>
 {% endblock %}

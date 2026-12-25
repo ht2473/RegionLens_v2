@@ -247,6 +247,15 @@ class AboutView(BreadcrumbMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("О проекте")
         context["sections"] = SITE_SECTIONS
+        # Ссылки на каталоги и документы уже стоят в тексте.
+        listed = {
+            "catalog:territory-list",
+            "catalog:indicator-list",
+            "core:about",
+            "core:terms",
+            "core:privacy",
+        }
+        context["related_sections"] = [s for s in SITE_SECTIONS if s.url_name not in listed]
         try:
             context["summary"] = warehouse_summary()
         except WarehouseNotBuiltError:

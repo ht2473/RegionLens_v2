@@ -11,6 +11,7 @@
 <div class="container page">
 
   <header class="page-head">
+    <p class="kicker"><svg aria-hidden="true"><use href="#icon-code"></use></svg>API · v1</p>
     <h1 class="page-head__title">{% translate "Программный интерфейс" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed %}
@@ -39,7 +40,7 @@
       {% endif %}
     </p>
     {% if not private_showcase %}
-    <pre class="code-block"><code>curl "{{ base_url }}territories/?level=region"
+    <pre class="code-block"><code>curl "{{ base_url }}territories/?level=region&amp;is_aggregate=false"
 
 curl "{{ base_url }}observations/?series=Y477110378:00&amp;year_from=2015"</code></pre>
     {% endif %}
@@ -50,9 +51,14 @@ curl "{{ base_url }}observations/?series=Y477110378:00&amp;year_from=2015"</code
       <h2 class="page-section__title" id="api-endpoints">{% translate "Точки интерфейса" %}</h2>
     </div>
 
+    <nav class="api-nav" aria-labelledby="api-endpoints">
+      {% for endpoint in endpoints %}
+        <a href="#{{ endpoint.path|slugify }}">{{ endpoint.title }}</a>
+      {% endfor %}
+    </nav>
     <div class="api-endpoints">
       {% for endpoint in endpoints %}
-        <article class="api-endpoint">
+        <article class="api-endpoint toc-target" id="{{ endpoint.path|slugify }}">
           <div class="api-endpoint__head">
             <h3 class="api-endpoint__title">{{ endpoint.title }}</h3>
             <code class="badge badge--outline">GET {{ endpoint.path }}</code>
@@ -70,7 +76,12 @@ curl "{{ base_url }}observations/?series=Y477110378:00&amp;year_from=2015"</code
           {% endif %}
 
           <p class="api-endpoint__meta">
-            {% if endpoint.example %}<code>{{ endpoint.example }}</code>{% endif %}
+            {% if endpoint.example %}
+              <a class="api-example" href="{{ endpoint.example }}">
+                <code>{{ endpoint.example }}</code>
+                <span>{% translate "Открыть пример" %}<svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span>
+              </a>
+            {% endif %}
             {% if endpoint.detail_hint %}<span>{{ endpoint.detail_hint }}</span>{% endif %}
           </p>
         </article>

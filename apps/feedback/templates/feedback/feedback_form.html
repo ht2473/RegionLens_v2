@@ -8,9 +8,10 @@
 {% endblock %}
 
 {% block content %}
-<div class="container page">
+<div class="container page feedback-page">
 
   <header class="page-head">
+    <p class="kicker"><svg aria-hidden="true"><use href="#icon-mail"></use></svg>RegionLens</p>
     <h1 class="page-head__title">{% translate "Обратная связь" %}</h1>
     <p class="page-head__lead">
       {% blocktranslate trimmed %}
@@ -32,13 +33,15 @@
         {% csrf_token %}
         <input type="hidden" name="page_url" value="{{ source_page }}">
 
-        {% if form.non_field_errors %}
-          <div class="callout callout--danger">
-            <svg class="callout__icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
-            <div>
-              <div class="callout__title">{% translate "Обращение не отправлено" %}</div>
-              {{ form.non_field_errors }}
-            </div>
+        {% if form.errors %}
+          <div class="feedback-errors" tabindex="-1" data-error-summary role="alert">
+            <strong>{% translate "Обращение не отправлено" %}</strong>
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            {% for field in form %}
+              {% if field.errors and field.name != "website" %}
+                <a href="#{{ field.id_for_label }}">{{ field.label|striptags }}</a>
+              {% endif %}
+            {% endfor %}
           </div>
         {% endif %}
 
@@ -59,7 +62,7 @@
 
         <div class="form-sheet__actions">
           <button class="button button--primary" type="submit">
-            {% translate "Отправить обращение" %}
+            {% translate "Отправить обращение" %}<svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
           </button>
         </div>
       </form>
@@ -71,7 +74,11 @@
         <ol class="about-steps about-steps--compact">
           <li>{% translate "Обращение получает номер и попадает к администратору." %}</li>
           <li>{% translate "Ответ приходит письмом на указанный адрес — обычно за один-два рабочих дня." %}</li>
-          <li>{% translate "Если вопрос не исчерпан, напишите новое обращение и укажите номер прежнего." %}</li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'feedback:mine' %}">{% translate "Мои обращения" %}</a> · {% translate "Ответ и уточнения доступны в кабинете." %}</li>
+          {% else %}
+            <li>{% translate "Если вопрос не исчерпан, напишите новое обращение и укажите номер прежнего." %}</li>
+          {% endif %}
         </ol>
       </section>
 

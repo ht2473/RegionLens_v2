@@ -17,6 +17,7 @@ from django.utils.translation import gettext, override
 from apps.core.client_ip import client_ip
 from apps.core.documents import CONSENT_REVISION
 from apps.core.mail import deliver
+from apps.core.utils.redirects import local_path
 
 from .constants import RATE_LIMIT_PER_HOUR, DeliveryStatus, TicketStatus, TicketTopic
 from .models import Ticket
@@ -25,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 # Наибольшая длина сохраняемой строки клиента.
 USER_AGENT_LIMIT = 255
+SOURCE_PATH_LIMIT = 500
 
 
 class RateLimitExceededError(Exception):
@@ -47,6 +49,20 @@ def check_rate_limit(request: HttpRequest) -> None:
             "С этого адреса за последний час отправлено слишком много обращений. "
             "Попробуйте позже или напишите на адрес поддержки."
         )
+
+
+def source_path(request: HttpRequest, value: str) -> str:
+    """Сохранить ссылку на исходную страницу сайта без внешних адресов и закрытых ссылок."""
+    path = local_path(request, value.removeprefix(request.build_absolute_uri("/").rstrip("/")))
+    if path == reverse("api:docs"):
+        return path
+    if len(path) > SOURCE_PATH_LIMIT or not path.startswith(("/ru/", "/en/")):
+        return ""
+    if path[4:].startswith(
+        ("register/confirm/", "password/reset/", "cabinet/security/email/confirm/")
+    ):
+        return ""
+    return path
 
 
 @transaction.atomic
@@ -79,7 +95,7 @@ def create_ticket(
         topic=topic,
         subject=subject.strip(),
         body=body.strip(),
-        page_url=page_url[:500],
+        page_url=source_path(request, page_url),
         ip_address=client_ip(request),
         user_agent=request.headers.get("user-agent", "")[:USER_AGENT_LIMIT],
         # Форма не принимается без согласия: оно дано на действующую редакцию.

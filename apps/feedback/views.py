@@ -7,7 +7,7 @@ from typing import Any, cast
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
-from django.http import HttpResponse
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -64,7 +64,12 @@ class FeedbackCreateView(BreadcrumbMixin, FormView):
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("Обратная связь")
         context["topics"] = TicketTopic.choices
-        context["source_page"] = self.request.META.get("HTTP_REFERER", "")[:500]
+        source = (
+            self.request.POST.get("page_url", "")
+            if self.request.method == "POST"
+            else self.request.META.get("HTTP_REFERER", "")
+        )
+        context["source_page"] = services.source_path(self.request, source)
         context["ticket_trace_days"] = TICKET_TRACE_DAYS
         context["previous_ticket"] = self.previous_ticket
         return context
@@ -108,6 +113,16 @@ class FeedbackSentView(BreadcrumbMixin, TemplateView):
 
     template_name = "feedback/feedback_sent.html"
 
+    def get(self, request: HttpRequest, *_args: Any, **_kwargs: Any) -> HttpResponse:
+        """Подтверждать только обращение из текущего сеанса."""
+        public_id = request.session.get("feedback_ticket")
+        if not public_id:
+            return redirect("feedback:create")
+        ticket = Ticket.objects.filter(public_id=public_id).first()
+        if ticket is None or (ticket.author_id and ticket.author_id != request.user.pk):
+            return redirect("feedback:create")
+        return self.render_to_response(self.get_context_data(ticket=ticket))
+
     def get_crumbs(self) -> tuple[Crumb, ...]:
         """Путь к странице."""
         return (
@@ -119,11 +134,6 @@ class FeedbackSentView(BreadcrumbMixin, TemplateView):
         """Показать принятое обращение, если оно есть в текущем сеансе."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("Обращение принято")
-
-        public_id = self.request.session.get("feedback_ticket")
-        context["ticket"] = (
-            Ticket.objects.filter(public_id=public_id).first() if public_id else None
-        )
         return context
 
 
@@ -176,6 +186,7 @@ class MyTicketDetailView(CabinetViewMixin, DetailView):
         """Заголовок страницы — тема обращения."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = self.object.subject
+        context["source_page"] = services.source_path(self.request, self.object.page_url)
         previous = self.object.previous_ticket
         if previous is not None and previous.author_id == self.current_user.pk:
             context["previous_ticket"] = previous
