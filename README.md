@@ -3,6 +3,10 @@
 [![Проверки](https://github.com/ht2473/RegionLens_v2/actions/workflows/ci.yml/badge.svg)](https://github.com/ht2473/RegionLens_v2/actions/workflows/ci.yml)
 [![Выпуск](https://img.shields.io/github/v/release/ht2473/RegionLens_v2?label=выпуск&logo=github&color=297669)](https://github.com/ht2473/RegionLens_v2/releases)
 [![Лицензия MIT](https://img.shields.io/badge/лицензия-MIT-586575)](LICENSE)
+[![Python 3.14](https://img.shields.io/badge/Python-3.14-386b97?logo=python&logoColor=white)](pyproject.toml)
+[![Django 6.1](https://img.shields.io/badge/Django-6.1-216650?logo=django&logoColor=white)](pyproject.toml)
+[![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-41698d?logo=postgresql&logoColor=white)](docker/compose.prod.yml)
+[![DuckDB 2.0.1](https://img.shields.io/badge/DuckDB-2.0.1-3e484f?logo=duckdb&logoColor=ffdf47)](uv.lock)
 
 **Карты, сравнения и исследования по 85 регионам России.** RegionLens объединяет статистику
 Росстата, Банка России, ФНС и Минфина. К ней можно добавить свои таблицы и собрать отчёт
@@ -188,15 +192,10 @@ flowchart TB
 
 ## Технологии
 
-[![Python 3.14](https://img.shields.io/badge/Python-3.14-386b97?logo=python&logoColor=white)](pyproject.toml)
-[![Django 6.1](https://img.shields.io/badge/Django-6.1-216650?logo=django&logoColor=white)](pyproject.toml)
-[![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-41698d?logo=postgresql&logoColor=white)](docker/compose.prod.yml)
-[![DuckDB](https://img.shields.io/badge/DuckDB-3e484f?logo=duckdb&logoColor=ffdf47)](pyproject.toml)
-
 | Слой | Решение |
 |---|---|
 | Сервер | Python 3.14, Django 6.1, Django REST Framework; uv |
-| Хранение | PostgreSQL 18 (приложение), DuckDB (аналитический склад, звёздная схема), Valkey 8 (кэш) |
+| Хранение | PostgreSQL 18 (приложение), DuckDB 2.0.1 (аналитический склад, звёздная схема), Valkey 8 (кэш) |
 | Клиент | Шаблоны Django, HTMX 2, ES-модули без сборщика, Apache ECharts 6; картограмма — SVG с сервера |
 | Оформление | Собственная система маркеров (`static/css/tokens.css`); Onest, Roboto Condensed, JetBrains Mono |
 
