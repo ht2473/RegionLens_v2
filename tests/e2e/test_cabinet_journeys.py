@@ -118,6 +118,7 @@ def test_region_picker(
     page.goto(f"{site.url}/ru/cabinet/")
     panel = page.locator("[data-region-picker]")
     field = panel.locator("input[type=search]")
+    expect(panel.locator(".combobox__trigger")).to_be_visible()
     page.locator(".region-pick button[type=submit]").click()
     expect(field).to_be_focused()
     field.fill("яяяяя")

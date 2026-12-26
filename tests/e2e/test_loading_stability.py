@@ -184,6 +184,24 @@ def test_sheet_loading_replaced_request(
     expect(year).to_have_value(last)
 
 
+def test_region_picker_before_load(
+    page: Page, site: Any, registered_user: Any, warehouse_committed: Any
+) -> None:
+    """После ранней отправки формы фокус переходит со списка регионов в поиск."""
+    from tests.e2e.conftest import open_session
+
+    open_session(page.context, site, registered_user)
+    module = "**/js/elements/combobox.js*"
+    pending = _hold_requests(page, module)
+    with page.expect_request(module):
+        page.goto(f"{site.url}/ru/cabinet/", wait_until="domcontentloaded")
+    panel = page.locator("[data-region-picker]")
+    page.locator(".region-pick button[type=submit]").click()
+    expect(panel.locator("select")).to_be_focused()
+    pending.pop().continue_()
+    expect(panel.locator("input[type=search]")).to_be_focused()
+
+
 @pytest.mark.parametrize("width", (320, 390, 1480))
 def test_first_paint(
     page: Page, site: Any, warehouse_committed: Any, registered_user: Any, width: int

@@ -64,7 +64,16 @@ class Combobox extends HTMLElement {
         this.select = null;
         return;
       }
+      // До загрузки модуля браузер мог поставить фокус на обязательное поле.
+      const focused = document.activeElement === this.select;
       this.build();
+      if (focused) {
+        if (this.hasAttribute("data-region-picker") && this.select.validity.valueMissing) {
+          this.open({ focusSearch: true });
+        } else {
+          this.trigger.focus({ preventScroll: true });
+        }
+      }
     }
     this.onDocumentClick = (event) => {
       if (!this.panel.hidden && !this.contains(event.target)) {
