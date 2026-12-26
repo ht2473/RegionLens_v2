@@ -8,10 +8,14 @@
     {% if a.positive %}{% translate "прямая" %}{% else %}{% translate "обратная" %}{% endif %}
   </span>
 </p>
-<rl-chart class="chart answer__chart" data-options="answer-relation-option"></rl-chart>
-{{ a.chart|json_script:"answer-relation-option" }}
 <p class="answer__meta">
   <span>{% blocktranslate trimmed with pairs=a.pairs year=a.year %}Регионов: {{ pairs }}, {{ year }} год, ранговая корреляция Спирмена{% endblocktranslate %}</span>
   {% if not a.significant %}<span class="text-attention">{% translate "может быть случайной" %}</span>{% endif %}
 </p>
+<p class="answer__meta">
+  <span>X · {{ a.first.short_title }}, {{ a.first.unit_label }}</span>
+  <span>Y · {{ a.second.short_title }}, {{ a.second.unit_label }}</span>
+</p>
+<rl-chart class="chart answer__chart" data-options="answer-relation-option"></rl-chart>
+{{ a.chart|json_script:"answer-relation-option" }}
 <p class="answer__note">{% translate "Связь по регионам — не причина и следствие: регионы различаются многим сразу." %}</p>

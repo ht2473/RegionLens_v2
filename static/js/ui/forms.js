@@ -30,6 +30,8 @@ function enhanceFilters(root) {
       return;
     }
     input.dataset.filterReady = "true";
+    const field = input.closest("[data-filter-enhanced]");
+    if (field) field.hidden = false;
     const remote = input.dataset.filterRemote
       ? document.querySelector(input.dataset.filterRemote)
       : null;

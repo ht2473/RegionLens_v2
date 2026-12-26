@@ -6,13 +6,15 @@ import json
 from typing import Any
 
 import pytest
+from django.contrib.staticfiles import finders
 from django.test import Client
 from django.urls import reverse
 
 from apps.catalog.models import Territory
-from apps.core import showcase
+from apps.catalog.passport import ordinal
+from apps.core import atlas, showcase, showcase_pair
 from apps.core.charts import sparkline_path
-from apps.warehouse.queries import featured_set
+from apps.warehouse.queries import featured_set, ranking_table
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
 
@@ -125,6 +127,24 @@ class TestFrames:
         assert "public" in response["Cache-Control"]
 
 
+def test_atlas_reports_agree(client: Client, warehouse: Any) -> None:
+    """Режимы используют один год и одних субъектов, меньшая безработица выше."""
+    url = reverse("core:home")
+    params = {"series": UNEMPLOYMENT, "display": "ranking"}
+    context = client.get(url, params).context
+    year = context["live"]["year"]
+    rows = context["report"]["rows"]
+    ordered = ranking_table(UNEMPLOYMENT, year, ascending=True)
+    assert [r["place"] for r in rows] == [r["rank_asc"] for r in ordered]
+    assert all(0 <= float(r["share"]) <= 1 for r in rows)
+    table = client.get(url, {**params, "display": "table"}).context["report"]
+    assert {r["name"]: r["value"] for r in table["rows"] if r["place"]} == {
+        r["name"]: r["value"] for r in rows
+    }
+    hist = client.get(url, {**params, "display": "distribution"}).context["report"]
+    assert sum(group["count"] for group in hist["bins"]) == len(rows)
+
+
 class TestHomePage:
     """Витрина целиком."""
 
@@ -198,6 +218,149 @@ class TestHomePage:
         assert all(card["series"].key not in on_map for card in cards)
         assert any(card["mine"] for card in cards)
         assert not any(card["mine"] for card in showcase.answered_questions())
+
+
+@pytest.mark.parametrize("language", ["ru", "en"])
+def test_sight_details(client: Client, language: str) -> None:
+    """Справка отдаёт только текст и источник выбранного места."""
+    from apps.core.templatetags.sights import panoramas
+
+    url = f"/{language}/showcase/sight/"
+    for code, record in panoramas(language).items():
+        response = client.get(url, {"place": code})
+        assert response.json() == {"fact": record["fact"], "url": record["url"]}
+        assert "no-store" in response["Cache-Control"]
+    assert client.get(url, {"place": "unknown"}).status_code == 404
+
+
+def test_sight_index(client: Client, warehouse: Any) -> None:
+    """Для поиска остаются все названия. Текст встроен только для открытой панорамы."""
+    from apps.core.templatetags.sights import panoramas
+
+    html = client.get(reverse("core:home"), {"place": "RU-TA", "route": "journey"}).text
+    records = json.loads(
+        html.split('id="sight-data" type="application/json">')[1].split("</script>")[0]
+    )
+    source = panoramas("ru")
+    assert set(records) == set(source)
+    for code, item in records.items():
+        assert item["title"] == source[code]["title"]
+        assert item["anchor"] == source[code]["anchor"]
+    assert [code for code, item in records.items() if "fact" in item] == ["RU-TA"]
+
+
+class TestAtlas:
+    """Реальные данные маршрутов, двух лет и сравнения на витрине."""
+
+    def test_home_selections_and_preview_scale(self, client: Client, warehouse: Any) -> None:
+        """Списки независимы. Обложки и деления графика привязаны к ответу на вопрос."""
+        assert len(set(showcase_pair.PAIR_KEYS)) == 10
+        assert list(showcase.QUESTIONS) == list(atlas.COVERS)
+        assert len(showcase.QUESTIONS) == showcase.HOME_QUESTIONS == 12
+        response = client.get(reverse("core:home"))
+        assert response.content.count(b'id="export-menu"') == 1
+        assert response.context["pair_choices"]
+        for card in response.context["questions"]:
+            bars = card["answer"][: showcase.ANSWER_TOP]
+            rows = ranking_table(card["series"].key, card["year"])[: len(bars)]
+            peak = max(abs(row["value"]) for row in rows) or 1
+            for bar, row in zip(bars, rows, strict=True):
+                assert float(bar["share"]) == pytest.approx(abs(row["value"]) / peak, abs=1e-6)
+                assert bar["negative"] == (row["value"] < 0)
+
+    def test_answer_uses_the_displayed_year_and_order(self, warehouse: Any) -> None:
+        """Место моего региона, первая тройка и пара относятся к одному срезу."""
+        sample = showcase.answered_questions()[0]["series"]
+        year = showcase.ranked_years(sample.key)[0]
+        rows = ranking_table(sample.key, year)
+        first, last = rows[0], rows[-1]
+        pair = first["territory_code"], last["territory_code"]
+        card = showcase.answered_questions(pair[1], pair=pair, period=year)[0]
+        assert card["year"] == year
+        assert card["href"].endswith(f"&year={year}&order=desc")
+        assert card["mine"] == f"{ordinal(last['rank_desc'])} место из {len(rows)}"
+        assert [row["place"] for row in card["answer"]] == [
+            row["rank_desc"] for row in [*rows[: showcase.ANSWER_TOP], last]
+        ]
+        assert [row["side"] for row in card["answer"]] == [1, 0, 0, 2]
+
+    def test_routes_only_include_mapped_regions(self, client: Client, warehouse: Any) -> None:
+        response = client.get(reverse("core:home"))
+        route = response.context["route"]
+        codes = set(response.context["live"]["state"]["codes"])
+        assert set(route["routes"]["journey"]["stops"]) == codes
+        assert {place["code"] for place in route["scenes"]} == codes
+        assert all(place["image"] and place["caption"] for place in route["scenes"])
+        images = {place["image"] for place in route["scenes"]}
+        assert len(images) == len(codes)
+        for code in codes:
+            assert finders.find(f"img/atlas/{code[3:].lower()}.svg")
+        cards = response.context["questions"]
+        covers = {card["image"] for card in cards}
+        assert len(covers) == len(cards)
+        assert not covers & images
+        for card in cards:
+            topic = atlas.COVERS[card["series"].key]
+            assert finders.find(f"img/atlas/topics/{topic}.svg")
+        for item in showcase.live_series():
+            payload = client.get(reverse("core:home-route"), {"series": item.key}).json()
+            assert set(payload["stops"]) <= codes
+            assert list(payload["values"]) == payload["stops"]
+            rows = ranking_table(item.key, payload["year"], ascending=item.polarity == "negative")
+            assert payload["stops"] == [row["territory_code"] for row in rows]
+        assert client.get(reverse("core:home-route")).status_code == 404
+        assert client.get(reverse("core:home-route"), {"series": "unknown"}).status_code == 404
+
+    def test_lens_shares_one_scale_and_keeps_gaps(self, client: Client, warehouse: Any) -> None:
+        frames = showcase.live_frames(next(s for s in showcase.live_series() if s.key == WAGE))
+        first = frames["years"][0]
+        address = reverse("core:home-frames")
+        data = client.get(address, {"series": WAGE, "basis": first}).json()["scales"]
+        assert data[str(first)]["left"] == data[str(first)]["right"]
+        for year, pair in data.items():
+            for side, period in (("left", str(first)), ("right", year)):
+                row = frames["frames"][period]["values"]
+                assert len(pair[side]) == len(row)
+                for value, group in zip(row, pair[side], strict=True):
+                    assert (group is None) == (value == "")
+                    if group is not None:
+                        assert 0 <= group < len(pair["palette"])
+        assert client.get(address, {"series": WAGE, "basis": 0}).status_code == 404
+
+    def test_empty_questions_clear_previous_cards(
+        self, client: Client, warehouse: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """При пустой подборке старые карточки уходят, место для следующей остаётся."""
+        monkeypatch.setattr(showcase, "answered_questions", lambda *args, **kwargs: [])
+        response = client.get(
+            reverse("core:home"),
+            {"metric": WAGE},
+            HTTP_HX_TARGET="pair",
+            HTTP_HX_REQUEST="true",
+        )
+        body = response.content.decode()
+        assert '<div id="stories" hidden hx-swap-oob="outerHTML"></div>' in body
+        assert "story-cover" not in body
+
+    def test_pair_is_restorable_and_limits_input(self, client: Client, warehouse: Any) -> None:
+        address = reverse("core:home")
+        params = {"metric": WAGE, "left": "RU-TA", "right": "RU-TA", "period": "bad"}
+        pair = client.get(address, params).context["pair"]
+        first, second = (row["code"] for row in pair["rows"])
+        assert first != second
+        assert pair["year"] == pair["years"][-1]
+        response = client.get(
+            address,
+            {**params, "right": second, "national": "0", "swap": "1"},
+            HTTP_HX_TARGET="pair",
+            HTTP_HX_REQUEST="true",
+        )
+        assert "<html" not in response.content.decode()
+        assert 'id="stories"' in response.content.decode()
+        restored = client.get(response["HX-Push-Url"]).context["pair"]
+        assert restored["rows"] == response.context["pair"]["rows"]
+        assert restored["rows"][0]["code"] == second
+        assert not restored["country"]
 
 
 class TestTerritoryCard:

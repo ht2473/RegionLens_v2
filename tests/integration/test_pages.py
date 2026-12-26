@@ -207,12 +207,27 @@ class TestPublicPages:
             "Пересмотры статистики",
         ]
 
-    def test_convergence_continues_inequality(self, client: Client, seeded: None) -> None:
-        """Со страницы неравенства ведёт ссылка на конвергенцию, путь к ней — через неравенство."""
-        inequality = client.get(reverse("analytics:inequality")).content.decode("utf-8")
-        assert f'href="{reverse("analytics:convergence")}"' in inequality
+    def test_convergence_continues_inequality(self, client: Client, warehouse: Any) -> None:
+        """Из расчёта неравенства переходят к конвергенции с теми же данными и периодом."""
+        from html import unescape
 
-        response = client.get(reverse("analytics:convergence"))
+        from apps.catalog.models import Series
+        from tests.support import synthetic
+
+        key = Series.objects.get(indicator__code=synthetic.POPULATION_CODE).key
+        inequality = client.get(
+            reverse("analytics:inequality"),
+            {"series": key, "first": 2008, "last": 2018, "year": 2018},
+        )
+        link = re.search(r'class="analysis-follow" href="([^"]+)"', inequality.text)
+        assert link
+        response = client.get(unescape(link[1]))
+        assert response.status_code == 200
+        assert response.request["PATH_INFO"] == reverse("analytics:convergence")
+        assert response.context["series"].key == key
+        assert response.context["first_year"] == 2008
+        assert response.context["last_year"] == 2018
+        assert response.context["composition_mode"] == inequality.context["composition_mode"]
         assert [str(crumb.title) for crumb in response.context["breadcrumbs"]][-2:] == [
             "Неравенство",
             "Конвергенция",
@@ -536,14 +551,12 @@ class TestAnalyticsSection:
     """Раздел «Анализ»: инструменты и обзорная страница."""
 
     def test_section_lists_every_tool(self, client: Client, seeded: None) -> None:
-        """
-        Обзорная страница перечисляет все инструменты раздела.
-
-        Кроме конвергенции: она продолжает разбор неравенства и открывается с его страницы.
-        """
+        """На обзорной странице есть отдельная ссылка на каждый инструмент."""
         response = client.get(reverse("analytics:index"))
         listed = {f"analytics:{tool.url_name}" for tool in response.context["tools"]}
-        assert listed == set(ANALYTICS_TOOLS) - {"analytics:convergence"}
+        assert listed == set(ANALYTICS_TOOLS)
+        for route in listed:
+            assert f'href="{reverse(route)}"' in response.text
 
     @pytest.mark.parametrize("route", ANALYTICS_TOOLS)
     def test_tool_opens_without_warehouse(self, client: Client, seeded: None, route: str) -> None:
@@ -653,6 +666,46 @@ class TestSimilarRegions:
         assert "timeline_series" in response.context
         assert "passport" not in response.context
         assert "metrics" not in response.context
+
+    def test_timeline_respects_gaps_and_scope_of_breaks(
+        self, client: Client, warehouse: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Общий разрыв делит все линии и коридор, местный — только одну линию."""
+        from apps.catalog.views import territory
+
+        years = [2019, 2020, 2022, 2023, 2024]
+        points = [{"year": year, "value": year - 2018} for year in years]
+        stats = [{"year": year, "p25_value": 1, "p75_value": 5} for year in years]
+        monkeypatch.setattr(territory, "monthly_spec", lambda key: None)
+        monkeypatch.setattr(
+            territory, "series_timeline_multi", lambda key, codes: dict.fromkeys(codes, points)
+        )
+        monkeypatch.setattr(territory, "series_statistics_timeline", lambda key: stats)
+        monkeypatch.setattr(
+            territory,
+            "timeline_breaks",
+            lambda series, codes, years: [
+                {"year": 2020, "code": codes[0], "territory": codes[0], "kind": "Охват"},
+                {"year": 2023, "code": None, "territory": "", "kind": "Методика"},
+                {"year": 2023, "code": codes[0], "territory": codes[0], "kind": "Охват"},
+            ],
+        )
+        response = client.get(
+            reverse(self.ADDRESS, kwargs={"slug": self.SLUG}),
+            headers={"HX-Request": "true", "HX-Target": "territory-timeline"},
+        )
+        chart = response.context["timeline_option"]
+        assert chart["xAxis"]["data"] == [str(y) for y in range(2019, 2025)]
+        series = chart["series"]
+        assert all(line["data"][2] is None for line in series)
+        assert all(not (any(line["data"][:4]) and any(line["data"][4:])) for line in series)
+        assert len([line for line in series if line.get("stack")]) == 4
+        lines = [line for line in series if line.get("triggerLineEvent")]
+        assert lines[0]["data"] == [1, None, None, None, None, None]
+        assert lines[0]["showAllSymbol"]
+        assert lines[1]["data"] == [None, 2, None, 4, None, None]
+        assert lines[-2]["data"] == [1, 2, None, 4, None, None]
+        assert [mark["xAxis"] for mark in lines[0]["markLine"]["data"]] == ["2020", "2023"]
 
     def test_address_opens_the_block(self, client: Client, warehouse: Any) -> None:
         """Адрес с ?similar=1 открывает блок сразу и второй раз не запрашивает перечень."""

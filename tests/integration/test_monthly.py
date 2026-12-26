@@ -113,6 +113,7 @@ def _cbr_rows(revision: float = 1.0) -> list[dict[str, Any]]:
     base = {
         "mortgage_count": 100.0,
         "mortgage_volume": 300.0,
+        "mortgage_volume_rub": 290.0,
         "mortgage_debt": 5_000.0,
         "mortgage_overdue": 50.0,
         "mortgage_term": 200.0,
@@ -431,6 +432,9 @@ class TestPages:
             {"series": MORTGAGE_PC_KEY},
         ).content.decode()
         assert 'id="indicator-month-title"' in page
+        assert page.count('id="monthly-export-menu"') == 1
+        assert page.count('id="export-menu"') == 1
+        assert 'popovertarget="monthly-export-menu"' in page
         assert "indicator-month-option" in page
         assert "rl-month-" in page
         assert "Полное название" in page
@@ -515,6 +519,19 @@ class TestPages:
         assert len(rows) == len(region_codes()) + 1
         assert "2019-01" in rows[0]
         assert rows[0].endswith("2026-07")
+
+    def test_monthly_document_includes_country_chart(
+        self, monthly_catalog: dict[str, Any], client: Client
+    ) -> None:
+        """На графике — месяцы страны, в таблице — все месяцы субъектов."""
+        response = client.get(
+            reverse("exports:document"),
+            {"kind": "monthly", "series": MORTGAGE_KEY, "format": "html"},
+        )
+        assert response.status_code == 200
+        assert b"data:image/png;base64," in response.content
+        assert b"2019-01" in response.content
+        assert b"2026-07" in response.content
 
 
 @pytest.mark.django_db

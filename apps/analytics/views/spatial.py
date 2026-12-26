@@ -13,6 +13,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.constants import territory_short_code
 from apps.catalog.selectors import default_year, resolve_year, series_options
+from apps.core.chart_layout import palette_symbol
 from apps.maps.tiles import tile_grid, tile_position
 from apps.warehouse.queries import region_panel
 
@@ -36,9 +37,6 @@ QUADRANT_COLOURS: dict[str, str] = {
     spatial.QUADRANT_HIGH_LOW: "--scale-div-pos-1",
     spatial.QUADRANT_LOW_HIGH: "--scale-div-neg-1",
 }
-
-# Типы окружения, у которых заливка тёмная и подпись плитки должна быть светлой.
-LIGHT_LABEL_QUADRANTS = (spatial.QUADRANT_HIGH_HIGH, spatial.QUADRANT_LOW_LOW)
 
 # Значение параметра «без поправки на число сравнений» у локальных индексов.
 NO_CORRECTION = "none"
@@ -178,9 +176,10 @@ def _moran_option(
         {
             "name": str(spatial.QUADRANT_LABELS[code]),
             "points": points,
+            "symbol": palette_symbol(index),
             "colour": f"var({QUADRANT_COLOURS[code]})",
         }
-        for code, points in grouped.items()
+        for index, (code, points) in enumerate(grouped.items())
         if points
     ]
     limit = max(abs(entry.standardized) for entry in local)
@@ -216,10 +215,6 @@ def _tile_rows(
                     QUADRANT_COLOURS[significant_entry.quadrant]
                     if significant_entry is not None
                     else ""
-                ),
-                "light_label": (
-                    significant_entry is not None
-                    and significant_entry.quadrant in LIGHT_LABEL_QUADRANTS
                 ),
                 "title": title,
             }

@@ -7,6 +7,8 @@
 import * as toasts from "../lib/toasts.js";
 
 const STATUS_DELAY = 2500;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const sortDuration = () => reducedMotion.matches ? 0 : 150;
 const MINE_CLASS = "is-mine";
 // Пока ряд тянут из панели, у карточек видно место броска.
 const DRAGGING_CLASS = "study-dragging";
@@ -177,7 +179,7 @@ function bindSortable() {
     Sortable.create(field, {
       group: { name: "study", pull: false, put: true },
       handle: "[data-grip]",
-      animation: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150,
+      animation: sortDuration(),
       onEnd: (event) => {
         if (event.from === event.to && event.oldIndex !== event.newIndex) {
           confirmMove(event.item);
@@ -465,6 +467,20 @@ function onExpand(event) {
 
 /* --- Правка на месте: название исследования и карточки, текст заметки ------------------ */
 
+/** В пути и меню показываем последнее подтверждённое название исследования. */
+async function renameStudy(button, title) {
+  button.setAttribute("aria-label", button.dataset.editLabel.replace("__title__", () => title));
+  if (!await save({ action: "rename", title }) || !button.isConnected) return;
+  document.title = title + " — " + button.dataset.project;
+  const crumb = document.querySelector("#breadcrumbs .breadcrumbs__current");
+  if (crumb) crumb.textContent = title;
+  const input = document.getElementById("study-title");
+  if (input) {
+    if (input.value === input.defaultValue) input.value = title;
+    input.defaultValue = title;
+  }
+}
+
 function startInplace(button) {
   const kind = button.dataset.inplace;
   const multiline = kind === "text";
@@ -502,9 +518,7 @@ function startInplace(button) {
       button.textContent = shown;
     }
     if (kind === "study-title") {
-      if (value) {
-        save({ action: "rename", title: value });
-      }
+      renameStudy(button, value);
       return;
     }
     const card = button.closest(".study-card, .study-note");
@@ -590,6 +604,10 @@ export function init() {
   if (!root()) {
     return;
   }
+  reducedMotion.addEventListener("change", () => {
+    const field = cards();
+    if (field) window.Sortable?.get(field)?.option("animation", sortDuration());
+  });
   document.addEventListener("submit", onMenuSubmit);
   document.addEventListener("submit", onChangeSubmit);
   document.addEventListener("click", onExpand);

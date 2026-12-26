@@ -19,7 +19,6 @@
 
   {# <rl-choropleth>: разбор карты по классам легенды и сохранение чертежа. #}
   <rl-choropleth class="chart-frame" data-map-keep-class tabindex="-1" data-jump-label="{% translate 'К карте' %}">
-    {% if finding and not compare_year %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
     {% if compare_year %}
       <div class="chart-frame__header">
         <div>
@@ -31,8 +30,27 @@
           </div>
         </div>
       </div>
-      {% if finding %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
     {% endif %}
+
+    {# --- Поверхность карты ------------------------------------------------------------ #}
+    {% if mode == 'geo' and geo_map %}
+      {% include "maps/partials/_geo_map.html" with expand_map=True surface_tools=True %}
+    {% else %}
+      <div class="surface-map-tools">
+        {% if tile_grid.available %}
+          <button type="button" class="button button--secondary no-print" data-tile-zoom
+                  aria-pressed="false" hidden>
+            <svg aria-hidden="true"><use href="#icon-expand"></use></svg>
+            {% translate "Крупные плитки" %}
+          </button>
+        {% endif %}
+        {% include "maps/partials/_map_regions.html" %}
+      </div>
+      {% include "partials/_tile_map.html" with tile_rows=rows tile_caption=tile_caption %}
+    {% endif %}
+
+    {# --- Легенда ------------------------------------------------------------------------ #}
+    {% include "maps/partials/_legend.html" %}
 
     <div class="map-mobile-actions no-print">
       <button class="button button--secondary" type="button" aria-controls="surface-rail"
@@ -42,17 +60,7 @@
       </button>
     </div>
 
-    {# --- Поверхность карты ------------------------------------------------------------ #}
-    {% if mode == 'geo' and geo_map %}
-      {% include "maps/partials/_geo_map.html" with expand_map=True surface_tools=True %}
-    {% else %}
-      {% include "maps/partials/_map_regions.html" %}
-      {% include "partials/_tile_map.html" with tile_rows=rows tile_caption=tile_caption %}
-    {% endif %}
-
-    {# --- Легенда ------------------------------------------------------------------------ #}
-    {% include "maps/partials/_legend.html" %}
-
+    {% if finding %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
     <div class="chart-frame__footer">
       {% if mode == 'geo' and geo_map %}
         {% translate "Площадь на карте пропорциональна площади региона. Малые регионы показаны отдельно." %}

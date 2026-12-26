@@ -1,0 +1,8 @@
+{% for x in spark.marks %}
+  <path class="rank-spark__mark" d="M{{ x|stringformat:'s' }} 0v22"></path>
+{% endfor %}
+{% for x,y in spark.isolated %}
+  <circle class="rank-spark__dot" cx="{{ x|stringformat:'s' }}" cy="{{ y|stringformat:'s' }}" r="1.5"></circle>
+{% endfor %}
+<path class="rank-spark__line" d="{{ spark.path }}"></path>
+<circle class="rank-spark__dot" cx="{{ spark.dot_x|stringformat:'s' }}" cy="{{ spark.dot_y|stringformat:'s' }}" r="2.5"></circle>

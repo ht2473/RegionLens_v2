@@ -21,6 +21,7 @@ class MapViewer extends HTMLElement {
     const reset = dialog.querySelector("[data-map-reset]");
     const pan = dialog.querySelector(".map-viewer__pan");
     const overviewLabel = reset.textContent;
+    map.setAttribute("preserveAspectRatio", "xMidYMid meet");
     const originalViewBox = map.getAttribute("viewBox");
     const { x, y, width, height } = map.viewBox.baseVal;
     const whole = { x, y, width, height: Number(map.dataset.mapHeight) || height };
@@ -318,7 +319,8 @@ class MapViewer extends HTMLElement {
       }
       const live = this.closest("rl-live-map");
       live?.stop?.();
-      dialog.querySelector("[data-viewer-period]").textContent = index?.dataset.mapPeriod || live?.year || "";
+      const years = live?.lens?.placeHandle(stage);
+      dialog.querySelector("[data-viewer-period]").textContent = years || index?.dataset.mapPeriod || live?.year || "";
       dialog.showModal();
       if (area) area.value = district;
       setView(null, district);
@@ -330,6 +332,8 @@ class MapViewer extends HTMLElement {
     if (districts && area) {
       districts.open = matchMedia("(min-width: 1181px)").matches;
       for (const link of districts.querySelectorAll("[data-district]")) {
+        // WebKit может пропустить ссылки при обходе клавишей Tab.
+        link.tabIndex = 0;
         link.setAttribute("aria-haspopup", "dialog");
         link.addEventListener("click", (event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -342,6 +346,7 @@ class MapViewer extends HTMLElement {
       pointers.clear();
       scroll.removeAttribute("data-map-dragging");
       overview.append(map);
+      liveMap?.lens?.placeHandle(overview);
       this.resizeObserver.disconnect();
       overview.style.removeProperty("height");
       fitOverview();

@@ -11,27 +11,13 @@
   </div>
 {% else %}
 
-  {% if compared_by_default %}
-    <p class="field__hint">{% translate "Пример сравнения" %} · {% translate "Выберите свои регионы в фильтрах." %}</p>
-  {% endif %}
-
   {# --- Динамика -------------------------------------------------------------------------- #}
   {% if timeline_option %}
     <div class="chart-frame">
       <div class="chart-frame__header">
         <div>
-          <div class="chart-frame__title">{% translate "Динамика по выбранным территориям" %}</div>
-          <div class="chart-frame__subtitle field__head">
-            <span>
-              {{ timeline_years.0|year }}–{{ timeline_years|last|year }}
-              {% if timeline_base_year %}
-                · {% blocktranslate trimmed with base=timeline_base_year|stringformat:"d" %}
-                    {{ base }} год принят за 100
-                  {% endblocktranslate %}
-              {% elif subject.unit %}
-                · {{ subject.unit }}
-              {% endif %}
-            </span>
+          <div class="field__head">
+            <h2 class="chart-frame__title">{% if compared_by_default %}{% translate "Пример сравнения" %}{% else %}{% translate "Динамика по выбранным территориям" %}{% endif %}</h2>
             {% if timeline_breaks %}
               {% translate "Пунктиром отмечен год из общего выбора: карта, рейтинг и таблица показывают именно его. Отметками цвета внимания показаны годы разрывов сопоставимости." as timeline_hint %}
             {% else %}
@@ -39,6 +25,14 @@
             {% endif %}
             {% include "partials/_hint.html" with hint_id="hint-timeline" hint_text=timeline_hint hint_label=_("Что значат отметки") %}
           </div>
+          {% if compared_by_default or timeline_base_year %}
+            <div class="chart-frame__subtitle">
+              {% if compared_by_default %}{% translate "Выберите свои регионы в фильтрах." %}{% endif %}
+              {% if timeline_base_year %}
+                {% blocktranslate trimmed with base=timeline_base_year|stringformat:"d" %}{{ base }} год принят за 100{% endblocktranslate %}
+              {% endif %}
+            </div>
+          {% endif %}
         </div>
       </div>
       {% if finding and not timeline_crosses_break %}<p class="chart-frame__finding">{{ finding }}</p>{% endif %}
@@ -59,15 +53,11 @@
               <p style="margin: 0">
                 {% translate "Значения до смены методики исключены." %}
               </p>
-            {% else %}
-              <div class="callout__title">{% translate "Ряд пересекают разрывы сопоставимости" %}</div>
-              <p style="margin: 0 0 var(--space-2)">
-                {% translate "Значения до и после отметки нельзя сравнивать напрямую." %}
-              </p>
             {% endif %}
 
             <details>
-              <summary>{% translate "Что изменилось в данных" %}</summary>
+              <summary>{% if timeline_trimmed %}{% translate "Что изменилось в данных" %}{% else %}{% translate "Ряд пересекают разрывы сопоставимости" %}{% endif %}</summary>
+              {% if not timeline_trimmed %}<p>{% translate "Значения до и после отметки нельзя сравнивать напрямую." %}</p>{% endif %}
               <ul class="break-list">
               {% for item in timeline_breaks_shown %}
                 <li class="break-list__item">
@@ -154,7 +144,7 @@
               <li class="multiples-cell">
                 <span class="multiples-cell__name">{{ cell.name }}</span>
                 <svg class="multiples-cell__line" viewBox="0 0 {{ cell.width }} {{ cell.height }}" aria-hidden="true" preserveAspectRatio="none">
-                  <path d="{{ cell.path }}" fill="none"></path>
+                  <path d="{{ cell.path }}" fill="none" stroke="{{ cell.colour }}"{% if cell.country %} stroke-dasharray="5 3"{% endif %}></path>
                 </svg>
                 <span class="multiples-cell__value numeric">{{ cell.value|ru_number }}</span>
               </li>

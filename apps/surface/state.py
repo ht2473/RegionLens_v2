@@ -21,6 +21,10 @@ from apps.catalog.selectors import (
 )
 from apps.warehouse.queries import year_counts
 
+# Площадь на человека сопоставима по масштабу между регионами и не зависит от цен.
+# При отсутствии ряда resolve_series вернёт основной показатель набора.
+SURFACE_SERIES = "Y477110226:00"
+
 
 @dataclass(frozen=True, slots=True)
 class SurfaceState:
@@ -54,7 +58,7 @@ def resolve_state(request: HttpRequest) -> SurfaceState:
 
     Год по умолчанию — последний полный: неполный последний год упорядочил бы горстку субъектов.
     """
-    series = resolve_series(request.GET.get("series"))
+    series = resolve_series(request.GET.get("series") or SURFACE_SERIES)
     counts = year_counts(series.key) if series is not None else {}
     years = sorted(counts)
     year = resolve_year(request.GET.get("year"), years, default=default_year(counts))

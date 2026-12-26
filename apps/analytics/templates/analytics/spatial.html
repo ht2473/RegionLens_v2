@@ -11,11 +11,7 @@
   <div class="filter-rail__group">
     <div class="field">
       <label class="field__label" for="spatial-year">{% translate "Год" %}</label>
-      <select class="select" id="spatial-year" name="year">
-        {% for item in years reversed %}
-          <option value="{{ item|year }}" {% if item == year %}selected{% endif %}>{{ item|year }}</option>
-        {% endfor %}
-      </select>
+      {% include "analytics/partials/_year_field.html" with field_id="spatial-year" name="year" selected=year %}
     </div>
   </div>
 

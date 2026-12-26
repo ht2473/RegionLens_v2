@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from django import template
+from django.core.serializers.json import DjangoJSONEncoder
+from django.utils.html import json_script
 from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
@@ -22,6 +24,20 @@ SMALL_VALUE_THRESHOLD = 10
 
 # Покрытие ниже этого порога считается недостаточным и отмечается цветом внимания.
 LOW_COVERAGE_THRESHOLD = 0.8
+
+
+class _PageEncoder(DjangoJSONEncoder):
+    """Сохраняет кириллицу в UTF-8 и убирает пробелы между элементами."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        kwargs.update(ensure_ascii=False, separators=(",", ":"))
+        super().__init__(**kwargs)
+
+
+@register.filter
+def page_json(value: Any, element_id: str) -> str:
+    """Встроенные данные карты с экранированием для HTML средствами Django."""
+    return json_script(value, element_id, encoder=_PageEncoder)
 
 
 @register.filter

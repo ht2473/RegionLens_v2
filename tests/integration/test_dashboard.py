@@ -43,6 +43,32 @@ def test_sections_open_for_administrator(
     assert response.status_code == 200
 
 
+def test_import_history_after_success(admin_panel_client: Client) -> None:
+    """Ошибки прежних запусков доступны отдельно от результата последней сборки."""
+    from django.utils import timezone
+
+    from apps.warehouse.models import EtlRun
+
+    moment = timezone.now() - timedelta(days=1)
+    EtlRun.objects.bulk_create(
+        [EtlRun(status=EtlRun.Status.FAILED, started_at=moment) for _ in range(21)]
+    )
+    EtlRun.objects.create(status=EtlRun.Status.SUCCESS)
+    overview = admin_panel_client.get(reverse("dashboard:index"))
+    latest = next(row for row in overview.context["health"] if row["key"] == "build")
+    assert latest["ok"]
+    history = next(item for item in overview.context["attention"] if item["level"] == "history")
+    assert history["count"] == 21
+    url = reverse("dashboard:data")
+    first = admin_panel_client.get(url, {"runs": "failed"})
+    second = admin_panel_client.get(url, {"runs": "failed", "run_page": 2})
+    assert "runs=failed&amp;run_page=2#load-history" in first.text
+    rows = [*first.context["runs"], *second.context["runs"]]
+    assert len({row.pk for row in rows}) == len(rows) == 21
+    assert all(row.status == EtlRun.Status.FAILED for row in rows)
+    assert admin_panel_client.get(url).context["runs"][0].status == EtlRun.Status.SUCCESS
+
+
 def test_member_has_no_access(member_client: Client) -> None:
     """Обычному пользователю панель недоступна целиком."""
     assert member_client.get(reverse("dashboard:index")).status_code == 403

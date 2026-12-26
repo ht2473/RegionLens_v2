@@ -142,6 +142,11 @@ export function init() {
     if (opener && narrow.matches) {
       event.preventDefault();
       open(document.getElementById(opener.getAttribute("aria-controls")), opener);
+    } else if (opener?.dataset.railFocus) {
+      const rail = document.getElementById(opener.getAttribute("aria-controls"));
+      const input = rail?.querySelector(opener.dataset.railFocus);
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ block: "center" });
     } else if (openId && target.closest("[data-rail-close], [data-rail-backdrop]")) {
       event.preventDefault();
       close();

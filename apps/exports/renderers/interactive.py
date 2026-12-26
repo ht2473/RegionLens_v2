@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from base64 import b64encode
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,8 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext
 
 from ..reports.base import ReportDocument, Table, format_value
+from .figures import figure, png
+from .overview import periods, publication, summary
 
 
 def _view(table: Table, unit: str) -> dict[str, Any]:
@@ -27,10 +30,13 @@ def _view(table: Table, unit: str) -> dict[str, Any]:
         and col.key not in {"of", "year", "ratio", "change"}
         and (col.key == "rank" if profile else col.key != "rank")
     ]
+    if label not in keys or (len({row.get("unit") for row in table.rows}) > 1 and not profile):
+        measures = []
+        unit = ""
     places = profile or bool(measures and measures[0].key.startswith("y"))
     if places:
         unit = gettext("Место в рейтинге")
-    elif table.rows and "unit" in keys:
+    elif measures and table.rows and "unit" in keys:
         unit = table.rows[0].get("unit", "")
     data = []
     for row in table.rows:
@@ -43,6 +49,9 @@ def _view(table: Table, unit: str) -> dict[str, Any]:
         )
     return {
         "title": table.title,
+        "transpose": bool(periods(table)),
+        "regionSearch": label == "territory" and label in keys,
+        "breaks": table.breaks,
         "note": table.note,
         "unit": unit,
         "profile": places,
@@ -66,6 +75,8 @@ def render(document: ReportDocument) -> bytes:
         ),
         "",
     )
+    visual = figure(document)
+    document = publication(document)
     sections = [
         {
             "heading": section.heading,
@@ -78,6 +89,20 @@ def render(document: ReportDocument) -> bytes:
         "exports/interactive.html",
         {
             "report": document,
+            "lead": summary(document),
+            "visual": (visual[0], b64encode(png(visual[1])).decode("ascii")) if visual else None,
+            "layout": [
+                {
+                    "heading": section.heading,
+                    "paragraphs": section.paragraphs,
+                    "figures": [
+                        (caption, b64encode(image).decode("ascii"))
+                        for image, caption in section.figures()
+                    ],
+                    "tables": view["tables"],
+                }
+                for section, view in zip(document.sections, sections, strict=True)
+            ],
             "sections": sections,
             "styles": (root / "css/tokens.css").read_text(encoding="utf-8")
             + (root / "css/report.css").read_text(encoding="utf-8"),

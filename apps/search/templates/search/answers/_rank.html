@@ -6,7 +6,7 @@
     <h3 class="answer__label">{% translate "Наибольшие значения" %}</h3>
     <ol class="answer-list">
       {% for row in a.top %}
-        <li><a href="{{ row.href }}">{{ row.name }}</a> <span class="numeric">{{ row.value }}</span></li>
+        <li><span><a href="{{ row.href }}">{{ row.name }}</a> <span class="numeric">{{ row.value }}</span></span></li>
       {% endfor %}
     </ol>
   </div>
@@ -14,7 +14,7 @@
     <h3 class="answer__label">{% translate "Наименьшие значения" %}</h3>
     <ol class="answer-list">
       {% for row in a.bottom %}
-        <li><a href="{{ row.href }}">{{ row.name }}</a> <span class="numeric">{{ row.value }}</span></li>
+        <li><span><a href="{{ row.href }}">{{ row.name }}</a> <span class="numeric">{{ row.value }}</span></span></li>
       {% endfor %}
     </ol>
   </div>

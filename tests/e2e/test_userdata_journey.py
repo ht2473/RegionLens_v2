@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -133,6 +134,14 @@ def test_journey_desktop(page: Page, own_data: Any, registered_user: Any) -> Non
     grip = page.locator(".study-card [data-grip]").first
     expect(grip).to_be_visible()
     expect(grip).to_have_css("opacity", "1")
+    for mode in ("reduce", "no-preference"):
+        page.emulate_media(reduced_motion=mode)
+        duration = page.locator("#study-cards").evaluate("""async field => {
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            return window.Sortable.get(field).option("animation");
+        }""")
+        assert (duration == 0) == (mode == "reduce")
     card = page.locator(".study-card").filter(has=page.locator("[data-geo-map]"))
     card.locator(".card-settings__toggle").click()
     settings = card.locator("[data-card-settings]")
@@ -293,6 +302,10 @@ def test_study_save_phone(
     assert len(intercepted) == 1
     intercepted[0].continue_()
     expect(status).to_have_text("Сохранено")
+    expect(page.locator("#breadcrumbs .breadcrumbs__current")).to_have_text("Вторая правка")
+    expect(page.locator("#study-title")).to_have_value("Вторая правка")
+    expect(title).to_have_accessible_name(re.compile("Вторая правка"))
+    expect(page).to_have_title(re.compile("^Вторая правка — "))
     study.refresh_from_db()
     assert study.title == "Вторая правка"
     page.unroute(edit, hold_first)
@@ -306,6 +319,7 @@ def test_study_save_phone(
     page.route(edit, without_script_header)
     rename("Правка с переадресацией")
     expect(status).to_have_text("Сохранение не подтверждено")
+    expect(page.locator("#breadcrumbs .breadcrumbs__current")).to_have_text("Вторая правка")
     page.unroute(edit, without_script_header)
 
     page.route(edit, lambda route: route.abort())
@@ -550,7 +564,7 @@ def test_interactive_study_file(
     page.reload()
     page.locator('[popovertarget="study-report"]').first.tap()
     with page.expect_download() as downloaded:
-        page.locator('#study-report a[href*="format=html"]').tap()
+        page.locator('#study-report button[value="html"]').tap()
     path = tmp_path / "study.html"
     downloaded.value.save_as(path)
     assert "Скрытый текст" not in path.read_text(encoding="utf-8")
@@ -563,3 +577,47 @@ def test_interactive_study_file(
     menu.select_option(index=2)
     expect(page.locator("article").nth(1)).to_be_focused()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.parametrize("delay_chart", [False, True], ids=["immediate", "loading-chart"])
+def test_word_with_pictures(
+    page: Page, own_data: Any, registered_user: Any, tmp_path: Path, delay_chart: bool
+) -> None:
+    """Скачанный отчёт содержит карту и график, даже если до графика не прокручивали."""
+    open_session(page.context, own_data, registered_user)
+    page.goto(f"{own_data.url}/ru/own-data/")
+    page.locator('[data-drop-ready="true"] input[type=file]').set_input_files(str(FIXTURE))
+    page.wait_for_url("**/series/")
+    paused: list[Route] = []
+    holding = delay_chart
+
+    def hold_module(route: Route) -> None:
+        if holding:
+            paused.append(route)
+        else:
+            route.continue_()
+
+    if delay_chart:
+        page.route("**/js/elements/chart.js", hold_module)
+    page.locator(".series-form button.button--primary[type=submit]").click()
+    page.wait_for_url("**/own-data/studies/**")
+    if delay_chart:
+        # Карточки уже пришли, но определение графика ещё в пути.
+        expect(page.locator("rl-choropleth[data-report-image]:defined")).to_have_count(1)
+        expect(page.locator("rl-chart[data-report-image]:not(:defined)")).to_have_count(1)
+        expect(page.locator("body")).to_have_attribute("data-report-ready", "true")
+    page.locator('[popovertarget="study-report"]').click()
+    with page.expect_download() as download:
+        page.locator('#study-report button[value="docx"]').click()
+        if delay_chart:
+            # WebKit может запросить один модуль сразу из нескольких карточек.
+            holding = False
+            assert paused
+            for route in paused:
+                route.continue_()
+    path = tmp_path / "study.docx"
+    download.value.save_as(path)
+    with zipfile.ZipFile(path) as report:
+        pictures = [report.read(key) for key in report.namelist() if key.startswith("word/media/")]
+    assert len(set(pictures)) == 2
+    assert all(picture.startswith(b"\x89PNG\r\n\x1a\n") for picture in pictures)

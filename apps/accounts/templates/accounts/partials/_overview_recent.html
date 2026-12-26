@@ -6,22 +6,22 @@
     </div>
     {% url 'userdata:index' as own_data_url %}
     <ul class="choice-list cabinet-shortcuts">
-      <li><a class="choice-chip" href="{% url 'workspace:saved' %}">{% translate "Сохранённые виды и отметки" %}</a></li>
+      <li><a class="choice-chip" href="{% url 'workspace:saved' %}"><svg aria-hidden="true"><use href="#icon-bookmark"></use></svg>{% translate "Сохранённые виды и отметки" %}</a></li>
       <li>
         {% if has_studies %}
-          <a class="choice-chip" href="{{ own_data_url }}#desk-studies">{% translate "Исследования" %}</a>
+          <a class="choice-chip" href="{{ own_data_url }}#desk-studies"><svg aria-hidden="true"><use href="#icon-layers"></use></svg>{% translate "Исследования" %}</a>
         {% else %}
           <form method="post" action="{% url 'userdata:study-new' %}">
             {% csrf_token %}
-            <button class="choice-chip" type="submit">{% translate "Новое исследование" %}</button>
+            <button class="choice-chip" type="submit"><svg aria-hidden="true"><use href="#icon-plus"></use></svg>{% translate "Новое исследование" %}</button>
           </form>
         {% endif %}
       </li>
       <li>
         {% if has_tables %}
-          <a class="choice-chip" href="{{ own_data_url }}#desk-tables">{% translate "Мои таблицы" %}</a>
+          <a class="choice-chip" href="{{ own_data_url }}#desk-tables"><svg aria-hidden="true"><use href="#icon-table"></use></svg>{% translate "Мои таблицы" %}</a>
         {% else %}
-          <a class="choice-chip" href="{% url 'userdata:upload' %}">{% translate "Загрузить таблицу" %}</a>
+          <a class="choice-chip" href="{% url 'userdata:upload' %}"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>{% translate "Загрузить таблицу" %}</a>
         {% endif %}
       </li>
     </ul>
@@ -56,7 +56,7 @@
         </nav>
       {% endif %}
     {% elif works_query or works_kind %}
-      <p role="status">{% translate "Ничего не найдено" %}</p>
+      <p class="cabinet-empty__text cabinet-empty" role="status">{% translate "Ничего не найдено" %}</p>
     {% else %}
       <p class="cabinet-empty__text">
         {% blocktranslate trimmed %}

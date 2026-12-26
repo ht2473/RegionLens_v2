@@ -19,6 +19,32 @@ pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 PASSWORD = "e2e-password-12345"
 
 
+@pytest.mark.parametrize("route", ["login", "register"])
+def test_study_follows_theme_and_keeps_form_first_on_phone(
+    page: Page, site: Any, route: str
+) -> None:
+    """Рисунок виден при явной теме и на телефоне располагается под формой."""
+    page.emulate_media(color_scheme="light")
+    page.add_init_script('localStorage.setItem("regionlens:theme", "dark")')
+    page.set_viewport_size({"width": 1366, "height": 900})
+    page.goto(f"{site.url}/ru/{route}/")
+    study = page.locator(".auth-layout__aside img")
+    expect(study).to_have_attribute("src", re.compile(r"/study\.svg#night-mode$"))
+    expect(study).to_be_visible()
+    page.locator(".theme-menu__trigger").click()
+    page.locator(".theme-menu [data-theme-choice=light]").click()
+    expect(study).to_have_attribute("src", re.compile(r"/study\.svg#day-mode$"))
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(study).to_be_visible()
+    assert study.evaluate(
+        """async img => {
+            await img.decode();
+            return img.getBoundingClientRect().top >=
+                document.querySelector(".auth-card").getBoundingClientRect().bottom;
+        }"""
+    )
+
+
 @pytest.fixture(autouse=True)
 def fresh_counters() -> None:
     """Пределы частоты считаются в кэше процесса; сценарии не должны их делить."""
@@ -82,6 +108,41 @@ class TestSignIn:
         assert page.url.endswith("/ru/cabinet/")
 
 
+def test_region_picker(
+    page: Page, site: Any, registered_user: Any, warehouse_committed: Any
+) -> None:
+    """Выбор с клавиатуры, возврат к сохранённому региону и сброс в профиле."""
+    from tests.e2e.conftest import open_session
+
+    open_session(page.context, site, registered_user)
+    page.goto(f"{site.url}/ru/cabinet/")
+    panel = page.locator("[data-region-picker]")
+    field = panel.locator("input[type=search]")
+    expect(panel.locator(".combobox__trigger")).to_be_visible()
+    page.locator(".region-pick button[type=submit]").click()
+    expect(field).to_be_focused()
+    field.fill("яяяяя")
+    field.press("Enter")
+    expect(panel.locator(".combobox__empty")).to_be_visible()
+    field.fill("татар")
+    field.press("Enter")
+    expect(panel.locator("select")).to_have_value("RU-TA")
+    page.locator(".region-pick button[type=submit]").click()
+    expect(page.locator(".region-band__title")).to_contain_text("Татарстан")
+    page.goto(f"{site.url}/ru/cabinet/settings/")
+    trigger = panel.locator(".combobox__trigger")
+    expect(trigger).to_contain_text("Татарстан")
+    trigger.click()
+    field.press("Escape")
+    expect(trigger).to_be_focused()
+    trigger.click()
+    panel.locator('[role="option"][data-value=""]').click()
+    page.locator('form[action$="/profile/"] button[type=submit]').click()
+    page.wait_for_url("**/settings/#settings-profile")
+    page.goto(f"{site.url}/ru/cabinet/")
+    expect(panel.locator("select")).to_have_value("")
+
+
 class TestLinksFromMail:
     """Сценарии со ссылкой из письма."""
 
@@ -92,19 +153,17 @@ class TestLinksFromMail:
         page.goto(f"{site.url}/ru/password/reset/")
         page.fill("input[name='email']", registered_user.email)
         page.locator("main button[type='submit']").click()
-        page.wait_for_load_state("networkidle")
-        assert "/password/reset/sent/" in page.url
+        expect(page).to_have_url(f"{site.url}/ru/password/reset/sent/")
 
         page.goto(link_from(mailoutbox[-1], "/password/reset/"))
-        page.wait_for_load_state("networkidle")
+        expect(page).to_have_url(re.compile(r"/password/reset/[^/]+/set-password/$"))
         page.fill("input[name='new_password1']", "Новый-Пароль-Для-Входа-2026")
         page.fill("input[name='new_password2']", "Новый-Пароль-Для-Входа-2026")
         page.locator("main button[type='submit']").click()
-        page.wait_for_load_state("networkidle")
-        assert "/password/reset/done/" in page.url
+        expect(page).to_have_url(f"{site.url}/ru/password/reset/done/")
 
         sign_in(page, site, registered_user.email, "Новый-Пароль-Для-Входа-2026")
-        assert page.url.endswith("/ru/cabinet/")
+        expect(page).to_have_url(f"{site.url}/ru/cabinet/")
 
     def test_email_change(
         self, page: Page, site: Any, registered_user: Any, mailoutbox: list[Any]

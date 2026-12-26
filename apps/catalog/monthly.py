@@ -183,7 +183,7 @@ def annual_method_text(item: SourceSeries) -> str:
         "same_year_population": gettext(
             "годовой итог, делённый на среднегодовую численность за тот же год"
         ),
-        "weighted_mean": gettext("среднее двенадцати месяцев, взвешенное по объёму выдачи"),
+        "weighted_mean": gettext("среднее двенадцати месяцев, взвешенное по объёму рублёвых выдач"),
     }.get(item.annual, "")
 
 

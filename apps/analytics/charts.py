@@ -12,14 +12,14 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import chart_layout as layout
-from apps.core.charts import extreme_codes, scatter_window, time_marks
+from apps.core.charts import extreme_codes, scatter_window, timeline_option
 from apps.core.templatetags.formatting import ru_number
 
 # Цвет вспомогательных линий: равенства на кривой Лоренца и осей диаграммы Морана.
 GUIDE_COLOUR = "var(--text-muted)"
 
 # Цвет линии подобранной зависимости.
-FIT_COLOUR = "var(--attention)"
+FIT_COLOUR = "var(--text-accent)"
 
 # Цвет подписи точки: мелкий текст — текстовой ступенью, а не цветом точки.
 LABEL_COLOUR = "var(--text-secondary)"
@@ -99,44 +99,24 @@ def lorenz_option(
     }
 
 
-def measures_timeline_option(
+def annual_option(
     years: list[int],
     lines: list[dict[str, Any]],
     *,
-    breaks: list[dict[str, Any]] | None = None,
+    breaks: list[dict[str, Any]],
+    unit: str = "",
 ) -> dict[str, Any]:
-    """
-    Построить динамику мер неравенства, каждая — к своему первому году, принятому за сто.
-
-    Разрывы сопоставимости — вертикальными отметками на первой линии.
-    """
-    option: dict[str, Any] = {
-        "grid": layout.grid(axis_name=True, end_labels=True),
-        "legend": layout.legend(show=False),
-        "tooltip": {"trigger": "axis"},
-        "xAxis": {"type": "category", "data": [str(year) for year in years], "boundaryGap": False},
-        "yAxis": layout.value_axis(str(_("первый год = 100")), scale=True),
-        "series": [
-            {
-                "name": line["name"],
-                "type": "line",
-                "data": line["values"],
-                "symbol": "circle",
-                "symbolSize": 4,
-                "connectNulls": False,
-                "lineStyle": {"color": layout.palette_colour(index)},
-                "itemStyle": {"color": layout.palette_colour(index)},
-                "endLabel": layout.end_label(colour=layout.palette_ink(index)),
-                "labelLayout": {"moveOverlap": "shiftY"},
-                "emphasis": {"focus": "series"},
-                "triggerLineEvent": True,
-            }
-            for index, line in enumerate(lines)
-        ],
-    }
-    if breaks and option["series"]:
-        option["series"][0]["markLine"] = time_marks(breaks)
-    return option
+    """Оставить пропущенные годы на оси и разделить линии в точках разрыва."""
+    calendar = list(range(years[0], years[-1] + 1))
+    marks = [item for item in breaks if years[0] < item["year"] <= years[-1]]
+    cuts = [item["year"] - years[0] for item in marks]
+    expanded = []
+    for line in lines:
+        values = dict(zip(years, line["values"], strict=True))
+        expanded.append(
+            {**line, "values": [values.get(year) for year in calendar], "break_indices": cuts}
+        )
+    return timeline_option(calendar, expanded, unit=unit, breaks=marks)
 
 
 def decomposition_option(groups: list[dict[str, Any]]) -> dict[str, Any]:
@@ -311,6 +291,7 @@ def scatter_fit_option(
             "name": str(_("субъекты")),
             "type": "scatter",
             "symbolSize": 9,
+            "itemStyle": {"color": layout.palette_colour(0), "opacity": 0.9},
             "data": data,
             "emphasis": {"focus": "series"},
             "label": {
@@ -319,6 +300,7 @@ def scatter_fit_option(
                 "distance": 3,
                 "fontSize": 10,
                 "color": LABEL_COLOUR,
+                "opacity": 1,
                 "textBorderWidth": 0,
             },
             "labelLayout": {"hideOverlap": True},
@@ -415,7 +397,7 @@ def moran_option(
             [point for group in quadrants for point in group["points"]]
         ),
         "grid": layout.grid(legend=True, axis_name=True, bottom_name=True, right=24),
-        "legend": layout.legend(),
+        "legend": layout.legend(icon=None, itemWidth=10, itemHeight=10),
         "tooltip": {"trigger": "item"},
         "xAxis": {
             "type": "value",
@@ -429,7 +411,14 @@ def moran_option(
                     "name": group["name"],
                     "type": "scatter",
                     "symbolSize": 9,
-                    "itemStyle": {"color": group["colour"]},
+                    "symbol": group["symbol"],
+                    # У промежуточных оттенков шкалы слабый контраст с подложкой.
+                    "itemStyle": {
+                        "color": group["colour"],
+                        "borderColor": LABEL_COLOUR,
+                        "borderWidth": 1,
+                        "opacity": 0.9,
+                    },
                     "data": [
                         {"name": point["name"], "value": [point["x"], point["y"]]}
                         for point in group["points"]
@@ -473,6 +462,7 @@ def contribution_option(
     return {
         "grid": layout.grid(legend=True, axis_name=True),
         "legend": layout.legend(scroll=False),
+        "color": [f"var(--series-{n})" for n in range(1, len(components) + 1)],
         "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
         "xAxis": {"type": "value", "position": "top"},
         "yAxis": {

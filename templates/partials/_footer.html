@@ -4,7 +4,9 @@
   <div class="container">
     <div class="app-footer__grid">
       <div>
-        <div class="app-footer__title">{{ project.name }}</div>
+        <div class="app-footer__title">
+          <a href="{% url 'core:home' %}" aria-label="{{ project.name }} · {% translate "Главная" %}">{% include "partials/_lens.html" with position="footer" %}</a>
+        </div>
         <p>{{ project.tagline }}</p>
       </div>
 

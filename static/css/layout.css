@@ -27,11 +27,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding-inline: var(--page-gutter);
-  background-color: var(--surface-raised);
+  padding-inline: max(var(--page-gutter), (100% - var(--content-max-width)) / 2 + var(--page-gutter));
+  background-color: var(--surface-base);
   border-bottom: 1px solid var(--border-subtle);
-  /* Полупрозрачность с размытием вместо тени. */
-  backdrop-filter: saturate(1.4) blur(8px);
 }
 
 .app-header__brand {
@@ -50,10 +48,17 @@
   text-decoration: none;
 }
 
-.app-header__brand svg {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
+.brand .sun { transform-origin: 30px 29px; }
+
+.logo, .logo .brand {
+  display: block;
+  width: var(--brand-width);
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 639px) {
+  .logo { --brand-width: clamp(6.75rem, 34vw, 8.5rem); }
 }
 
 .app-header__nav {
@@ -128,7 +133,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: var(--weight-medium);
   white-space: nowrap;
   min-width: 0;
@@ -154,8 +159,10 @@ button.main-nav__link {
 
 .main-nav__link[aria-current="page"],
 .main-nav__link.is-active {
-  background-color: var(--surface-accent-soft);
-  color: var(--text-accent);
+  background-color: transparent;
+  color: var(--accent-ink);
+  box-shadow: inset 0 -2px var(--accent);
+  border-radius: 0;
 }
 
 .main-nav__label {
@@ -226,7 +233,7 @@ button.main-nav__link {
   background-color: var(--accent-quiet);
 }
 
-.main-nav__dropdown-item.is-active .main-nav__dropdown-title {
+.main-nav__dropdown-item:is(.is-active, :hover, :focus-visible) .main-nav__dropdown-title {
   color: var(--text-accent);
 }
 
@@ -261,7 +268,7 @@ button.main-nav__link {
   min-height: var(--breadcrumbs-height);
   display: flex;
   align-items: center;
-  padding-inline: var(--page-gutter);
+  padding-inline: 0;
   background-color: var(--surface-base);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -347,10 +354,12 @@ button.main-nav__link {
 
 .page-head__title {
   margin: 0;
-  font-size: clamp(var(--text-2xl), 3vw, var(--text-3xl));
-  font-weight: var(--weight-bold);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: var(--display-large);
+  font-weight: var(--weight-regular);
+  line-height: 1.06;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
 }
 
 .page-head__lead {
@@ -461,9 +470,8 @@ button.main-nav__link {
 
 .page-section__title {
   margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-tight);
+  font: var(--weight-regular) var(--display-medium)/1.1 var(--font-display);
+  letter-spacing: var(--tracking-display);
 }
 
 .page-section__note,
@@ -489,106 +497,6 @@ button.main-nav__link {
   .page-section {
     margin-bottom: var(--space-12);
   }
-}
-
-/* --- Рабочая область с рейлем: рейль — пульт на подложке темнее бумаги, без рамки -------- */
-
-.workspace {
-  display: grid;
-  grid-template-columns: var(--filter-rail-width) minmax(0, 1fr);
-  gap: var(--space-8);
-  align-items: start;
-}
-
-.filter-rail {
-  position: sticky;
-  /* z-index рейля поднимает и его выпадающую панель над холстом. */
-  z-index: var(--z-base);
-  top: calc(var(--header-height) + var(--breadcrumbs-height) + var(--space-4));
-  max-height: calc(100vh - var(--header-height) - var(--breadcrumbs-height) - var(--space-8));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  /* По вертикали плотнее: рейль поверхности помещается в окно 1366 × 768. */
-  padding: var(--space-4) var(--space-5);
-  background-color: var(--surface-sunken);
-  border-radius: var(--radius-lg);
-}
-
-.filter-rail__group + .filter-rail__group {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-strong);
-}
-
-/* Заголовок группы и подпись первого поля — одного рисунка; прочие подписи мелкие. */
-.filter-rail__title,
-.filter-rail__group > .field:first-child > .field__label,
-.filter-rail__group > .field:first-child > .field__head > .field__label {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-}
-
-.filter-rail__group > .field:first-child > .field__label,
-.filter-rail__group > .field:first-child > .field__head {
-  margin-bottom: var(--space-1);
-}
-
-.filter-rail__group > .field:first-child > .field__head > .field__label {
-  margin-bottom: 0;
-}
-
-.filter-rail__count {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  color: var(--text-muted);
-}
-
-.filter-rail__title > .field__head {
-  flex: 1;
-  min-inline-size: 0;
-}
-
-.filter-rail__title:has(> .field__head > .hint) {
-  align-items: center;
-}
-
-/* Сброс — тихая ссылка в конце рейля. */
-.filter-rail__foot {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-strong);
-}
-
-.filter-rail__reset {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--text-secondary);
-}
-
-.filter-rail__reset:hover {
-  color: var(--text-accent);
-  text-decoration: none;
-}
-
-.filter-rail__reset svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.workspace__content {
-  min-width: 0;
 }
 
 /* --- Сетки -------------------------------------------------------------------------------------- */
@@ -771,23 +679,6 @@ button.main-nav__link {
   }
 }
 
-/* На планшете и телефоне рейль уходит под холст. */
-@media (max-width: 1023px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .workspace__content {
-    order: 1;
-  }
-
-  .filter-rail {
-    order: 2;
-    position: static;
-    max-height: none;
-  }
-}
-
 @media (max-width: 639px) {
   :root {
     --header-height: 52px;
@@ -880,104 +771,6 @@ button.main-nav__link {
   .breadcrumbs__item {
     min-inline-size: 0;
   }
-}
-
-/* --- Рейль нижним выдвижным листом (data-rail="sheet" ставит static/js/app.js) ------------
-   Без сценариев рейль — блок под холстом. Закрытый лист скрыт visibility, чтобы выйти
-   из порядка обхода клавиатурой; поля формы при этом отправляются. */
-
-@media (max-width: 1023px) {
-  html[data-rail="sheet"] body {
-    padding-bottom: var(--rail-dock-height);
-  }
-
-  /* Полоса вызова закреплена внизу: элемент в фокусе прокручивается выше неё, а не под неё
-     (WCAG 2.4.11), так же как под шапкой сверху (base.css). */
-  html[data-rail="sheet"] {
-    scroll-padding-bottom: calc(
-      var(--rail-dock-height) + env(safe-area-inset-bottom, 0px) + var(--space-4)
-    );
-  }
-
-  html[data-rail="sheet"] .filter-rail {
-    position: fixed;
-    inset: auto 0 var(--rail-viewport-bottom, 0px) 0;
-    z-index: var(--z-drawer);
-    /* dvh — по видимой высоте окна; первая строка — запасная без dvh. */
-    max-height: 85vh;
-    max-height: min(85dvh, calc(100dvh - var(--rail-viewport-bottom, 0px)));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border: 0;
-    border-top: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    box-shadow: var(--shadow-lg);
-    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-    transform: translateY(100%);
-    visibility: hidden;
-  }
-
-  html[data-rail="sheet"] .filter-rail.is-open {
-    transform: translateY(0);
-    visibility: visible;
-    transition: transform var(--duration-normal) var(--ease-out);
-  }
-
-  /* Заголовок листа закреплён у самого края: сверху — на величину отступа листа,
-     иначе в полосе отступа видна прокрученная часть. */
-  html[data-rail="sheet"] .filter-rail__head {
-    position: sticky;
-    top: calc(-1 * var(--space-4));
-    z-index: var(--z-base);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    background-color: var(--surface-sunken);
-    border-bottom: 1px solid var(--border-strong);
-  }
-
-  html[data-rail="sheet"] .filter-rail__head [data-rail-close] {
-    min-block-size: var(--control-touch);
-  }
-
-  html[data-rail="sheet"] .rail-dock {
-    display: block;
-  }
-
-  /* hidden назван в правиле: иначе условие по ширине перебило бы его. */
-  html[data-rail="sheet"] .rail-backdrop:not([hidden]) {
-    display: block;
-  }
-}
-
-/* Заголовок листа на широком экране не показывается. */
-.filter-rail__head {
-  display: none;
-}
-
-.filter-error:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.filter-error[hidden] {
-  display: none;
-}
-
-.filter-error p {
-  margin: 0;
-}
-
-.filter-rail__head-title {
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
 }
 
 /* --- Меню разделов под верхним краем окна --------------------------------------------- */
@@ -1152,6 +945,7 @@ button.main-nav__link {
 
 
 .breadcrumbs-bar__row {
+  min-block-size: var(--breadcrumbs-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1162,7 +956,14 @@ button.main-nav__link {
   min-inline-size: 0;
 }
 
-.breadcrumbs-jump:not([hidden]) {
+/* На узком экране подпись перехода не должна переносить путь при прокрутке. */
+@media screen and (max-width: 359px) {
+  html[data-js] .breadcrumbs-bar__row nav {
+    max-inline-size: calc(100% - 2 * var(--control-touch) - var(--space-2));
+  }
+}
+
+.breadcrumbs-jump {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1198,4 +999,82 @@ button.main-nav__link {
 }
 
 
+
+/* Шапка раздела: обложка остаётся справа от вводной и не сдвигает элементы управления. */
+.section-landscape {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  isolation: isolate;
+  position: relative;
+  min-height: var(--atlas-banner);
+  padding: var(--space-8);
+  padding-right: 47%;
+  margin-bottom: var(--space-8);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 160% at 90% 60%, var(--atlas-sky), transparent),
+    var(--surface-sunken);
+}
+.section-landscape > img {
+  z-index: -1;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: auto;
+  max-width: 49%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  mask-image: linear-gradient(to right, transparent, currentColor 32%);
+}
+.section-landscape .page-head__lead { font-size: var(--text-base); }
+.section-landscape .kicker { color: var(--accent-ink); margin: 0 0 var(--space-3); }
+.section-landscape .page-head__title { text-wrap: pretty; }
+@media (max-width: 860px) {
+  .section-landscape {
+    min-height: 0;
+    padding: var(--space-5);
+    padding-right: 34%;
+    margin-bottom: var(--space-5);
+  }
+  .section-landscape > img { width: 39%; max-width: 39%; }
+}
+@media (max-width: 600px) {
+  .section-landscape {
+    padding: var(--space-4);
+    padding-bottom: 32vw;
+  }
+  .section-landscape > img { width: 74%; max-width: 74%; mask-image: linear-gradient(to right, transparent, currentColor 25%); }
+  .section-landscape .page-head__lead { font-size: var(--text-sm); }
+}
+@media print {
+  .section-landscape { background: none; padding: 0; min-height: 0; }
+  .section-landscape > img { display: none; }
+}
+
+@media (min-width: 1361px) {
+  .app-header {
+    padding-inline: var(--atlas-gutter);
+    gap: var(--space-6);
+  }
+  .container.page:not(.container--narrow), .breadcrumbs-bar .container, .app-footer .container {
+    max-width: none;
+    padding-inline: var(--atlas-gutter);
+  }
+}
+}
+
+@layer layout {
+.chapter-number {
+  display: inline-block;
+  margin-inline-end: var(--space-2);
+  font: italic 0.72em/1 var(--font-display);
+  color: var(--accent-ink);
+  vertical-align: 0.08em;
+}
+@media (min-width: 861px) {
+  .section-landscape { background-image: radial-gradient(ellipse 66% 200% at 90% 60%, var(--atlas-sky), transparent); }
+}
 }

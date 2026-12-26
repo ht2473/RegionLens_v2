@@ -121,6 +121,25 @@ class TestFrameLeaders:
         assert missing.status_code == 404
 
 
+def test_map_changes_follow_region_order(warehouse: Any) -> None:
+    """В первых годах и на разрывах пустая ячейка сохраняет место региона."""
+    from types import SimpleNamespace
+
+    from apps.catalog.views.series import _region_comparison
+    from apps.core.templatetags.formatting import ru_number
+
+    item = featured_set().by_key()[WAGE]
+    panel = {(r["year"], r["territory_code"]): r["value"] for r in series_ranked_panel(item.key)}
+    year = max(y for y, code in panel)
+    a, b = [c for y, c in panel if y == year and (year - 1, c) in panel][:2]
+    state: dict[str, Any] = {"codes": [a, "missing", b], "summaries": {year: {}, year - 80: {}}}
+    _region_comparison(state, item, [SimpleNamespace(year=year, territory=SimpleNamespace(code=a))])
+    delta = round(panel[year, b] - panel[year - 1, b], item.precision)
+    change = ("+" if delta > 0 else "") + ru_number(delta or 0, item.precision)
+    assert state["summaries"][year]["changes"] == [None, None, change]
+    assert state["summaries"][year - 80]["changes"] == [None, None, None]
+
+
 class TestIndicatorPage:
     """Страница показателя целиком."""
 
@@ -187,6 +206,36 @@ class TestIndicatorPage:
         assert "<!DOCTYPE html>" not in content
         assert "indicator-head" in content
         assert "app-header" not in content
+
+    def test_catalog_accepts_the_exact_variant_key(self, client: Client, warehouse: Any) -> None:
+        """Поиск по ключу разреза возвращает только его."""
+        series = _series(LABOUR_FORCE_CODE)
+        response = client.get(reverse("catalog:indicator-list"), {"q": series.key.lower()})
+        assert list(response.context["series_list"]) == [series]
+
+    def test_calendar_keeps_gaps_and_breaks(self, warehouse: Any) -> None:
+        """Нулевые значения видны, линия и коридор прерваны на общем разрыве."""
+        from types import SimpleNamespace
+
+        from apps.catalog.views.series import _timeline_chart
+        from apps.core.charts import annual_spark
+
+        item = featured_set().by_key()[WAGE]
+        points = [{"year": year, "value": val} for year, val in [(2019, -1), (2021, 0), (2022, 1)]]
+        mini = annual_spark(points, [2022])
+        assert mini and mini["path"].count("M") == 3 and len(mini["marks"]) == 1
+        stats = [
+            {"year": row["year"], "p25_value": -2, "p75_value": 1, "median_value": 0}
+            for row in points
+        ]
+        cuts = [SimpleNamespace(year=2022, territory_id=None, get_kind_display=lambda: "Разрыв")]
+        chart = _timeline_chart(item, points, stats, cuts)
+        assert chart and chart["xAxis"]["data"] == ["2019", "2020", "2021", "2022"]
+        lines = [row for row in chart["series"] if row.get("triggerLineEvent")]
+        assert [row["data"] for row in lines[:2]] == [[-1, None, 0, None], [None, None, None, 1]]
+        bands = [row for row in chart["series"] if row.get("areaStyle")]
+        assert len(bands) == 2 and bands[0]["stack"] != bands[1]["stack"]
+        assert all(row["stackStrategy"] == "all" for row in bands)
 
     def test_sparse_series_lists_extremes_without_map(self, client: Client, warehouse: Any) -> None:
         """Двадцать субъектов — меньше порога ранжирования: карты нет, крайние — перечнем."""

@@ -72,105 +72,6 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Поле файла: зона перетаскивания с кнопкой выбора; системное поле скрыто, но в фокусе. */
-.file-drop {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
-  padding: var(--space-4);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-base);
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
-}
-
-.file-drop:has(.file-drop__input:focus-visible) {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-focus);
-}
-
-/* Файл несут над страницей — зона показывает, куда его отпустить. */
-.file-drop.is-dragging {
-  border-style: solid;
-  border-color: var(--accent);
-  background-color: var(--surface-accent-soft);
-}
-
-.file-drop__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.file-drop__icon {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  color: var(--text-muted);
-}
-
-.file-drop__text {
-  flex: 1 1 14rem;
-  min-width: 0;
-}
-
-.file-drop__title {
-  margin: 0;
-  font-weight: var(--weight-semibold);
-}
-
-.file-drop__hint {
-  margin: var(--space-1) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-.file-drop__name {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-}
-
-.file-drop__choose {
-  flex: none;
-  cursor: pointer;
-}
-
-.upload-intro-compact {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .upload-intro-wide,
-  .file-drop__title,
-  .file-drop__icon {
-    display: none;
-  }
-
-  .upload-intro-compact {
-    display: block;
-  }
-
-  .file-drop {
-    border-style: solid;
-  }
-
-  .file-drop__choose {
-    order: -1;
-    flex: 1 0 100%;
-    min-block-size: var(--control-touch);
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: var(--text-on-accent);
-  }
-}
-
 .textarea--table {
   min-height: 180px;
   font-family: var(--font-mono);
@@ -707,111 +608,6 @@ legend.question-card__title ~ * {
   color: var(--text-secondary);
 }
 
-.table-forms {
-  margin-top: var(--space-5);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-  gap: var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Примеры ведомств: карточки с источником, что показывает пример и о чём спросит мастер. */
-.own-examples {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-  gap: var(--space-4);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.own-examples__item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  background: var(--surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-}
-
-.own-examples__item p {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.own-examples__title {
-  margin: 0;
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-}
-
-.own-examples__item .own-examples__source {
-  font-size: var(--text-xs);
-}
-
-/* Ссылка мелким шрифтом над описанием: поле нажатия 24 px (WCAG 2.5.8). */
-.own-examples__source a {
-  display: inline-block;
-  padding-block: var(--space-1);
-}
-
-.own-examples__asks span {
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-}
-
-.own-examples__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: auto;
-  padding-top: var(--space-2);
-}
-
-.table-forms__title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-}
-
-.table-forms__item p {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-/* Схема формы таблицы: три-четыре строки, как в настоящей таблице. */
-.table-forms__scheme {
-  border-collapse: collapse;
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.table-forms__scheme th,
-.table-forms__scheme td {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border-subtle);
-  text-align: right;
-}
-
-.table-forms__scheme th {
-  background-color: var(--surface-sunken);
-  font-weight: var(--weight-medium);
-}
-
-.table-forms__scheme tr > :first-child {
-  text-align: left;
-}
-
-.own-storage__links {
-  margin-top: var(--space-4);
-  font-size: var(--text-sm);
-}
-
 .own-private,
 .surface-head__private {
   color: var(--text-secondary);
@@ -1255,335 +1051,6 @@ a.dataset-series__item:hover {
   text-align: right;
 }
 
-/* --- Рабочий стол раздела: зона загрузки, карточки исследований, таблицы, плитки -------- */
-
-.desk-drop {
-  margin-bottom: var(--space-8);
-}
-
-/* Приглашение войти — на месте зоны загрузки, когда посетитель не вошёл. */
-.own-invite {
-  margin-bottom: var(--space-8);
-}
-
-.own-invite .callout__title {
-  font-size: var(--text-base);
-}
-
-.own-invite__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.desk-drop .file-drop {
-  padding: var(--space-5) var(--space-6);
-  border-width: 2px;
-  border-radius: var(--radius-lg);
-  background-color: var(--surface-raised);
-}
-
-.desk-drop .file-drop__icon {
-  width: 40px;
-  height: 40px;
-  color: var(--accent);
-}
-
-.desk-drop .file-drop__title {
-  font-size: var(--text-lg);
-}
-
-/* В первый раз зона — главное на странице: крупнее и по центру. */
-.desk-drop--big .file-drop {
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--space-12) var(--space-6);
-  text-align: center;
-}
-
-.desk-drop--big .file-drop__text {
-  flex: none;
-}
-
-.desk-drop--big .file-drop__icon {
-  width: 52px;
-  height: 52px;
-}
-
-.desk-drop__fallback {
-  margin-top: var(--space-3);
-}
-
-.desk-drop__more {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.desk-drop__example-form {
-  display: contents;
-}
-
-.desk-drop__example {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-accent);
-  font: inherit;
-  font-size: var(--text-sm);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  cursor: pointer;
-}
-
-.desk-section {
-  margin-top: var(--space-10);
-}
-
-.desk-section__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.desk-section__head .page-section__title {
-  margin: 0;
-}
-
-.desk-filter {
-  width: min(100%, 16rem);
-}
-
-.desk-quota {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-/* Карточки исследований: миниатюра плитками над названием. */
-.desk-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.desk-card-form {
-  height: 100%;
-}
-
-.desk-card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface-raised);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease-out);
-}
-
-.desk-card:hover {
-  border-color: var(--border-strong);
-}
-
-.desk-card:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus);
-}
-
-.desk-card__thumb {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--surface-sunken);
-}
-
-.desk-task__pic [data-step="1"] { fill: var(--scale-seq-1); }
-.desk-task__pic [data-step="3"] { fill: var(--scale-seq-3); }
-.desk-task__pic [data-step="5"] { fill: var(--scale-seq-5); }
-
-.desk-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4) var(--space-4);
-}
-
-.desk-card__title {
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-snug);
-  overflow-wrap: anywhere;
-}
-
-.desk-card__meta {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-/* Новое исследование — карточка с пунктирной рамкой, без миниатюры. */
-.desk-card--new {
-  justify-content: center;
-  min-height: 8rem;
-  padding: var(--space-5);
-  border-style: dashed;
-  background-color: transparent;
-  cursor: pointer;
-}
-
-.desk-card--new .desk-card__title {
-  color: var(--text-accent);
-}
-
-/* Таблицы строками: название и сведения, у черновика — пометка и действия. */
-.desk-rows {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--border-subtle);
-  list-style: none;
-}
-
-.desk-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-5);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.desk-row__main {
-  flex: 1 1 20rem;
-  min-width: 0;
-}
-
-.desk-row__title {
-  font-weight: var(--weight-semibold);
-  overflow-wrap: anywhere;
-}
-
-.desk-row__meta {
-  margin: var(--space-1) 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.desk-row__actions {
-  display: flex;
-  gap: var(--space-4);
-}
-
-.desk-row__action {
-  font-size: var(--text-sm);
-}
-
-.desk-chip {
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-accent-soft);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-}
-
-/* Что можно сделать: плитки с картинкой результата. */
-.desk-tasks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-  gap: var(--space-4);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.desk-task {
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface-sunken);
-}
-
-.desk-task__pic {
-  display: block;
-  width: 120px;
-  height: 80px;
-  margin-bottom: var(--space-3);
-}
-
-.desk-task__line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 3;
-}
-
-.desk-task__line--other {
-  stroke: var(--text-muted);
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
-}
-
-.desk-task__formula {
-  fill: var(--text-primary);
-  font-size: 30px;
-  font-weight: var(--weight-bold);
-}
-
-.desk-task__sheet {
-  fill: var(--surface-raised);
-  stroke: var(--border-strong);
-}
-
-.desk-task__rule {
-  fill: var(--border-strong);
-}
-
-.desk-task__title {
-  margin: 0;
-  font-size: var(--text-base);
-  font-weight: var(--weight-bold);
-}
-
-.desk-task__text {
-  margin: var(--space-1) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-/* Справка — свёрнута: формы таблиц, примеры ведомств, хранение. */
-.desk-help {
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-10);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border-subtle);
-}
-
-.desk-help__item > summary {
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.desk-help__item[open] > summary {
-  margin-bottom: var(--space-4);
-}
-
 /* --- Коды-маски на шаге «Показатели» ---------------------------------------------------- */
 
 .own-masks__body {
@@ -1610,8 +1077,6 @@ a.dataset-series__item:hover {
   margin: var(--space-3) 0;
   padding: 0;
   list-style: none;
-}
-
 }
 
 /* --- Проверка таблицы: знаки источника, нули и замечания о данных ---------------------- */
@@ -1819,12 +1284,6 @@ a.dataset-series__item:hover {
   gap: var(--space-3);
 }
 
-.desk-groups {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
 /* Наборы полей форм группы и исключений — без рамки браузера. */
 .own-group-form fieldset,
 .own-exclusions__form fieldset {
@@ -1832,4 +1291,48 @@ a.dataset-series__item:hover {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.wizard-steps {
+  padding: var(--space-3) var(--space-4);
+  border-block: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-5);
+}
+.wizard-steps__list { align-items: center; }
+.wizard-steps__item:not(.wizard-steps__item--current) .wizard-steps__number { background: var(--surface-raised); }
+.wizard-steps__item--current { color: var(--accent-ink); }
+.review-summary__value { color: var(--atlas-ink); }
+.review-summary__tile { border-top: 2px solid var(--atlas-ink); }
+.review-summary__tile--text { border-top-color: var(--border-strong); }
+.review-summary__label { font-size: var(--text-sm); }
+.data-review__list li, .series-form li { max-width: var(--measure); overflow-wrap: anywhere; }
+.data-review__zeros li, .data-review__zeros .field__hint { max-width: 44ch; }
+.callout + .series-form, .callout + .question-card { margin-top: var(--space-4); }
+.own-dataset .page-head, .page:has(> .wizard-steps) > .page-head { margin-bottom: var(--space-5); }
+.dataset-tabs, .review-meta { border-radius: var(--radius-md); }
+.own-dataset .page-head__actions { align-self: start; }
+@media (max-width: 900px) {
+  .own-dataset .page-head { grid-template-columns: minmax(0, 1fr); }
+  .own-dataset .page-head > .page-head__actions {
+    grid-area: auto / 1;
+    justify-content: flex-start;
+    margin-top: var(--space-4);
+  }
+}
+@media (max-width: 600px) {
+  .wizard-steps { padding: var(--space-2); }
+  .wizard-steps__list { gap: var(--space-2) var(--space-3); }
+  .wizard-steps__item { font-size: var(--text-xs); }
+  .review-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+  .review-summary__tile { padding: var(--space-3) var(--space-1); text-align: center; overflow-wrap: anywhere; }
+  .review-summary__value { font-size: var(--text-base); }
+  .review-summary__label, .review-summary__note { font-size: var(--text-xs); }
+  .review-summary__tile--text { grid-column: 1 / -1; padding-inline: var(--space-3); text-align: start; }
+  .wizard-actions { padding-block: var(--space-2); }
+}
+@media (max-height: 520px) {
+  .wizard-actions { position: static; }
+}
 }

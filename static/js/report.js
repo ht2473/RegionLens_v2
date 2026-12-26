@@ -15,6 +15,61 @@
   };
   const norm = text => String(text).toLowerCase().replaceAll("ё", "е").trim();
   const limit = 10;
+  const regionFilters = [];
+  const unfiltered = document.getElementById("unfiltered");
+  const metadata = document.querySelector("header details");
+  let printAll = false;
+  let previousMeta;
+  window.addEventListener("beforeprint", () => {
+    if (!metadata || previousMeta != null) return;
+    previousMeta = metadata.open;
+    metadata.open = true;
+  });
+  window.addEventListener("afterprint", () => {
+    if (previousMeta != null) metadata.open = previousMeta;
+    previousMeta = undefined;
+    printAll = false;
+  });
+  unfiltered.addEventListener("click", () => {
+    printAll = true;
+    window.print();
+  });
+
+  // При печати широкой таблицы повторяем подписи по блокам. Пару рядов
+  // разворачиваем по вертикали, чтобы годы шли подряд на одном листе.
+  function paperTables(root, table, rows) {
+    if (table.transpose && rows.length && rows.length <= 3) {
+      const result = block(root, "table");
+      const head = result.createTHead().insertRow();
+      block(head, "th", labels.year);
+      rows.forEach(row => block(head, "th", row.label));
+      const body = result.createTBody();
+      table.periods.forEach((name, i) => {
+        const tr = body.insertRow();
+        block(tr, "td", name);
+        rows.forEach(row => block(tr, "td", row.cells[table.measureIndexes[i]], "number"));
+      });
+      return;
+    }
+    const last = table.columns.length - 1;
+    const groups = Math.max(1, Math.ceil(last / 6));
+    const size = Math.ceil(last / groups);
+    for (let group = 0; group < groups; group++) {
+      const from = group * size;
+      const to = Math.min(last, from + size);
+      const result = block(root, "table");
+      const addRow = (node, tag, cells) => {
+        const tr = node.insertRow();
+        block(tr, tag, cells[0]);
+        for (let i = from + 1; i <= to; i++) {
+          block(tr, tag, cells[i], table.numeric[i] ? "number" : "text");
+        }
+      };
+      addRow(result.createTHead(), "th", table.columns);
+      const body = result.createTBody();
+      rows.forEach(row => addRow(body, "td", row.cells));
+    }
+  }
 
   function track(parent, value, low, high) {
     const axis = block(parent, "span", null, "track");
@@ -33,7 +88,7 @@
     if (value) mark.style.width = Math.abs(value) / span * 100 + "%";
   }
 
-  function visual(table, title, section) {
+  function visual(table, title, section, container) {
     const article = document.getElementById("visual").content.firstElementChild.cloneNode(true);
     const find = selector => article.querySelector(selector);
     const id = "part-" + navigation.length;
@@ -45,7 +100,7 @@
     const heading = find("h3");
     heading.textContent = title;
     heading.hidden = title === document.querySelector("h1").textContent ||
-      (main.lastElementChild?.matches("h2") && title === main.lastElementChild.textContent);
+      title === section.heading || document.querySelector("h1").textContent.includes(title);
     article.setAttribute("aria-label", caption);
     find(".note").textContent = table.note;
     const period = find("select");
@@ -71,6 +126,9 @@
     }
     table.periods.forEach((name, i) => period.add(new Option(name, String(i))));
     period.closest("label").hidden = period.length < 2;
+    const plain = period.length === 0;
+    sort.closest("label").hidden = plain;
+    find(".numbers").open = plain;
     const requested = table.periods.indexOf(table.initialPeriod);
     const initial = requested < 0 ? period.length - 1 : requested;
     period.selectedIndex = initial;
@@ -90,7 +148,7 @@
       const open = new Set([...bars.querySelectorAll("details[open]")].map(node => node.dataset.row));
       const index = period.selectedIndex;
       const query = norm(search.value);
-      filtered = table.data.filter(row => norm(row.label).includes(query));
+      filtered = table.data.filter(row => norm(plain ? row.cells.join(" ") : row.label).includes(query));
       if (sort.value) {
         const direction = sort.value === "asc" ? 1 : -1;
         filtered.sort((a, b) => {
@@ -104,7 +162,14 @@
         table.unit, period.length > 1 ? table.periods[index] : "",
         filtered.length ? labels.count + " · " + filtered.length : labels.empty,
         table.profile ? labels.rank : "",
+        table.breaks.length ? labels.breaks + " · " + table.breaks.join(", ") : "",
       ].filter(Boolean).join("  /  ");
+      unfiltered.hidden = ![...main.querySelectorAll("input, .sort")].some(field => field.value);
+      if (plain) {
+        more.hidden = true;
+        renderTable();
+        return;
+      }
       bars.replaceChildren();
       const visible = expanded ? filtered : filtered.slice(0, limit);
       for (const row of visible) {
@@ -150,7 +215,18 @@
     }
     sort.addEventListener("change", draw);
     period.addEventListener("change", draw);
-    search.addEventListener("input", () => { expanded = false; draw(); });
+    function setQuery(value) {
+      search.value = value;
+      expanded = false;
+      if (plain) find(".numbers").open = true;
+      draw();
+    }
+    if (table.regionSearch) regionFilters.push(setQuery);
+    function updateQuery() {
+      if (table.regionSearch) regionFilters.forEach(apply => apply(search.value));
+      else setQuery(search.value);
+    }
+    search.addEventListener("input", updateQuery);
     more.addEventListener("click", () => {
       expanded = !expanded;
       draw();
@@ -163,25 +239,33 @@
       bars.replaceChildren();
       search.value = "";
       expanded = false;
-      find(".numbers").open = false;
-      draw();
+      find(".numbers").open = plain;
+      updateQuery();
       search.focus();
     });
-    let previous;
-    window.addEventListener("beforeprint", () => { previous = expanded; expanded = true; draw(); });
-    window.addEventListener("afterprint", () => { expanded = previous; draw(); });
-    main.append(article);
+    const paper = block(article, "div", null, "paper");
+    window.addEventListener("beforeprint", () => {
+      paper.replaceChildren();
+      const rows = printAll ? table.data : filtered;
+      const status = [
+        table.unit,
+        !printAll && search.value ? labels.query + " · " + search.value : "",
+        rows.length ? labels.count + " · " + rows.length : labels.empty,
+        table.breaks.length ? labels.breaks + " · " + table.breaks.join(", ") : "",
+      ].filter(Boolean);
+      block(paper, "p", status.join(" / "));
+      paperTables(paper, table, rows);
+    });
+    window.addEventListener("afterprint", () => paper.replaceChildren());
+    container.append(article);
     draw();
   }
 
-  for (const section of sections) {
-    if (section.heading) block(main, "h2", section.heading);
+  for (const [index, section] of sections.entries()) {
     for (const table of section.tables) {
       const title = table.title || section.heading || document.querySelector("h1").textContent;
-      visual(table, title, section);
+      visual(table, title, section, main.children[index]);
     }
-    const notes = section.paragraphs.filter(Boolean);
-    if (notes.length) block(main, "p", notes.join("\n"), "memo");
   }
   if (navigation.length > 2) {
     const choice = document.createElement("span");

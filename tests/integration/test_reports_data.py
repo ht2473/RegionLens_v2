@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -111,6 +112,17 @@ class TestTerritoryReport:
         assert document.meta
         assert document.footer.startswith("RegionLens") and "Кузьмин" not in document.footer
 
+    def test_passport_csv_selects_the_requested_table(self, warehouse: Any) -> None:
+        from apps.exports.services import build_document
+
+        params = {"territory": "RU-MOW"}
+        report = build_report(ReportKind.TERRITORY, params, max_rows=MAX_ROWS)
+        for part, idx in (("main", 2), ("strengths", 0), ("weaknesses", 1)):
+            data = build_document(ReportKind.TERRITORY, "csv", {**params, "section": part})
+            assert data.payload == render(
+                replace(report, sections=[report.sections[idx + 1]]), "csv"
+            )
+
     def test_unknown_territory_is_rejected(self, warehouse: Any) -> None:
         """Несуществующая территория приводит к ошибке параметра."""
         with pytest.raises(ReportParameterError):
@@ -119,6 +131,29 @@ class TestTerritoryReport:
 
 class TestRankingReport:
     """Отчёт «рейтинг регионов за год»."""
+
+    def test_break_in_history_only(self, series_key: str) -> None:
+        """Граница в истории не должна попасть в оговорку к двум более поздним годам."""
+        from apps.catalog.constants import BreakKind
+        from apps.catalog.models import Series, SeriesBreak
+
+        SeriesBreak.objects.get_or_create(
+            series=Series.objects.get(key=series_key), year=2014, kind=BreakKind.METHODOLOGY
+        )
+        main, history = build_report(
+            ReportKind.RANKING,
+            {"series": series_key, "year": 2018, "base": 2017},
+            max_rows=MAX_ROWS,
+        ).tables
+        assert "2014 —" in history.note
+        assert "2014 —" not in main.note
+        reverse = build_report(
+            ReportKind.RANKING,
+            {"series": series_key, "year": 2010, "base": 2018},
+            max_rows=MAX_ROWS,
+        )
+        assert "2014 —" in reverse.tables[0].note
+        assert all("2014 —" not in table.note for table in reverse.tables[1:])
 
     def test_ranking_is_ordered(self, series_key: str) -> None:
         """Строки рейтинга упорядочены по значению."""
@@ -132,19 +167,14 @@ class TestRankingReport:
         values = [row["value"] for row in rows if row["value"] is not None]
         assert values == sorted(values, reverse=True)
 
-    def test_year_outside_range_falls_back_to_last(self, series_key: str) -> None:
-        """
-        Год за пределами ряда заменяется последним доступным.
-
-        Ссылкой на отчёт делятся, и устаревший параметр должен давать отчёт
-        за ближайший осмысленный год, а не отказ.
-        """
-        document = build_report(
-            ReportKind.RANKING,
-            {"series": series_key, "year": 1990},
-            max_rows=MAX_ROWS,
-        )
-        assert document.sections[0].tables[0].rows
+    def test_unavailable_year_is_not_substituted(self, series_key: str) -> None:
+        for bad in (1990, "abc", 0):
+            with pytest.raises(ReportParameterError):
+                build_report(
+                    ReportKind.RANKING, {"series": series_key, "year": bad}, max_rows=MAX_ROWS
+                )
+        report = build_report(ReportKind.RANKING, {"series": series_key}, max_rows=MAX_ROWS)
+        assert report.calculation["year"]
 
     def test_page_settings_reach_the_file(self, series_key: str) -> None:
         """Год сравнения, округ и порядок мест — как на странице; места по годам — листом."""

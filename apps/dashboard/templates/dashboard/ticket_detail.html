@@ -37,11 +37,11 @@
           </div>
         {% endif %}
 
-        {% if ticket.page_url %}
+        {% if source_page %}
           <div class="card__footer">
             <p class="text-muted text-small">
               {% translate "Отправлено со страницы" %}:
-              <a href="{{ ticket.page_url }}">{{ ticket.page_url|truncatechars:80 }}</a>
+              <a href="{{ source_page }}">{{ source_page|truncatechars:80 }}</a>
             </p>
           </div>
         {% endif %}

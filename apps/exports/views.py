@@ -13,9 +13,10 @@ from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.routing import exportable, is_user_key
 
 from .constants import REPORT_KINDS_BY_CODE, ExportFormat
-from .reports import ReportParameterError
+from .delivery import outline
+from .reports import ReportParameterError, build_report
 from .reports.base import profile_name
-from .services import DocumentRequestError, build_document, default_parameters
+from .services import MAX_ROWS, DocumentRequestError, build_document, default_parameters
 
 # Предел документов с одного адреса за окно в секундах.
 DOCUMENT_LIMIT = 60
@@ -52,12 +53,21 @@ class DocumentView(View):
             )
 
         try:
+            params = default_parameters(kind, request.GET)
+            if not self.fixed_format and request.GET.get("outline") == "1":
+                report = build_report(kind, params, max_rows=MAX_ROWS)
+                if kind == "territory" and export_format == "csv":
+                    index = {"main": 3, "strengths": 1, "weaknesses": 2}.get(params["section"])
+                    if index is None:
+                        return _refusal(gettext("Неизвестный раздел паспорта"), 400)
+                    report.sections = [report.sections[index]]
+                return outline(report)
             document = build_document(
                 kind,
                 export_format,
-                default_parameters(kind, request.GET),
-                profile=profile_name(request.user),
-                site_url=f"{request.scheme}://{request.get_host()}",
+                params,
+                profile=profile_name(request.user) if request.GET.get("author") == "1" else "",
+                brief=request.GET.get("brief") == "1",
             )
         except (DocumentRequestError, ReportParameterError) as error:
             return _refusal(error.public_message, 400)

@@ -89,9 +89,16 @@ function yearNavigation(section, wrapper, table) {
     sizeColumns();
     update();
   }
+  // Изменение ширины столбцов внутри наблюдателя запускает повторный замер в WebKit.
+  let frame = null;
   const observer = new ResizeObserver(() => {
-    if (wrapper.clientWidth !== width) fit();
-    else update();
+    if (frame !== null) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      if (!wrapper.isConnected) return;
+      if (wrapper.clientWidth !== width) fit();
+      else update();
+    });
   });
   document.fonts.ready.then(fit);
   observer.observe(wrapper);
@@ -108,6 +115,7 @@ function bindDialog(section, wrapper, latest, restore) {
     const top = wrapper.scrollTop;
     section.dataset.returnTop = restore?.returnTop ?? String(section.getBoundingClientRect().top);
     section.style.minHeight = section.offsetHeight + "px";
+    delete dialog.dataset.closing;
     dialog.append(frame);
     dialog.showModal();
     wrapper.scrollTop = top;
@@ -118,7 +126,13 @@ function bindDialog(section, wrapper, latest, restore) {
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && event.target.matches("[data-year-search]")) {
       event.preventDefault();
-      dialog.close();
+      // До следующего кадра может прийти ответ на смену года.
+      dialog.dataset.closing = "";
+      event.target.blur();
+      // Даём WebKit отрисовать отфильтрованные строки до переноса таблицы из окна.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (dialog.isConnected && dialog.open) dialog.close();
+      }));
     }
   });
   dialog.addEventListener("close", () => {
@@ -168,6 +182,23 @@ function bind(section) {
   section.setAttribute("data-year-ready", "");
   const wrapper = section.querySelector(".year-table-wrapper");
   const table = wrapper.querySelector("table");
+  // У длинной строки отмечаем год в закреплённой шапке. При прокрутке
+  // снимаем отметку, чтобы она не указывала на соседнее значение.
+  let reading;
+  function markYear(event) {
+    const cell = event?.target.closest("td");
+    const header = cell ? table.tHead.rows[0].cells[cell.cellIndex] : null;
+    if (header === reading) return;
+    reading?.classList.remove("is-reading");
+    header?.classList.add("is-reading");
+    reading = header;
+  }
+  table.addEventListener("pointerover", markYear);
+  table.addEventListener("focusin", markYear);
+  for (const type of ["pointerleave", "focusout"]) {
+    table.addEventListener(type, () => markYear());
+  }
+  wrapper.addEventListener("scroll", () => markYear());
   const latest = yearNavigation(section, wrapper, table);
   const rows = [...table.tBodies[0].rows];
   const search = section.querySelector("[data-year-search]");
@@ -290,6 +321,9 @@ function bind(section) {
   showComparison();
   if (prior?.series === section.dataset.series) remember();
   bindDialog(section, wrapper, latest, prior?.series === section.dataset.series && prior.dialog);
+  if (prior?.series === section.dataset.series && prior.focusOpener) {
+    section.querySelector("[data-year-open]").focus({ preventScroll: true });
+  }
 
   function chooseMode(full) {
     explicitMode = full;
@@ -349,9 +383,13 @@ export function init() {
   document.body.addEventListener("htmx:beforeSwap", (event) => {
     const target = event.detail.target;
     const table = target?.id === "surface-main" ? target.querySelector(selector) : null;
+    const dialog = table?.querySelector(".year-dialog");
+    const closing = dialog?.hasAttribute("data-closing");
     prior = table && {
       series: table.dataset.series,
-      dialog: table.querySelector(".year-dialog")?.open
+      focusOpener: document.activeElement === table.querySelector("[data-year-open]")
+        || (table.hasAttribute("data-return-top") && (closing || !dialog.open)),
+      dialog: dialog?.open && !closing
         ? { top: table.querySelector(".year-table-wrapper").scrollTop, returnTop: table.dataset.returnTop }
         : null,
       search: table.querySelector("[data-year-search]").value,
@@ -360,8 +398,15 @@ export function init() {
       full: table.dataset.selectedMode ? table.dataset.selectedMode === "all" : null,
     };
     // Перед заменой холста снимаем модальность со старого окна, пока оно ещё в DOM.
-    if (prior?.dialog && event.detail.shouldSwap) {
-      table.querySelector(".year-dialog").close();
+    if (dialog?.open && event.detail.shouldSwap) {
+      dialog.close();
+    }
+  });
+  // При смене года окно переносится в новый фрагмент. Снимок промежуточного
+  // состояния показывает страницу под ним, а в WebKit мешает быстрому выходу по Esc.
+  document.body.addEventListener("htmx:beforeTransition", (event) => {
+    if (event.detail.target?.id === "surface-main" && prior?.dialog) {
+      event.preventDefault();
     }
   });
   narrow.addEventListener("change", () => {

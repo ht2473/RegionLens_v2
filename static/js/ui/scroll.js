@@ -132,8 +132,13 @@ function jump(event) {
   const target = document.querySelector(top ? "#main-content" : "main [data-jump-label]");
   if (!target) return;
   target.focus({ preventScroll: true });
-  if (top) window.scrollTo({ top: 0, behavior: "instant" });
-  else target.scrollIntoView({ block: "start", behavior: "instant" });
+  // Кнопка открытия годовой таблицы запоминает положение сразу при нажатии.
+  const distance = top ? window.scrollY : Math.abs(target.getBoundingClientRect().top);
+  const smooth = !target.hasAttribute("data-year-table") && distance <= window.innerHeight * 2
+    && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const behavior = smooth ? "smooth" : "instant";
+  if (top) window.scrollTo({ top: 0, behavior });
+  else target.scrollIntoView({ block: "start", behavior });
   updateJump();
 }
 

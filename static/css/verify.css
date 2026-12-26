@@ -24,10 +24,45 @@
     padding-block: var(--space-2);
   }
 
-  .file-check details > :not(summary), .file-check input {
+  .file-check details > :not(summary) {
     margin-top: var(--space-3);
     width: 100%;
     max-width: 100%;
+  }
+
+  .file-check .kicker { margin: 0; color: var(--atlas-ink); }
+  .file-check > p { margin: 0; }
+  .file-check__picker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    cursor: pointer;
+  }
+  .file-check__picker:focus-within, .file-check__picker:hover {
+    outline: 2px solid var(--atlas-ink);
+    outline-offset: var(--space-1);
+  }
+  .file-check__picker > svg { flex: none; width: var(--space-10); height: var(--space-10); color: var(--atlas-ink); }
+  .file-check__picker .field__hint { display: block; margin-top: var(--space-1); }
+  .file-check__picker .button { flex: none; margin-inline-start: auto; }
+  .file-check__result { border-inline-start: var(--space-1) solid var(--brand-bar-1); }
+  .file-check__result--verified { border-inline-start-color: var(--atlas-ink); }
+  .file-check__result > * { margin: 0; }
+  .file-check__result h2 { font-size: var(--text-xl); }
+  .file-check [data-check-state] { font-size: var(--text-sm); margin: var(--space-3) 0 0; }
+  .file-check [data-check-state]:empty { margin: 0; }
+  .file-check [name="sha256"] { font-family: var(--font-mono); font-size: var(--text-sm); }
+  .file-check summary { font-weight: var(--weight-semibold); }
+  .file-check .field__hint.field__error { color: var(--negative); }
+  @media (max-width: 640px) {
+    .file-check__form { padding: var(--space-4); gap: var(--space-3); }
+    .file-check__picker { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: var(--space-4); }
+    .file-check__picker .button { grid-column: 1 / -1; margin: 0; }
+    .file-check__form > button { width: 100%; }
   }
 
   .file-check code {

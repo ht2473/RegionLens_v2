@@ -13,70 +13,62 @@
 {% endblock %}
 
 {% block content %}
-<div class="container page">
+<div class="container page glossary">
 
   <header class="page-head">
-    <h1 class="page-head__title">{% translate "Глоссарий" %}</h1>
-    <p class="page-head__lead">
-      {% blocktranslate trimmed %}
-        Термины статистики и региональной экономики в том значении, в каком они
-        используются на сайте. Где возможно, определение связано с показателем
-        каталога и с разделом методики.
-      {% endblocktranslate %}
-    </p>
+    <div>
+      <h1 class="page-head__title">{% translate "Глоссарий" %}</h1>
+      <p class="page-head__lead">{% translate "Статистические термины со ссылками на показатели и методику." %}</p>
+    </div>
 
     <form class="filter-form" method="get" action="{% url 'content:glossary' %}">
       {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
       <label class="filter-field">
-        <svg aria-hidden="true"><use href="#icon-filter"></use></svg>
+        <svg aria-hidden="true"><use href="#icon-search"></use></svg>
         <span class="visually-hidden">{% translate "Отобрать термин" %}</span>
         <input type="search" name="q" value="{{ query }}" autocomplete="off"
-               data-filter-input="#glossary-groups" data-filter-empty="#glossary-empty"
-               placeholder="{% translate 'Отобрать: термин, синоним или часть определения' %}">
+               data-glossary-search data-length="{{ word_length }}" data-limit="{{ word_limit }}"
+               placeholder="{% translate 'Термин, синоним или часть определения' %}">
       </label>
     </form>
 
-    <ul class="choice-list glossary__categories" aria-label="{% translate 'Раздел глоссария' %}">
+    <ul class="choice-list glossary__categories reference-links" aria-label="{% translate 'Раздел глоссария' %}">
       <li>
-        <a class="choice-chip"
+        <a class="glossary__tab"
            href="{% url 'content:glossary' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
            {% if not selected_category %}aria-current="true"{% endif %}>{% translate "Все разделы" %}</a>
       </li>
       {% for value, label in categories %}
         <li>
-          <a class="choice-chip"
+          <a class="glossary__tab"
              href="?category={{ value }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
              {% if value == selected_category %}aria-current="true"{% endif %}>{{ label }}</a>
         </li>
       {% endfor %}
     </ul>
+    <p class="glossary__total" role="status">{% translate "Терминов" %} <strong class="numeric" data-glossary-count>{{ total }}</strong></p>
   </header>
 
   {% if groups %}
-    <nav class="glossary__alphabet reading-toc" data-toc data-toc-sticky
+    <nav class="glossary__alphabet reading-toc"{% if not total %} hidden{% endif %} data-toc data-toc-sticky
          data-toc-picker="{% translate 'Буквенный указатель' %}"
          aria-label="{% translate 'Буквенный указатель' %}">
       {% for entry in alphabet %}
         {% if entry.available %}
-          <a class="glossary__letter" href="#letter-{{ entry.letter }}">{{ entry.letter }}</a>
-        {% else %}
-          <span class="glossary__letter is-disabled" aria-hidden="true">{{ entry.letter }}</span>
+          <a class="glossary__letter" href="#letter-{{ entry.letter }}"{% if entry.letter not in visible_letters %} hidden{% endif %}>{{ entry.letter }}</a>
         {% endif %}
       {% endfor %}
-      <span class="glossary__total">
-        {% blocktranslate with total=total %}Терминов: {{ total }}{% endblocktranslate %}
-      </span>
     </nav>
 
     <div id="glossary-groups">
       {% for group in groups %}
-        <section class="glossary__group toc-target" id="letter-{{ group.letter }}" data-filter-group>
+        <section class="glossary__group toc-target" id="letter-{{ group.letter }}"{% if not group.visible %} hidden{% endif %}>
           <h2 class="glossary__group-letter">{{ group.letter }}</h2>
 
           <dl class="glossary__terms">
             {% for term in group.terms %}
-              <div class="glossary__term" id="{{ term.anchor }}" data-filter-item
-                   data-filter-text="{{ term.term }} {{ term.synonyms }} {{ term.short_definition }}">
+              <div class="glossary__term" id="{{ term.anchor }}" tabindex="-1"
+                   data-term="{{ term.search_text }}"{% if not term.matches_query %} hidden{% endif %}>
                 <dt class="glossary__head">
                   <span class="glossary__name">{{ term.term }}</span>
                   <span class="glossary__category">{{ term.get_category_display }}</span>
@@ -110,11 +102,16 @@
                         </a>
                       {% endif %}
                       {% for related in term.related_terms.all %}
-                        <a href="#{{ related.anchor }}">{{ related.term }}</a>
+                        <a href="{% url 'content:glossary' %}#{{ related.anchor }}">{{ related.term }}</a>
                       {% endfor %}
                     </p>
                   {% endif %}
                 </dd>
+                {% if term.slug == "median" or term.slug == "interquartile-range" or term.slug == "beta-convergence" or term.slug == "comparability-break" %}
+                  <dd class="glossary__illustration">
+                    {% include "content/_term_example.html" with slug=term.slug only %}
+                  </dd>
+                {% endif %}
               </div>
             {% endfor %}
           </dl>
@@ -122,10 +119,10 @@
       {% endfor %}
     </div>
 
-    {# Показывается сценарием отбора, если ничего не подошло. #}
-    <div class="empty-state" id="glossary-empty" hidden>
+    <div class="empty-state" id="glossary-empty"{% if total %} hidden{% endif %}>
       <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
       <div class="empty-state__title">{% translate "Ничего не найдено" %}</div>
+      <a href="{% url 'content:glossary' %}">{% translate "Все разделы" %}</a>
       <p class="empty-state__hint">
         {% blocktranslate trimmed %}
           Попробуйте часть слова: поиск идёт по термину, синонимам и краткому определению.
@@ -142,6 +139,7 @@
           {% translate "Глоссарий пока не заполнен" %}
         {% endif %}
       </div>
+      <a href="{% url 'content:glossary' %}">{% translate "Все разделы" %}</a>
       <p class="empty-state__hint">
         {% if query or selected_category %}
           {% blocktranslate trimmed %}

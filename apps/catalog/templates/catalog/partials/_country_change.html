@@ -1,0 +1,18 @@
+{% load i18n formatting %}
+<div class="country-change">
+  {% if tile.break_year %}
+    <span class="country-change__break">{% translate "Разрыв сопоставимости" %} · {{ tile.break_year|year }}</span>
+  {% elif item.is_growth_index %}
+    <span>{% translate "Темп к прошлому году" %}</span>
+  {% elif tile.change %}
+    <strong class="numeric verdict verdict--{{ tile.tone }}">{% if tile.tone == "good" %}<span class="visually-hidden">{% translate "Улучшение" %} · </span>{% elif tile.tone == "bad" %}<span class="visually-hidden">{% translate "Ухудшение" %} · </span>{% endif %}{{ tile.change }}</strong>
+    {% if tile.nominal %}
+      <span>{% blocktranslate trimmed with year=tile.previous_year %}к {{ year }} году с учётом инфляции{% endblocktranslate %}</span>
+      <span>{% translate "В текущих ценах" %} {{ tile.nominal }}</span>
+    {% else %}
+      <span>{% blocktranslate trimmed with year=tile.previous_year %}к {{ year }} году{% endblocktranslate %}</span>
+    {% endif %}
+  {% elif not tile.previous_year %}
+    <span>{% translate "Нет данных за предыдущий год" %}</span>
+  {% endif %}
+</div>

@@ -199,6 +199,9 @@ class SearchView(BreadcrumbMixin, TemplateView):
         if answer is not None:
             # Места запроса уже в ответе и в строке «понято как»: группа их только повторила бы.
             groups["regions"] = []
+        if answer and reading.kind in (parse.METHOD, parse.DEFINE):
+            group = "pages" if reading.kind == parse.METHOD else "terms"
+            groups[group] = [row for row in groups[group] if row["href"] != answer["link"]]
         codes = [code for place in reading.places for code in place.codes]
         names = {row.code: row.name for row in Territory.objects.filter(code__in=codes)}
         place_options = [

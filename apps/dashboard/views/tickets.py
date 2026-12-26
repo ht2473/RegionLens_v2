@@ -79,6 +79,7 @@ class TicketDetailView(AdminViewMixin, DetailView):
         context = super().get_context_data(**kwargs)
         ticket = self.object
         context["page_title"] = ticket.subject
+        context["source_page"] = feedback.source_path(self.request, ticket.page_url)
         context.setdefault("answer_form", TicketAnswerForm())
         context["author_tickets"] = (
             Ticket.objects.filter(contact_email__iexact=ticket.contact_email)

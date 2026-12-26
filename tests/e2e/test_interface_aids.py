@@ -56,6 +56,40 @@ class TestTableOfContents:
             expect(page.locator(f'[data-toc] a.is-current[href="{anchor}"]')).to_have_count(1)
             expect(page.locator("[data-toc] a.is-current")).to_have_count(1)
 
+    def test_lookup_in_mobile_contents(
+        self, page: Page, site: Any, methodology_seeded: None
+    ) -> None:
+        """Отбор в оглавлении и переход из мобильного окна к нужному расчёту."""
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{site.url}/ru/methodology/")
+        page.locator("[data-dialog-open=methodology-contents]").click()
+        dialog = page.locator("#methodology-contents")
+        dialog.locator("input").fill("Джини")
+        expect(dialog.locator('a[href="#m-inequality"]')).to_be_visible()
+        expect(dialog.locator('a[href="#m-aggregation"]')).to_be_hidden()
+        dialog.locator('a[href="#m-inequality"]').click()
+        expect(dialog).to_be_hidden()
+        expect(page).to_have_url(re.compile("#m-inequality$"))
+        expect(page.locator("#m-inequality h3")).to_be_in_viewport()
+
+    def test_clear_glossary_after_reload(self, page: Page, site: Any) -> None:
+        """Снятие фильтра после перехода по ссылке возвращает все буквы и термины."""
+        call_command("seed_content", verbosity=0)
+        page.goto(f"{site.url}/ru/glossary/")
+        field = page.locator("[data-glossary-search]")
+        total = page.locator(".glossary__term").count()
+        page.wait_for_load_state("networkidle")
+        field.fill("Джини")
+        expect(page.locator("[data-glossary-count]")).to_have_text("1")
+        expect(page.locator(".glossary__letter:visible")).to_have_count(1)
+        expect(page).to_have_url(re.compile(r"glossary/\?q="))
+        page.reload()
+        page.wait_for_load_state("networkidle")
+        field.fill("")
+        expect(page.locator(".glossary__term:visible")).to_have_count(total)
+        expect(page.locator("[data-glossary-count]")).to_have_text(str(total))
+        expect(page).to_have_url(f"{site.url}/ru/glossary/")
+
 
 class TestInstantFilter:
     """Отбор в готовом перечне без обращения к серверу."""
@@ -98,7 +132,16 @@ class TestInstantFilter:
         page.wait_for_load_state("networkidle")
         rows = page.locator(".region-entry:visible")
         total = rows.count()
+        scale = page.locator(".region-entry__bar:visible")
+        expect(scale).to_have_count(0)
         page.locator("[data-order=population]").click()
+        expect(scale.first).to_be_visible()
+        bars = page.locator(".region-entry__bar rect")
+        widths = bars.evaluate_all("items => items.map(e => Number(e.getAttribute('width')))")
+        assert max(widths) == 1000
+        assert min(widths) >= 0
+        target = page.locator('[data-territory="RU-TA"] .region-entry__bar rect')
+        original = target.get_attribute("width")
         expect(rows.first).to_have_attribute("data-population", "0")
         page.locator("[data-filter-input]").fill("Казань")
         expect(rows).to_have_count(1)
@@ -108,6 +151,7 @@ class TestInstantFilter:
         page.reload()
         page.wait_for_load_state("networkidle")
         expect(rows).to_have_count(1)
+        assert target.get_attribute("width") == original
         page.locator(".regions-reset").click()
         expect(rows).to_have_count(total)
         expect(rows.first).to_have_attribute("data-population", "0")
@@ -273,23 +317,36 @@ class TestHeaderMenus:
 
         assert self._opened(page) == 0
 
-    def test_only_one_section_menu_is_open(self, page: Page, site: Any) -> None:
+    def test_only_one_section_menu_is_open(
+        self, page: Page, site: Any, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         """
         Наведение на соседний раздел при раскрытом меню переключает панель
         и не оставляет двух панелей рядом.
         """
+        from dataclasses import replace
+
+        from apps.core import navigation
+
+        # Вторая группа нужна для проверки переключения между соседними панелями.
+        menu = tuple(
+            replace(item, children=navigation.EXPLORE_VIEWS)
+            if item.url_name == "maps:choropleth"
+            else item
+            for item in navigation.MAIN_NAVIGATION
+        )
+        monkeypatch.setattr(navigation, "MAIN_NAVIGATION", menu)
         page.set_viewport_size({"width": 1600, "height": 900})
         page.goto(site.url)
 
         items = page.locator(".main-nav__item[data-menu-switch]")
-        if items.count() < 2:
-            pytest.skip("В меню один раскрывающийся раздел")
+        assert items.count() >= 2
 
         items.nth(0).locator("button").click()
         assert self._opened(page) == 1
 
         items.nth(1).hover()
-        page.wait_for_timeout(60)
+        expect(items.nth(1).locator(".main-nav__dropdown")).to_be_visible()
         assert self._opened(page) == 1
 
     @staticmethod
@@ -353,13 +410,13 @@ class TestHeaderMenus:
         expect(box).to_be_hidden()
         assert field.get_attribute("aria-expanded") == "false"
 
+    @pytest.mark.usefixtures("warehouse_committed")
     def test_indicators_field_filters_tiles(self, page: Page, site: Any) -> None:
         """В «Показателях» набранное отбирает плитки тем же разбором, что и поиск."""
         page.goto(f"{site.url}/ru/indicators/")
         tiles = page.locator("[data-find-key]")
         total = tiles.count()
-        if total == 0:
-            pytest.skip("Склад не собран: плиток нет")
+        assert total > 0
         field = page.locator("[data-find] input[name='q']")
         field.click()
         field.press_sequentially("зарплата", delay=30)
@@ -508,9 +565,86 @@ class TestTakeAway:
             with page.expect_download() as download:
                 group.locator(".chart-save", has_text=kind.upper()).click()
             assert download.value.suggested_filename.endswith(f".{kind}")
+            if kind == "svg":
+                drawing = Path(download.value.path()).read_text(encoding="utf-8")
+                subject = page.locator("#analytics-results .tool-subject")
+                subtitle = subject.get_attribute("data-image-subtitle")
+                assert subtitle and subtitle.split(" · ")[0] in drawing
+                assert (
+                    page.locator(".chart-frame [data-image-detail]").first.inner_text() in drawing
+                )
 
-    def test_map_is_saved_as_a_drawing(
+    def test_print_restores_chart(self, page: Page, site: Any, warehouse_committed: Any) -> None:
+        """Светлые подписи тёмной темы не попадают на бумагу, палитра экрана возвращается."""
+        page.set_viewport_size({"width": 1500, "height": 950})
+        page.emulate_media(reduced_motion="no-preference", color_scheme="dark")
+        page.goto(f"{site.url}/ru/analytics/inequality/")
+        chart = page.locator("rl-chart").first
+        chart.scroll_into_view_if_needed()
+        expect(chart.locator("canvas").first).to_be_visible()
+        original = chart.evaluate("el => el.instance.getOption().textStyle.color")
+        page.emulate_media(media="print")
+        page.wait_for_function(
+            """old => {
+                const el = document.querySelector("rl-chart");
+                const opt = el.instance.getOption();
+                return !opt.animation && opt.textStyle.color !== old &&
+                    el.instance.getWidth() === el.clientWidth;
+            }""",
+            arg=original,
+        )
+        page.emulate_media(media="screen")
+        page.wait_for_function(
+            """old => {
+                const el = document.querySelector("rl-chart");
+                const opt = el.instance.getOption();
+                return opt.animation && opt.textStyle.color === old &&
+                    el.instance.getWidth() === el.clientWidth;
+            }""",
+            arg=original,
+        )
+
+    def test_line_and_legend_keep_one_selection(
         self, page: Page, site: Any, warehouse_committed: Any
+    ) -> None:
+        """Нажатие по линии, её кнопка и выход из печати сохраняют один и тот же выбор."""
+        page.set_viewport_size({"width": 1500, "height": 950})
+        page.emulate_media(reduced_motion="reduce")
+        page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
+        chart = page.locator("#territory-timeline rl-chart")
+        chart.scroll_into_view_if_needed()
+        expect(chart.locator("canvas").first).to_be_visible()
+        rows = page.locator("#territory-timeline [data-timeline-rows] button")
+        expect(rows.first).to_be_visible()
+        chart.evaluate("""el => {
+            const index = el.options.series.findIndex(line => line.triggerLineEvent);
+            el.instance.trigger("click", {
+                componentType: "series", seriesIndex: index,
+                seriesName: el.options.series[index].name,
+            });
+        }""")
+        expect(rows.first).to_have_attribute("aria-pressed", "true")
+        expect(rows.first.locator("svg.timeline-swatch")).to_be_visible()
+        assert chart.evaluate("""el => el.instance.getOption().series
+            .filter(line => line.triggerLineEvent)
+            .every(line => line.itemStyle.opacity === line.lineStyle.opacity)""")
+        page.emulate_media(media="print")
+        page.wait_for_function(
+            """() => !document.querySelector("#territory-timeline rl-chart").instance
+                .getOption().series.some(line => line.lineStyle?.opacity === 0.15)"""
+        )
+        page.emulate_media(media="screen")
+        page.wait_for_function(
+            """() => document.querySelector("#territory-timeline rl-chart").instance
+                .getOption().series.some(line => line.lineStyle?.opacity === 0.15)"""
+        )
+        expect(rows.first).to_have_attribute("aria-pressed", "true")
+        rows.first.press("Escape")
+        expect(rows.first).to_have_attribute("aria-pressed", "false")
+
+    @pytest.mark.parametrize("query", ["", "?mode=tiles"])
+    def test_map_is_saved_as_a_drawing(
+        self, page: Page, site: Any, warehouse_committed: Any, query: str
     ) -> None:
         """
         Картограмма сохраняется вектором, а не картинкой.
@@ -519,7 +653,7 @@ class TestTakeAway:
         рваные края при печати.
         """
         page.set_viewport_size({"width": 1600, "height": 1000})
-        page.goto(f"{site.url}/ru/map/")
+        page.goto(f"{site.url}/ru/map/{query}")
         page.wait_for_load_state("networkidle")
 
         button = page.locator("rl-choropleth .chart-save", has_text="SVG")
@@ -532,6 +666,36 @@ class TestTakeAway:
         # Картинка с подписью: заголовок, легенда и строка источника — текстом чертежа.
         assert "RegionLens" in drawing
         assert "<text" in drawing
+        assert "var(--" not in drawing
+
+    def test_export_preserves_missing_data_and_selection(
+        self, page: Page, site: Any, warehouse_committed: Any
+    ) -> None:
+        """Штриховка попадает в легенду файла, приглушение при выборе остаётся на экране."""
+        page.set_viewport_size({"width": 1500, "height": 950})
+        page.goto(f"{site.url}/ru/map/")
+        root = page.locator("rl-choropleth")
+        button = root.locator(".chart-save", has_text="SVG")
+        expect(button).to_be_visible()
+        # Даже при полном покрытии тестового ряда воспроизводим состояние «нет данных».
+        root.evaluate("""el => {
+            const item = el.querySelector(".map-legend__class").cloneNode(true);
+            item.removeAttribute("data-legend-class");
+            item.querySelector(".map-legend__swatch").classList.add("map-legend__swatch--no-data");
+            item.querySelector(".map-legend__range").textContent = "нет данных";
+            el.querySelector(".map-legend").append(item);
+        }""")
+        choice = root.locator("[data-legend-class]").first
+        choice.click()
+        muted = root.locator(".is-muted").count()
+        assert muted
+        with page.expect_download() as download:
+            button.click()
+        drawing = Path(download.value.path()).read_text(encoding="utf-8")
+        assert 'id="legend-no-data"' in drawing and "url(#legend-no-data)" in drawing
+        assert 'fill-opacity="0.2"' not in drawing
+        expect(choice).to_have_attribute("aria-pressed", "true")
+        expect(root.locator(".is-muted")).to_have_count(muted)
 
     def test_saved_drawing_keeps_its_colours(
         self, page: Page, site: Any, warehouse_committed: Any
@@ -692,6 +856,45 @@ class TestActionPanels:
         assert panel["y"] >= box["y"] + box["height"]
 
 
+def test_html_report_preview(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """В окне просмотра HTML изолирован, при скачивании отчёт сохраняет сценарии."""
+    page.goto(f"{site.url}/ru/analytics/inequality/")
+    page.locator("#analysis-report [popovertarget]").click()
+    page.locator("#analysis-report [data-report-open]").click()
+    dialog = page.locator("#report-preview")
+    formats = dialog.locator("[data-file-type]")
+    url = formats.locator('option[value*="format=html"]').get_attribute("value")
+    assert url
+    formats.select_option(value=url)
+    expect(dialog.locator("iframe")).to_have_attribute("sandbox", "")
+    report = dialog.frame_locator("iframe")
+    expect(report.locator("main h1")).to_be_visible(timeout=15000)
+    expect(report.locator("#print")).to_be_hidden()
+    with page.expect_download() as download:
+        dialog.locator("[data-save]").click()
+    assert "<script>" in download.value.path().read_text(encoding="utf-8")
+
+
+def test_close_report_preview(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Закрытие мышью и клавиатурой оставляет пользователя на странице расчёта."""
+    url = f"{site.url}/ru/analytics/inequality/"
+    page.goto(url)
+    dialog = page.locator("#report-preview")
+    close = dialog.locator("[data-dialog-close]")
+    for method in ("click", "Enter", "Escape"):
+        page.locator("#analysis-report [popovertarget]").click()
+        page.locator("#analysis-report [data-report-open]").click()
+        expect(dialog).to_be_visible()
+        expect(close).to_be_visible()
+        expect(close).to_have_attribute("type", "button")
+        if method == "click":
+            close.click()
+        else:
+            close.press(method)
+        expect(dialog).not_to_be_visible()
+        expect(page).to_have_url(url)
+
+
 class TestStickyTableHead:
     """
     Шапка таблицы рейтинга залипает под строкой пути.
@@ -714,9 +917,6 @@ class TestStickyTableHead:
         top = page.locator(".data-table thead th").first.evaluate(
             "cell => cell.getBoundingClientRect().top"
         )
-        offset = page.evaluate(
-            """() => { const s = getComputedStyle(document.documentElement);
-                return parseFloat(s.getPropertyValue('--header-height'))
-                     + parseFloat(s.getPropertyValue('--breadcrumbs-height')); }"""
-        )
+        # Значение --header-height задано через clamp(), сравниваем реальные границы.
+        offset = page.locator("#breadcrumbs").evaluate("bar => bar.getBoundingClientRect().bottom")
         assert abs(top - offset) <= 1

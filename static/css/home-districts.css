@@ -1,0 +1,79 @@
+@layer pages {
+.live-map--overview {
+  grid-template-areas: "title title" "map find" "map choices" "map card" "map districts";
+  grid-template-rows: auto auto auto auto 1fr;
+  --map-border: var(--map-backdrop);
+}
+
+.home-preview {
+  grid-area: card;
+  min-block-size: 6.25rem;
+  padding-block-start: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.home-districts { grid-area: districts; min-width: 0; }
+.home-districts summary {
+  font-weight: var(--weight-semibold);
+  padding-block: var(--space-3);
+  cursor: pointer;
+}
+.home-districts ul {
+  display: grid;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.home-districts li { display: grid; }
+.home-districts a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  min-height: var(--control-touch);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+.home-districts svg { flex: none; }
+@media (min-width: 800px) and (max-width: 1180px) {
+  .home-districts ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 410px) {
+  .home-districts a { font-size: var(--text-sm); gap: var(--space-1); }
+}
+.home-districts a:is(:hover, :focus-visible, .is-current) {
+  background: var(--surface-raised);
+  text-decoration: underline;
+}
+.live-map--overview .geo-map__region:is(.is-muted, .is-outside-district) { opacity: 0.25; }
+
+@media (max-width: 350px) {
+  .home-districts a { font-family: var(--font-narrow); font-weight: var(--weight-semibold); }
+}
+.home-preview h2 { font-size: var(--text-xl); }
+.home-preview p {
+  margin-block-start: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+.home-preview [data-live="preview-capital"]:not([hidden]) + .field__hint { display: none; }
+@media (max-width: 1180px) {
+  .live-map--overview {
+    grid-template-areas: "title" "find" "choices" "map" "districts";
+    grid-template-rows: none;
+  }
+  .home-preview { display: none; }
+}
+
+.live-map--overview .geo-map__region:is(:hover, :focus-visible) use {
+  fill: var(--accent);
+  stroke: var(--text-primary);
+}
+}

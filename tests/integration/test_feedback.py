@@ -77,6 +77,47 @@ def test_confirmation_page_shows_ticket_number(client: Client, db: None) -> None
     assert str(ticket.pk) in response.content.decode()
 
 
+def test_receipt_requires_submission(client: Client, ticket: Ticket) -> None:
+    """Чужая заявка или открытая напрямую ссылка не подтверждают отправку."""
+    response = client.get(reverse("feedback:sent"))
+    assert response.status_code == 302
+    assert response.url == reverse("feedback:create")
+
+
+def test_feedback_source_after_error(client: Client, db: None) -> None:
+    """После исправления ошибки в заявке остаётся ссылка на исходный график."""
+    url = reverse("feedback:create")
+    docs = reverse("api:docs")
+    assert client.get(url, HTTP_REFERER="http://testserver" + docs).context["source_page"] == docs
+    path = "/ru/map/?year=2022"
+    assert client.get(url, HTTP_REFERER="http://testserver" + path).context["source_page"] == path
+    invalid = client.post(
+        url, valid_payload(page_url=path, body="Кратко"), HTTP_REFERER="http://testserver" + url
+    )
+    assert invalid.context["source_page"] == path
+    client.post(url, valid_payload(page_url=path))
+    assert Ticket.objects.get().page_url == path
+    for _ in range(2):
+        assert client.get(reverse("feedback:sent")).status_code == 200
+    assert Ticket.objects.count() == 1
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "https://example.org/ru/map/",
+        "//example.org/ru/map/",
+        "/ru/password/reset/a/b/",
+        "/s/abcdefgh",
+        "/en/register/confirm/token/",
+    ],
+)
+def test_feedback_ignores_private_and_external_pages(client: Client, db: None, source: str) -> None:
+    """Письмо не должно содержать внешние адреса и закрытые ссылки из скрытого поля."""
+    client.post(reverse("feedback:create"), valid_payload(page_url=source))
+    assert Ticket.objects.get().page_url == ""
+
+
 def test_authenticated_request_uses_account_details(member_client: Client, member: Any) -> None:
     """
     Для вошедшего пользователя имя и адрес берутся из учётной записи.
@@ -93,6 +134,9 @@ def test_authenticated_request_uses_account_details(member_client: Client, membe
     assert ticket.author == member
     assert ticket.contact_email == member.email
     assert ticket.contact_name == member.full_name
+    receipt = member_client.get(reverse("feedback:sent"))
+    assert ticket.cabinet_url in receipt.content.decode()
+    assert member_client.get(ticket.cabinet_url).status_code == 200
 
 
 def test_honeypot_rejects_automated_submission(client: Client, db: None) -> None:

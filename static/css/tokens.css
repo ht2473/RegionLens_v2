@@ -11,38 +11,41 @@
 
 :root {
   /* --- Семантические цвета ------------------------------------------------------------ */
-  --surface-base: light-dark(#f6f3ee, #191714);
-  --surface-raised: light-dark(#ffffff, #221f1b);
-  --surface-sunken: light-dark(#efe9df, #100e0c);
-  --surface-overlay: light-dark(#ffffff, #26221d);
-  --surface-inverse: light-dark(#2a2724, #f0eae0);
-  --surface-accent-soft: light-dark(#f6ebd5, #33291a);
+  --surface-base: light-dark(#faf6ec, #181e20);
+  --surface-raised: light-dark(#fffcf5, #222b2c);
+  --surface-sunken: light-dark(#f3e9d5, #202829);
+  --surface-overlay: light-dark(#fffdf7, #283334);
+  --surface-inverse: light-dark(#302a22, #fff1d9);
+  --surface-accent-soft: light-dark(#f8eadc, #392a24);
 
-  --border-subtle: light-dark(#e7dfd2, #3a342b);
-  --border-strong: light-dark(#d5c9b6, #4a4238);
+  --border-subtle: light-dark(#e4dac6, #3a4847);
+  --border-strong: light-dark(#d7c7ac, #566563);
   /* Рамка поля ввода: только по ней видно, где поле, — контраст 3 : 1 к поверхности (WCAG 1.4.11). */
-  --border-control: light-dark(#8f8372, #807463);
-  --border-accent: light-dark(#a8751a, #e7b65c);
+  --border-control: light-dark(#897965, #8c9892);
+  --border-accent: light-dark(#ad4824, #ffaa74);
 
-  --text-primary: light-dark(#2a2724, #f0eae0);
-  --text-secondary: light-dark(#534d46, #c3baac);
+  --text-primary: light-dark(#302a22, #fff1d9);
+  --text-secondary: light-dark(#564937, #d2ccbe);
   /* Приглушённый — 6 : 1 к бумаге (светлая) и к карточке (тёмная). */
-  --text-muted: light-dark(#635b52, #a59c8e);
-  --text-inverse: light-dark(#fbf9f5, #191714);
-  /* Ссылки синие: медовый на светлом фоне даёт контраст 4,0 — ниже нормы 4,5 для текста. */
-  --text-accent: light-dark(#1851a7, #93b6e8);
-  --text-on-accent: light-dark(#ffffff, #191714);
+  --text-muted: light-dark(#6d5f50, #bcb6a7);
+  --text-inverse: light-dark(#fff9eb, #181e20);
+  --text-accent: light-dark(#09695c, #76d7bc);
+  --text-on-accent: light-dark(#ffffff, #29190e);
 
-  --accent: light-dark(#9d6d18, #e7b65c);
-  --accent-hover: light-dark(#8c6014, #f2c97e);
-  --accent-quiet: light-dark(#f1e3c8, #3a2f1c);
+  --accent: light-dark(#ad4824, #eb965f);
+  --accent-hover: light-dark(#903718, #ffaf79);
+  --accent-quiet: light-dark(#f4dfcb, #463024);
   /* Текстовая ступень главного цвета: подпись у конца линии, набранная им,
      читается как продолжение линии (см. --series-N-ink). */
-  --accent-ink: light-dark(#976500, #e7b65c);
-  /* Столбцы знака «Линза»: ступени шкалы карты, в тёмной теме светлее. */
-  --brand-bar-1: light-dark(#e4d292, #e3d18c);
-  --brand-bar-2: light-dark(#34a160, #5bbd74);
-  --brand-bar-3: light-dark(#077e63, #2f9b79);
+  --accent-ink: light-dark(#a53f1d, #ffac78);
+  --on-honey: light-dark(#143f37, #29190e);
+  --brand-green: light-dark(#3aa383, #6ec3a0);
+  --brand-green-deep: light-dark(#106254, #208a77);
+
+  /* Знак «Баланс» сохраняет свои оттенки при изменении шкал карт и графиков. */
+  --brand-bar-1: light-dark(#ecb54f, #f4c264);
+  --brand-bar-2: light-dark(#237e84, #6ac8c7);
+  --brand-bar-3: light-dark(#326180, #94c4c7);
 
   --attention: light-dark(#8c6004, #dca85c);
   --attention-soft: light-dark(#f7ebd2, #352a17);
@@ -63,57 +66,83 @@
   --qr-ink: light-dark(#191714, #191714);
 
   /* --- Цвета данных -------------------------------------------------------------------
-     Последовательная шкала от песочного к зелёному, светлота монотонно убывает; нижняя
+     Последовательная шкала от песочного к синему, светлота монотонно убывает; нижняя
      ступень отодвинута от подложки карты. В тёмной теме светлота растёт, нижняя ступень —
-     тёмный песок: у самого тёмного края оттенок не различается, и от подложки и «нет данных»
+     тёмный серо-бирюзовый: у самого тёмного края оттенок не различается, и от подложки и «нет данных»
      её отделяет только светлота. Проверяется tests/unit/test_palette.py. */
-  --scale-seq-1: light-dark(#e4d292, #483f22);
-  --scale-seq-2: light-dark(#c9c36d, #4f5027);
-  --scale-seq-3: light-dark(#99b95f, #516438);
-  --scale-seq-4: light-dark(#60b054, #507851);
-  --scale-seq-5: light-dark(#34a160, #568c6d);
-  --scale-seq-6: light-dark(#138f67, #63a187);
-  --scale-seq-7: light-dark(#077e63, #77b6a1);
+  --scale-seq-1: light-dark(#d7d2b8, #2e4449);
+  --scale-seq-2: light-dark(#b2beaf, #34585d);
+  --scale-seq-3: light-dark(#89aaad, #3e6b80);
+  --scale-seq-4: light-dark(#6696a6, #507f93);
+  --scale-seq-5: light-dark(#46869d, #5d96a3);
+  --scale-seq-6: light-dark(#3c7293, #76acb7);
+  --scale-seq-7: light-dark(#326180, #94c4c7);
 
   /* Расходящаяся шкала для отклонений от среднего и темпов изменения: ниже — тёплый
-     охристый, выше — зелёный. Нулевая ступень отодвинута от подложки. */
-  --scale-div-neg-3: light-dark(#a47200, #c9a971);
-  --scale-div-neg-2: light-dark(#ce9d2e, #a48146);
-  --scale-div-neg-1: light-dark(#e0cc9a, #655130);
+     охристый, выше — синий. Нулевая ступень отодвинута от подложки. */
+  --scale-div-neg-3: light-dark(#aa6e2d, #d8a45e);
+  --scale-div-neg-2: light-dark(#d5994b, #aa7e50);
+  --scale-div-neg-1: light-dark(#e1cba3, #6a4f2e);
   --scale-div-zero: light-dark(#e1dcce, #33312b);
-  --scale-div-pos-1: light-dark(#9dd38b, #385831);
-  --scale-div-pos-2: light-dark(#17ac5d, #468862);
-  --scale-div-pos-3: light-dark(#057f61, #7abba5);
+  --scale-div-pos-1: light-dark(#a3ccd2, #365463);
+  --scale-div-pos-2: light-dark(#5f9fb3, #54809e);
+  --scale-div-pos-3: light-dark(#407598, #80b5d4);
+
+  /* Подпись зависит от самой заливки, в том числе при сокращении числа классов. */
+  --plot-dark: #000000;
+  --plot-light: #ffffff;
+  --scale-low-ink: light-dark(var(--plot-dark), var(--plot-light));
+  --scale-high-ink: light-dark(var(--plot-light), var(--plot-dark));
+  --scale-seq-1-ink: var(--scale-low-ink);
+  --scale-seq-2-ink: var(--scale-low-ink);
+  --scale-seq-3-ink: var(--scale-low-ink);
+  --scale-seq-4-ink: var(--plot-dark);
+  --scale-seq-5-ink: var(--plot-dark);
+  --scale-seq-6-ink: var(--scale-high-ink);
+  --scale-seq-7-ink: var(--scale-high-ink);
+  --scale-div-neg-3-ink: var(--plot-dark);
+  --scale-div-neg-2-ink: var(--plot-dark);
+  --scale-div-neg-1-ink: var(--scale-low-ink);
+  --scale-div-zero-ink: var(--scale-low-ink);
+  --scale-div-pos-1-ink: var(--scale-low-ink);
+  --scale-div-pos-2-ink: var(--plot-dark);
+  --scale-div-pos-3-ink: var(--scale-high-ink);
 
   /* Палитра рядов: восемь оттенков с контрастом к карточке не ниже 3 : 1. */
-  --series-1: light-dark(#c27b02, #e7b65c);
-  --series-2: light-dark(#2c77db, #8fb4ea);
-  --series-3: light-dark(#21964a, #7fc08a);
-  --series-4: light-dark(#da563f, #e89078);
-  --series-5: light-dark(#935aca, #c09ae6);
-  --series-6: light-dark(#08929e, #71bccd);
-  --series-7: light-dark(#cc4d87, #e08bb6);
-  --series-8: light-dark(#7a7066, #b1a798);
+  --series-1: light-dark(#ad4823, #fc9a63);
+  --series-2: light-dark(#237e84, #6ac8c7);
+  --series-3: light-dark(#8f619f, #c1a6e1);
+  --series-4: light-dark(#758c3d, #abcc78);
+  --series-5: light-dark(#b4741f, #e6c757);
+  --series-6: light-dark(#c1487d, #e691b2);
+  --series-7: light-dark(#3c65ac, #6da9f0);
+  --series-8: light-dark(#807161, #bda699);
+
+  /* Дополнительные компоненты сводного индекса и свой регион сверх восьми выбранных. */
+  --series-9: light-dark(#24613f, #53a773);
+  --series-10: light-dark(#6b364b, #d96b78);
+  --series-11: light-dark(#548eb5, #86d9fe);
+  --series-12: light-dark(#533888, #9684e2);
 
   /* Текстовая ступень тех же цветов для подписей у концов линий: 4,5 : 1 для мелкого
      текста; в тёмной теме совпадает с линией. */
-  --series-1-ink: light-dark(#a45f00, #e7b65c);
-  --series-2-ink: light-dark(#216dd0, #8fb4ea);
-  --series-3-ink: light-dark(#008136, #7fc08a);
-  --series-4-ink: light-dark(#c5432d, #e89078);
-  --series-5-ink: light-dark(#8e54c4, #c09ae6);
-  --series-6-ink: light-dark(#007b87, #71bccd);
-  --series-7-ink: light-dark(#be407b, #e08bb6);
-  --series-8-ink: light-dark(#786e64, #b1a798);
+  --series-1-ink: light-dark(#ad4823, #fc9a63);
+  --series-2-ink: light-dark(#21757b, #6ac8c7);
+  --series-3-ink: light-dark(#8b5e9a, #c1a6e1);
+  --series-4-ink: light-dark(#637734, #abcc78);
+  --series-5-ink: light-dark(#95601a, #e6c757);
+  --series-6-ink: light-dark(#ae4170, #e691b2);
+  --series-7-ink: light-dark(#3c65ac, #6da9f0);
+  --series-8-ink: light-dark(#7b6c5d, #bda699);
 
   /* Обозначение отсутствия данных: штриховка, а не цвет из шкалы. */
   --no-data-fill: light-dark(#e2dace, #2a261f);
-  --no-data-stroke: light-dark(#c9bda9, #3f3830);
+  --no-data-stroke: light-dark(#a99a85, #615443);
   /* Метка «значение скрыто» — заметнее заливки карты. */
   --hidden-mark: light-dark(#7b6a9a, #b3a3d1);
 
   /* Картограмма: подложка, граница субъекта (контраст — к соседнему классу) и рамка врезки. */
-  --map-backdrop: light-dark(#f0ebe1, #201d19);
+  --map-backdrop: light-dark(#faf4e6, #192123);
   --map-border: light-dark(rgb(42 39 36 / 0.36), rgb(240 234 224 / 0.55));
   --map-frame: var(--border-strong);
   --map-label: light-dark(#2a2724, #f0eae0);
@@ -123,26 +152,47 @@
   --map-label-on-high: light-dark(#ffffff, #1a1815);
   --map-label-on-high-halo: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.55));
   /* Федеральные округа на главной до выбора показателя. */
-  --district-cfo: light-dark(#616e95, #99acd5);
-  --district-szfo: light-dark(#34847e, #60b6ac);
-  --district-yufo: light-dark(#b46947, #dc9170);
-  --district-skfo: light-dark(#925c76, #c888a8);
-  --district-pfo: light-dark(#a57830, #d7ad64);
-  --district-ufo: light-dark(#708348, #a3b978);
-  --district-sfo: light-dark(#397888, #659eb8);
-  --district-dfo: light-dark(#32835f, #62b58e);
+  --district-cfo: light-dark(#594d89, #b99fdf);
+  --district-szfo: light-dark(#1e8a8e, #59cac3);
+  --district-yufo: light-dark(#be6743, #e59666);
+  --district-skfo: light-dark(#925673, #dd93ad);
+  --district-pfo: light-dark(#b28737, #fad176);
+  --district-ufo: light-dark(#839459, #b2c582);
+  --district-sfo: light-dark(#4d6b8e, #6398e2);
+  --district-dfo: light-dark(#327754, #66b884);
   /* Карта-указатель паспорта: суша без данных и выбранный регион. */
-  --map-land: light-dark(#ddd3c2, #3a342b);
+  --map-land: light-dark(#dbd3bc, #344949);
   --map-focus: var(--accent);
   /* Карта значками: суша со значением под кругами, круг (полупрозрачный — перекрытые видны)
      и кромка цвета подложки, которая разделяет соседние круги. */
   --symbol-land: light-dark(#e9e2d5, #2c2822);
-  --symbol-fill: light-dark(rgb(7 126 99 / 0.6), rgb(119 182 161 / 0.62));
+  --symbol-fill: light-dark(rgb(50 97 128 / 0.6), rgb(148 196 199 / 0.62));
   --symbol-stroke: light-dark(#fffdf8, #191714);
 
   /* --- Типографика ------------------------------------------------------------------
      Onest — интерфейс и числа; Roboto Condensed — подписи карты и плотные таблицы
      (на 16 % уже); моноширинное — код. Табличные цифры — только в столбцах (base.css). */
+  --brand-ink: light-dark(#143f37, #fff4db);
+  --brand-sun: light-dark(#d9562b, #ff824e);
+  --atlas-sky: light-dark(#f9dfae, #244655);
+  --atlas-ink: light-dark(#09695c, #76d7bc);
+  --atlas-trace: light-dark(#bea773, #7d9995);
+  --font-display: Georgia, "Times New Roman", serif;
+  --display-large: clamp(2.125rem, 3.65vw, 3.75rem);
+  --display-medium: clamp(1.875rem, 2.85vw, 3rem);
+  --display-small: clamp(1.5rem, 1.8vw, 2rem);
+  --tracking-display: -0.041em;
+  --brand-width: clamp(8.7rem, 11.3vw, 12.125rem);
+  --desk-paper: light-dark(#fffdf3, #ece9d5);
+  --desk-glass: light-dark(#d1ede0, #c0e0d6);
+  --desk-shadow: light-dark(#dacba9, #bba985);
+  --desk-ink: light-dark(#143f37, #123633);
+  --desk-art-height: clamp(6.5rem, 9vw, 8rem);
+  --atlas-gutter: max(5.5vw, (100% - 96rem) / 2);
+  --atlas-title: clamp(3rem, 5.3vw, 6rem);
+  --atlas-copy: clamp(1rem, 1.2vw, 1.25rem);
+  --atlas-stop: clamp(2.75rem, 4vw, 4rem);
+  --atlas-block: clamp(2.25rem, 4vw, 4.5rem);
   --font-sans: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-narrow: "Roboto Condensed", var(--font-sans);
   --font-numeric: var(--font-sans);
@@ -200,23 +250,35 @@
   --shadow-sm: 0 1px 2px rgb(42 39 36 / 0.06);
   --shadow-md: 0 6px 18px rgb(42 39 36 / 0.1);
   --shadow-lg: 0 18px 44px rgb(42 39 36 / 0.16);
-  --shadow-focus: 0 0 0 3px rgb(168 117 26 / 0.35);
+  --shadow-focus: 0 0 0 3px rgb(174 71 35 / 0.35);
   /* Затемнение под модальным окном и нижним листом. */
   --scrim: light-dark(rgb(42 39 36 / 0.42), rgb(0 0 0 / 0.56));
   /* Тень у края прокручиваемой обоймы — для градиента, а не box-shadow. */
   --shadow-edge: rgb(42 39 36 / 0.18);
 
   /* --- Размеры каркаса --------------------------------------------------------------- */
-  --header-height: 64px;
+  --header-height: clamp(4rem, 5vw, 4.75rem);
   --breadcrumbs-height: 40px;
   --filter-rail-width: 300px;
   /* Высота полосы вызова листа на телефоне; ею же — нижний отступ страницы. */
   --rail-dock-height: 56px;
   --control-touch: 2.75rem;
+  /* На телефоне действия пустого списка кабинета занимают до двух строк. */
+  --cabinet-empty-height: 17rem;
+  --chart-strip-height: 15rem;
+  --chart-save-width: 8rem;
   --map-detail-width: 45rem;
   /* Высота органов управления шапки: поиск, язык, тема, вход. */
   --control-height: 40px;
-  --content-max-width: 1440px;
+  --content-max-width: calc(96rem + 2 * var(--page-gutter));
+  --observatory-night: light-dark(#305868, #183344);
+  --observatory-ridge: light-dark(#457775, #235552);
+  --observatory-forest: light-dark(#124d48, #102d32);
+  --observatory-stone: light-dark(#fff0cc, #ceb896);
+  --observatory-light: light-dark(#ffcc70, #ffd485);
+  --analysis-symbol: clamp(2rem, 3vw, 3rem);
+  --atlas-banner: clamp(11rem, 15vw, 15rem);
+  --atlas-card-title: clamp(1.375rem, 1.65vw, 1.75rem);
   --content-narrow-width: 760px;
   /* Поле у краёв окна — одно для содержимого, шапки и полос с прокруткой вбок. */
   --page-gutter: var(--space-4);

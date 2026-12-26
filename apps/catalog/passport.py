@@ -250,6 +250,8 @@ class Position:
     country_past_value: float | None = None
     # Разрыв внутри пятилетнего окна: изменение через него не считается.
     break_year: int | None = None
+    # Для миниатюры нужна вся история, включая разрывы старше пяти лет.
+    break_years: tuple[int, ...] = ()
     # Внутри окна менялся состав округов или страны: изменение по России не приводится.
     country_break: bool = False
     # Отношение значения к прошлому в неизменных ценах — у денежных рядов с пересчётом.
@@ -777,6 +779,8 @@ def build_passport(territory_code: str) -> Passport:
             continue
         position = _position(item, row)
         found = breaks.get(item.key)
+        if found is not None:
+            position.break_years = tuple(sorted(set(found.own)))
         if found is not None and position.past_year is not None:
             window = range(position.past_year + 1, position.year + 1)
             own = [year for year in found.own if year in window]

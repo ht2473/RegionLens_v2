@@ -42,6 +42,11 @@ class LiveMap extends HTMLElement {
     this.querySelectorAll("[data-live]").forEach((node) => {
       this.slots[node.dataset.live] = node;
     });
+    if (!this.state.names) {
+      const names = new Map(Array.from(this.slots["region-select"].options, o => [o.value, o.text]));
+      this.state.names = this.state.codes.map(code => names.get(code));
+      this.state.links = this.state.codes.map(code => this.shapes.get(code)?.[0].getAttribute("href"));
+    }
     this.panel = document.getElementById(this.dataset.cardPanel);
     this.card = this.querySelector(".live-map__card");
     this.overviewTitle = this.slots["preview-name"]?.textContent;
@@ -56,6 +61,26 @@ class LiveMap extends HTMLElement {
     this.syncSelection();
     window.addEventListener("pageshow", this.syncSelection);
     this.bind();
+    if (this.state.summaries) {
+      this.local = this.closest("#indicator-page")?.querySelector("[data-local-choice]");
+      if (this.local) {
+        this.local.closest("[data-local-band]").hidden = false;
+        this.local.onchange = () => {
+          this.state.home = this.local.value || null;
+          this.paintSummary(this.frames[String(this.year)]);
+          const url = new URL(location.href);
+          if (this.local.value) url.searchParams.set("territory", this.local.value);
+          else url.searchParams.delete("territory");
+          history.replaceState(history.state, "", url);
+        };
+        this.paintSummary(this.state.frame);
+      }
+    }
+    if (this.querySelector("[data-lens-toggle]")) {
+      import("./time-lens.js").then(({ TimeLens }) => {
+        if (this.isConnected) this.lens = new TimeLens(this);
+      });
+    }
     this.revealChoice();
     this.fitBounds();
     this.onResize = () => this.fitBounds();
@@ -64,16 +89,47 @@ class LiveMap extends HTMLElement {
 
   disconnectedCallback() {
     this.stop();
+    this.lens?.request?.abort();
     this.cardRequest?.abort();
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("pageshow", this.syncSelection);
     this.panelEvents?.abort();
   }
 
+  /** Выделить округ с легенды на общей карте и на врезках. */
+  bindDistricts(map) {
+    const legend = this.querySelector(".home-districts");
+    if (!legend || !this.state.districts) return;
+    const preview = (district) => {
+      for (const [code, shapes] of this.shapes) {
+        const outside = Boolean(district && this.state.districts[code] !== district);
+        for (const shape of shapes) shape.classList.toggle("is-outside-district", outside);
+      }
+    };
+    for (const link of legend.querySelectorAll("[data-district]")) {
+      const show = () => {
+        if (legend.open && !map.closest("dialog")) preview(link.dataset.district);
+      };
+      link.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") show();
+      });
+      link.addEventListener("focus", () => {
+        if (link.matches(":focus-visible")) show();
+      });
+      for (const event of ["pointerleave", "blur", "click"]) {
+        link.addEventListener(event, () => preview(null));
+      }
+    }
+    legend.addEventListener("toggle", () => {
+      if (!legend.open) preview(null);
+    });
+  }
+
   /** Подключить обработчики наведения, щелчка, ползунка и поиска. */
   bind() {
     const map = this.querySelector("[data-geo-map]");
     if (map) {
+      this.bindDistricts(map);
       for (const shape of map.querySelectorAll("a[data-region]")) {
         const label = shape.querySelector("title");
         if (label) {
@@ -86,11 +142,10 @@ class LiveMap extends HTMLElement {
           return;
         }
         const code = this.codeAt(event.target);
-        if (code) {
-          this.showCard(code);
-        }
+        this.showCard(code || null);
       });
       map.addEventListener("pointerleave", () => this.showCard(null));
+      map.addEventListener("focusout", () => this.showCard(null));
       map.addEventListener("focusin", (event) => {
         const code = this.codeAt(event.target);
         if (code && !this.panel?.open) {
@@ -105,13 +160,21 @@ class LiveMap extends HTMLElement {
         }
         event.preventDefault();
         if (event.detail === 0 || code === this.codeAt(document.elementFromPoint(event.clientX, event.clientY))) {
-          this.openCard(code, event.target.closest("[data-region]"));
+          if (this.lens?.active) this.lens.pin(code);
+          else this.openCard(code, event.target.closest("[data-region]"));
         }
       });
     }
 
     const year = this.slots["year-select"];
-    year?.addEventListener("change", () => year.form.requestSubmit());
+    year?.addEventListener("change", () => {
+      if (this.lens?.active) {
+        this.stop();
+        this.setYear(Number(year.value));
+      } else {
+        year.form.requestSubmit();
+      }
+    });
 
     const range = this.slots.range;
     if (range) {
@@ -153,7 +216,9 @@ class LiveMap extends HTMLElement {
 
     const region = this.slots["region-select"];
     region?.addEventListener("change", () => {
-      if (region.value) {
+      if (this.lens?.active) {
+        this.lens.pin(region.value);
+      } else if (region.value) {
         this.openCard(region.value, region);
         region.value = "";
       }
@@ -269,6 +334,7 @@ class LiveMap extends HTMLElement {
    */
   showCard(code) {
     this.hovered = code;
+    this.lens?.describe();
     if (this.overviewTitle) {
       const index = this.index.get(code);
       this.slots["preview-name"].textContent = this.state.names[index] || this.overviewTitle;
@@ -455,15 +521,21 @@ class LiveMap extends HTMLElement {
    * @param {number} year год
    */
   async setYear(year) {
-    this.year = year;
-    this.setSlotText("year-output", String(year));
+    this.requestedYear = year;
     if (!this.frames[String(year)]) {
       await this.load();
     }
     // Рисуется последний выбранный год.
-    if (this.year === year && this.frames[String(year)]) {
-      this.paint(this.frames[String(year)]);
+    if (!this.isConnected || this.requestedYear !== year) return;
+    if (!this.frames[String(year)]) {
+      this.stop();
+      this.syncSelection();
+      this.reveal("load-error", true);
+      return;
     }
+    this.reveal("load-error", false);
+    this.year = year;
+    this.paint(this.frames[String(year)]);
   }
 
   /**
@@ -512,15 +584,67 @@ class LiveMap extends HTMLElement {
     this.paintLeaders(this.slots.top, frame, frame.top);
     this.paintLeaders(this.slots.bottom, frame, frame.bottom);
 
-    if (this.hovered !== null) {
-      this.showCard(this.hovered);
-    }
+    if (this.card) this.showCard(this.hovered);
     for (const link of this.querySelectorAll("[data-live-link]")) {
       const url = new URL(link.href);
       url.searchParams.set("year", frame.year);
       link.href = url.href;
     }
+    if (this.state.summaries) this.paintSummary(frame);
     this.remember(frame.year);
+    this.lens?.paint();
+  }
+
+  /** Сводка и переходы со страницы показателя относятся к году на карте. */
+  paintSummary(frame) {
+    const page = this.closest("#indicator-page");
+    const summary = this.state.summaries[frame.year];
+    if (!page || !summary) return;
+    const field = (name) => page.querySelector(`[data-summary="${name}"]`);
+    field("year").textContent = frame.year;
+    const plot = page.querySelector('[data-options="indicator-timeline-option"]');
+    if (plot) {
+      plot.parentElement.querySelector("[data-timeline-controls]").dataset.year = frame.year;
+      plot.timeline?.showYear?.(frame.year);
+    }
+    field("regions").textContent = summary.regions;
+    field("median").textContent = summary.median;
+    field("difference").hidden = !summary.gap;
+    field("gap").textContent = summary.gap;
+    for (const side of ["bottom", "top"]) {
+      const index = frame[side][0][0];
+      field(side).textContent = frame.values[index];
+      const link = field(side + "-name");
+      link.textContent = this.state.names[index];
+      link.href = this.state.links[index];
+    }
+    const code = this.local?.value;
+    if (this.local) {
+      const value = page.querySelector("[data-local-value]");
+      const country = page.querySelector("[data-local-country]");
+      const trend = page.querySelector("[data-local-trend]");
+      const reading = frame.values[this.index.get(code)];
+      const unit = this.state.unit;
+      value.textContent = code ? (reading ? reading + " " + unit : this.dataset.labelMissing) : "";
+      country.textContent = frame.country ? country.dataset.label + " · " + frame.country + " " + unit : "";
+      const delta = summary.changes[this.index.get(code)];
+      trend.textContent = delta ? trend.dataset.label + " · " + delta + " " +
+        (unit.startsWith("%") ? trend.dataset.points : unit) : "";
+    }
+    for (const link of page.querySelectorAll("#export-menu [data-document]")) {
+      const target = new URL(link.href);
+      target.searchParams.set("year", frame.year);
+      if (code) target.searchParams.set("regions", code);
+      else target.searchParams.delete("regions");
+      link.href = target.href;
+    }
+    for (const link of page.querySelectorAll("[data-summary-link]")) {
+      const scope = new URL(link.href);
+      if (code) scope.searchParams.set("territory", code);
+      else scope.searchParams.delete("territory");
+      scope.searchParams.set("year", frame.year);
+      link.href = scope.href;
+    }
   }
 
   /**

@@ -58,30 +58,92 @@ uv sync --frozen
 экспорта с `requirements.txt`. После обновления Playwright установите браузеры
 командой `uv run playwright install chromium webkit`.
 
-## Исходные файлы выпусков
+## Обновление локальной копии
 
-Для повторного разбора выпусков нужен архив. В [выпуске данных](https://github.com/ht2473/RegionLens_v2/releases/tag/data-2026-11-19)
-опубликованы ZIP и контрольная сумма. Выполните из корня репозитория в PowerShell.
+При первом запуске следуйте [инструкции в README](../README.md#быстрый-старт).
+Для уже настроенной локальной установки сохраните резервную копию базы, собственных
+таблиц и настроек. После перехода на нужную версию выполните в корне проекта
+при работающих PostgreSQL и Valkey следующие команды.
 
 ```powershell
-$base = "https://github.com/ht2473/RegionLens_v2/releases/download/data-2026-11-19"
-$name = "regionlens-archive-2026-11-19.zip"
+uv sync --frozen
+uv run python main.py --setup
+uv run python manage.py etl_build --full
+uv run python main.py --check
+```
+
+Команда подготовки пропускает сборку, если файл склада уже существует.
+Пересборка нужна после изменений входных данных или вычислений, в частности годовых
+ставок и сроков ипотеки. Для обновления только оформления она не требуется.
+Проверка окружения не сверяет сами значения. Для этого предусмотрены
+[контрольные примеры](VALIDATION.md#выгрузки).
+
+## Исходные файлы выпусков
+
+### Что требуется для запуска
+
+Основной набор находится в `data/raw/`, результаты разбора внешних выпусков —
+в `data/sources/`. Этого достаточно для сборки склада. Команда `collect --restore`
+восстанавливает журнал из разобранных файлов и связывает его с доступными оригиналами.
+Пользовательские таблицы и учётные записи эта команда не восстанавливает.
+
+| Источник | [Архив 19.11.2026](https://github.com/ht2473/RegionLens_v2/releases/tag/data-2026-11-19) | [Архив 26.12.2026](https://github.com/ht2473/RegionLens_v2/releases/tag/data-2026-12-26) |
+|---|---:|---:|
+| Бюллетени Росстата | 5 | 5 |
+| ВРП Росстата | 1 | 1 |
+| Банк России | 3 | 4 |
+| Реестр МСП ФНС | 124 | 124 |
+| НДФЛ | 0 | 2 |
+| Долг субъектов по данным Минфина | 0 | 46 |
+| **Всего** | **133** | **182** |
+
+### Проверка архива
+
+Для RegionLens 1.1.0 используйте архив от 26 декабря. В архиве от 19 ноября часть
+выпусков отсутствует. Работайте в отдельной копии с собственной базой и без
+существующего каталога `data/archive`. Выполните в PowerShell из корня проекта.
+
+```powershell
+$base = "https://github.com/ht2473/RegionLens_v2/releases/download/data-2026-12-26"
+$name = "regionlens-archive-2026-12-26.zip"
 Invoke-WebRequest "$base/$name" -OutFile $name
 Invoke-WebRequest "$base/$name.sha256" -OutFile "$name.sha256"
 $expected = (Get-Content "$name.sha256" -Raw).Trim().Split(" ")[0]
 if ((Get-FileHash $name -Algorithm SHA256).Hash -ne $expected) {
     throw "Не совпала контрольная сумма архива"
 }
-Expand-Archive $name -DestinationPath data/archive
+if (Test-Path -LiteralPath data/archive) {
+    throw "Для разбора используйте отдельную копию проекта с пустым хранилищем"
+}
+Expand-Archive -LiteralPath $name -DestinationPath data/archive
 uv run python manage.py collect --verify
-uv run python manage.py collect --restore
-uv run python manage.py collect rosstat_bulletin rosstat_grp cbr fns_sme --reparse
 ```
 
-`collect --verify` сверяет каждый файл с описью, `collect --restore` дописывает журналу
-выпусков пути к файлам, последняя команда заново разбирает выпуски указанных источников
-и пересобирает склад. Склад получается тем же, что после `main.py --setup`. `git status` после этого
-может показать файлы `data/sources` изменёнными: в каждом записаны версии библиотек,
-которыми он сохранён. Таблицы и сведения о выпусках в них те же.
+При локальной проверке без настроенной подписи команда сверяет файлы с описью.
+В описи за декабрь должно быть 182 файла. Для их разбора перейдите к следующему разделу.
 
-[Локальный запуск](../README.md#быстрый-старт)
+Если нужен архив от 19 ноября, используйте код и данные метки `data-2026-11-19`.
+В командах скачивания замените дату в адресе и имени файла на `2026-11-19`.
+Проверьте 133 файла и передайте `collect` только четыре источника из этого архива.
+
+```powershell
+uv run python manage.py collect --restore
+uv run python manage.py collect rosstat_bulletin rosstat_grp cbr fns_sme --reparse --no-build
+```
+
+### Повторный разбор всех выпусков
+
+Для проверки текущих парсеров нужна полная опись и все 182 оригинала в `data/archive/`.
+Сверьте состав по таблице выше и выполните команды по очереди в отдельной установке.
+При ошибке остановитесь до пересборки. Повторный разбор меняет файлы в `data/sources/`.
+
+```powershell
+uv run python manage.py collect --verify
+uv run python manage.py collect --restore
+uv run python manage.py collect --all --reparse --no-build
+uv run python manage.py etl_build --full
+```
+
+Сравните периоды, число строк и значения с исходными таблицами. Различия байтов
+Parquet возможны из-за версии библиотеки записи. Для стенда с подписанными выпусками
+используйте [порядок проверки выпуска](DEPLOYMENT.md#выпуск-источников-и-проверка-подтверждения).

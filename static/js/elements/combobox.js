@@ -64,7 +64,16 @@ class Combobox extends HTMLElement {
         this.select = null;
         return;
       }
+      // До загрузки модуля браузер мог поставить фокус на обязательное поле.
+      const focused = document.activeElement === this.select;
       this.build();
+      if (focused) {
+        if (this.hasAttribute("data-region-picker") && this.select.validity.valueMissing) {
+          this.open({ focusSearch: true });
+        } else {
+          this.trigger.focus({ preventScroll: true });
+        }
+      }
     }
     this.onDocumentClick = (event) => {
       if (!this.panel.hidden && !this.contains(event.target)) {
@@ -192,7 +201,7 @@ class Combobox extends HTMLElement {
     [...this.select.children].forEach((node) => {
       if (node.tagName !== "OPTGROUP") {
         // Пустой пункт «ряд не выбран» в перечень не попадает.
-        if (node.value) {
+        if (node.value || (this.hasAttribute("data-region-picker") && !this.select.required)) {
           this.addGroup("", [node], {});
         }
         return;
@@ -355,6 +364,21 @@ class Combobox extends HTMLElement {
     });
 
     this.select.addEventListener("change", () => this.showSelected());
+    if (this.hasAttribute("data-region-picker")) {
+      this.select.addEventListener("invalid", (event) => {
+        event.preventDefault();
+        this.open({ focusSearch: true });
+        this.search.scrollIntoView({ block: "nearest" });
+      });
+      this.search.setAttribute("role", "combobox");
+      this.search.setAttribute("aria-expanded", "true");
+      this.list.id = this.select.id + "-list";
+      this.search.setAttribute("aria-controls", this.list.id);
+      this.list.setAttribute("aria-labelledby", this.select.id + "-label");
+      this.options.forEach(({ element }, index) => {
+        element.id = this.list.id + "-" + index;
+      });
+    }
 
     // Нажатие на подпись скрытого списка переводит фокус на кнопку.
     const label = this.select.id
@@ -468,6 +492,10 @@ class Combobox extends HTMLElement {
 
   highlight(entry) {
     this.options.forEach((item) => item.element.classList.remove("is-active"));
+    if (this.hasAttribute("data-region-picker")) {
+      if (entry) this.search.setAttribute("aria-activedescendant", entry.element.id);
+      else this.search.removeAttribute("aria-activedescendant");
+    }
     if (!entry) {
       return;
     }
@@ -610,7 +638,7 @@ class Combobox extends HTMLElement {
     if (!entry) {
       return;
     }
-    rememberKey(entry.option.value);
+    if (!this.hasAttribute("data-region-picker")) rememberKey(entry.option.value);
     this.select.value = entry.option.value;
     this.showSelected();
     this.close();

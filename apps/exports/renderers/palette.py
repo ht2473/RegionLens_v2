@@ -26,6 +26,7 @@ class DocumentColours:
     paper: str
     stripe: str
     bar: str
+    series: tuple[str, ...]
 
 
 @cache
@@ -52,5 +53,6 @@ def document_colours() -> DocumentColours:
         rule=token("--border-subtle"),
         paper=token("--surface-raised"),
         stripe=token("--surface-base"),
-        bar=token("--brand-bar-3"),
+        bar=token("--brand-green-deep"),
+        series=tuple(token(f"--series-{i}-ink") for i in range(1, 4)),
     )

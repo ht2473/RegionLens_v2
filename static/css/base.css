@@ -307,6 +307,20 @@ abbr[title] {
   display: none !important;
 }
 
+/* Кнопки занимают своё место, но недоступны до подключения обработчиков. */
+@media screen {
+  html[data-js] :is(.breadcrumbs-bar:has(+ main [data-jump-label]) [data-page-jump],
+    rl-map-viewer:not(:defined) [data-map-open],
+    [data-year-table]:not([data-year-ready]) [data-year-open])[hidden] {
+    display: inline-flex !important;
+    visibility: hidden;
+  }
+  html[data-js] [data-timeline-period-controls][hidden] {
+    display: grid !important;
+    visibility: hidden;
+  }
+}
+
 /* --- Раскрытая панель поверх страницы ------------------------------------------------------ */
 
 /* Страница под модальным окном и нижним листом не прокручивается. */
@@ -394,6 +408,14 @@ abbr[title] {
     transition: none !important;
   }
 
+  /* У линзы меняется только яркость неподвижной рамки. */
+  @media screen {
+    .sight-pin[data-hint] [data-sight-open]::after {
+      animation-duration: 2.1s !important;
+      animation-iteration-count: 2 !important;
+    }
+  }
+
   /* Слой перехода между представлениями под правило со звёздочкой не подпадает. */
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -439,6 +461,8 @@ abbr[title] {
 
 @media print {
   :root {
+    /* Одна палитра для бумаги, включая шкалы карт и подписи графиков. */
+    color-scheme: only light;
     --surface-base: #ffffff;
     --surface-raised: #ffffff;
     --surface-sunken: #ffffff;
@@ -450,9 +474,87 @@ abbr[title] {
   .app-header,
   .breadcrumbs-bar,
   .app-footer,
+  .toast-region,
+  .toast,
+  .study-toast,
+  [data-toast],
+  [popover],
+  .chart-save-group,
+  [role="tooltip"],
   .no-print,
-  .filter-rail {
+  .rail-dock,
+  .rail-backdrop,
+  .surface-bar,
+  .filter-rail,
+  .passport__toc,
+  .portrait-caption label,
+  .portrait-key a {
     display: none !important;
+  }
+
+  /* До разбиения на листы браузер ещё может измерять холст по ширине экрана. */
+  .container.page:has(rl-chart) {
+    max-width: 180mm !important;
+    padding-inline: 0 !important;
+  }
+
+  .workspace, .grid--halves:has(rl-chart) {
+    display: block !important;
+  }
+
+  .grid--halves:has(rl-chart) > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .chart canvas, .chart > div:has(> canvas) {
+    max-width: 100% !important;
+  }
+
+  .data-table-wrapper {
+    max-height: none !important;
+  }
+
+  .data-table :is(th, td) {
+    position: static !important;
+    padding: var(--space-1) var(--space-2) !important;
+    font-size: 9pt !important;
+  }
+
+  .data-table thead th {
+    white-space: normal !important;
+    hyphens: auto;
+  }
+
+  .data-table tr {
+    break-inside: avoid;
+  }
+
+  .chart-frame, rl-chart, .map-legend, .geo-map, .tile-map, rl-portrait {
+    break-inside: avoid;
+  }
+
+  .chart-frame__header {
+    break-after: avoid;
+  }
+
+  .geo-map__region.is-muted use, .tile-map__cell.is-muted {
+    opacity: 1 !important;
+    fill-opacity: 1 !important;
+    stroke-opacity: 1 !important;
+  }
+
+  /* Даже при отключённой печати фонов образцы должны соответствовать данным. */
+  :is(rl-choropleth, .map-legend, .scale-legend, .dot-legend, .value-cell__bar,
+      .tile-map, .geo-map, .chart-frame, .chart-key, .data-legend, .leader-list__bar,
+      .coverage-bars, .coverage-meter, .rank-strip, rl-portrait, .atlas-bins,
+      .atlas-rank, [class*="__swatch"]) {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
   }
 
   body {
@@ -463,12 +565,35 @@ abbr[title] {
     content: " (" attr(href) ")";
     font-size: 9pt;
     color: #555555;
+    overflow-wrap: anywhere;
   }
 }
 
 }
 
 @layer utilities {
+
+/* Пока toc.js собирает список, оставляем высоту однострочного выбора раздела. */
+@media screen and (max-width: 900px) {
+  html[data-js] .catalog-index[data-toc-picker]:not([data-toc-picker-ready]) {
+    padding: var(--space-2) 0;
+    block-size: calc(var(--control-touch) + 2 * var(--space-2));
+    overflow: hidden;
+    visibility: hidden;
+  }
+}
+@media screen and (max-width: 767px) {
+  html[data-js] :is(.reading-toc, .toc-pills)[data-toc-picker]:not([data-toc-picker-ready]) {
+    display: block;
+    box-sizing: content-box;
+    block-size: var(--control-touch);
+    overflow: hidden;
+    visibility: hidden;
+  }
+  html[data-js] .reading-toc[data-toc-picker]:not([data-toc-picker-ready]) {
+    padding-block: var(--space-2);
+  }
+}
 
 /* --- Служебные классы ---------------------------------------------------------------------- */
 

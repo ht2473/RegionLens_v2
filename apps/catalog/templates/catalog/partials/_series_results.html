@@ -26,6 +26,8 @@
   </label>
 </div>
 
+{% if short_query %}<p class="field__hint">{% translate "Для поиска введите хотя бы два символа." %}</p>{% endif %}
+
 {% if series_list %}
   <div class="data-table-wrapper">
     <table class="data-table series-table">
@@ -48,7 +50,7 @@
                 <span class="series-table__variant">{{ series.name }}</span>
               {% endif %}
               <span class="series-table__meta">
-                {{ series.indicator.section.name }} · <span class="numeric">{{ series.indicator.code }}</span>
+                {{ series.indicator.section.name }} · <span class="numeric">{{ series.key }}</span>
               </span>
             </td>
 
@@ -57,13 +59,13 @@
             <td class="series-table__coverage">
               {{ series.region_coverage|coverage_bar }}
               <span class="series-table__meta numeric">
-                {% blocktranslate trimmed with count=series.region_count %}{{ count }} из 85{% endblocktranslate %}
+                {% blocktranslate trimmed with count=series.region_count total=territories_total %}{{ count }} из {{ total }}{% endblocktranslate %}
               </span>
             </td>
 
             <td class="is-numeric series-table__years">
               {% if series.first_year %}
-                <span>{{ series.first_year|year }}–{{ series.last_year|year }}</span>
+                <span>{{ series.first_year|year }}{% if series.first_year != series.last_year %}–{{ series.last_year|year }}{% endif %}</span>
                 <span class="series-table__meta">
                   {% blocktranslate trimmed with count=series.year_count %}лет: {{ count }}{% endblocktranslate %}
                 </span>
@@ -101,7 +103,7 @@
   </div>
 
   {% if is_paginated %}
-    <nav class="pagination" aria-label="{% translate 'Постраничная навигация' %}">
+    <nav class="pagination" hx-swap="innerHTML show:#catalog-results:top" hx-sync="#catalog-form:replace" aria-label="{% translate 'Постраничная навигация' %}">
       <span>
         {% blocktranslate trimmed with start=page_obj.start_index end=page_obj.end_index total=paginator.count %}
           Показаны {{ start }}–{{ end }} из {{ total }}

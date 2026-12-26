@@ -6,6 +6,8 @@
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/inplace.css' %}">
+  <link rel="stylesheet" href="{% static 'css/answers.css' %}">
   <link rel="stylesheet" href="{% static 'css/surface.css' %}">
   <link rel="stylesheet" href="{% static 'css/userdata.css' %}">
   <link rel="stylesheet" href="{% static 'css/lab.css' %}">
@@ -17,6 +19,7 @@
 
 {% block content %}
 <div class="container page study-page"
+     data-print-error="{% translate 'Дождитесь загрузки всех карточек и повторите печать.' %}"
      data-study="{% if owner %}{% url 'userdata:study-edit' study.public_id %}{% endif %}"
      data-my-region="{{ my_region.code|default:'' }}"
      data-label-added="{% translate 'Добавлено на поле' %}"
@@ -39,6 +42,8 @@
     </p>
     <h1 class="page-head__title"{% with lang=study.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>
       {% if owner %}<button type="button" class="inplace" data-inplace="study-title" data-default="{{ study.title }}" disabled
+              data-project="{{ project.name }}"
+              data-edit-label="{% blocktranslate trimmed with title="__title__" %}Название исследования «{{ title }}» — изменить{% endblocktranslate %}"
               aria-label="{% blocktranslate trimmed with title=study.title %}Название исследования «{{ title }}» — изменить{% endblocktranslate %}">{{ study.title }}</button>{% else %}{{ study.title }}{% endif %}
     </h1>
     {% if study.description %}
@@ -85,7 +90,7 @@
       {% else %}
         <button type="button" class="button button--sm button--ghost" data-print>
           <svg aria-hidden="true"><use href="#icon-print"></use></svg>
-          {% translate "Печать или PDF" %}
+          {% translate "Печать страницы" %}
         </button>
       {% endif %}
       {% if owner %}
@@ -102,24 +107,37 @@
     {% url 'userdata:study-report' study.public_id as report_url %}
     <div class="menu-popover study-report no-print" id="study-report" popover role="dialog"
          aria-label="{% translate 'Отчёт' %}">
+      <button class="button button--primary button--sm" type="button" data-report-open aria-haspopup="dialog">
+        {% translate "Настроить и посмотреть" %}
+      </button>
       <form method="post" action="{{ report_url }}" data-report data-busy-label="{% translate 'Отчёт собирается: графики и карты переводятся в картинки…' %}">
         {% csrf_token %}
-        <button class="menu-item study-report__item" type="submit" name="format" value="docx">
+        <button class="menu-item study-report__item" type="submit" name="format" value="pdf"
+                data-file-url="{{ report_url }}?format=pdf" data-label="{% translate 'Документ PDF' %}">
+          <svg aria-hidden="true"><use href="#icon-file-text"></use></svg>
+          <span class="study-report__text">PDF<span class="study-report__hint">{% translate "Карточки, графики и таблицы для печати" %}</span></span>
+        </button>
+        <button class="menu-item study-report__item" type="submit" name="format" value="docx"
+                data-file-url="{{ report_url }}?format=docx" data-label="{% translate 'Документ Word (DOCX)' %}">
           <svg aria-hidden="true"><use href="#icon-file-text"></use></svg>
           <span class="study-report__text">
             {% translate "Word" %}
             <span class="study-report__hint">{% translate "карточки с графиками, заметки, расчёты и источники" %}</span>
           </span>
         </button>
+        <button class="menu-item study-report__item" type="submit" name="format" value="html"
+                data-file-url="{{ report_url }}?format=html" data-label="{% translate 'Интерактивный отчёт (HTML)' %}">
+          <svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>
+          <span class="study-report__text">{% translate "Интерактивный отчёт (HTML)" %}
+            <span class="study-report__hint">{% translate "Графики и данные включённых карточек" %}</span>
+          </span>
+        </button>
       </form>
-      <a class="menu-item study-report__item" href="{{ report_url }}?format=html" data-document>
-        <svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>
-        <span class="study-report__text">
-          {% translate "Интерактивный отчёт (HTML)" %}
-          <span class="study-report__hint">{% translate "показатели карточек по регионам и годам, заметки и источники" %}</span>
-        </span>
+      <a class="menu-item study-report__item" href="{{ report_url }}?format=zip" data-document data-label="{% translate 'Комплект файлов (ZIP)' %}">
+        <svg aria-hidden="true"><use href="#icon-download"></use></svg>
+        <span class="study-report__text">ZIP<span class="study-report__hint">{% translate "все таблицы CSV и описание расчёта" %}</span></span>
       </a>
-      <a class="menu-item study-report__item" href="{{ report_url }}?format=xlsx" data-document>
+      <a class="menu-item study-report__item" href="{{ report_url }}?format=xlsx&amp;scope=card" data-document data-label="Excel (XLSX)">
         <svg aria-hidden="true"><use href="#icon-table"></use></svg>
         <span class="study-report__text">
           {% translate "Excel" %}

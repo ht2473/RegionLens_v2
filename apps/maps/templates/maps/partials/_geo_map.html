@@ -28,7 +28,9 @@
 {% endif %}
 <div class="geo-map-wrapper" data-map-overview>
   <svg class="geo-map" viewBox="{{ geo_map.view_box }}" role="group"
-       preserveAspectRatio="xMidYMid meet" aria-label="{{ geo_caption }}"
+       {% if expand_map %}style="--map-overview-ratio: {{ geo_map.width|unlocalize }} / {{ geo_map.map_height|unlocalize }}"
+       preserveAspectRatio="xMidYMin slice"{% else %}preserveAspectRatio="xMidYMid meet"{% endif %}
+       aria-label="{{ geo_caption }}"
        data-geo-map data-map-height="{{ geo_map.map_height|unlocalize }}">
     <defs>
       {# Штриховка «нет данных». #}
@@ -40,7 +42,10 @@
       </pattern>
 
       {# Обводка — в единицах экрана: во врезках чертёж увеличен. #}
-      {% for item in geo_map.definitions %}<path id="{{ item.id }}" d="{{ item.path }}" vector-effect="non-scaling-stroke"></path>{% endfor %}
+      {% for item in geo_map.definitions %}
+        {% if item.shared %}<use id="{{ item.id }}" href="#{{ item.shared }}"></use>
+        {% else %}<path id="{{ item.id }}" d="{{ item.path }}" vector-effect="non-scaling-stroke"></path>{% endif %}
+      {% endfor %}
 
       {% for inset in geo_map.insets %}
         <clipPath id="{{ inset.clip }}">
@@ -133,7 +138,7 @@
   <dialog class="map-viewer" aria-label="{% translate 'Карта' %}">
     <header class="map-viewer__head">
       <div class="map-viewer__head-row">
-        <strong>{% translate "Карта" %} <span data-viewer-period></span></strong>
+        <strong><span data-viewer-label>{% translate "Карта" %}</span> <span data-viewer-period></span></strong>
         <button class="button button--secondary" type="button" data-dialog-close autofocus>
           {% translate "Закрыть" %}
         </button>

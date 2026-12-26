@@ -16,6 +16,7 @@
            hx-get="{% url 'search:suggest' %}{% if filter %}?filter=1{% endif %}"
            hx-trigger="input changed delay:200ms, search"
            hx-target="#find-suggest" hx-sync="this:replace">
+    {% if shortcut %}<kbd aria-hidden="true">Ctrl K</kbd>{% endif %}
   </label>
   <div class="find-suggest palette__results" id="find-suggest" hidden
        aria-label="{% translate 'Подсказки' %}"></div>

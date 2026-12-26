@@ -3,21 +3,22 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from statistics import median
 from typing import Any
 
 from django.core.cache import cache
 from django.urls import reverse
-from django.utils.translation import get_language, gettext
+from django.utils.translation import get_language, gettext, gettext_lazy
 
 from apps.catalog.constants import BreakKind
 from apps.catalog.models import SeriesBreak, Territory
-from apps.catalog.passport import Position
+from apps.catalog.passport import Position, ordinal
 from apps.catalog.provenance import origin_of_year
 from apps.catalog.real_terms import Values, deflators, real_between
-from apps.core.charts import sparkline_path
+from apps.core.charts import annual_spark
 from apps.core.templatetags.formatting import NBSP, ru_number
 from apps.maps.cartogram import build_map
-from apps.maps.classification import classify, sequential_palette
+from apps.maps.classification import classify, histogram, sequential_palette
 from apps.warehouse.duckdb_client import warehouse_generation
 from apps.warehouse.queries import (
     COUNTRY_CODE,
@@ -26,7 +27,7 @@ from apps.warehouse.queries import (
     featured_set,
     featured_snapshot,
     ranked_years,
-    series_leaders,
+    ranking_table,
     series_ranked_panel,
     series_statistics_timeline,
 )
@@ -45,7 +46,7 @@ LIVE_MAP_ID = "live-map"
 FRAMES_MAX_AGE = 24 * 3600
 
 # Редакция устройства кадров в ключе кэша: при правке их состава старые не находятся.
-FRAMES_LAYOUT = 4
+FRAMES_LAYOUT = 6
 
 # Сколько регионов в перечнях «больше всего» и «меньше всего» рядом с картой.
 FRAME_LEADERS = 5
@@ -53,7 +54,21 @@ FRAME_LEADERS = 5
 # Сколько регионов называет ответ на вопрос-вход.
 ANSWER_TOP = 3
 # Карточек «Где больше, где меньше» на главной.
-HOME_QUESTIONS = 6
+HOME_QUESTIONS = 12
+QUESTIONS = {
+    "Y477110395:00": gettext_lazy("Где дороже фиксированный набор товаров и услуг?"),
+    "Y477110380:00": gettext_lazy("Где дороже квадратный метр в новостройках?"),
+    "RL_MORTGAGE_COUNT_PC:00": gettext_lazy("Где выдают больше ипотек на 1 000 жителей?"),
+    "Y477110197:00": gettext_lazy("Где выше миграционный прирост на 10 тысяч жителей?"),
+    "Y477110402:00": gettext_lazy("Где выше суммарная рождаемость?"),
+    "Y477110441:00": gettext_lazy("Где больше врачей на 10 тысяч жителей?"),
+    "Y477110410:00": gettext_lazy("Где выше доля школьников второй смены?"),
+    "RL_SME_COUNT_PC:00": gettext_lazy("Где больше субъектов МСП на 1 000 жителей?"),
+    "RL_RETAIL_DEBT_PC:00": gettext_lazy("Где выше долг по кредитам на жителя?"),
+    "Y477110152:00": gettext_lazy("Где выше доля домохозяйств с интернетом?"),
+    "Y477110496:00": gettext_lazy("Где выше смертность в ДТП на 100 тысяч жителей?"),
+    "Y477110053:00": gettext_lazy("Где предприятия выбрасывают больше загрязняющих веществ?"),
+}
 
 # Разрывы на шкале годов; перекройка округов на карте субъектов не видна.
 TIMELINE_BREAKS = tuple(kind for kind in BreakKind.values if kind != BreakKind.TERRITORY)
@@ -200,6 +215,7 @@ def live_frames(item: FeaturedSeries) -> dict[str, Any]:
         "unit": item.unit_label,
         "codes": [place.code for place in places],
         "names": [place.name for place in places],
+        "capitals": [place.capital for place in places],
         "abbreviations": [place.abbreviation for place in places],
         "links": [place.href for place in places],
         "cards": [place.card for place in places],
@@ -209,6 +225,39 @@ def live_frames(item: FeaturedSeries) -> dict[str, Any]:
     }
     cache.set(key, result, GENERATION_CACHE_TTL)
     return result
+
+
+def lens_scales(item: FeaturedSeries, frames: dict[str, Any], base: int) -> dict[str, Any]:
+    """Общая шкала двух лет. Правую сторону можно проигрывать без запроса на каждый год."""
+    by_year: dict[int, dict[str, float]] = {}
+    for row in series_ranked_panel(item.key):
+        if row["value"] is not None:
+            by_year.setdefault(row["year"], {})[row["territory_code"]] = row["value"]
+
+    breaks = list(
+        SeriesBreak.objects.filter(series__key=item.key).values_list("year", "territory__code")
+    )
+    pairs = {}
+    left = by_year.get(base, {})
+    for year in frames["years"]:
+        right = by_year.get(year, {})
+        scale = classify(
+            [*left.values(), *right.values()], method=LIVE_METHOD, class_count=LIVE_CLASSES
+        )
+        if scale is None:
+            continue
+        palette = sequential_palette(scale.class_count)
+        start, stop = sorted((base, year))
+        affected = {code for cut, code in breaks if start < cut <= stop}
+        pairs[str(year)] = {
+            "breakAll": None in affected,
+            "breakRegions": sorted(code for code in affected if code),
+            "left": [scale.class_of(left.get(code)) for code in frames["codes"]],
+            "right": [scale.class_of(right.get(code)) for code in frames["codes"]],
+            "palette": palette,
+            "legend": scale_legend(scale, palette, item.precision),
+        }
+    return pairs
 
 
 def _frame(
@@ -358,6 +407,15 @@ def _timeline_breaks(series_key: str, years: list[int]) -> list[dict[str, Any]]:
     ]
 
 
+def map_state(live: dict[str, Any]) -> dict[str, Any]:
+    """Названия уже есть в списке регионов, ссылки — на карте, столицы нужны только округам."""
+    return {
+        key: value
+        for key, value in live["state"].items()
+        if key not in {"capitals", "names", "links"}
+    }
+
+
 def live_map(
     item: FeaturedSeries, year_param: str | None, home_code: str | None = None
 ) -> dict[str, Any] | None:
@@ -426,6 +484,7 @@ def live_map(
             "unit": item.unit_label,
             "codes": frames["codes"],
             "names": frames["names"],
+            "capitals": frames["capitals"],
             "links": frames["links"],
             "cards": frames["cards"],
             "frame": frame,
@@ -436,6 +495,71 @@ def live_map(
             f".{featured_set().digest}",
         },
     }
+
+
+REPORTS = {
+    "ranking": "rankings:index",
+    "distribution": "surface:distribution",
+    "table": "surface:table",
+}
+
+
+def atlas_report(live: dict[str, Any], view: str) -> dict[str, Any]:
+    """Распределение по равным интервалам, места или алфавитный список за год карты."""
+    item = live["series"]
+    state, frame = live["state"], live["frame"]
+    ascending = item.polarity == "negative"
+    rows = ranking_table(item.key, live["year"], ascending=ascending)
+    index = {code: i for i, code in enumerate(state["codes"])}
+    ranked = [row for row in rows if row["territory_code"] in index]
+    values = [row["value"] for row in ranked]
+    report: dict[str, Any] = {
+        "view": view,
+        "url": reverse(REPORTS[view]) + f"?series={item.key}&year={live['year']}",
+        "median": ru_number(median(values), item.precision) if values else "",
+        "count": len(values),
+        "ascending": ascending,
+    }
+    if view == "distribution":
+        report["bins"] = [
+            {
+                "lo": ru_number(group["lower"], item.precision),
+                "hi": ru_number(group["upper"], item.precision),
+                "count": group["count"],
+                "width": f"{group['height']:.4f}",
+            }
+            for group in histogram(values, bins=8)
+        ]
+        return report
+
+    # На витрине величины неотрицательны. Для знакопеременных рядов полоса не строится.
+    peak = max(values, default=0) if all(v >= 0 for v in values) else 0
+    shares = (
+        {row["territory_code"]: f"{row['value'] / peak:.4f}" for row in ranked if peak}
+        if view == "ranking"
+        else {}
+    )
+    places = {
+        row["territory_code"]: row["rank_asc" if ascending else "rank_desc"] for row in ranked
+    }
+    codes = (
+        list(places)
+        if view == "ranking"
+        else sorted(index, key=lambda c: state["names"][index[c]].casefold())
+    )
+    report["rows"] = [
+        {
+            "name": state["names"][index[code]],
+            "href": state["links"][index[code]],
+            "value": frame["values"][index[code]],
+            "place": places.get(code),
+            "share": shares.get(code),
+            "versus": frame["versus"][index[code]],
+            "mine": code == state["home"],
+        }
+        for code in codes
+    ]
+    return report
 
 
 def _home_card(
@@ -506,43 +630,86 @@ def _resolve_year(value: str | None, years: list[int]) -> int:
 # ---------------------------------------------------------------------------------------
 
 
-def answered_questions(home_code: str | None = None) -> list[dict[str, Any]]:
+def answered_questions(
+    home_code: str | None = None,
+    *,
+    limit: int | None = HOME_QUESTIONS,
+    pair: tuple[str, ...] = (),
+    period: int | None = None,
+) -> list[dict[str, Any]]:
     """
-    Вопросы-входы, не занятые живой картой: первые три региона и место моего региона.
+    Редакционная подборка: три лидера и место моего региона.
 
     Все вопросы спрашивают о наибольшем значении, поэтому ответ — начало рейтинга.
     """
-    from apps.catalog.passport import build_passport
-
-    on_map = {item.key for item in live_series()}
-    positions = build_passport(home_code).by_key() if home_code else {}
+    series = {item.key: item for item in featured_series()}
+    english = get_language() == "en"
     cards: list[dict[str, Any]] = []
-    for item in featured_series():
-        if len(cards) >= HOME_QUESTIONS:
+    labels = {
+        t.code: t.short_code for t in Territory.objects.comparable().only("code", "abbreviation")
+    }
+    for key, question in QUESTIONS.items():
+        item = series.get(key)
+        if limit is not None and len(cards) >= limit:
             break
-        if not item.question_ru or item.key in on_map:
+        if not item:
             continue
         years = ranked_years(item.key)
         if not years:
             continue
-        year = years[-1]
-        leaders = series_leaders(item.key, year, limit=ANSWER_TOP)
-        if not leaders:
+        year = max((y for y in years if period and y <= period), default=years[-1])
+        # Тот же срез и порядок при равенстве, что и при переходе в полный рейтинг.
+        rows = ranking_table(item.key, year)
+        if not rows:
             continue
-        english = get_language() == "en"
+        by_code = {row["territory_code"]: row for row in rows}
+        selected = [code for code in pair if year == period and code in by_code]
+        top = [row["territory_code"] for row in rows[:ANSWER_TOP]]
+        peak = max((abs(by_code[code]["value"]) for code in top), default=0) or 1
+        leaders = rows[:FRAME_LEADERS]
+        signed = any(r["value"] < 0 for r in leaders)
+        scale = max(abs(r["value"]) for r in leaders) or 1
+        chart = [
+            {
+                "code": labels.get(r["territory_code"]) or r["territory_code"].removeprefix("RU-"),
+                "name": r["name_en"] if english and r["name_en"] else r["name_ru"],
+                "value": ru_number(r["value"], item.precision),
+                "share": f"{abs(r['value']) / scale:.6f}",
+                "negative": r["value"] < 0,
+            }
+            for r in leaders
+        ]
+        answer = []
+        for code in top + [code for code in selected if code not in top]:
+            row = by_code[code]
+            answer.append(
+                {
+                    "place": row["rank_desc"],
+                    "share": f"{abs(row['value']) / peak:.6f}" if code in top else "",
+                    "negative": row["value"] < 0,
+                    "name": row["name_en"] if english and row["name_en"] else row["name_ru"],
+                    "value": ru_number(row["value"], item.precision),
+                    "side": pair.index(code) + 1 if code in selected else 0,
+                    "extra": code not in top,
+                }
+            )
+        mine = ""
+        if home_code and home_code in by_code:
+            mine = gettext("%(place)s место из %(total)s") % {
+                "place": ordinal(by_code[home_code]["rank_desc"]),
+                "total": len(rows),
+            }
         cards.append(
             {
                 "series": item,
                 "year": year,
-                "leaders": [
-                    {
-                        "name": (row["name_en"] if english and row["name_en"] else row["name_ru"]),
-                        "value": ru_number(row["value"], item.precision),
-                    }
-                    for row in leaders
-                ],
-                "href": reverse("rankings:index") + f"?series={item.key}&year={year}",
-                "mine": positions[item.key].place_text if item.key in positions else "",
+                "selected": selected,
+                "question": question,
+                "signed": signed,
+                "chart": chart,
+                "answer": answer,
+                "href": reverse("rankings:index") + f"?series={item.key}&year={year}&order=desc",
+                "mine": mine,
             }
         )
     return cards
@@ -568,7 +735,11 @@ def country_tiles(*, headline_only: bool = True) -> list[dict[str, Any]]:
         current = metric["current"]
         break_year = current["year"] if current["year"] in broken.get(item.key, ()) else None
         change, direction, nominal = "", 0, ""
-        if break_year is None:
+        if (
+            break_year is None
+            and not item.is_growth_index
+            and current["previous_year"] == current["year"] - 1
+        ):
             change, direction = _change(item, current)
             real = real_year_change(
                 item,
@@ -586,7 +757,11 @@ def country_tiles(*, headline_only: bool = True) -> list[dict[str, Any]]:
                 "series": item,
                 "value": ru_number(current["value"], item.precision),
                 "year": current["year"],
-                "previous_year": current["previous_year"],
+                "previous_year": (
+                    current["previous_year"]
+                    if current["previous_year"] == current["year"] - 1
+                    else None
+                ),
                 "change": change,
                 # У денежного ряда ``change`` — реальное изменение, это — в рублях.
                 "nominal": nominal,
@@ -595,7 +770,7 @@ def country_tiles(*, headline_only: bool = True) -> list[dict[str, Any]]:
                 "origin": (
                     origin_of_year(item.key, current["year"]) if current.get("flags") else None
                 ),
-                "spark": sparkline_path([point["value"] for point in metric["sparkline"]]),
+                "spark": annual_spark(metric["sparkline"], sorted(broken.get(item.key, ()))),
                 "href": reverse("maps:choropleth") + f"?series={item.key}",
             }
         )

@@ -40,7 +40,7 @@ if _env_file.exists():
 PROJECT_NAME = "RegionLens"
 PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=False)
 PROJECT_TAGLINE = "Анализ и визуализация социально-экономических показателей регионов России"
-PROJECT_VERSION = "1.0.0"
+PROJECT_VERSION = "1.1.0"
 _built_at = env.str("REGIONLENS_BUILT_AT", default="")
 _distance = env.str("REGIONLENS_DISTANCE", default="")
 PROJECT_BUILD = {
@@ -583,7 +583,7 @@ SPECTACULAR_SETTINGS = {
     "LICENSE": {"name": "Условия источников данных", "url": "/ru/terms/#api"},
     # Файлы Swagger UI — из приложения, без внешней сети доставки.
     "SWAGGER_UI_DIST": "SIDECAR",
-    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": None,  # Шаблон подключает общий значок сайта.
     "TAGS": [
         {"name": "Территории", "description": "Справочник субъектов и федеральных округов"},
         {"name": "Показатели", "description": "Каталог показателей и их рядов"},
@@ -715,6 +715,7 @@ CSP_POLICY: dict[str, list[str] | bool] = {
     "img-src": [CSP.SELF, "data:", "blob:"],  # data: нужен для выгрузки графиков в PNG
     "font-src": [CSP.SELF],
     "connect-src": [CSP.SELF],
+    "frame-src": [CSP.SELF, "blob:"],  # просмотр собранного PDF в памяти вкладки
     "frame-ancestors": [CSP.NONE],
     "base-uri": [CSP.SELF],
     "form-action": [CSP.SELF],

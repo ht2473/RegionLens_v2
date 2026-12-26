@@ -55,6 +55,56 @@ PRIMARY_WIDTH = 3
 # ---------------------------------------------------------------------------------------
 
 
+def _corridor(corridor: dict[str, list[Any]]) -> list[dict[str, Any]]:
+    """Область между квартилями по сопоставимым отрезкам календаря."""
+    series: list[dict[str, Any]] = []
+
+    series.append(
+        {
+            "name": str(_("Нижняя граница")),
+            "type": "line",
+            "data": corridor["lower"],
+            "lineStyle": {"opacity": 0},
+            "stack": "corridor",
+            "stackStrategy": "all",
+            "symbol": "none",
+            "silent": True,
+            "tooltip": {"show": False},
+            "legendHoverLink": False,
+        }
+    )
+    series.append(
+        {
+            "name": str(_("Половина субъектов")),
+            "type": "line",
+            "data": corridor["band"],
+            "lineStyle": {"opacity": 0},
+            "areaStyle": {"color": CORRIDOR_COLOUR, "opacity": 0.75},
+            "stack": "corridor",
+            "stackStrategy": "all",
+            "symbol": "none",
+            "silent": True,
+            "tooltip": {"show": False},
+        }
+    )
+
+    # Общие границы разрывают и заливку квартилей. Отрезки одной пары
+    # складываются вместе даже при отрицательной нижней границе.
+    if corridor.get("break_indices"):
+        lower, band = series
+        series = []
+        for n, pair in enumerate(
+            zip(
+                _segments(lower, corridor["break_indices"]),
+                _segments(band, corridor["break_indices"]),
+                strict=True,
+            )
+        ):
+            series.extend({**part, "stack": f"corridor-{n}"} for part in pair)
+
+    return series
+
+
 def timeline_option(
     years: Sequence[int | str],
     lines: list[dict[str, Any]],
@@ -71,38 +121,9 @@ def timeline_option(
     Линия — ``{"name", "values"}`` с необязательными ``country``, ``primary``, ``muted``
     и ``colour``; коридор — прозрачная нижняя область и закрашенная над ней.
     """
-    series: list[dict[str, Any]] = []
-
-    if corridor:
-        series.append(
-            {
-                "name": str(_("Нижняя граница")),
-                "type": "line",
-                "data": corridor["lower"],
-                "lineStyle": {"opacity": 0},
-                "stack": "corridor",
-                "symbol": "none",
-                "silent": True,
-                "tooltip": {"show": False},
-                "legendHoverLink": False,
-            }
-        )
-        series.append(
-            {
-                "name": str(_("Половина субъектов")),
-                "type": "line",
-                "data": corridor["band"],
-                "lineStyle": {"opacity": 0},
-                "areaStyle": {"color": CORRIDOR_COLOUR, "opacity": 0.75},
-                "stack": "corridor",
-                "symbol": "none",
-                "silent": True,
-                "tooltip": {"show": False},
-            }
-        )
-
-    # Цвета отсчитываются после рядов коридора — так же, как их назначает библиотека.
-    palette_index = len(series)
+    series = _corridor(corridor) if corridor else []
+    # Фоновый коридор не занимает места в палитре территорий.
+    next_index = 0
     for line in lines:
         muted = bool(line.get("muted"))
         primary = bool(line.get("primary"))
@@ -112,7 +133,8 @@ def timeline_option(
             "data": line["values"],
             "symbol": "circle",
             "symbolSize": 5,
-            "showSymbol": len(years) <= MAX_POINT_MARKERS and not muted,
+            # Без маркеров одиночные наблюдения между пропусками исчезают.
+            "showSymbol": (len(years) <= MAX_POINT_MARKERS or None in line["values"]) and not muted,
             "connectNulls": False,
             "emphasis": {"focus": "series"},
             "blur": layout.blur(),
@@ -130,10 +152,13 @@ def timeline_option(
             ink = str(line.get("ink") or line["colour"])
         else:
             # Цвет палитры назначается здесь, чтобы знать цвет подписи у конца линии.
+            palette_index = line.get("palette_index", next_index)
             entry["lineStyle"] = {"color": layout.palette_colour(palette_index)}
             entry["itemStyle"] = {"color": layout.palette_colour(palette_index)}
+            entry["symbol"] = layout.palette_symbol(palette_index)
+            entry["symbolSize"] = 6
             ink = layout.palette_ink(palette_index)
-            palette_index += 1
+            next_index += 1
         if line.get("width"):
             entry.setdefault("lineStyle", {})["width"] = line["width"]
         if primary:
@@ -148,7 +173,7 @@ def timeline_option(
             entry["labelLayout"] = {"moveOverlap": "shiftY"}
         if (breaks or year_mark is not None) and line is lines[0]:
             entry["markLine"] = time_marks(breaks or [], year_mark)
-        series.extend(_segments(entry, line.get("break_indices", ())))
+        series.extend(_line_parts(entry, line.get("break_indices", ()), len(series)))
 
     return {
         "grid": layout.grid(axis_name=bool(unit), end_labels=end_labels),
@@ -159,6 +184,33 @@ def timeline_option(
         "series": series,
         **_territory_links(lines),
     }
+
+
+def _line_parts(
+    entry: dict[str, Any], boundaries: Sequence[int], group: int
+) -> list[dict[str, Any]]:
+    """Сохранить отдельные точки и общий идентификатор линии в подсказках."""
+    parts = _segments(entry, boundaries)
+    # На тесной оси ECharts может скрыть точку вместе с подписью года.
+    # У одиночного наблюдения без этой точки нет видимого отрезка.
+    for part in parts:
+        values = part["data"]
+        if part["showSymbol"] and _has_isolated(values):
+            part["showAllSymbol"] = True
+    if len(parts) > 1:
+        for part in parts:
+            part["segmentGroup"] = group
+    return parts
+
+
+def _has_isolated(values: Sequence[Any]) -> bool:
+    """Есть ли точка без отрезков с обеих сторон."""
+    return any(
+        value is not None
+        and (i == 0 or values[i - 1] is None)
+        and (i == len(values) - 1 or values[i + 1] is None)
+        for i, value in enumerate(values)
+    )
 
 
 def _segments(entry: dict[str, Any], boundaries: Sequence[int]) -> list[dict[str, Any]]:
@@ -237,6 +289,32 @@ def _territory_links(lines: list[dict[str, Any]]) -> dict[str, Any]:
 SPARK_WIDTH = 120
 SPARK_HEIGHT = 32
 SPARK_YEARS = 12
+
+
+def annual_spark(
+    points: list[dict[str, Any]],
+    break_years: Sequence[int],
+    *,
+    period: tuple[int, int] | None = None,
+) -> dict[str, Any] | None:
+    """У миниатюры свой календарь. Пропущенный год и разрыв прерывают линию."""
+    known = {point["year"]: point["value"] for point in points if point["value"] is not None}
+    if not known:
+        return None
+    if period is None:
+        end = max(known)
+        start = min(year for year in known if year > end - SPARK_YEARS)
+    else:
+        start, end = period
+    years = range(start, end + 1)
+    interrupted = [y for y in break_years if start < y <= end]
+    spark = sparkline_path(
+        [known.get(y) for y in years], max_points=None, breaks={y - start for y in interrupted}
+    )
+    if not spark:
+        return None
+    marks = [f"{(y - start - 0.5) * spark['width'] / (end - start):.2f}" for y in interrupted]
+    return {**spark, "start": start, "end": end, "breaks": interrupted, "marks": marks}
 
 
 def sparkline_path(
@@ -340,6 +418,8 @@ def strip_option(
             {
                 "type": "scatter",
                 "symbolSize": STRIP_POINT,
+                "itemStyle": {"opacity": 1, "borderColor": "var(--text-muted)", "borderWidth": 1},
+                "z": 6,
                 "data": data,
                 "labelLayout": {"hideOverlap": True},
                 "emphasis": {"scale": 1.4},
@@ -388,6 +468,8 @@ def bump_option(
     lines: list[dict[str, Any]],
     *,
     max_rank: int,
+    marks: Sequence[int] = (),
+    cuts: Sequence[int] = (),
 ) -> dict[str, Any]:
     """
     Места в рейтинге по годам: первое место вверху. Все линии серые; цветные и подписанные —
@@ -432,21 +514,37 @@ def bump_option(
 
     series: list[dict[str, Any]] = []
     colour_index = 0
-    for line in lines:
+    boundaries = [i for i, year in enumerate(years) if year in cuts]
+    for group, line in enumerate(lines):
         entry: dict[str, Any] = {"name": line["name"], "data": line["values"]}
         if line.get("primary"):
-            entry.update(
-                styled(
-                    layout.palette_colour(colour_index),
-                    layout.palette_ink(colour_index),
-                    primary=True,
-                )
-            )
+            index = line.get("palette_index", colour_index)
+            # У своего региона сверх восьми выбранных — отдельная заливка.
+            extra = index == layout.PALETTE_SIZE
+            colour = "var(--series-9)" if extra else layout.palette_colour(index)
+            ink = colour if extra else layout.palette_ink(index)
+            entry.update(styled(colour, ink, primary=True))
+            entry["symbol"] = "pin" if extra else layout.palette_symbol(index)
             colour_index += 1
         else:
             entry["seriesTemplate"] = True
         entry.setdefault("endLabel", {})["formatter"] = line.get("label") or line["name"]
-        series.append(entry)
+        if boundaries:
+            for segment in _segments(entry, boundaries):
+                if any(value is not None for value in segment["data"]):
+                    segment["segmentGroup"] = group
+                    if not line.get("primary"):
+                        segment["showSymbol"] = _has_isolated(segment["data"])
+                    segment["showAllSymbol"] = True
+                    series.append(segment)
+        else:
+            series.append(entry)
+    if marks and series:
+        # Ось мест направлена вниз. Подпись конца вертикали совпала бы с годом на оси.
+        markers = time_marks([{"year": year} for year in marks])
+        for mark in markers["data"]:
+            mark["label"] = {"show": False}
+        series[0]["markLine"] = markers
 
     return {
         "grid": layout.grid(axis_name=True, end_labels=True),

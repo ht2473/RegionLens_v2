@@ -287,6 +287,15 @@ class TestAnalysisPages:
         expand.click()
         assert page.locator("#passport-facts-table > tbody.is-folded").count() == 0
         expect(themes.last.locator(".facts-table__title").first).to_be_visible()
+        for width in (320, 390):
+            page.set_viewport_size({"width": width, "height": 844})
+            # Статус публикации не должен сжимать название до нескольких букв.
+            assert rows.evaluate_all(
+                """cells => cells.every(cell =>
+                    cell.clientWidth >= cell.parentElement.clientWidth * 0.8
+                    && cell.scrollWidth <= cell.clientWidth + 1)"""
+            )
+        page.set_viewport_size({"width": 1440, "height": 900})
         expand.click()
         assert page.locator("#passport-facts-table > tbody.is-folded").count() == themes.count()
 
@@ -297,18 +306,26 @@ class TestAnalysisPages:
         expect(page.locator(f"#{anchor} .facts-table__title").first).to_be_visible()
 
     def test_more_sides_unfold_below_the_list(
-        self, page: Page, site: Any, warehouse_committed: Any
+        self, page: Page, site: Any, warehouse_committed: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """
         «Ещё N» у сильных и слабых сторон стоит после перечня, раскрывает остальные
         пункты и сворачивает их обратно.
         """
+        from dataclasses import replace
+
+        from apps.catalog.views import territory
+
+        passport = territory.build_passport("RU-TA")
+        positions = passport.positions[: territory.STRENGTH_LIMIT + 1]
+        assert len(positions) > territory.STRENGTH_LIMIT
+        monkeypatch.setattr(
+            territory, "build_passport", lambda code: replace(passport, strengths=positions)
+        )
         page.goto(f"{site.url}/ru/regions/respublika-tatarstan/")
         page.wait_for_load_state("networkidle")
 
         toggle = page.locator("[data-more-toggle]").first
-        if page.locator("[data-more-toggle]").count() == 0:
-            pytest.skip("У региона не больше шести сильных и слабых сторон")
         extra = page.locator("[data-more-item]").first
         expect(extra).to_be_hidden()
         expect(toggle).to_have_text(re.compile("Ещё"))
@@ -364,6 +381,11 @@ class TestAnalysisPages:
             timeout=CHART_TIMEOUT,
         )
         assert values.count() == len(before)
+        expect(page.locator('[data-summary="year"]')).to_have_text(earliest or "")
+        expect(page.locator('[data-summary="top-name"]')).to_have_text(rows.first.inner_text())
+        assert f"year={earliest}" in page.locator(".indicator-map [data-live-link]").get_attribute(
+            "href"
+        )
 
         rows.first.click()
         expect(page.locator("#region-card")).to_be_visible()
@@ -371,25 +393,24 @@ class TestAnalysisPages:
         page.keyboard.press("Escape")
         expect(page.locator("#region-card")).to_be_hidden()
 
-    def test_analytics_tool_updates_without_reload(self, page: Page, site: Any) -> None:
-        """
-        Смена параметров инструмента обновляет только рабочую область.
-
-        Полная перезагрузка на каждое движение ползунка была бы заметна
-        пользователю и сбрасывала бы положение прокрутки.
-        """
+    def test_analytics_tool_updates_without_reload(
+        self, page: Page, site: Any, warehouse_committed: Any
+    ) -> None:
+        """После пересчёта фильтры, адрес и сводка показывают один год."""
         page.goto(f"{site.url}/ru/analytics/inequality/")
         page.wait_for_load_state("networkidle")
-
-        marker = page.evaluate("() => { window.__reloaded = true; return true; }")
-        assert marker is True
-
-        form = page.locator("form[hx-get], form[hx-post]")
-        if form.count() == 0:
-            pytest.skip("Инструмент не предлагает параметров при пустом складе")
-
-        page.wait_for_timeout(400)
-        assert page.evaluate("() => window.__reloaded === true")
+        page.evaluate("window.__samePage = true")
+        control = page.locator("#inequality-year")
+        year = control.locator("option").last.get_attribute("value")
+        assert year
+        control.select_option(year)
+        expect(page).to_have_url(re.compile(f"year={year}"))
+        expect(control).to_have_value(year)
+        expect(page.locator(".tool-subject__meta")).to_contain_text(year)
+        assert page.evaluate("window.__samePage")
+        page.reload()
+        expect(control).to_have_value(year)
+        expect(page.locator(".tool-subject__meta")).to_contain_text(year)
 
 
 class TestAccountJourney:

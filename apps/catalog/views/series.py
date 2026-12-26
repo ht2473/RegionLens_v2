@@ -55,8 +55,8 @@ INDICATOR_MAP_ID = "indicator-map"
 FALLBACK_LEADERS = 5
 
 # Цвет середины регионов на графике — как у подписи под ним и хода на плитках.
-MEDIAN_COLOUR = "var(--accent)"
-MEDIAN_INK = "var(--accent-ink)"
+MEDIAN_COLOUR = "var(--series-2)"
+MEDIAN_INK = "var(--atlas-ink)"
 
 
 class SeriesDetailView(BreadcrumbMixin, DetailView):
@@ -185,6 +185,7 @@ def _series_context(
     context["notes"] = list(notes[:NOTES_LIMIT])
     context["notes_total"] = notes.count()
     context["links"] = _deep_links(series)
+    context["year_links"] = ("ranking", "map", "distribution", "table", "dynamics")
     context["territories_total"] = Territory.objects.comparable().count()
     return context
 
@@ -200,7 +201,8 @@ def _warehouse_context(
     broken = country_break_years(breaks)
 
     region = my_region(request)
-    live = showcase.live_map(item, request.GET.get("year"), region.code if region else None)
+    chosen = request.GET.get("territory", region.code if region else None)
+    live = showcase.live_map(item, request.GET.get("year"), chosen)
     context: dict[str, Any] = {
         "live": live,
         "lead": build_lead(item, live, statistics, broken) if live else None,
@@ -212,10 +214,43 @@ def _warehouse_context(
         "neighbours": theme_neighbours(item),
         "month": month_block(series.key),
     }
+    if live:
+        context["map_state"] = showcase.map_state(live)
+        if context["lead"]:
+            _region_comparison(context["map_state"], item, breaks)
+    # Обе карты заменяются вместе. Совпадающие контуры передаём один раз,
+    # при разном покрытии сохраняем собственные контуры помесячной карты.
+    month = context["month"]
+    if live and month and month.get("geo_map"):
+        shapes = {shape["path"]: shape["id"] for shape in live["geo_map"]["definitions"]}
+        for shape in month["geo_map"]["definitions"]:
+            if reference := shapes.get(shape["path"]):
+                shape["shared"] = reference
     if live is None:
         # Живой карты нет, если ни за один год не ранжировано 60 субъектов.
         context.update(_fallback_leaders(series, statistics))
     return context
+
+
+def _region_comparison(state: dict[str, Any], item: FeaturedSeries, breaks: list[Any]) -> None:
+    """Изменение только к соседнему году, без перехода через смену методики."""
+    from apps.core.templatetags.formatting import ru_number
+    from apps.warehouse.queries import series_ranked_panel
+
+    values = {(r["year"], r["territory_code"]): r["value"] for r in series_ranked_panel(item.key)}
+    blocked = {(cut.year, cut.territory.code if cut.territory else None) for cut in breaks}
+    for year, summary in state["summaries"].items():
+        # Порядок регионов совпадает с массивом значений в каждом кадре карты.
+        changes: list[str | None] = []
+        for code in state["codes"]:
+            now = values.get((year, code))
+            before = values.get((year - 1, code))
+            if now is None or before is None or (year, None) in blocked or (year, code) in blocked:
+                changes.append(None)
+                continue
+            delta = round(now - before, item.precision)
+            changes.append(("+" if delta > 0 else "") + ru_number(delta or 0, item.precision))
+        summary["changes"] = changes
 
 
 def _span(
@@ -320,12 +355,15 @@ def _timeline_chart(
     if not years:
         return None
 
+    years = list(range(years[0], years[-1] + 1))
+    cuts = [years.index(y) for y in country_break_years(breaks) if y in years]
     country_values = {row["year"]: row["value"] for row in country}
     lower = {row["year"]: row["p25_value"] for row in statistics}
     upper = {row["year"]: row["p75_value"] for row in statistics}
     median = {row["year"]: row["median_value"] for row in statistics}
 
-    corridor = {
+    corridor: dict[str, list[Any]] = {
+        "break_indices": cuts,
         "lower": [lower.get(year) for year in years],
         "band": [
             (upper[year] - lower[year])
@@ -340,11 +378,13 @@ def _timeline_chart(
             "name": str(_("Россия")),
             "values": [country_values.get(year) for year in years],
             "country": True,
+            "break_indices": cuts,
         },
         {
             "name": str(_("Середина регионов")),
             "values": [median.get(year) for year in years],
             "primary": True,
+            "break_indices": cuts,
             "colour": MEDIAN_COLOUR,
             "ink": MEDIAN_INK,
         },

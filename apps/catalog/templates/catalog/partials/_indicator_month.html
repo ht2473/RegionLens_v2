@@ -1,4 +1,4 @@
-{% load i18n formatting %}
+{% load i18n formatting exports %}
 {% comment %}
   Помесячный блок страницы показателя: Россия по месяцам рядом с прошлыми годами и карта
   последнего периода по регионам. Собирает apps/catalog/monthly.py (month_block).
@@ -76,16 +76,13 @@
     {% endif %}
   </div>
 
+  {% if month.spec.key|exportable %}
+    <div class="page-section__head no-print">
+      <p class="page-section__note">{% translate "Значения по субъектам и месяцам" %} · {{ month.spec.chart_unit }}</p>
+      {% export_button "monthly" series=month.spec.key title=month.spec.title menu_id="monthly-export-menu" %}
+    </div>
+  {% endif %}
   {% if month.history %}
-    <p class="page-section__footnote">
-      <a href="{% url 'exports:data-csv' %}?kind=monthly&amp;series={{ month.spec.key|urlencode }}">
-        {% translate "Скачать значения по регионам и месяцам (CSV)" %}
-      </a>
-      ·
-      <a href="{% url 'exports:document' %}?kind=monthly&amp;format=xlsx&amp;series={{ month.spec.key|urlencode }}">
-        {% translate "Скачать в Excel" %}
-      </a>
-    </p>
     <details class="source-block">
       <summary class="source-block__summary">{% translate "Значения по России за все месяцы" %}</summary>
       <div class="source-block__body">

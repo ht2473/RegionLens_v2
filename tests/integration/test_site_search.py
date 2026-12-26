@@ -99,6 +99,21 @@ class TestErrorClasses:
 class TestParse:
     """Разбор запроса по правилам."""
 
+    @pytest.mark.parametrize(
+        ("place", "code"),
+        [
+            ("в Татарстане", "RU-TA"),
+            ("в Петербурге", "RU-SPE"),
+            ("в Самаре", "RU-SAM"),
+            ("на Камчатке", "RU-KAM"),
+        ],
+    )
+    def test_place_case_is_not_a_typo(self, reference_seed: None, place: str, code: str) -> None:
+        """Для распознанного падежа не предлагаем исправление."""
+        reading = parse(f"зарплата {place}")
+        assert reading.codes == [code]
+        assert not reading.corrected
+
     def test_nickname_and_case(self) -> None:
         """Прозвище и падеж узнаются: «в Питере» — Санкт-Петербург, «в Тыве» — Тыва."""
         assert parse("зарплата в Питере").codes == ["RU-SPE"]
@@ -147,6 +162,23 @@ class TestParse:
 
 class TestResultsPage:
     """Страница результатов."""
+
+    @pytest.mark.parametrize(
+        ("query", "section"),
+        [
+            ("как считают индекс Джини", "inequality"),
+            ("как считается индекс Тейла", "inequality"),
+            ("как рассчитывается корреляция", "correlation"),
+            ("как рассчитывается индекс Морана", "spatial"),
+            ("how is the gini index calculated", "inequality"),
+        ],
+    )
+    def test_method_by_term(self, client: Client, content: None, query: str, section: str) -> None:
+        """Поиск ведёт к методу термина и не повторяет ссылку в списке страниц."""
+        response = client.get(reverse("search:results"), {"q": query})
+        answer = response.context["answer"]
+        assert answer["link"].endswith(f"#m-{section}")
+        assert all(row["href"] != answer["link"] for row in response.context["groups"]["pages"])
 
     def test_empty_query_shows_examples(self, client: Client) -> None:
         """Без запроса — примеры вопросов, журнал не пополняется."""

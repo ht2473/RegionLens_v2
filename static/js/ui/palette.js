@@ -189,6 +189,13 @@ function filterTiles(box) {
   document.querySelectorAll("[data-toc] a[href^='#']").forEach((link) => {
     const target = document.getElementById(link.hash.slice(1));
     link.parentElement.hidden = Boolean(target && target.hidden);
+    const count = link.querySelector(".toc-pills__count");
+    if (count && target) {
+      count.textContent = target.querySelectorAll("[data-find-key]:not([hidden])").length;
+      const option = Array.from(link.closest("[data-toc]").querySelectorAll("option"))
+        .find((item) => item.value === link.hash);
+      if (option) option.text = link.dataset.tocName.replace(/\d+$/, count.textContent);
+    }
   });
   const themes = document.querySelector(".catalog-layout");
   if (themes) {
@@ -226,6 +233,16 @@ function initField(form) {
       filterTiles(box);
     }
   });
+  const full = form.hasAttribute("data-find-filter") && document.querySelector("[data-all-series]");
+  if (full) {
+    field.addEventListener("input", () => {
+      const url = new URL(full.href);
+      const query = field.value.trim();
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      full.href = url.href;
+    });
+  }
   field.addEventListener("focus", () => show(true));
   field.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !box.hidden) {

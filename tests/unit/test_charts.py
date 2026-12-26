@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import pytest
 
-from apps.analytics.charts import lag_option, matrix_option, scatter_fit_option
+from apps.analytics.charts import contribution_option, lag_option, matrix_option, scatter_fit_option
 from apps.analytics.core.correlation import Correlation
-from apps.compare.panel import _base_year, _rebased
+from apps.compare.panel import _base_year, _palette_indices, _rebased
 from apps.core import chart_layout as layout
 from apps.core.charts import bump_option, timeline_option
 
@@ -55,6 +55,32 @@ def line(name: str, values: list[float | None], **flags: object) -> dict[str, ob
 def data_series(option: dict) -> list[dict]:
     """Отобрать ряды данных, отбросив служебные ряды коридора."""
     return [entry for entry in option["series"] if entry.get("triggerLineEvent")]
+
+
+def test_index_uses_a_separate_colour_for_every_component() -> None:
+    """У девятого и следующих показателей цвет не повторяется."""
+    components = [{"label": str(index), "values": [1]} for index in range(12)]
+    option = contribution_option(["Москва"], components)
+    assert option["color"] == [f"var(--series-{n})" for n in range(1, 13)]
+
+
+def test_aggregates_do_not_displace_selected_regions() -> None:
+    """Добавление страны и округа не меняет цвет регионов относительно рейтинга."""
+    indices = _palette_indices(["RU", "FD-CFO", "RU-BRY", "RU-KLU"])
+    assert indices == {"RU-BRY": 0, "RU-KLU": 1, "FD-CFO": 2}
+
+
+def test_rank_and_timeline_keep_selection_styles() -> None:
+    """Сортировка по месту и разрыв линии сохраняют цвет и форму маркера."""
+    lines = [line(str(i), [1, 2, 3, 4], primary=True, palette_index=i) for i in range(8)]
+    timeline = timeline_option(YEARS, [dict(item, break_indices={2}) for item in lines])
+    ranking = bump_option(YEARS, list(reversed(lines)), max_rank=8)
+    styles = {
+        item["name"]: (item["lineStyle"]["color"], item["symbol"]) for item in ranking["series"]
+    }
+    assert len({symbol for _, symbol in styles.values()}) == len(lines)
+    for part in data_series(timeline):
+        assert styles[part["name"]] == (part["lineStyle"]["color"], part["symbol"])
 
 
 class TestEndLabels:
@@ -144,15 +170,15 @@ class TestEndLabels:
         assert country["endLabel"]["color"] == country["lineStyle"]["color"]
 
     def test_corridor_keeps_the_colours_of_the_lines(self) -> None:
-        """Отсчёт цветов — после рядов коридора, как у библиотеки."""
+        """Добавление коридора оставляет прежний цвет региона и подписи."""
         option = timeline_option(
             YEARS,
             [line("Москва", [1, 2, 3, 4])],
             corridor={"lower": [0, 0, 0, 0], "band": [1, 1, 1, 1]},
         )
         first = data_series(option)[0]
-        assert first["lineStyle"]["color"] == layout.palette_colour(2)
-        assert first["endLabel"]["color"] == layout.palette_ink(2)
+        assert first["lineStyle"]["color"] == layout.palette_colour(0)
+        assert first["endLabel"]["color"] == layout.palette_ink(0)
 
 
 class TestHighlight:
@@ -522,3 +548,18 @@ class TestStructureAndWaterfall:
         assert option["xAxis"]["min"] == 10000.0
         assert bases == [10000.0, 16500.0, 10000.0]
         assert [bar["value"] for bar in bars] == [7000.0, 500.0, 6500.0]
+
+
+def test_requested_spark_keeps_calendar_and_method_breaks() -> None:
+    """Указанный интервал длиннее миниатюры, ноль и пропуски остаются на оси."""
+    from apps.core.charts import annual_spark
+
+    spark = annual_spark(
+        [{"year": 2001, "value": 0}, {"year": 2024, "value": 10}, {"year": 2025, "value": 11}],
+        [2025],
+        period=(2001, 2025),
+    )
+    assert spark is not None
+    assert (spark["start"], spark["end"]) == (2001, 2025)
+    assert spark["path"].count("M") == 3
+    assert spark["breaks"] == [2025]

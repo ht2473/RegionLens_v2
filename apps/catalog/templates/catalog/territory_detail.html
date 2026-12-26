@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static formatting workspace exports accounts glossary %}
+{% load i18n static formatting workspace exports accounts glossary sights %}
 
 {% comment %}
   Паспорт территории: где это и главное, плитки, сильные и слабые стороны, основной набор
@@ -9,6 +9,9 @@
 {% block meta_description %}{% blocktranslate trimmed with name=territory.name %}{{ name }}: ключевые социально-экономические показатели, позиции в рейтингах регионов, динамика и полнота данных.{% endblocktranslate %}{% endblock %}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/toc.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atlas-sights.css' %}">
+  <link rel="stylesheet" href="{% static 'css/region-summary.css' %}">
   <link rel="stylesheet" href="{% static 'css/passport.css' %}">
 {% endblock %}
 
@@ -16,15 +19,29 @@
 <div class="container page passport">
 
   {# --- Шапка: где это и главное ------------------------------------------------------- #}
-  <header class="page-head passport-head">
-    <p class="kicker">
-      {% if territory.parent %}{{ territory.parent.name }}{% endif %}
-      {% if territory.capital %} · {% translate "центр" %}: {{ territory.capital }}{% endif %}
-      {% if territory.area_km2 %} · {{ territory.area_km2|ru_number:0 }} {% translate "км²" %}{% endif %}
-      {% if territory.utc_offset %} · UTC+{{ territory.utc_offset }}{% endif %}
-    </p>
+  <header{% if panorama %} class="section-landscape section-landscape--passport"{% endif %}>
+    {% if panorama %}<img src="{{ panorama }}" alt="">{% endif %}
+    {% if territory.parent %}<p class="kicker">{{ territory.parent.name }}</p>{% endif %}
     <h1 class="page-head__title">{{ territory.name }}</h1>
-
+    <p class="portrait-facts">
+      {% if territory.capital %}<strong>{{ territory.capital }}</strong>{% endif %}
+      {% if territory.area_km2 %}{% if territory.capital %} · {% endif %}{{ territory.area_km2|ru_number:0 }} {% translate "км²" %}{% endif %}
+      {% if population %} · {% translate "Население" %} {{ population.value|ru_number:population.series.precision }} {{ population.series.unit_label }} ({{ population.year|year }}){% endif %}
+      {% if territory.utc_offset %}{% if territory.capital or territory.area_km2 %} · {% endif %}UTC+{{ territory.utc_offset }}{% endif %}
+    </p>
+    {% if panorama %}
+      <div class="passport-panorama-actions">
+        <a class="button button--secondary passport-route" href="{% url 'core:home' %}?place={{ territory.code }}&amp;route=journey">
+          {% include "core/partials/_compass.html" %}
+          {% translate "Путешествие" %}
+          <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+        {% sight_button territory.code %}
+      </div>
+    {% endif %}
+  </header>
+  {% if portrait %}{% include "catalog/partials/_portrait.html" %}{% endif %}
+  <div class="passport-head">
     {% if warehouse_ready and passport.lead %}
       {# Главное тремя строками с числами — из тех же чисел, что ниже. #}
       <dl class="passport-lead" aria-label="{% translate 'Главное' %}">
@@ -53,15 +70,7 @@
       </a>
     </div>
 
-    {% if locator %}
-      <figure class="page-head__aside passport-head__locator">
-        {% include "maps/partials/_geo_map.html" with geo_map=locator geo_caption=territory.name plain=True expand_map=True map_focus=territory.code %}
-        {% if neighbours %}
-          <figcaption><a href="#passport-facts">{% translate "Список соседних регионов" %}</a></figcaption>
-        {% endif %}
-      </figure>
-    {% endif %}
-  </header>
+  </div>
 
   {% if territory.note_ru %}
     <div class="callout callout--info passport__notice">
@@ -112,51 +121,64 @@
 
   {# --- Главные показатели ------------------------------------------------------------- #}
   {% if metrics %}
-    <section class="page-section" aria-labelledby="passport-metrics">
+    <section class="page-section passport-metrics" aria-labelledby="passport-metrics">
       <div class="page-section__head">
         <h2 class="page-section__title toc-target" id="passport-metrics">{% translate "Главные показатели" %}</h2>
-        <p class="page-section__note">{% translate "Значение, место среди регионов и ход за двенадцать лет" %}</p>
+        <p class="page-section__note">{% translate "Значение, место среди регионов и динамика. Линия прерывается при пропуске данных или изменении методики." %}</p>
       </div>
       <ul class="stat-grid">
         {% for metric in metrics %}
           {% with position=metric.position %}
             <li class="stat-tile">
               <a class="stat-tile__title"
-                 href="{% url 'rankings:index' %}?series={{ metric.series.key }}&amp;territory={{ territory.code }}">{{ metric.series.short_title }}</a>
+                 href="{% url 'rankings:index' %}?series={{ metric.series.key }}&amp;year={{ metric.current.year|year }}&amp;territory={{ territory.code }}">{{ metric.series.short_title }}</a>
               <p class="stat-tile__value">
                 <span class="numeric">{{ metric.current.value|ru_number:metric.series.precision }}</span>
                 <span class="stat-tile__unit">{{ metric.series.unit_label }}, {{ metric.current.year|year }}</span>{% include "catalog/partials/_origin_mark.html" with origin=position.origin %}
               </p>
-              {% if position.status.is_discontinued %}
-                <p class="stat-tile__stopped" title="{{ position.status.detail }}">{{ position.status.label|capfirst }}</p>
-              {% endif %}
-              {% if position %}
-                {% include "catalog/partials/_rank_strip.html" with ends=True %}
-                <p class="stat-tile__facts">
-                  <span class="verdict verdict--{{ position.tone }}">{{ position.standing|capfirst }}</span>
-                  <span>{{ position.place_text }}</span>
-                  {% if position.versus_country %}<span>{{ position.versus_country|capfirst }}</span>{% endif %}
-                  {% if position.trend %}
-                    <span class="verdict verdict--{{ position.trend_tone }} stat-tile__trend">{{ position.trend|capfirst }}</span>
-                  {% endif %}
-                </p>
-              {% endif %}
-              {% if metric.basket %}
-                {# Доход и зарплата в фиксированных наборах того же года — расчёт RegionLens. #}
-                {% translate "фиксированного набора товаров и услуг" as basket_label %}
-                <p class="stat-tile__basket">
-                  <span class="numeric">{{ metric.basket.value }}</span> {% term "fixed-basket" basket_label %}{% if metric.basket.country %} {% blocktranslate trimmed with country=metric.basket.country %}(по России — {{ country }}){% endblocktranslate %}{% endif %}
-                </p>
-              {% endif %}
-              <div class="stat-tile__foot">
-                {% if metric.spark %}
+              {% if metric.spark %}
+                <div class="metric-history numeric">
+                  <span>{{ metric.spark.start|year }}</span>
                   <svg class="sparkline" viewBox="0 0 {{ metric.spark.width }} {{ metric.spark.height }}"
                        preserveAspectRatio="none" aria-hidden="true">
+                    {% for x in metric.spark.marks %}<path class="metric-gap" d="M{{ x }} 0V{{ metric.spark.height }}"></path>{% endfor %}
                     <path class="sparkline__line" d="{{ metric.spark.path }}"></path>
                     <path class="sparkline__end" d="M{{ metric.spark.end_x }} {{ metric.spark.end_y }}h0"></path>
                   </svg>
-                {% endif %}
-              </div>
+                  <span>{{ metric.spark.end|year }}</span>
+                </div>
+              {% endif %}
+              {% if position %}
+                <p class="stat-tile__facts">
+                  <span class="verdict verdict--{{ position.tone }}">{{ position.place_text|capfirst }}</span>
+                  {% if position.versus_country %}<span>{{ position.versus_country|capfirst }}</span>{% endif %}
+                  {% if metric.spark.breaks %}
+                    <span class="metric-break">{% translate "Разрыв сопоставимости" %} · {% for y in metric.spark.breaks %}{{ y|year }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                  {% endif %}
+                </p>
+              {% endif %}
+              {% if position.status.is_discontinued %}
+                <p class="stat-tile__stopped" title="{{ position.status.detail }}">{{ position.status.label|capfirst }}</p>
+              {% endif %}
+              {% if position or metric.basket %}
+                <details class="metric-more">
+                  <summary>{% translate "Подробнее" %}<span class="visually-hidden"> · {{ metric.series.short_title }}</span></summary>
+                  {% if position %}
+                    {% include "catalog/partials/_rank_strip.html" with ends=True %}
+                    <p class="stat-tile__facts">
+                      <span>{{ position.standing|capfirst }}</span>
+                      {% if position.trend %}<span class="verdict verdict--{{ position.trend_tone }}">{{ position.trend|capfirst }}</span>{% endif %}
+                    </p>
+                  {% endif %}
+                  {% if metric.basket %}
+                    {# Доход и зарплата в фиксированных наборах того же года — расчёт RegionLens. #}
+                    {% translate "фиксированного набора товаров и услуг" as basket_label %}
+                    <p class="stat-tile__basket">
+                      <span class="numeric">{{ metric.basket.value }}</span> {% term "fixed-basket" basket_label %}{% if metric.basket.country %} {% blocktranslate trimmed with country=metric.basket.country %}(по России — {{ country }}){% endblocktranslate %}{% endif %}
+                    </p>
+                  {% endif %}
+                </details>
+              {% endif %}
             </li>
           {% endwith %}
         {% endfor %}
@@ -166,7 +188,7 @@
 
   {% if passport.positions %}
     {# --- Сильные и слабые стороны ------------------------------------------------------- #}
-    <section class="page-section" aria-labelledby="passport-sides">
+    <section class="page-section passport-sides" aria-labelledby="passport-sides">
       <div class="page-section__head">
         <h2 class="page-section__title toc-target" id="passport-sides">{% translate "Сильные и слабые стороны" %}</h2>
         <p class="page-section__note">{% translate "Показатели, по которым регион в числе 15 % лучших или худших" %}</p>
@@ -216,13 +238,14 @@
     </section>
 
     {# --- Основной набор по темам -------------------------------------------------------- #}
-    <section class="page-section" aria-labelledby="passport-all">
+    <section class="page-section passport-all" aria-labelledby="passport-all">
       <div class="page-section__head">
         <h2 class="page-section__title toc-target" id="passport-all">{% translate "Все основные показатели" %}</h2>
         <p class="page-section__note">
           {% blocktranslate trimmed with count=passport.positions|length %}
-            {{ count }} показателей по темам; место — среди регионов, первое — лучшее
+            Показателей по темам — {{ count }}. Первое место соответствует лучшему значению, а для показателей без оценки — наибольшему.
           {% endblocktranslate %}
+          {% translate "«Лучше» и «хуже» — в сравнении с большинством регионов." %}
           <button type="button" class="facts-table__all" data-fold-all aria-controls="passport-facts-table"
                   aria-expanded="false" hidden
                   data-open-label="{% translate 'Развернуть все' %}"
@@ -263,9 +286,9 @@
                         aria-expanded="true">
                   <span class="facts-table__toggle-name">{{ block.theme.title }}</span>
                   <span class="facts-table__verdicts">
-                    <span>{% translate "показателей" %}: <b class="numeric">{{ block.positions|length }}</b></span>
-                    {% if block.better %}<span class="facts-table__verdict--good">{% translate "лучше большинства" %}: <b class="numeric">{{ block.better }}</b></span>{% endif %}
-                    {% if block.worse %}<span class="facts-table__verdict--bad">{% translate "хуже" %}: <b class="numeric">{{ block.worse }}</b></span>{% endif %}
+                    <span>{% translate "Всего" %} <b class="numeric">{{ block.positions|length }}</b></span>
+                    <span{% if block.better %} class="facts-table__verdict--good"{% endif %}>{% translate "Лучше" %} <b class="numeric">{{ block.better }}</b></span>
+                    <span{% if block.worse %} class="facts-table__verdict--bad"{% endif %}>{% translate "Хуже" %} <b class="numeric">{{ block.worse }}</b></span>
                   </span>
                   <svg class="fold__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
                 </button>
@@ -347,6 +370,11 @@
         {% translate "Сопредельные субъекты" %}
         <span class="sides__count numeric">{{ neighbours|length }}</span>
       </h3>
+    {% if locator %}
+      <figure class="passport-head__locator">
+        {% include "maps/partials/_geo_map.html" with geo_map=locator geo_caption=territory.name plain=True expand_map=True map_focus=territory.code %}
+      </figure>
+    {% endif %}
       <ul class="choice-list passport-facts__neighbours">
         {% for neighbour in neighbours %}
           <li><a class="choice-chip" href="{% url 'catalog:territory-detail' slug=neighbour.slug %}">{{ neighbour.name }}</a></li>

@@ -1,0 +1,78 @@
+{% load i18n %}
+{% if questions %}
+    <rl-stories id="stories" class="page-section"{% if swap_stories %} hx-swap-oob="outerHTML"{% endif %} role="region" aria-labelledby="home-questions">
+      <div class="page-section__head">
+        <h2 class="page-section__title" id="home-questions">{% translate "Вопросы о России" %}</h2>
+        <div class="journey__arrows" hidden>
+          <button type="button" class="button button--secondary" data-all aria-pressed="false">
+            <span>{% translate "Все вопросы" %} · {{ questions|length }}</span><span hidden>{% translate "Свернуть" %}</span>
+          </button>
+          <button class="icon-button" type="button" data-step="-1" aria-label="{% translate 'Предыдущие вопросы' %}">
+            <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </button>
+          <button class="icon-button" type="button" data-step="1" aria-label="{% translate 'Следующие вопросы' %}">
+            <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
+      <div class="stories-catalog">
+        <a href="{% url 'catalog:indicator-list' %}">{% translate "Все основные показатели по темам" %}</a>
+      </div>
+      <ul class="question-grid" aria-live="polite">
+        {% for card in questions %}
+          <li>
+            <a class="question-card" href="{{ card.href }}">
+              {% if card.image %}
+                <span class="story-art">
+                  <img src="{{ card.image }}" width="1200" height="560" alt="" loading="lazy" class="story-cover">
+                  <span class="story-chart{% if card.signed %} story-chart--signed{% endif %}" aria-hidden="true">
+                    {% for row in card.chart %}
+                      <span class="story-column" title="{{ row.name }} · {{ row.value }}">
+                        <span class="story-column__plot">
+                          <span class="story-column__bar{% if row.negative %} story-column__bar--negative{% endif %}"
+                                style="--share: {{ row.share }}; --order: {{ forloop.counter0 }}">
+                            <strong class="numeric">{{ row.value }}</strong>
+                            <i></i>
+                          </span>
+                        </span>
+                        <span>{{ row.code }}</span>
+                      </span>
+                    {% endfor %}
+                  </span>
+                </span>
+              {% endif %}
+              <span class="question-card__title">{{ card.series.short_title }}</span>
+              <span class="question-card__question">{{ card.question }}</span>
+              <ol class="question-card__answer">
+                {% for row in card.answer %}
+                  <li value="{{ row.place }}"{% if row.side %} class="story-pair{% if row.side == 2 %} story-pair--right{% endif %}{% if row.extra %} story-pair--extra{% endif %}"{% endif %}>
+                    <span class="question-card__place numeric">{{ row.place }}</span>
+                    <span class="question-card__name">{{ row.name }}</span>
+                    <span class="question-card__value numeric">{{ row.value }}</span>
+                  </li>
+                {% endfor %}
+              </ol>
+              <span class="question-card__mine">{% if card.mine %}{% blocktranslate trimmed with place=card.mine %}Мой регион: {{ place }}{% endblocktranslate %}{% endif %}</span>
+              <span class="question-card__foot">
+                <span>{{ card.series.unit_label }} ·&nbsp;{{ card.year }}</span>
+                <span class="question-card__more">
+                  {% translate "Весь рейтинг" %}
+                  <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                </span>
+              </span>
+            </a>
+            {% if card.image %}
+              <button type="button" class="story-preview icon-button" hidden aria-pressed="false"
+                      aria-label="{% translate 'Показать график' %} · {% translate 'Диаграмма лидеров' %} · {{ card.series.short_title }}{% for row in card.chart %} · {{ row.name }} {{ row.value }}{% endfor %}">
+                <span aria-hidden="true">{% translate "Показать график" %}</span>
+                <svg aria-hidden="true"><use href="#icon-dynamics"></use></svg>
+                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </rl-stories>
+{% else %}
+    <div id="stories" hidden{% if swap_stories %} hx-swap-oob="outerHTML"{% endif %}></div>
+{% endif %}

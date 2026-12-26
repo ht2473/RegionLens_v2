@@ -3,6 +3,8 @@
 
 {# Перечень обращений; по умолчанию — ждущие ответа. #}
 
+{% block admin_title %}{% translate "Обратная связь" %}{% endblock %}
+
 {% block admin_subtitle %}
   <p class="page-head__lead">
     {% blocktranslate trimmed %}
@@ -70,35 +72,36 @@
              placeholder="{% translate 'Заголовок, текст или адрес отправителя' %}">
     </div>
 
-    <button class="button button--secondary" type="submit">{% translate "Найти" %}</button>
+    <button class="button button--primary" type="submit">{% translate "Найти" %}</button>
+    <a class="button button--ghost" href="{% url 'dashboard:ticket-list' %}">{% translate "Сбросить" %}</a>
   </form>
 
   {% if tickets %}
     <div class="admin-table-wrapper">
-      <table class="admin-table">
+      <table class="admin-table admin-records" role="table">
         <caption class="visually-hidden">{% translate "Обращения" %}</caption>
-        <thead>
-          <tr>
-            <th scope="col">№</th>
-            <th scope="col">{% translate "Обращение" %}</th>
-            <th scope="col">{% translate "Тема" %}</th>
-            <th scope="col">{% translate "Состояние" %}</th>
-            <th scope="col">{% translate "Поступило" %}</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">№</th>
+            <th role="columnheader" scope="col">{% translate "Обращение" %}</th>
+            <th role="columnheader" scope="col">{% translate "Тема" %}</th>
+            <th role="columnheader" scope="col">{% translate "Состояние" %}</th>
+            <th role="columnheader" scope="col">{% translate "Поступило" %}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {% for ticket in tickets %}
-            <tr {% if ticket.is_open %}class="is-highlighted"{% endif %}>
-              <td class="admin-table__numeric">{{ ticket.pk }}</td>
-              <td>
+            <tr role="row" {% if ticket.is_open %}class="is-highlighted"{% endif %}>
+              <td role="cell" class="admin-table__numeric"><span class="admin-records__number">№ </span>{{ ticket.pk }}</td>
+              <td role="cell">
                 <a href="{{ ticket.manage_url }}">{{ ticket.subject|truncatechars:70 }}</a>
                 <div class="text-muted text-small">
                   {{ ticket.contact_name }} · {{ ticket.contact_email }}
                 </div>
               </td>
-              <td class="text-muted">{{ ticket.get_topic_display }}</td>
-              <td><span class="badge {{ ticket.status_badge }}">{{ ticket.get_status_display }}</span></td>
-              <td class="admin-table__numeric text-muted">{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
+              <td role="cell" class="text-muted" data-label="{% translate 'Тема' %}">{{ ticket.get_topic_display }}</td>
+              <td role="cell" data-label="{% translate 'Состояние' %}"><div><span class="badge {{ ticket.status_badge }}">{{ ticket.get_status_display }}</span></div></td>
+              <td role="cell" class="admin-table__numeric text-muted" data-label="{% translate 'Поступило' %}">{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -124,10 +127,13 @@
   {% else %}
     <div class="empty-state">
       <svg class="empty-state__icon" aria-hidden="true"><use href="#icon-mail"></use></svg>
-      <div class="empty-state__title">{% translate "Обращений нет" %}</div>
-      <p class="empty-state__hint">
-        {% translate "Форма обратной связи доступна посетителям по адресу /feedback/." %}
-      </p>
+      {% if statistics.open or statistics.answered or statistics.closed %}
+        <div class="empty-state__title">{% translate "По этим условиям обращений нет" %}</div>
+        <a href="{% url 'dashboard:ticket-list' %}?status=">{% translate "Показать все обращения" %}</a>
+      {% else %}
+        <div class="empty-state__title">{% translate "Обращений нет" %}</div>
+        <a href="{% url 'feedback:create' %}">{% translate "Форма обращения" %}</a>
+      {% endif %}
     </div>
   {% endif %}
 

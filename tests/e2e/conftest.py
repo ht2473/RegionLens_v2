@@ -22,6 +22,14 @@ ARTIFACTS_DIR = Path(__file__).resolve().parents[2] / "data" / "tmp" / "e2e"
 
 
 @pytest.fixture(scope="session")
+def base_url(pytestconfig: pytest.Config, live_server: Any) -> str:
+    """Относительные адреса по умолчанию открываются на тестовом сервере Django."""
+    return (
+        pytestconfig.getoption("--base-url") or pytestconfig.getini("base_url") or live_server.url
+    )
+
+
+@pytest.fixture(scope="session")
 def selected_browser_available(browser_type: BrowserType) -> bool:
     """Проверить, установлен ли исполняемый файл браузера."""
     try:

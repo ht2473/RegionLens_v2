@@ -9,6 +9,7 @@ import math
 import re
 from itertools import combinations, pairwise
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 from django.conf import settings
@@ -47,7 +48,8 @@ INK_DIFFERENCE = 20.0
 
 SEQUENTIAL = tuple(f"--scale-seq-{step}" for step in range(1, 8))
 SERIES = tuple(f"--series-{index}" for index in range(1, 9))
-INKS = (*(f"{name}-ink" for name in SERIES), "--accent-ink")
+COMPONENTS = tuple(f"--series-{index}" for index in range(1, 13))
+INKS = (*(f"{name}-ink" for name in SERIES), "--accent-ink", "--series-9")
 DIVERGING = (
     "--scale-div-neg-3",
     "--scale-div-neg-2",
@@ -193,6 +195,14 @@ def variables(themes: tuple[dict[str, str], dict[str, str]], theme: str) -> dict
     return themes[THEMES.index(theme)]
 
 
+@pytest.mark.parametrize("theme", THEMES)
+def test_scale_labels(themes: tuple[dict[str, str], ...], theme: str) -> None:
+    """Подпись на каждой заливке читается при любом числе классов."""
+    values = variables(themes, theme)
+    for name in (*SEQUENTIAL, *DIVERGING):
+        assert contrast(colour(name, values), colour(f"{name}-ink", values)) >= INK_CONTRAST, name
+
+
 class TestSequentialScale:
     """Последовательная шкала."""
 
@@ -336,7 +346,7 @@ class TestSeriesPalette:
         """Каждый цвет ряда даёт не меньше 3 : 1 к поверхности, где нарисован график."""
         values = variables(themes, theme)
         surface = colour("--surface-raised", values)
-        for name in SERIES:
+        for name in COMPONENTS:
             ratio = contrast(colour(name, values), surface)
             assert ratio >= SERIES_CONTRAST, f"{theme}: {name} — {ratio:.2f}"
 
@@ -346,7 +356,7 @@ class TestSeriesPalette:
     ) -> None:
         """Цвета рядов различимы между собой: иначе две линии читаются как одна."""
         values = variables(themes, theme)
-        for first, second in combinations(SERIES, 2):
+        for first, second in combinations(COMPONENTS, 2):
             gap = difference(colour(first, values), colour(second, values))
             assert gap >= SERIES_DIFFERENCE, f"{theme}: {first} и {second} — {gap:.1f}"
 
@@ -380,3 +390,18 @@ class TestSeriesPalette:
         """
         light, dark = themes
         assert [light[name] for name in SERIES] != [dark[name] for name in SERIES]
+
+
+def test_lens_colours_match_standalone_assets() -> None:
+    """У значка на бумаге светлые цвета знака, у отдельного SVG обе темы."""
+    images = Path(settings.BASE_DIR) / "static" / "img"
+    logo = ElementTree.parse(images / "logo.svg")
+    icon = ElementTree.parse(images / "favicon.svg")
+    style = logo.findtext("{*}style", "")
+    light, dark = blocks()
+    for number in (1, 2, 3):
+        token = f"--brand-bar-{number}"
+        for mark in (logo, icon):
+            bar = mark.find(f".//{{*}}path[@class='bar b{number}']")
+            assert bar is not None and bar.get("fill") == light[token]
+        assert re.search(rf"\.b{number}\s*\{{\s*fill:\s*{dark[token]}\b", style)

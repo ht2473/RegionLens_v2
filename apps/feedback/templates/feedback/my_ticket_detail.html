@@ -16,9 +16,9 @@
     <section class="ticket-message" aria-labelledby="ticket-question">
       <h2 class="ticket-message__title" id="ticket-question">{% translate "Вы писали" %}</h2>
       <div class="ticket-message__body">{{ ticket.body|linebreaks }}</div>
-      {% if ticket.page_url %}
+      {% if source_page %}
         <p class="ticket-message__meta">
-          {% translate "Со страницы:" %} <a href="{{ ticket.page_url }}" rel="nofollow">{{ ticket.page_url|truncatechars:80 }}</a>
+          {% translate "Со страницы:" %} <a href="{{ source_page }}" rel="nofollow">{{ source_page|truncatechars:80 }}</a>
         </p>
       {% endif %}
     </section>

@@ -15,6 +15,9 @@
   {% if a.start_missing %}
     <span>{% blocktranslate trimmed with year=a.start %}За {{ year }} год данных нет. Изменение за этот период недоступно.{% endblocktranslate %}</span>
   {% endif %}
+  {% if a.item.real %}
+    <span>{% translate "Суммы указаны в ценах каждого года, без поправки на инфляцию." %}</span>
+  {% endif %}
   {% if a.breaks %}
     <span class="text-attention">
       {% blocktranslate trimmed with years=a.breaks|join:", " %}

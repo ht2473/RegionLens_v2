@@ -1,0 +1,4 @@
+{% load exports %}
+<div id="analysis-report" class="no-print" {% if sync %}hx-swap-oob="true"{% endif %}>
+  {% if analysis_export_url %}{% report_menu analysis_export_url %}{% endif %}
+</div>

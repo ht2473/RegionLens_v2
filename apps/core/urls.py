@@ -11,6 +11,8 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
+    path("showcase/sight/", views.home_sight, name="home-sight"),
+    path("showcase/route/", views.home_route, name="home-route"),
     path("showcase/frames/", views.home_frames, name="home-frames"),
     path("about/", views.AboutView.as_view(), name="about"),
     path("terms/", views.TermsView.as_view(), name="terms"),

@@ -11,6 +11,7 @@ from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 
+from apps.catalog.indicator import describe_series
 from apps.catalog.selectors import default_year, resolve_year, series_options
 from apps.userdata.series import UserSeries
 from apps.warehouse.queries import (
@@ -73,32 +74,37 @@ CHANGE_MEASURES = ("gini", "theil", "cv")
 MEASURE_LABELS: dict[str, dict[str, Any]] = {
     "cv": {
         "term": "coefficient-of-variation",
+        "hint": _("Стандартное отклонение, делённое на среднее."),
         "title": _("Коэффициент вариации"),
         "digits": 3,
     },
     "gini": {
         "term": "gini",
+        "hint": _("Чем ближе к нулю, тем равномернее распределение."),
         "title": _("Коэффициент Джини"),
         "digits": 3,
     },
     "theil": {
         "term": "theil-index",
+        "hint": _("Позволяет разделить различия внутри округов и между ними."),
         "title": _("Индекс Тейла"),
         "digits": 4,
     },
     "atkinson": {
         "term": "atkinson-index",
+        "hint": _("Зависит от того, какой вес получают низкие значения."),
         "title": _("Индекс Аткинсона"),
         "digits": 4,
     },
     "decile": {
         "term": "decile-ratio",
+        "hint": _("Отношение 90-го процентиля к 10-му."),
         "title": _("Децильный коэффициент"),
         "digits": 2,
     },
     "range": {
         "title": _("Отношение максимума к минимуму"),
-        "hint": _("Простейшая мера: определяется двумя крайними территориями"),
+        "hint": _("Показывает разрыв между двумя крайними значениями."),
         "digits": 1,
     },
 }
@@ -219,7 +225,7 @@ class InequalityView(AnalyticsView):
                 "snapshot": snapshot,
                 "lorenz_option": charts.lorenz_option(
                     snapshot["lorenz"],
-                    label=str(series.indicator.name),
+                    label=str(describe_series(series).short_title),
                     population_weighted=bool(weights_panel.get(year)),
                 )
                 if snapshot.get("lorenz")
@@ -396,8 +402,8 @@ def _timeline_option(
 
     for code in TIMELINE_MEASURES:
         values = [row["measures"].get(code) for row in timeline]
-        base = next((value for value in values if value not in (None, 0)), None)
-        if base is None:
+        base = values[0]
+        if base is None or base == 0:
             continue
         lines.append(
             {
@@ -408,9 +414,9 @@ def _timeline_option(
             }
         )
 
-    # Разрыв в первом году графика ничего не разделяет.
-    shown = [item for item in marks if item["year"] in years[1:]]
-    return charts.measures_timeline_option(years, lines, breaks=shown) if lines else None
+    if not lines:
+        return None
+    return charts.annual_option(years, lines, breaks=marks, unit=str(_("первый год = 100")))
 
 
 def _decomposition(

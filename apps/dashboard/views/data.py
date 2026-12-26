@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db.models import QuerySet
 from django.forms import ModelForm
 from django.http import HttpRequest, HttpResponse
@@ -71,7 +72,10 @@ class DataView(AdminViewMixin, ListView):
         """Дополнить контекст запусками, состоянием склада и командами обслуживания."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("Загрузка данных и версии набора")
-        context["runs"] = selectors.etl_runs()
+        failed_only = self.request.GET.get("runs") == "failed"
+        context["failed_only"] = failed_only
+        history = Paginator(selectors.etl_runs(failed_only=failed_only), 20)
+        context["runs"] = history.get_page(self.request.GET.get("run_page"))
         context["warehouse"] = selectors.warehouse_state()
         context["commands"] = MAINTENANCE_COMMANDS
         context["statuses"] = EtlRun.Status.choices

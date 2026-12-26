@@ -396,15 +396,14 @@ def _special(
         return replace(reading, why=True, series=reading.series or nearest)
     if _COMPOSITE.search(text):
         return replace(reading, composite=True, series=(), alternatives=(), catalog=False)
+    terms = content + tuple(
+        stemmed[index] for index, token in enumerate(tokens) if _RELATION.match(token)
+    )
     if _METHOD.search(text):
-        target = _best(methodology_index().search(list(content)), content)
+        target = _best(methodology_index().search(list(terms)), terms)
         if target:
             return replace(reading, kind=METHOD, target=target, series=(), alternatives=())
     if _DEFINE.search(text):
-        # «Что такое коэффициент корреляции»: слово связи здесь — часть термина.
-        terms = content + tuple(
-            stemmed[index] for index, token in enumerate(tokens) if _RELATION.match(token)
-        )
         target = _best(glossary_index().search(list(terms)), terms)
         if target:
             return replace(reading, kind=DEFINE, target=target, series=(), alternatives=())

@@ -1,40 +1,44 @@
 {% extends "base.html" %}
-{% load i18n static formatting userdata %}
+{% load i18n l10n static formatting userdata %}
 
 {% comment %}
   Рабочий стол раздела «Свои данные» (гостю — рассказ о разделе и приглашение войти): зона загрузки (файл перетаскивают на страницу или
   выбирают — загрузка начинается сразу), «Продолжить» — исследования карточками с миниатюрой,
-  таблицы с состоянием, что можно сделать; справка о формах таблиц, примерах и хранении
-  свёрнута. В первый раз — зона крупнее, «Что получится» и примеры ведомств карточками.
+  таблицы с состоянием, возможности исследования; справка о формах таблиц, примерах и хранении
+  свёрнута. В первый раз — рядом с загрузкой доступен пример, ниже — таблицы ведомств.
 {% endcomment %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/userdata.css' %}">
+  <link rel="stylesheet" href="{% static 'css/thumb.css' %}">
+  <link rel="stylesheet" href="{% static 'css/file-drop.css' %}">
+  <link rel="stylesheet" href="{% static 'css/desk.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="container page own-desk">
 
-  <header class="page-head">
+  <header class="page-head section-landscape">
+    <img src="{% static 'img/atlas/topics/own.svg' %}" alt="">
     <h1 class="page-head__title">{% translate "Свои данные" %}</h1>
     <p class="page-head__lead">
-      {% blocktranslate trimmed %}
-        Загрузите таблицу по регионам, чтобы построить карту и сравнить значения с официальными
-        данными.
-      {% endblocktranslate %}
+      {% if user.is_authenticated and not first_visit %}
+        {% translate "Откройте исследование или загрузите новую таблицу по регионам." %}
+      {% else %}
+        {% translate "Загрузите таблицу по регионам, чтобы построить карту и сравнить свои показатели с официальными." %}
+      {% endif %}
     </p>
   </header>
 
   {% if not user.is_authenticated %}
-    <section class="callout callout--info own-invite" aria-labelledby="own-invite-title">
-      <svg class="callout__icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+    <section class="own-invite" aria-labelledby="own-invite-title">
+      <svg aria-hidden="true"><use href="#icon-shield"></use></svg>
       <div>
         <h2 class="callout__title" id="own-invite-title">{% translate "Свои таблицы — после входа" %}</h2>
         <p>{% translate "Таблицы и исследования доступны только вам, пока вы не поделитесь ссылкой." %}</p>
-        <p class="own-invite__actions">
-          <a class="button button--primary button--sm" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">{% translate "Войти" %}</a>
-          <a class="button button--secondary button--sm" href="{% url 'accounts:register' %}">{% translate "Зарегистрироваться" %}</a>
-        </p>
+      </div>
+      <div class="own-invite__actions">
+        <a class="button button--primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">{% translate "Войти" %}</a>
+        <a class="button button--secondary" href="{% url 'accounts:register' %}">{% translate "Зарегистрироваться" %}</a>
       </div>
     </section>
   {% else %}
@@ -50,14 +54,12 @@
       </div>
     </form>
     <div class="desk-drop__more">
-      <a href="{% url 'userdata:upload' %}#upload-paste-title">{% translate "Вставить таблицу из буфера" %}</a>
-      {% if not first_visit %}
-        <span aria-hidden="true">·</span>
-        <form method="post" action="{% url 'userdata:example' %}" class="desk-drop__example-form">
-          {% csrf_token %}
-          <button class="desk-drop__example" type="submit">{% translate "Пример" %}</button>
-        </form>
-      {% endif %}
+      <a href="{% url 'userdata:upload' %}#id_text"><svg aria-hidden="true"><use href="#icon-copy"></use></svg>{% translate "Вставить таблицу из буфера" %}</a>
+      <form method="post" action="{% url 'userdata:example' %}" class="desk-drop__example-form">
+        {% csrf_token %}
+        <button class="desk-drop__example" type="submit"><svg aria-hidden="true"><use href="#icon-play"></use></svg>{% translate "Открыть пример со вкладами" %}</button>
+      </form>
+      <a href="{% url 'userdata:groups' %}"><svg aria-hidden="true"><use href="#icon-group"></use></svg>{% translate "Группы регионов" %}</a>
     </div>
   </section>
   {% endif %}
@@ -65,9 +67,9 @@
   {% if study_cards %}
     <section class="page-section desk-section" aria-labelledby="desk-studies">
       <div class="desk-section__head">
-        <h2 class="page-section__title" id="desk-studies">{% translate "Продолжить" %}</h2>
+        <h2 class="page-section__title" id="desk-studies">{% translate "Продолжить исследование" %}</h2>
         {% if study_cards|length > 4 %}
-          <label class="filter-field desk-filter">
+          <label class="filter-field desk-filter" data-filter-enhanced hidden>
             <svg aria-hidden="true"><use href="#icon-filter"></use></svg>
             <span class="visually-hidden">{% translate "Найти исследование" %}</span>
             <input type="search" autocomplete="off" data-filter-input="#desk-study-list"
@@ -94,13 +96,14 @@
           <form method="post" action="{% url 'userdata:study-new' %}" class="desk-card-form">
             {% csrf_token %}
             <button class="desk-card desk-card--new" type="submit">
+              <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
               <span class="desk-card__title">{% translate "Новое исследование" %}</span>
               <span class="desk-card__meta">{% translate "из своих таблиц и показателей сайта" %}</span>
             </button>
           </form>
         </li>
       </ul>
-      <p class="field__hint" id="desk-study-empty" hidden>{% translate "Ничего не найдено" %}</p>
+      <p class="field__hint" id="desk-study-empty" role="status" hidden>{% translate "Ничего не найдено" %}</p>
     </section>
   {% endif %}
 
@@ -108,16 +111,33 @@
     <section class="page-section desk-section" aria-labelledby="desk-tables">
       <div class="desk-section__head">
         <h2 class="page-section__title" id="desk-tables">{% translate "Таблицы" %}</h2>
-        <p class="desk-quota">
-          {% blocktranslate trimmed with used=used|filesizeformat quota=quota|filesizeformat count=datasets|length limit=limit %}Занято {{ used }} из {{ quota }} · таблиц {{ count }} из {{ limit }}{% endblocktranslate %}
-        </p>
+        {% if table_rows|length > 4 %}
+          <label class="filter-field desk-filter" data-filter-enhanced hidden>
+            <svg aria-hidden="true"><use href="#icon-filter"></use></svg>
+            <span class="visually-hidden">{% translate "Найти таблицу" %}</span>
+            <input type="search" autocomplete="off" data-filter-input="#desk-table-list"
+                   data-filter-empty="#desk-table-empty" placeholder="{% translate 'Найти таблицу' %}">
+          </label>
+        {% endif %}
       </div>
-      <ul class="desk-rows">
+      <p class="desk-quota" id="desk-space">
+        {% blocktranslate trimmed with used=used|filesizeformat quota=quota|filesizeformat count=datasets|length limit=limit %}Занято {{ used }} из {{ quota }} · таблиц {{ count }} из {{ limit }}{% endblocktranslate %}
+      </p>
+      <meter class="desk-meter" min="0" max="{{ quota|unlocalize }}" value="{{ used|unlocalize }}" aria-describedby="desk-space"
+             aria-labelledby="desk-tables"></meter>
+      <ul class="desk-rows" id="desk-table-list">
         {% for row in table_rows %}
           {% with item=row.dataset version=row.version %}
-            <li class="desk-row">
+            <li class="desk-row{% if row.built %} desk-row--ready{% endif %}" data-filter-item
+                data-filter-text="{{ item.title }} {{ version.file_name }}">
               <div class="desk-row__main">
-                <a class="desk-row__title" href="{% if row.built %}{% url 'userdata:dataset' item.public_id %}{% else %}{{ row.continue_url }}{% endif %}"{% with lang=item.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ item.title }}</a>
+                {% with lang=item.title|source_lang %}
+                  {% if row.built %}
+                    <a class="desk-row__title" href="{% url 'userdata:dataset' item.public_id %}"{% if lang %} lang="{{ lang }}"{% endif %}>{{ item.title }}</a>
+                  {% else %}
+                    <span class="desk-row__title"{% if lang %} lang="{{ lang }}"{% endif %}>{{ item.title }}</span>
+                  {% endif %}
+                {% endwith %}
                 <p class="desk-row__meta">
                   {% if row.built %}
                     {% blocktranslate trimmed with regions=version.regions_count %}регионов: {{ regions }}{% endblocktranslate %}{% if version.first_year %} · <span class="numeric">{{ version.first_year|year }}{% if version.last_year != version.first_year %}–{{ version.last_year|year }}{% endif %}</span>{% endif %}
@@ -128,67 +148,35 @@
                 </p>
               </div>
               {% if row.built %}
-                <a class="desk-row__action" href="{% url 'userdata:dataset' item.public_id %}">{% translate "Открыть" %}</a>
+                <svg class="desk-row__arrow" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
               {% else %}
                 <span class="desk-chip">{% translate "черновик" %}</span>
                 <span class="desk-row__actions">
                   <a class="desk-row__action" href="{{ row.continue_url }}">{% translate "Продолжить" %}</a>
-                  <a class="desk-row__action" href="{% url 'userdata:dataset' item.public_id %}">{% translate "Удалить" %}</a>
+                  <a class="desk-row__action" href="{% url 'userdata:dataset' item.public_id %}#own-delete-title">{% translate "Удалить" %}</a>
                 </span>
               {% endif %}
             </li>
           {% endwith %}
         {% endfor %}
       </ul>
+      <p class="field__hint" id="desk-table-empty" role="status" hidden>{% translate "Ничего не найдено" %}</p>
     </section>
   {% endif %}
 
   <section class="page-section desk-section" aria-labelledby="desk-tasks">
-    <h2 class="page-section__title" id="desk-tasks">{% if first_visit %}{% translate "Что получится" %}{% else %}{% translate "Что можно сделать со своей таблицей" %}{% endif %}</h2>
+    <h2 class="page-section__title" id="desk-tasks">{% if first_visit %}{% translate "Что получится" %}{% else %}{% translate "Возможности исследования" %}{% endif %}</h2>
     <ul class="desk-tasks">
-      <li class="desk-task">
-        <svg class="desk-task__pic" viewBox="0 0 120 80" aria-hidden="true"><path d="M8 50 L30 20 L58 26 L80 10 L112 30 L104 64 L64 72 L22 68 Z" data-step="3"/><path d="M58 26 L80 10 L112 30 L84 44 Z" data-step="5"/><path d="M8 50 L30 20 L42 46 Z" data-step="1"/></svg>
-        <h3 class="desk-task__title">{% translate "Карта и рейтинг" %}</h3>
-        <p class="desk-task__text">{% translate "Где больше, где меньше и кто вырос — сразу после проверки таблицы." %}</p>
-      </li>
-      <li class="desk-task">
-        <svg class="desk-task__pic" viewBox="0 0 120 80" aria-hidden="true"><polyline class="desk-task__line" points="6,60 30,52 54,56 78,34 112,22"/><polyline class="desk-task__line desk-task__line--other" points="6,40 30,44 54,38 78,42 112,36"/></svg>
-        <h3 class="desk-task__title">{% translate "Сравнение с официальными данными" %}</h3>
-        <p class="desk-task__text">{% translate "Сравнить с показателями Росстата и найти связь." %}</p>
-      </li>
-      <li class="desk-task">
-        <svg class="desk-task__pic" viewBox="0 0 120 80" aria-hidden="true"><text class="desk-task__formula" x="4" y="52">A ÷ B</text></svg>
-        <h3 class="desk-task__title">{% translate "Расчёты" %}</h3>
-        <p class="desk-task__text">{% translate "На жителя, доля в сумме, темп роста, Россия = 100." %}</p>
-      </li>
-      <li class="desk-task">
-        <svg class="desk-task__pic" viewBox="0 0 120 80" aria-hidden="true"><rect class="desk-task__sheet" x="18" y="6" width="56" height="70" rx="4"/><rect x="26" y="16" width="40" height="18" data-step="3"/><rect class="desk-task__rule" x="26" y="40" width="40" height="3"/><rect class="desk-task__rule" x="26" y="48" width="32" height="3"/><rect class="desk-task__rule" x="26" y="56" width="36" height="3"/></svg>
-        <h3 class="desk-task__title">{% translate "Отчёт" %}</h3>
-        <p class="desk-task__text">{% translate "Карточки и заметки исследования — в Word, Excel, печать или по закрытой ссылке." %}</p>
-      </li>
+      {% include "userdata/_tasks.html" %}
     </ul>
-    {% if user.is_authenticated %}
-      <p class="desk-groups">
-        <a href="{% url 'userdata:groups' %}">{% translate "Группы регионов" %}</a>
-        — {% translate "свой набор регионов, итог которого сравнивается с остальными." %}
-      </p>
-    {% endif %}
   </section>
 
   {% if user.is_authenticated and first_visit and examples %}
     <section class="page-section desk-section" aria-labelledby="desk-examples">
       <div class="desk-section__head">
-        <h2 class="page-section__title" id="desk-examples">{% translate "Нет своей таблицы под рукой? Начните с примера" %}</h2>
+        <h2 class="page-section__title" id="desk-examples">{% translate "Начните с примера" %}</h2>
       </div>
       <ul class="own-examples">
-        <li class="own-examples__item">
-          <h3 class="own-examples__title">{% translate "Вклады населения по регионам" %}</h3>
-          <p class="own-examples__shows">{% translate "Банк России, 2020–2026 годы: вклады в рублях и в валюте. Откроется сразу в исследовании." %}</p>
-          <form method="post" action="{% url 'userdata:example' %}" class="own-examples__actions">
-            {% csrf_token %}
-            <button class="button button--secondary button--sm" type="submit">{% translate "Открыть пример" %}</button>
-          </form>
-        </li>
         {% for item in examples %}{% include "userdata/_example.html" %}{% endfor %}
       </ul>
     </section>
@@ -197,49 +185,74 @@
   <section class="page-section desk-help" aria-label="{% translate 'Справка' %}">
     <details class="desk-help__item">
       <summary>{% translate "Какие таблицы подходят" %}</summary>
-      <p>
-        {% blocktranslate trimmed with pages=pdf_pages %}
-          Подойдут CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, текстовый PDF до {{ pages }} страниц или ZIP
-          с таблицами. Можно вставить данные из буфера. Нужны названия субъектов РФ. Скан без текста не
-          читается. Города, районы и округа на карту не попадут.
-        {% endblocktranslate %}
-      </p>
+      <div class="table-forms__intro">
+        <p>
+          <strong>{% translate "Форматы файлов" %}</strong>
+          {% blocktranslate trimmed with pages=pdf_pages %}
+            Подойдут CSV, TXT, XLSX, XLS, ODS, Parquet, DOCX, текстовый PDF до {{ pages }} страниц или ZIP
+            с таблицами. Можно вставить данные из буфера. Сканы без текста не читаются.
+          {% endblocktranslate %}
+        </p>
+        <p>
+          <strong>{% translate "Регионы на карте" %}</strong>
+          {% translate "Укажите названия субъектов РФ в отдельном столбце. Данные по районам, округам и городам без статуса субъекта РФ на карту не попадут." %}
+        </p>
+      </div>
+      <p class="table-forms__note">{% translate "В примерах приведены условные значения." %}</p>
+      {% translate "Карелия" as karelia %}
+      {% translate "Коми" as komi %}
       <ul class="table-forms">
         <li class="table-forms__item">
-          <h3 class="table-forms__title">{% translate "Длинный формат" %}</h3>
-          <table class="table-forms__scheme" aria-label="{% translate 'Схема таблицы' %}">
-            <tr><th>{% translate "регион" %}</th><th>{% translate "год" %}</th><th>{% translate "значение" %}</th></tr>
-            <tr><td>…</td><td>2023</td><td>12,5</td></tr>
-            <tr><td>…</td><td>2024</td><td>13,1</td></tr>
+          <table class="table-forms__scheme">
+            <caption class="table-forms__title">{% translate "Длинный формат" %}</caption>
+            <thead>
+              <tr><th scope="col">{% translate "регион" %}</th><th scope="col">{% translate "год" %}</th><th scope="col">{% translate "значение" %}</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>{{ karelia }}</td><td>2023</td><td>{{ 12.5|floatformat:1 }}</td></tr>
+              <tr><td>{{ karelia }}</td><td>2024</td><td>{{ 13.1|floatformat:1 }}</td></tr>
+            </tbody>
           </table>
-          <p>{% translate "Регион, год, показатель, разрезы и значение — в своих столбцах. Так выгружают открытые наборы." %}</p>
+          <p>{% translate "Каждая строка содержит значение для одного региона за один год." %}</p>
         </li>
         <li class="table-forms__item">
-          <h3 class="table-forms__title">{% translate "Годы в столбцах" %}</h3>
-          <table class="table-forms__scheme" aria-label="{% translate 'Схема таблицы' %}">
-            <tr><th>{% translate "регион" %}</th><th>2023</th><th>2024</th></tr>
-            <tr><td>…</td><td>12,5</td><td>13,1</td></tr>
-            <tr><td>…</td><td>8,0</td><td>7,6</td></tr>
+          <table class="table-forms__scheme">
+            <caption class="table-forms__title">{% translate "Годы в столбцах" %}</caption>
+            <thead>
+              <tr><th scope="col">{% translate "регион" %}</th><th scope="col">2023</th><th scope="col">2024</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>{{ karelia }}</td><td>{{ 12.5|floatformat:1 }}</td><td>{{ 13.1|floatformat:1 }}</td></tr>
+              <tr><td>{{ komi }}</td><td>{{ 8|floatformat:1 }}</td><td>{{ 7.6|floatformat:1 }}</td></tr>
+            </tbody>
           </table>
-          <p>{% translate "Как в статистических сборниках. Шапка может быть в несколько строк." %}</p>
+          <p>{% translate "У каждого региона своя строка, у каждого года свой столбец." %}</p>
         </li>
         <li class="table-forms__item">
-          <h3 class="table-forms__title">{% translate "Периоды в столбцах" %}</h3>
-          <table class="table-forms__scheme" aria-label="{% translate 'Схема таблицы' %}">
-            <tr><th rowspan="2">{% translate "регион" %}</th><th colspan="2">{% translate "январь–июль" %}</th></tr>
-            <tr><th>2025</th><th>2026</th></tr>
-            <tr><td>…</td><td>101,2</td><td>99,8</td></tr>
+          <table class="table-forms__scheme">
+            <caption class="table-forms__title">{% translate "Периоды в столбцах" %}</caption>
+            <thead>
+              <tr><th scope="col" rowspan="2">{% translate "регион" %}</th><th colspan="2">{% translate "январь–июль" %}</th></tr>
+              <tr><th scope="col">2025</th><th scope="col">2026</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>{{ karelia }}</td><td>{{ 101.2|floatformat:1 }}</td><td>{{ 99.8|floatformat:1 }}</td></tr>
+            </tbody>
           </table>
-          <p>{% translate "Месяцы, кварталы, «с начала года»: каждый месяц или квартал станет отдельным показателем по годам." %}</p>
+          <p>{% translate "Общий заголовок показывает, за какие месяцы каждого года приведены данные." %}</p>
         </li>
         <li class="table-forms__item">
-          <h3 class="table-forms__title">{% translate "Показатели в столбцах" %}</h3>
-          <table class="table-forms__scheme" aria-label="{% translate 'Схема таблицы' %}">
-            <tr><th>{% translate "регион" %}</th><th>{% translate "ДТП" %}</th><th>{% translate "погибло" %}</th></tr>
-            <tr><td>…</td><td>1 204</td><td>96</td></tr>
-            <tr><td>…</td><td>873</td><td>71</td></tr>
+          <table class="table-forms__scheme">
+            <caption class="table-forms__title">{% translate "Показатели в столбцах" %}</caption>
+            <thead>
+              <tr><th scope="col">{% translate "регион" %}</th><th scope="col">{% translate "ДТП" %}</th><th scope="col">{% translate "погибло" %}</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>{{ karelia }}</td><td>1 204</td><td>96</td></tr>
+              <tr><td>{{ komi }}</td><td>873</td><td>71</td></tr>
+            </tbody>
           </table>
-          <p>{% translate "Несколько показателей за один год; год, если его нет в таблице, сайт спросит." %}</p>
+          <p>{% translate "Все показатели относятся к одному году. Если год не указан, сайт его уточнит." %}</p>
         </li>
       </ul>
     </details>

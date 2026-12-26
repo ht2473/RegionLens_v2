@@ -12,8 +12,6 @@ const TITLE_SIZE = 20;
 const SUBTITLE_SIZE = 14;
 const SOURCE_SIZE = 12;
 const LINE = 1.35;
-// Средняя ширина знака в долях кегля — для переноса строк без замера.
-const GLYPH = 0.56;
 // Разрешение растровой картинки.
 const PIXEL_RATIO = 2;
 
@@ -24,7 +22,8 @@ const PIXEL_RATIO = 2;
  * @returns {{title: string, subtitle: string, source: string, site: string}}
  */
 export function captionOf(element) {
-  const host = element.closest("[data-image-title], [data-image-source]");
+  const host = element.closest("[data-image-title], [data-image-source]") ||
+    element.closest("#analytics-results")?.querySelector(".tool-subject[data-image-subtitle]");
   const frame = element.closest(".chart-frame, .card, .indicator-chart");
   const frameTitle = frame
     ? (frame.querySelector(".chart-frame__title, .card__title, .indicator-chart__caption") || {})
@@ -39,6 +38,8 @@ export function captionOf(element) {
   if (host && host.dataset.imageSubtitle) {
     parts.push(clean(host.dataset.imageSubtitle));
   }
+  const detail = frame?.querySelector("[data-image-detail]");
+  if (detail) parts.push(clean(detail.textContent));
   return {
     title,
     subtitle: parts.filter(Boolean).join(" · "),
@@ -59,18 +60,34 @@ function wrap(text, size, width) {
   if (!text) {
     return [];
   }
-  const limit = Math.max(Math.floor(width / (size * GLYPH)), 12);
+  // Отдельный SVG открывается и без шрифта сайта. Учитываем обе ширины.
+  const context = document.createElement("canvas").getContext("2d");
+  const font = palette().font;
+  const weight = size === TITLE_SIZE ? 600 : 400;
+  const fits = (value) => [font, "sans-serif"].every((family) => {
+    context.font = `${weight} ${size}px ${family}`;
+    return context.measureText(value).width <= width;
+  });
   const lines = [];
   let line = "";
-  text.split(" ").forEach((word) => {
-    const next = line ? `${line} ${word}` : word;
-    if (next.length > limit && line) {
+  for (const word of text.split(" ")) {
+    if (line && !fits(`${line} ${word}`)) {
       lines.push(line);
-      line = word;
-    } else {
-      line = next;
+      line = "";
     }
-  });
+    if (line || fits(word)) {
+      line = line ? `${line} ${word}` : word;
+      continue;
+    }
+    // Длинный адрес источника может целиком состоять из одного слова.
+    for (const char of word) {
+      if (line && !fits(line + char)) {
+        lines.push(line);
+        line = "";
+      }
+      line += char;
+    }
+  }
   if (line) {
     lines.push(line);
   }

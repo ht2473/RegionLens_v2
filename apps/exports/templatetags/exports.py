@@ -19,6 +19,8 @@ FORMAT_HINTS: dict[str, Any] = {
     ExportFormat.HTML: _("графики и таблицы без подключения к сети"),
     ExportFormat.CSV: _("для расчётов: разделитель — запятая, десятичный — точка"),
     ExportFormat.XLSX: _("таблица для Excel"),
+    ExportFormat.DOCX: _("для редактирования и комментариев"),
+    ExportFormat.ZIP: _("все таблицы CSV и описание расчёта"),
     ExportFormat.PDF: _("готовый к печати документ"),
 }
 
@@ -32,10 +34,14 @@ def export_button(
     year: Any = "",
     title: str = "",
     ascending: Any = False,
+    order: str = "",
     district: str = "",
     base: Any = "",
     periods: Any = (),
     regions: Any = (),
+    view: str = "",
+    settings: Any = None,
+    menu_id: str = "export-menu",
 ) -> dict[str, Any]:
     """
     Меню выгрузки по параметрам текущей страницы: каждый пункт — ссылка на готовый файл.
@@ -43,10 +49,17 @@ def export_button(
     ``ascending`` — обратный порядок рейтинга, как на холсте.
     """
     query: dict[str, str] = {"kind": kind, "series": series, "territory": territory}
+    if view:
+        query["view"] = view
+        if settings and view in {"map", "distribution"}:
+            fields = ("compare", "classes", "method", "mode", "marks")
+            query.update({field: settings[field] for field in fields if settings.get(field)})
     if year not in (None, ""):
         query["year"] = str(int(year))
     if ascending:
         query["ascending"] = "1"
+    elif order == "desc":
+        query["order"] = "desc"
     if district:
         query["district"] = district
     if base:
@@ -66,7 +79,45 @@ def export_button(
         }
         for code, label in available_formats(kind)
     ]
-    return {"export_options": options, "export_title": title, "export_kind": kind}
+    if kind == "territory":
+        csv = next(option for option in options if option["format"] == "csv")
+        csv["label"] = _("Основные показатели (CSV)")
+        for section, label in (
+            ("strengths", _("Сильные стороны (CSV)")),
+            ("weaknesses", _("Слабые стороны (CSV)")),
+        ):
+            options.append({**csv, "label": label, "url": csv["url"] + "&section=" + section})
+    return {
+        "menu_id": menu_id,
+        "export_options": options,
+        "export_title": title,
+        "export_kind": kind,
+    }
+
+
+@register.inclusion_tag("exports/partials/_export_button.html")
+def report_menu(endpoint: str) -> dict[str, Any]:
+    """Полный результат анализа, включая отдельные таблицы в архиве."""
+    sep = "&" if "?" in endpoint else "?"
+    formats = [
+        ExportFormat.PDF,
+        ExportFormat.HTML,
+        ExportFormat.DOCX,
+        ExportFormat.XLSX,
+        ExportFormat.ZIP,
+    ]
+    return {
+        "export_kind": "analysis",
+        "export_options": [
+            {
+                "format": code,
+                "label": code.label,
+                "hint": FORMAT_HINTS[code],
+                "url": f"{endpoint}{sep}format={code}",
+            }
+            for code in formats
+        ],
+    }
 
 
 @register.filter

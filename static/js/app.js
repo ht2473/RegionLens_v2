@@ -18,6 +18,10 @@ const ELEMENTS = {
   "rl-choropleth": () => import("./elements/choropleth.js"),
   "rl-combobox": () => import("./elements/combobox.js"),
   "rl-coverage": () => import("./elements/coverage.js"),
+  "rl-stories": () => import("./elements/stories.js"),
+  "rl-portrait": () => import("./elements/portrait.js"),
+  "rl-sight": () => import("./elements/sight.js"),
+  "rl-journey": () => import("./elements/journey.js"),
   "rl-live-map": () => import("./elements/live-map.js"),
   "rl-map-viewer": () => import("./elements/map-viewer.js"),
   "rl-time-slider": () => import("./elements/time-slider.js"),
@@ -59,6 +63,7 @@ const BEHAVIOURS = {
   ],
   sheet: ["[data-rail-open]", () => import("./ui/sheet.js")],
   study: ["[data-study]", () => import("./ui/study.js")],
+  glossary: ["[data-glossary-search]", () => import("./ui/glossary.js")],
   toc: ["[data-toc]", () => import("./ui/toc.js")],
   yearTable: ["[data-year-table]", () => import("./ui/year-table.js")],
   upload: [
@@ -101,6 +106,11 @@ function refresh(name, callback) {
 // Модуль выгрузки нужен лишь при выборе файла. При недоступной статике
 // ссылка сохраняет исходное поведение браузера.
 document.addEventListener("click", event => {
+  const open = event.target.closest("[data-report-open]");
+  if (open) {
+    import("./ui/preview.js").then(module => module.preview(open));
+    return;
+  }
   const link = event.target.closest("a[data-document]");
   if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const menu = link.closest("[popover]");
@@ -243,3 +253,46 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
   fold.enhance(event.target);
   toasts.fromSwap(event.target);
 });
+
+/* Одно знакомство со знаком за всё время, пока браузер помнит выбор. */
+function showLensOnce() {
+  const logo = document.querySelector(".app-header .brand");
+  if (!logo || !logo.animate) return;
+  if (document.visibilityState !== "visible") {
+    document.addEventListener("visibilitychange", showLensOnce, { once: true });
+    return;
+  }
+  const key = "regionlens:lens-shown";
+  let recorded = false;
+  for (const name of ["localStorage", "sessionStorage"]) {
+    try {
+      if (window[name].getItem(key)) return;
+      window[name].setItem(key, "1");
+      recorded = true;
+      break;
+    } catch {
+      // При запрете постоянного хранения пробуем запомнить показ на время вкладки.
+    }
+  }
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!recorded || reduced.matches) return;
+
+  const timing = { fill: "backwards", easing: "cubic-bezier(.28,.04,.22,1)" };
+  logo.querySelectorAll(".bar").forEach((bar, i) => {
+    bar.animate(
+      [{ transform: `translateY(${10 + i * 4}px)` }, { transform: "translateY(0)" }],
+      { ...timing, delay: i * 90, duration: 320 + i * 40 },
+    );
+  });
+  const sun = logo.querySelector(".sun");
+  const accent = sun.animate(
+    [{ opacity: 0.55, transform: "scale(.72)" }, { opacity: 1, transform: "scale(1)" }],
+    { ...timing, delay: 535, duration: 165 },
+  );
+  const finish = () => logo.getAnimations({ subtree: true }).forEach((item) => item.finish());
+  reduced.addEventListener("change", finish, { once: true });
+  const cleanup = () => reduced.removeEventListener("change", finish);
+  accent.finished.then(cleanup, cleanup);
+}
+
+showLensOnce();

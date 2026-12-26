@@ -27,7 +27,7 @@ class FeedbackForm(forms.Form):
         label=_("Адрес для ответа"),
         max_length=254,
         widget=forms.EmailInput(attrs={"class": "input", "autocomplete": "email"}),
-        help_text=_("Ответ придёт на этот адрес; другим он не показывается"),
+        help_text=_("Ответ придёт на этот адрес."),
     )
     topic = forms.ChoiceField(
         label=_("Тема"),
@@ -39,15 +39,10 @@ class FeedbackForm(forms.Form):
         label=_("Заголовок"),
         max_length=200,
         widget=forms.TextInput(attrs={"class": "input"}),
-        help_text=_("Одна строка, по которой понятно существо вопроса"),
     )
     body = forms.CharField(
         label=_("Сообщение"),
-        widget=forms.Textarea(attrs={"class": "textarea", "rows": 8}),
-        help_text=_(
-            "Если речь об ошибке в данных, укажите показатель, регион и год — "
-            "это избавит от уточняющего вопроса"
-        ),
+        widget=forms.Textarea(attrs={"class": "textarea", "rows": 6}),
     )
     # Согласие — без отметки по умолчанию; подпись со ссылкой на текст ставит __init__.
     consent = forms.BooleanField(
@@ -66,6 +61,9 @@ class FeedbackForm(forms.Form):
         """Подставить имя и адрес вошедшего пользователя и закрыть эти поля."""
         super().__init__(*args, **kwargs)
         self.fields["consent"].label = consent_label()
+        self.fields["body"].help_text = _(
+            "Минимум %(count)s символов. Для вопроса о данных укажите показатель, регион и год."
+        ) % {"count": MIN_BODY_LENGTH}
         if user is not None and user.is_authenticated:
             self.fields["contact_name"].initial = user.full_name
             self.fields["contact_email"].initial = user.email
@@ -78,7 +76,7 @@ class FeedbackForm(forms.Form):
         body = self.cleaned_data["body"].strip()
         if len(body) < MIN_BODY_LENGTH:
             raise forms.ValidationError(
-                _("Опишите вопрос подробнее — так ответ будет по существу с первого раза")
+                _("Добавьте подробности. Минимум %(count)s символов.") % {"count": MIN_BODY_LENGTH}
             )
         return body
 

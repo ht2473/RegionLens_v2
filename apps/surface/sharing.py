@@ -50,9 +50,13 @@ def share_context(
 
     Адрес собирается заново: у запроса HTMX тот же путь отдаёт фрагмент без страницы.
     """
+    # Пример зависит от региона в профиле. У получателя ссылки должны открыться те же линии.
+    if panel.code == PANEL_COMPARE and context.get("compared"):
+        state = replace(state, territories=context["compared"])
     query = view_query(panel, state, request)
     path = f"{panel.url}?{query}" if query else panel.url
-    call = api_request(panel, state, request, context)
+    shown_year = context.get("ranking_year") or state.year
+    call = api_request(panel, state, context)
     view_url = request.build_absolute_uri(path)
     return {
         "view_url": view_url,
@@ -61,19 +65,18 @@ def share_context(
         "citation": view_citation(
             title=state.series.full_title if state.series else str(panel.tab),
             url=view_url,
-            year=state.year or "",
+            year=shown_year or "",
             series_key=state.series.key if state.series else "",
         ),
         "api_rate": anonymous_rate(),
         # Строка источника под картинкой карты и графика.
-        "image_source": series_source(state.series.key, state.year or "") if state.series else "",
+        "image_source": series_source(state.series.key, shown_year or "") if state.series else "",
     }
 
 
 def api_request(
     panel: Panel,
     state: SurfaceState,
-    request: HttpRequest,
     context: dict[str, Any],
 ) -> ApiRequest | None:
     """Составить запрос к интерфейсу, отвечающий показанному на холсте; без ряда — ничего."""
@@ -82,20 +85,18 @@ def api_request(
         return None
 
     if panel.code == PANEL_RANKINGS:
-        return _ranking_request(state, request, context)
+        return _ranking_request(state, context)
     if panel.code == PANEL_COMPARE:
         return _timeline_request(state)
     return _year_request(panel, state)
 
 
-def _ranking_request(
-    state: SurfaceState, request: HttpRequest, context: dict[str, Any]
-) -> ApiRequest:
+def _ranking_request(state: SurfaceState, context: dict[str, Any]) -> ApiRequest:
     """Запрос рейтинга за год, показанный на холсте, а не выбранный в рейле."""
     series = state.series
     year = context.get("ranking_year") or state.year
     pairs = [("series", series.key if series else ""), ("year", str(year))]
-    if request.GET.get("order") == "asc":
+    if context.get("ascending"):
         pairs.append(("order", "asc"))
 
     return ApiRequest(

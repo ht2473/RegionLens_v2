@@ -62,6 +62,9 @@ class RevisionsView(AnalyticsView):
             "year_option": _year_option(by_year),
             "sections": sections,
             "section": section,
+            "section_name": next(
+                (row["name"] for row in sections if row["section_code"] == section), ""
+            ),
             "series_rows": revisions_by_series(limit=SERIES_LIMIT, section_code=section),
             "examples": _examples(section),
             "editions": edition_activity(),

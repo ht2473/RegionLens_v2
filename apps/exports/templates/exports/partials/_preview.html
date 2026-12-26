@@ -1,0 +1,24 @@
+{% load i18n %}
+<dialog class="report-preview no-print" id="report-preview" aria-labelledby="preview-title"
+        data-open="{% translate 'Открыть PDF отдельно' %}" data-loading="{% translate 'Собираем отчёт…' %}" data-failed="{% translate 'Не удалось подготовить файл. Повторите попытку.' %}"
+        data-sample="{% translate 'Состав документа и первые пять строк каждой таблицы. Оформление смотрите в файле.' %}"
+        data-rows="{% translate 'Всего строк' %}" data-static="{% translate 'Статический просмотр. Интерактивные функции доступны в скачанном HTML.' %}">
+  <div class="report-preview__panel">
+    <h2 id="preview-title">{% translate "Предпросмотр" %}</h2>
+    <button type="button" class="icon-button" data-dialog-close autofocus aria-label="{% translate 'Закрыть' %}">
+      <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+    </button>
+    <label class="stack">{% translate "Формат файла" %}<select class="select" data-file-type></select></label>
+    <label><input type="checkbox" data-brief> {% translate "Краткий отчёт" %}</label>
+    {% if user.is_authenticated %}
+      <label><input type="checkbox" data-author> {% translate "Добавить подпись профиля" %}</label>
+    {% endif %}
+    <label><input type="checkbox" data-current> {% translate "Только выбранный год" %}</label>
+    <label><input type="checkbox" data-source> {% translate "Исходные ряды за все годы и по всем регионам" %}</label>
+    <p class="field__hint" role="status"></p>
+    <button type="button" class="button button--primary" data-save disabled>
+      <svg aria-hidden="true"><use href="#icon-download"></use></svg>{% translate "Скачать" %}
+    </button>
+  </div>
+  <div class="report-preview__page"></div>
+</dialog>

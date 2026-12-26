@@ -4,7 +4,7 @@
    Без сценария форма уходит как есть — отчёт без картинок. */
 
 import { fileName, finishDownload, showFailure } from "./downloads.js";
-import { prepare } from "../lib/chart-options.js";
+import { draw, prepare } from "../lib/chart-options.js";
 import { download, svgToPng } from "../lib/image-export.js";
 import { token } from "../lib/tokens.js";
 
@@ -44,7 +44,7 @@ function inLightTheme(run) {
 /** График заново во внеэкранном холсте: светлые цвета, без анимации. */
 function chartPicture(chart) {
   if (!chart.instance || !window.echarts) {
-    return null;
+    throw new Error("График для отчёта не построен");
   }
   // У печатной страницы своя ширина, в том числе при выгрузке с телефона.
   const width = 800;
@@ -56,7 +56,7 @@ function chartPicture(chart) {
   try {
     const options = prepare(chart.options, holder);
     copy = window.echarts.init(holder, null, { renderer: "canvas", width, height: holder.clientHeight });
-    copy.setOption({ ...options, animation: false });
+    draw(copy, { ...options, animation: false });
     return copy.getDataURL({
       type: "png",
       pixelRatio: PIXEL_RATIO,
@@ -132,10 +132,17 @@ function multiplesSvg(root) {
  * Картинки всех карточек: поле формы → адрес данных PNG или обещание его. Графики сначала
  * строятся (нижние ещё не построены), затем всё снимается разом в светлой теме.
  */
-async function pictures(choropleth) {
+async function pictures() {
   const cards = [...document.querySelectorAll(".study-card[data-block]:not(.is-off-report)")];
   const charts = cards.flatMap((card) => [...card.querySelectorAll("rl-chart[data-report-image]")]);
-  await Promise.all(charts.map((chart) => (typeof chart.mount === "function" ? chart.mount() : null)));
+  // Разметка карточки может прийти раньше определения её элемента. Дожидаемся
+  // тех же модулей, что загружает app.js, даже если график ниже видимой области.
+  const hasMap = cards.some((card) => card.querySelector("rl-choropleth[data-report-image]"));
+  const [choropleth] = await Promise.all([
+    hasMap ? import("../elements/choropleth.js") : null,
+    charts.length ? import("../elements/chart.js") : null,
+  ]);
+  await Promise.all(charts.map((chart) => chart.mount()));
   return inLightTheme(() => {
     const found = [];
     cards.forEach((card) => {
@@ -159,6 +166,34 @@ async function pictures(choropleth) {
   });
 }
 
+// Холст уже отдал PNG. Декодируем локально: запросы fetch к data: запрещены политикой сайта.
+function pngBlob(url) {
+  const prefix = "data:image/png;base64,";
+  if (!url.startsWith(prefix)) throw new Error("Не удалось получить PNG для отчёта");
+  const data = atob(url.slice(prefix.length));
+  const bytes = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+  return new Blob([bytes], { type: "image/png" });
+}
+
+export async function reportData(form, format) {
+  // Пользователь может нажать «Word» раньше, чем придут карточки.
+  const pending = ".study-card:not(.is-off-report) .study-card__slot .study-card__waiting";
+  const deadline = performance.now() + 15000;
+  while (document.querySelector(pending)) {
+    if (performance.now() > deadline) throw new Error("Карточки ещё загружаются");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  const data = new FormData(form);
+  data.set("format", format);
+  const found = await pictures();
+  const images = await Promise.all(found.map(([, picture]) => picture));
+  found.forEach(([name], index) => {
+    data.append(name, pngBlob(images[index]), name + ".png");
+  });
+  return data;
+}
+
 async function onSubmit(event) {
   const form = event.target.closest("form[data-report]");
   if (!form || !window.fetch || !window.FormData) {
@@ -176,26 +211,7 @@ async function onSubmit(event) {
     status.textContent = busy;
   }
   try {
-    const choropleth = document.querySelector("rl-choropleth")
-      ? await import("../elements/choropleth.js").catch(() => null)
-      : null;
-    const data = new FormData(form);
-    if (submitter && submitter.name) {
-      data.set(submitter.name, submitter.value);
-    }
-    const found = await pictures(choropleth);
-    const blobs = await Promise.all(
-      found.map(([, picture]) =>
-        Promise.resolve(picture)
-          .then((url) => (url ? fetch(url).then((answer) => answer.blob()) : null))
-          .catch(() => null),
-      ),
-    );
-    found.forEach(([name], index) => {
-      if (blobs[index]) {
-        data.append(name, blobs[index], `${name}.png`);
-      }
-    });
+    const data = await reportData(form, submitter?.value || "docx");
     const response = await fetch(form.action, { method: "POST", body: data, credentials: "same-origin" });
     if (!response.ok || !response.headers.has("Content-Disposition")) {
       if (status) status.textContent = note;

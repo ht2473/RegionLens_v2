@@ -2,18 +2,21 @@
 {# Меню выгрузки (popover): ссылки на готовые файлы; ожидает export_options. #}
 {% if export_options %}
   <button type="button" class="button button--sm button--secondary no-print"
-          popovertarget="export-menu" aria-haspopup="true">
+          popovertarget="{{ menu_id|default:'export-menu' }}" aria-haspopup="true">
     <svg aria-hidden="true"><use href="#icon-download"></use></svg>
     {% translate "Скачать" %}
   </button>
 
-  <div class="menu-popover export-menu no-print" id="export-menu" popover
+  <div class="menu-popover export-menu no-print" id="{{ menu_id|default:'export-menu' }}" popover
        aria-label="{% translate 'Скачать' %}">
     {% if export_kind == "series" %}
       <p class="field__hint" data-export-scope data-rows="{% translate 'Регионов' %}" data-years="{% translate 'Годы' %}">{% translate "Данные по регионам и годам" %}</p>
     {% elif export_kind == "ranking" %}
       <p class="field__hint">{% translate "Рейтинг за выбранный год" %}</p>
     {% endif %}
+    <button class="button button--primary button--sm" type="button" data-report-open aria-haspopup="dialog">
+      {% translate "Настроить и посмотреть" %}
+    </button>
     <ul class="export-menu__list">
       {% for option in export_options %}
         <li>

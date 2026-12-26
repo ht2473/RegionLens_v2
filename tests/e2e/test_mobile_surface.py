@@ -174,6 +174,25 @@ def test_region_picker_keeps_the_card_close_in_reach(
     expect(picker).to_be_focused()
 
 
+def test_home_district_preview(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Наведение и фокус на округе выделяют все его регионы, включая врезки."""
+    page.set_viewport_size({"width": 1472, "height": 1024})
+    page.goto(f"{site.url}/ru/")
+    legend = page.locator(".home-districts")
+    central = legend.locator('[data-district="FD-CFO"]')
+    moscow = page.locator('.geo-map__region[data-region="RU-MOW"].is-outside-district')
+    central.hover()
+    expect(page.locator(".geo-map__regions a:not(.is-outside-district)")).to_have_count(18)
+    expect(moscow).to_have_count(0)
+    page.mouse.move(0, 0)
+    expect(page.locator(".is-outside-district")).to_have_count(0)
+    central.focus()
+    page.keyboard.press("Tab")
+    expect(moscow.first).to_be_attached()
+    page.keyboard.press("Shift+Tab")
+    expect(moscow).to_have_count(0)
+
+
 def test_home_district_returns_to_legend(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:
@@ -376,6 +395,39 @@ def test_filter_focus_and_retry(
     assert parse_qs(urlsplit(page.url).query)["territory"] == [code]
 
 
+def test_distribution_keeps_selected_dots_apart(
+    page: Page, site: Any, warehouse_committed: Any
+) -> None:
+    """Расстояния считаем по экранным координатам после округления шкалы и смены ширины."""
+    page.set_viewport_size({"width": 390, "height": 840})
+    page.goto(f"{site.url}/ru/distribution/?series=Y477110418:00&territory=RU-MOW")
+    chart = page.locator("rl-chart.chart--strip")
+    chart.scroll_into_view_if_needed()
+    for width in (390, 1440, 320):
+        page.set_viewport_size({"width": width, "height": 840})
+        page.wait_for_function(
+            """() => {
+              const el = document.querySelector("rl-chart.chart--strip");
+              return el.instance?.getWidth() === el.clientWidth;
+            }"""
+        )
+        points = chart.evaluate(
+            """el => {
+              const chart = el.instance;
+              const series = chart.getOption().series[0];
+              return series.data.map(item => [
+                ...chart.convertToPixel({seriesIndex: 0}, item.value),
+                (item.symbolSize ?? series.symbolSize) / 2 +
+                  (item.itemStyle.borderWidth ?? series.itemStyle.borderWidth) / 2,
+              ]);
+            }"""
+        )
+        assert len({point[2] for point in points}) == 2
+        for index, (x, y, r) in enumerate(points):
+            for other_x, other_y, other_r in points[:index]:
+                assert (x - other_x) ** 2 + (y - other_y) ** 2 >= (r + other_r) ** 2, width
+
+
 def test_distribution_opens_at_the_top_after_scrolling_during_load(
     phone_context: BrowserContext, site: Any, warehouse_committed: Any
 ) -> None:
@@ -538,17 +590,29 @@ def test_full_table_keeps_year_and_position(
     opener.click()
     dialog = section.locator(".year-dialog")
     expect(dialog).to_be_visible()
+    page.evaluate(
+        """() => document.addEventListener('htmx:beforeTransition', event => {
+            if (event.detail.target.id === 'surface-main') {
+                window.yearTransition = !event.defaultPrevented;
+            }
+        })"""
+    )
     year = dialog.locator("[data-year-period]")
     previous = year.locator("option").last.get_attribute("value")
     assert previous and previous != year.input_value()
     year.select_option(previous)
     expect(dialog.locator("thead .is-current")).to_have_text(previous)
+    assert page.evaluate("window.yearTransition") is False
     name = dialog.locator("[data-year-name]").first.inner_text()
     dialog.locator("[data-year-search]").fill(name)
     if width == 320:
         dialog.locator("[data-dialog-close]").tap()
     else:
         page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    # Поздний ответ на смену года не должен повторно открывать окно.
+    page.wait_for_url(lambda url: parse_qs(urlsplit(url).query).get("year") == [previous])
+    page.wait_for_load_state("networkidle")
     expect(dialog).to_be_hidden()
     expect(opener).to_be_focused()
     expect(section.locator("[data-year-search]")).to_have_value(name)
@@ -761,3 +825,68 @@ def test_timeline_year_changes_the_full_result(
     expect(values).to_have_attribute("data-year", str(previous_year))
     page.go_back()
     expect(page).to_have_url(before)
+
+
+def test_year_control_skips_gaps(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Во время перебора и при ручном выборе адрес и подпись совпадают с картой."""
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{site.url}/ru/map/")
+    # До загрузки модуля обычный range шагает по всем календарным годам.
+    year = page.locator("rl-time-slider:defined #surface-year")
+    expect(year).to_be_visible()
+    # На тестовом складе годы подряд. Убираем предпоследнюю засечку до привязки.
+    last = year.evaluate("""el => {
+        const slider = el.closest('rl-time-slider');
+        const clone = slider.cloneNode(true);
+        clone.querySelector('option:nth-last-child(2)').remove();
+        slider.replaceWith(clone);
+        return Number(el.max);
+    }""")
+    year.press("End")
+    year.press("ArrowLeft")
+    expect(page.locator(".surface-head h1")).to_contain_text(str(last - 2))
+    expect(year).to_have_value(str(last - 2))
+    assert parse_qs(urlsplit(page.url).query)["year"] == [str(last - 2)]
+    play = page.locator("[data-time-play]")
+    play.click()
+    expect(page.locator(".surface-head h1")).to_contain_text(str(last))
+    expect(play).to_have_attribute("aria-pressed", "false")
+    expect(year).to_have_value(str(last))
+
+
+def test_tile_map_overview_and_legend(
+    phone_context: BrowserContext, site: Any, warehouse_committed: Any
+) -> None:
+    page = phone_context.new_page()
+    page.goto(f"{site.url}/ru/map/?mode=tiles")
+    wrapper = page.locator(".tile-map-wrapper")
+    zoom = page.locator("[data-tile-zoom]")
+    expect(zoom).to_be_visible()
+    assert wrapper.evaluate("el => el.scrollWidth <= el.clientWidth")
+    zoom.tap()
+    assert wrapper.evaluate("el => el.scrollWidth > el.clientWidth")
+    zoom.tap()
+    legend = page.locator("[data-legend-class]").first
+    legend.tap()
+    expect(legend).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".tile-map .is-muted").first).to_be_visible()
+    legend.tap()
+    expect(page.locator(".tile-map .is-muted")).to_have_count(0)
+
+
+def test_chart_library_retry_preserves_selection(
+    page: Page, site: Any, warehouse_committed: Any
+) -> None:
+    library = "**/echarts*.js*"
+    page.route(library, lambda route: route.fulfill(status=503))
+    page.goto(f"{site.url}/ru/distribution/?year=2023")
+    chart = page.locator("rl-chart.chart--strip")
+    chart.scroll_into_view_if_needed()
+    retry = chart.get_by_role("button", name="Повторить")
+    expect(retry).to_be_visible()
+    year = page.locator("#surface-year").input_value()
+    page.unroute(library)
+    retry.click()
+    expect(chart.locator("canvas").first).to_be_visible()
+    expect(retry).to_have_count(0)
+    expect(page.locator("#surface-year")).to_have_value(year)

@@ -1,5 +1,10 @@
 {% extends "cabinet_base.html" %}
-{% load i18n %}
+{% load i18n static %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/region-summary.css' %}">
+  {{ block.super }}
+{% endblock %}
 
 {# Обзор кабинета — «мой стол»: мой регион, продолжить начатое, новое по сохранённому. #}
 

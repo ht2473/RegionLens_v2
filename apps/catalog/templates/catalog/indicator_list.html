@@ -13,17 +13,19 @@
 {% block content %}
 <div class="container page">
 
-  <header class="page-head">
-    <h1 class="page-head__title">{% translate "Полный перечень рядов" %}</h1>
-    <p class="page-head__lead">
-      {% blocktranslate trimmed with total=total_series|ru_number:0 ready=ready_series|ru_number:0 %}
-        Всего рядов — {{ total }}. Для сравнения регионов подходят {{ ready }}.
-      {% endblocktranslate %}
-    </p>
-    <div class="page-head__actions">
-      <a class="button button--secondary button--sm" href="{% url 'catalog:indicator-list' %}">
-        {% translate "Основные показатели по темам" %}
-      </a>
+  <header class="catalog-head">
+    <div>
+      <h1 class="page-head__title">{% translate "Показатели" %}</h1>
+      {% include "catalog/partials/_catalog_modes.html" with full=True %}
+    </div>
+    <div class="catalog-search">
+      <label class="find-field">
+        <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+        <span class="visually-hidden">{% translate "Отобрать по названию или коду" %}</span>
+        <input type="search" id="catalog-query" name="q" value="{{ query }}" form="catalog-form"
+               placeholder="{% translate 'Название или код ряда' %}" autocomplete="off">
+      </label>
+      <p class="field__hint">{% blocktranslate trimmed with ready=ready_series|ru_number:0 %}Для сравнения регионов подходят {{ ready }} рядов.{% endblocktranslate %}</p>
     </div>
   </header>
 
@@ -31,7 +33,8 @@
         hx-get="{% url 'catalog:indicator-list' %}"
         hx-target="#catalog-results"
         hx-push-url="true"
-        hx-trigger="change, search delay:300ms from:#catalog-query, keyup changed delay:400ms from:#catalog-query"
+        hx-trigger="change, submit, input changed delay:300ms from:#catalog-query"
+        hx-sync="this:replace"
         hx-indicator="#catalog-indicator">
     {# Режим полного перечня: без него адрес без отборов открыл бы темы. #}
     <input type="hidden" name="view" value="all">
@@ -39,20 +42,6 @@
     {# --- Рейль отборов ------------------------------------------------------------------- #}
     <aside class="filter-rail" id="catalog-rail" aria-label="{% translate 'Отбор рядов' %}">
       {% include "partials/_rail_sheet_head.html" with sheet_title=_("Отбор рядов") %}
-
-      <div class="filter-rail__group">
-        <div class="filter-rail__title">{% translate "Отобрать" %}</div>
-        <label class="filter-field">
-          <svg aria-hidden="true"><use href="#icon-filter"></use></svg>
-          <span class="visually-hidden">{% translate "Отобрать по названию или коду" %}</span>
-          <input type="search" id="catalog-query" name="q" value="{{ query }}"
-                 placeholder="{% translate 'Название или код' %}" autocomplete="off">
-        </label>
-        <p class="field__hint catalog-all__hint">
-          {% translate "Например: безработица, ВРП, Y477110005." %}
-          {% translate "Слова можно вводить в любом порядке; регистр и «ё» не важны." %}
-        </p>
-      </div>
 
       <div class="filter-rail__group">
         <div class="filter-rail__title">{% translate "Пригодность" %}</div>
@@ -89,7 +78,7 @@
             <label class="checkbox">
               <input type="checkbox" name="section" value="{{ section.slug }}"
                      {% if section.slug in selected_sections %}checked{% endif %}>
-              <span class="text-truncate" title="{{ section.name }}">{{ section.name }}</span>
+              <span>{{ section.name }}</span>
               <span class="checkbox__count">{{ section.count }}</span>
             </label>
           {% endfor %}
@@ -97,6 +86,7 @@
       </div>
 
       <div class="filter-rail__foot">
+        <noscript><button class="button button--primary" type="submit">{% translate "Применить" %}</button></noscript>
         <a class="filter-rail__reset" href="{% url 'catalog:indicator-list' %}?view=all">
           <svg aria-hidden="true"><use href="#icon-refresh"></use></svg>
           {% translate "Снять все отборы" %}

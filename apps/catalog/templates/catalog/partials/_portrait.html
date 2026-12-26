@@ -1,0 +1,55 @@
+{% load i18n formatting %}
+<rl-portrait id="portrait" data-code="{{ territory.code }}" aria-label="{% translate 'Место среди регионов' %}" role="region">
+  {% if portrait %}
+    <nav class="portrait-tabs" aria-label="{% translate 'Выберите показатель' %}" hx-target="#portrait"
+         hx-swap="outerHTML settle:0ms focus-scroll:false" hx-sync="#portrait:replace" hx-push-url="true">
+      {% for tab in portrait.tabs %}
+        <a id="portrait-{{ forloop.counter }}" href="{% querystring portrait=tab.series.key %}#portrait"
+           hx-get="{{ request.path }}"{% if tab == portrait.active %} aria-current="true"{% endif %}>
+          <span>{{ tab.series.short_title }}</span>
+          <span><b class="numeric">{{ tab.value|ru_number:tab.series.precision }}</b> {% if tab.series.key == "Y477110256:00" %}{% translate "года" %}{% else %}{{ tab.series.unit_label }}{% endif %} · {{ tab.year|year }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    {% with item=portrait.active.series %}
+      <div class="portrait-plot">
+        <div class="portrait-caption">
+          <h2>{{ portrait.active.place_text|capfirst }}</h2>
+          <span>{{ portrait.direction }}<br>{% translate "Один столбец — один регион" %}</span>
+          <button type="button" class="button button--secondary button--sm no-print" popovertarget="portrait-pick">
+            {% translate "Другой показатель" %}
+            <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </button>
+          <div class="menu-popover no-print" popover id="portrait-pick" hx-target="#portrait"
+               hx-swap="outerHTML settle:0ms focus-scroll:false" hx-sync="#portrait:replace" hx-push-url="true">
+            {% for choice in portrait.metrics %}
+              <a class="menu-item" href="{% querystring portrait=choice.series.key %}#portrait"
+                 hx-get="{{ request.path }}"{% if choice == portrait.active %} aria-current="true"{% endif %}>{{ choice.series.short_title }}</a>
+            {% endfor %}
+          </div>
+          <label>
+            {% translate "Сравнить с" %}
+            <select class="select" autocomplete="off">
+              <option value="">{% translate "Выберите регион" %}</option>
+              {% for bar in portrait.choices %}
+                <option value="{{ bar.code }}" data-at="{{ bar.index }}" data-result="№ {{ bar.place }} · {{ bar.value }} {{ portrait.unit }}"{% if bar.code == portrait.other.code and bar.code != territory.code %} selected{% endif %}>{{ bar.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="portrait-bars">
+          {% for bar in portrait.bars %}<i aria-hidden="true" style="--height: {{ bar.height }}"{% if bar.code == territory.code %} class="is-own"{% elif bar.code == portrait.other.code %} class="is-peer"{% endif %}></i>{% endfor %}
+          <input type="range" min="0" max="{{ portrait.bars|length|add:'-1' }}" value="{{ portrait.other.index }}" aria-label="{% translate 'Выбрать регион на шкале мест' %}">
+        </div>
+        <div class="portrait-key">
+          <strong>{{ territory.name }} · {{ portrait.own.value }} {{ portrait.unit }}</strong>
+          <output aria-live="polite"></output>
+          <a data-portrait-compare href="{% url 'compare:index' %}?series={{ item.key }}&amp;year={{ portrait.active.year|year }}&amp;territory={{ territory.code }}">{% translate "Подробное сравнение" %} →</a>
+          <a href="{% url 'rankings:index' %}?series={{ item.key }}&amp;year={{ portrait.active.year|year }}&amp;territory={{ territory.code }}">{% translate "Весь рейтинг" %} →</a>
+        </div>
+      </div>
+    {% endwith %}
+  {% else %}
+    <p>{% translate "Недостаточно данных" %}</p>
+  {% endif %}
+</rl-portrait>

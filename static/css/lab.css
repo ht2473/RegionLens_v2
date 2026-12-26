@@ -479,21 +479,16 @@
 
 /* Просвет цвета подложки между раскрашенными клетками: соседние одной ступени не сливаются. */
 .data-table--years td[data-step] {
-  color: var(--map-label-on-low);
   box-shadow: inset 0 0 0 1px var(--surface-raised);
 }
 
-.data-table--years td[data-step].is-light {
-  color: var(--map-label-on-high);
-}
-
-.data-table--years td[data-step="1"] { background: var(--scale-seq-1); }
-.data-table--years td[data-step="2"] { background: var(--scale-seq-2); }
-.data-table--years td[data-step="3"] { background: var(--scale-seq-3); }
-.data-table--years td[data-step="4"] { background: var(--scale-seq-4); }
-.data-table--years td[data-step="5"] { background: var(--scale-seq-5); }
-.data-table--years td[data-step="6"] { background: var(--scale-seq-6); }
-.data-table--years td[data-step="7"] { background: var(--scale-seq-7); }
+.data-table--years td[data-step="1"] { background: var(--scale-seq-1); color: var(--scale-seq-1-ink); }
+.data-table--years td[data-step="2"] { background: var(--scale-seq-2); color: var(--scale-seq-2-ink); }
+.data-table--years td[data-step="3"] { background: var(--scale-seq-3); color: var(--scale-seq-3-ink); }
+.data-table--years td[data-step="4"] { background: var(--scale-seq-4); color: var(--scale-seq-4-ink); }
+.data-table--years td[data-step="5"] { background: var(--scale-seq-5); color: var(--scale-seq-5-ink); }
+.data-table--years td[data-step="6"] { background: var(--scale-seq-6); color: var(--scale-seq-6-ink); }
+.data-table--years td[data-step="7"] { background: var(--scale-seq-7); color: var(--scale-seq-7-ink); }
 
 .study-card__phrases {
   margin: 0;
@@ -1052,6 +1047,8 @@
 /* Печать: карточки друг под другом без правки, без разрыва внутри карточки. */
 @media print {
   .study-panel,
+  .study-head .kicker,
+  .study-head .inplace::after,
   .rail-dock,
   .study-card-menu,
   .is-off-report {
@@ -1066,6 +1063,14 @@
   .study-card,
   .study-note {
     margin-bottom: 8mm;
+    break-inside: auto;
+  }
+
+  .study-card :is(h2, h3, .study-card__kicker), .study-head h1 {
+    break-after: avoid;
+  }
+
+  .study-card :is(tr, figure), .study-note p {
     break-inside: avoid;
   }
 
@@ -1874,4 +1879,23 @@
   overflow-wrap: anywhere;
 }
 
+}
+
+@layer pages {
+.study-head .kicker, .study-page .study-card__kicker { color: var(--atlas-ink); }
+.study-head { border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-4); }
+.study-page .study-card__head { margin-bottom: var(--space-3); }
+.study-toolbar__label { color: var(--text-secondary); font-weight: var(--weight-semibold); }
+.study-card__title, .study-card__title .inplace { text-wrap: balance; overflow-wrap: anywhere; }
+.study-card .geo-map, .study-card .tile-map { border-radius: var(--radius-md); }
+.study-card:focus-within { border-color: var(--accent); }
+.calc-dialog__head { border-bottom: 1px solid var(--border-subtle); }
+.calc-dialog__head :is(h2,h3) { color: var(--brand-ink); }
+.calc-tile:has(:checked) { box-shadow: inset 3px 0 var(--accent); }
+.calc-tile:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .study-head .page-head__title { font-size: var(--text-2xl); overflow-wrap: anywhere; }
+  .calc-dialog .calc-panel__actions { flex-wrap: wrap; }
+  .calc-dialog .calc-panel__actions .button { min-height: var(--control-touch); }
+}
 }

@@ -12,10 +12,15 @@
 
   <nav class="toc-pills settings__toc" data-toc aria-label="{% translate 'Разделы настроек' %}">
     <ul>
-      <li><a href="{% url 'accounts:dashboard' %}?customise=1#overview-options">{% translate "Настроить кабинет и таблицы" %}</a></li>
-      <li><a href="#settings-profile">{% translate "Профиль" %}</a></li>
+      <li><a href="#settings-profile" class="is-current" aria-current="location">{% translate "Профиль" %}</a></li>
       <li><a href="#settings-security">{% translate "Вход и безопасность" %}</a></li>
       <li><a href="#settings-data">{% translate "Персональные данные" %}</a></li>
+      <li class="settings__overview">
+        <a href="{% url 'accounts:dashboard' %}?customise=1#overview-options">
+          {% translate "Настроить кабинет и таблицы" %}
+          <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+      </li>
     </ul>
   </nav>
 
@@ -28,7 +33,17 @@
     <div class="cabinet-columns">
       <form method="post" action="{% url 'accounts:profile' %}" class="stack cabinet-form" novalidate>
         {% csrf_token %}
-        {% for field in profile_form %}{% include "partials/_field.html" with field=field %}{% endfor %}
+        {% for field in profile_form %}
+          {% if field.name == "region" %}
+            <div class="field">
+              <label class="field__label" id="{{ field.id_for_label }}-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {% include "accounts/partials/_region_pick.html" with profile=True %}
+              {% if field.errors %}<div class="field__errors" id="{{ field.auto_id }}_error">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% else %}
+            {% include "partials/_field.html" with field=field %}
+          {% endif %}
+        {% endfor %}
         <div class="cabinet-form__actions cabinet-form__actions--start">
           <button type="submit" class="button button--primary">{% translate "Сохранить" %}</button>
         </div>

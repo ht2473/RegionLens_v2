@@ -4,11 +4,12 @@
 {# «Обращения» в кабинете: отправленные из учётной записи, состояние и ответ. #}
 
 {% block cabinet_content %}
-  <div class="tickets-head">
+  <div class="{% if tickets %}tickets-head{% else %}cabinet-empty{% endif %}">
     {% if not tickets %}
       <h2 class="cabinet-empty__title">{% translate "Обращений пока нет" %}</h2>
     {% endif %}
-    <p class="tickets-head__note">
+    <p class="{% if tickets %}tickets-head__note{% else %}cabinet-empty__text{% endif %}">
+      {% if not tickets %}{% translate "Задайте вопрос о данных или сообщите об ошибке." %}{% endif %}
       {% translate "Ответ придёт на почту и сохранится здесь." %}
       {% if waiting %}
         {% blocktranslate trimmed with count=waiting %}Ждут ответа: {{ count }}{% endblocktranslate %}

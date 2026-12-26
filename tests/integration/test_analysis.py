@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 from urllib.parse import urlencode
 
@@ -438,6 +439,45 @@ class TestAnalyticsTools:
         assert snapshot["by_code"]["theil"].value >= 0
         assert response.context["decomposition"].groups
 
+    def test_filter_dates_match_result(self, client: Client, series_key: str) -> None:
+        """Сервер корректирует границы вместе с фильтрами и адресом в истории."""
+        response = client.get(
+            reverse("analytics:inequality"),
+            {"series": series_key, "first": 2018, "last": 2008, "year": 2100},
+            headers={"HX-Request": "true", "HX-Target": "analytics-results"},
+        )
+        assert response.context["first_year"] == 2008
+        assert response.context["last_year"] == 2018
+        updated = re.findall(r'<select [^>]*id="([^"]+)"[^>]*hx-swap-oob="true"', response.text)
+        assert sorted(updated) == ["inequality-first", "inequality-last", "inequality-year"]
+        assert re.search(r'<div id="analysis-report"[^>]*hx-swap-oob="true"', response.text)
+        assert "first=2008&last=2018" in response["HX-Push-Url"]
+        assert f"year={response.context['year']}" in response["HX-Push-Url"]
+
+    def test_comparison_uses_common_observations(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from apps.analytics import selectors
+
+        counts = {"a": {2020: 85, 2021: 82, 2022: 2}, "b": {2020: 81, 2022: 84}}
+        monkeypatch.setattr(selectors, "year_counts", counts.__getitem__)
+        years = [2020, 2021, 2022]
+        assert selectors.comparison_year(["a", "b"], None, years) == 2020
+        assert selectors.comparison_year(["a", "b"], "2022", years) == 2022
+
+    def test_calendar_keeps_missing_years_and_breaks(self) -> None:
+        from apps.analytics.charts import annual_option
+
+        option = annual_option(
+            [2017, 2019, 2020],
+            [{"name": "Индекс", "values": [0, 100, 105]}],
+            breaks=[{"year": 2020}],
+        )
+        assert option["xAxis"]["data"] == ["2017", "2018", "2019", "2020"]
+        assert all(line["showAllSymbol"] for line in option["series"])
+        assert [line["data"] for line in option["series"]] == [
+            [0, None, 100, None],
+            [None, None, None, 105],
+        ]
+
     def test_atkinson_parameter_is_respected(self, client: Client, series_key: str) -> None:
         """
         Параметр неприятия неравенства меняет индекс Аткинсона.
@@ -555,6 +595,8 @@ class TestAnalyticsTools:
         assert response.context["matrix_option"]["pick"] == {"x": "#pair-x", "y": "#pair-y"}
         page = response.content.decode()
         assert page.index('id="pair"') < page.index('id="correlation-matrix"')
+        assert 'class="matrix-legend" data-image-detail' in page
+        assert "Пустая — коэффициент не рассчитан." in page
         assert 'href="#pair"' in page
         assert "show:#pair:top" not in page
         strongest = response.context["strongest"]

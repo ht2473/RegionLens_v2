@@ -8,55 +8,52 @@
 {% endblock %}
 
 {% block content %}
-<div class="container page">
+<div class="container page feedback-sent">
 
   <header class="page-head">
+    <p class="kicker"><svg aria-hidden="true"><use href="#icon-check"></use></svg>{% translate "Обратная связь" %}</p>
     <h1 class="page-head__title">{% translate "Обращение принято" %}</h1>
     <p class="page-head__lead">
-      {% if ticket %}
         {% blocktranslate trimmed with email=ticket.contact_email %}
           Ответ придёт на адрес {{ email }}. Обычно это занимает один-два рабочих дня.
         {% endblocktranslate %}
-      {% else %}
-        {% translate "Обращение отправлено. Ответ придёт на указанный адрес электронной почты." %}
-      {% endif %}
     </p>
   </header>
 
-  {% if ticket %}
-    <section class="feedback-receipt" aria-label="{% translate 'Обращение' %}">
-      <dl class="figure-list">
-        <div>
-          <dt>{% translate "номер обращения — сохраните его" %}</dt>
-          <dd class="numeric">№ {{ ticket.pk }}</dd>
-        </div>
-      </dl>
+  <section class="feedback-receipt" aria-label="{% translate 'Обращение' %}">
+    <dl class="figure-list">
+      <div>
+        <dt>{% translate "номер обращения — сохраните его" %}</dt>
+        <dd class="numeric">№ {{ ticket.pk }}</dd>
+      </div>
+    </dl>
 
-      <dl class="about-credits">
-        <dt>{% translate "Тема" %}</dt>
-        <dd>{{ ticket.get_topic_display }}</dd>
+    <dl class="about-credits">
+      <dt>{% translate "Тема" %}</dt>
+      <dd>{{ ticket.get_topic_display }}</dd>
 
-        <dt>{% translate "Заголовок" %}</dt>
-        <dd>{{ ticket.subject }}</dd>
+      <dt>{% translate "Заголовок" %}</dt>
+      <dd>{{ ticket.subject }}</dd>
 
-        <dt>{% translate "Принято" %}</dt>
-        <dd class="numeric">{{ ticket.created_at|date:"d.m.Y H:i" }}</dd>
-      </dl>
+      <dt>{% translate "Принято" %}</dt>
+      <dd class="numeric">{{ ticket.created_at|date:"d.m.Y H:i" }}</dd>
+    </dl>
 
-      <p class="feedback-receipt__note">
-        {% blocktranslate trimmed %}
-          Для уточнений укажите этот номер в новом обращении.
-        {% endblocktranslate %}
-      </p>
-    </section>
-  {% endif %}
+    <p class="feedback-receipt__note">
+      {% if ticket.author_id %}
+        {% translate "Ответ и уточнения доступны в кабинете." %}
+      {% else %}
+        {% translate "Для уточнений укажите этот номер в новом обращении." %}
+      {% endif %}
+    </p>
+  </section>
 
   <div class="feedback-receipt__actions">
     <a class="button button--secondary" href="{% url 'core:home' %}">
       {% translate "На главную" %}
     </a>
-    {% if ticket and ticket.author_id and ticket.author_id == request.user.pk %}
-      <a class="button button--secondary" href="{{ ticket.cabinet_url }}">
+    {% if ticket.author_id %}
+      <a class="button button--primary" href="{{ ticket.cabinet_url }}">
         {% translate "Обращение в кабинете" %}
       </a>
     {% endif %}

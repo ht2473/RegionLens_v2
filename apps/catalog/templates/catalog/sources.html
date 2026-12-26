@@ -10,25 +10,36 @@
 {% block content %}
 <div class="container page">
 
-  <header class="page-head">
+  <header class="page-head section-landscape">
+    <img src="{% static 'img/atlas/topics/sources.svg' %}" alt="">
     <h1 class="page-head__title">{% translate "Источники данных" %}</h1>
     <p class="page-head__lead">
-      {% blocktranslate trimmed with title=data_source.title_local %}
-        Основной набор «{{ title }}» собран из изданий Росстата. Бюллетень Росстата
-        продолжает часть рядов, а таблица ВРП уточняет их значения. Банк России, ФНС
-        и Минфин дают отдельные ряды. В карточках указан результат сбора.
-        Даты наблюдений, доступных в RegionLens, приведены в таблицах ниже.
-      {% endblocktranslate %}
+      {% translate "Кто публикует данные, какие выпуски загружены и за какие годы доступны значения." %}
     </p>
+    <div class="reference-paths">
+      <a href="{% url 'catalog:dataset' %}"><svg aria-hidden="true"><use href="#icon-database"></use></svg>{% translate "О наборе данных" %}</a>
+      <a href="{% url 'content:methodology' %}#m-sources"><svg aria-hidden="true"><use href="#icon-book"></use></svg>{% translate "Методика" %}</a>
+    </div>
   </header>
+
+  <nav class="reading-toc reference-links" data-toc data-toc-sticky
+       data-toc-picker="{% translate 'На странице' %}" aria-label="{% translate 'На странице' %}">
+    <ul class="choice-list">
+      <li><a href="#sources-editions">{% translate "Издания" %}</a></li>
+      {% if continued %}<li><a href="#sources-continued">{% translate "Ряды Росстата" %}</a></li>{% endif %}
+      {% if collected %}<li><a href="#sources-collected">{% translate "Другие источники" %}</a></li>{% endif %}
+      {% if discontinued %}<li><a href="#sources-stopped">{% translate "Прекращённые ряды" %}</a></li>{% endif %}
+    </ul>
+  </nav>
 
   <section class="page-section" aria-labelledby="sources-editions">
     <div class="page-section__head">
-      <h2 class="page-section__title" id="sources-editions">{% translate "Издания" %}</h2>
+      <h2 class="page-section__title toc-target" id="sources-editions">{% translate "Издания" %}</h2>
+      <p class="page-section__note">{% translate "Бюллетень Росстата продолжает часть рядов основного набора. Таблица ВРП уточняет значения за прошлые годы." %}</p>
     </div>
     <div class="sources-grid">
       <article class="card sources-card">
-        <h3 class="sources-card__title">{{ data_source.title_local }}{% if data_source.title_is_translated %} (<span lang="ru">{{ data_source.title }}</span>){% endif %}</h3>
+        <h3 class="sources-card__title" id="edition-main">{{ data_source.title_local }}{% if data_source.title_is_translated %} (<span lang="ru">{{ data_source.title }}</span>){% endif %}</h3>
         <dl class="about-credits">
           <dt>{% translate "Издатель" %}</dt>
           <dd>{{ data_source.origin }}; {% translate "обработка" %} — «<span lang="ru">{{ data_source.processor }}</span>»</dd>
@@ -37,18 +48,21 @@
           <dt>{% translate "Версия в RegionLens" %}</dt>
           <dd class="numeric">{{ dataset_version|default:"—" }}</dd>
         </dl>
-        <p><a href="{{ data_source.url }}" rel="noopener noreferrer">{{ data_source.url }}</a></p>
+        <p class="source-url"><a href="{{ data_source.url }}" id="source-main" aria-labelledby="source-main edition-main" rel="noopener noreferrer">
+          {% translate "Перейти к источнику" %}
+          <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a></p>
       </article>
       {% for entry in sources %}
         {% with source=entry.source %}
           <article class="card sources-card">
-            <h3 class="sources-card__title">{{ source.title }}</h3>
+            <h3 class="sources-card__title" id="edition-{{ forloop.counter }}">{{ source.title }}</h3>
             <dl class="about-credits">
               <dt>{% translate "Издатель" %}</dt>
               <dd>{{ source.publisher }}</dd>
               <dt>{% translate "Условия" %}</dt>
               <dd>{{ source.licence }}</dd>
-              <dt>{% translate "Последний разобранный выпуск" %}</dt>
+              <dt>{% translate "Выпуск в RegionLens" %}</dt>
               <dd>
                 {% if entry.latest_title %}
                   {{ entry.latest_title|capfirst }}
@@ -56,7 +70,7 @@
                   {% translate "ещё не получен" %}
                 {% endif %}
               </dd>
-              <dt>{% translate "Последняя проверка сборщиком" %}</dt>
+              <dt>{% translate "Проверено" %}</dt>
               <dd>
                 {% if source.checked_at %}
                   {{ source.checked_at|date:"d.m.Y" }}
@@ -66,7 +80,10 @@
                 {% else %}—{% endif %}
               </dd>
             </dl>
-            <p><a href="{{ source.page_url }}" rel="noopener noreferrer">{{ source.page_url }}</a></p>
+            <p class="source-url"><a href="{{ source.page_url }}" id="source-{{ forloop.counter }}" aria-labelledby="source-{{ forloop.counter }} edition-{{ forloop.counter }}" rel="noopener noreferrer">
+              {% translate "Перейти к источнику" %}
+              <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            </a></p>
             {% if entry.city_report %}
               <p><a href="{{ entry.city_report }}" rel="noopener noreferrer">
                 {% translate "Свод ФНС по Санкт-Петербургу за 2025 год (ZIP)" %}
@@ -81,7 +98,7 @@
   {% if continued %}
     <section class="page-section" aria-labelledby="sources-continued">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="sources-continued">{% translate "Продолжение и уточнение рядов Росстата" %}</h2>
+        <h2 class="page-section__title toc-target" id="sources-continued">{% translate "Продолжение и уточнение рядов Росстата" %}</h2>
         <p class="page-section__note">
           {% translate "Годы из издания, способ получения годового значения и результат сверки с основным набором" %}
         </p>
@@ -158,7 +175,7 @@
   {% if collected %}
     <section class="page-section" aria-labelledby="sources-collected">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="sources-collected">{% translate "Ряды из внешних источников" %}</h2>
+        <h2 class="page-section__title toc-target" id="sources-collected">{% translate "Ряды из внешних источников" %}</h2>
         <p class="page-section__note">
           {% translate "Периоды наблюдений и способы расчёта годовых значений" %}
         </p>
@@ -210,8 +227,8 @@
   {% if discontinued %}
     <section class="page-section" aria-labelledby="sources-stopped">
       <div class="page-section__head">
-        <h2 class="page-section__title" id="sources-stopped">{% translate "Какие ряды прекращены" %}</h2>
-        <p class="page-section__note">{% translate "Росстат перестал публиковать их по субъектам; новых значений не будет" %}</p>
+        <h2 class="page-section__title toc-target" id="sources-stopped">{% translate "Какие ряды прекращены" %}</h2>
+        <p class="page-section__note">{% translate "Росстат прекратил публикацию этих данных по субъектам." %}</p>
       </div>
       <div class="data-table-wrapper">
         <table class="data-table">

@@ -1,0 +1,29 @@
+{% load i18n static formatting %}
+{% if sights %}
+  <rl-sight data-code="{{ code }}" data-image="{{ image }}"{% if journey %} class="sight-pin"
+            data-endpoint="{% url 'core:home-sight' %}" data-loading="{% translate 'Загрузка данных' %}…"
+            data-error="{% translate 'Загрузка завершилась с ошибкой' %}"{% endif %}>
+    <button type="button" class="button button--secondary" data-sight-open aria-haspopup="dialog"
+            aria-label="{% translate 'Что на панораме?' %}" title="{% translate 'Что на панораме?' %}"{% if journey %} hidden{% endif %}>
+      <img src="{% static 'img/favicon.svg' %}" width="24" height="24" alt="">
+      {% if not journey %}{% translate "О панораме" %}{% endif %}
+    </button>
+    <dialog aria-labelledby="sight-heading" data-dialog-light>
+      <header>
+        <span class="kicker">{% translate "Что на панораме?" %}</span>
+        <button type="button" class="icon-button" data-dialog-close aria-label="{% translate 'Закрыть' %}" autofocus>
+          <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </header>
+      <img alt="" width="1200" height="560">
+      <h2 id="sight-heading"></h2>
+      <p role="status"></p>
+      {% if journey %}<button type="button" class="button button--secondary" data-retry hidden>{% translate "Повторить" %}</button>{% endif %}
+      <footer>
+        <a data-source target="_blank" rel="noopener noreferrer">{% translate "Источник факта" %} ↗<small></small></a>
+        {% if journey %}<a class="button button--secondary" data-region>{% translate "О регионе" %}</a>{% endif %}
+      </footer>
+    </dialog>
+    {{ sights|page_json:"sight-data" }}
+  </rl-sight>
+{% endif %}

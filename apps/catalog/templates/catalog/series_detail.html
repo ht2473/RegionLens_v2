@@ -6,6 +6,8 @@
 {% block meta_description %}{% blocktranslate trimmed with name=heading %}{{ name }}: значение по России, регионы с наибольшими и наименьшими значениями, карта по годам, динамика, разрывы сопоставимости и пересмотры.{% endblocktranslate %}{% endblock %}
 
 {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/country-trend.css' %}">
+  <link rel="stylesheet" href="{% static 'css/region-summary.css' %}">
   <link rel="stylesheet" href="{% static 'css/live-map.css' %}">
   <link rel="stylesheet" href="{% static 'css/indicator.css' %}">
 {% endblock %}

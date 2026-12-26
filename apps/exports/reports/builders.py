@@ -10,21 +10,22 @@ from collections import defaultdict
 from typing import Any
 
 from django.conf import settings
-from django.db.models import Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 
 from apps.catalog.constants import ValueFlag
 from apps.catalog.indicator import describe_series
-from apps.catalog.models import Series, SeriesBreak, Territory
+from apps.catalog.models import Series, Territory
 from apps.catalog.monthly import monthly_spec
 from apps.catalog.passport import Position, build_passport
 from apps.catalog.provenance import origin_of_year, release_phrase, source_title
 from apps.catalog.status import series_status
 from apps.catalog.versions import current_version_code
+from apps.rankings.comparability import RankContext, rank_context
 from apps.sources.collect import SOURCES
 from apps.sources.registry import registry
 from apps.warehouse.queries import (
+    COUNTRY_CODE,
     available_years,
     featured_set,
     rank_history,
@@ -33,6 +34,7 @@ from apps.warehouse.queries import (
     region_directory,
     region_panel,
     series_metadata,
+    series_timeline_multi,
     territory_coverage,
     territory_profile,
 )
@@ -82,6 +84,8 @@ def build_report(kind: str, parameters: dict[str, Any], *, max_rows: int) -> Rep
 
 def build_monthly_report(parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
     """Собрать таблицу «субъекты × месяцы» с исходной точностью значений."""
+    from .monthly import monthly_section
+
     key = str(parameters.get("series", ""))
     spec = monthly_spec(key)
     if spec is None:
@@ -111,10 +115,11 @@ def build_monthly_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         subtitle=gettext("Значения по субъектам и месяцам"),
         meta=[
             (gettext("Единица измерения"), spec.chart_unit),
+            (gettext("Период"), f"{periods[0]} — {periods[-1]}"),
             (gettext("Источник"), source_title(observations[0]["source_code"])),
             _generated_at(),
         ],
-        sections=[Section(tables=[Table(columns=columns, rows=rows)])],
+        sections=[monthly_section(spec, Table(columns=columns, rows=rows))],
         footer=project_credit(),
     )
 
@@ -134,17 +139,28 @@ def _labels(metadata: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def _break_note(key: str, years: list[int], regions: list[dict[str, Any]]) -> list[str]:
-    if years[0] == years[-1] or is_user_key(key):
-        return []
+def _breaks(
+    key: str, years: list[int], regions: list[dict[str, Any]]
+) -> tuple[list[int], list[list[int]]]:
+    """Даты вертикальных отметок и границы отрезков каждой линии."""
+    from apps.catalog.selectors import resolve_series
+    from apps.compare.panel import timeline_breaks
+
+    if len(years) <= 1:
+        return [], []
+    series = resolve_series(key)
+    if not series or series.key != key:
+        return [], []
     codes = [row["territory_code"] for row in regions]
-    breaks = SeriesBreak.objects.filter(
-        Q(territory__isnull=True) | Q(territory__code__in=codes),
-        series__key=key,
-        year__gt=years[0],
-        year__lte=years[-1],
-    ).values_list("year", flat=True)
-    if not (affected := sorted(set(breaks))):
+    marks = [m for m in timeline_breaks(series, codes, years) if m["year"] > years[0]]
+    return sorted({m["year"] for m in marks}), [
+        sorted({m["year"] for m in marks if not m.get("code") or m["code"] == code})
+        for code in codes
+    ]
+
+
+def _break_note(affected: list[int]) -> list[str]:
+    if not affected:
         return []
     return [
         gettext(
@@ -153,6 +169,27 @@ def _break_note(key: str, years: list[int], regions: list[dict[str, Any]]) -> li
         )
         % {"years": ", ".join(map(str, affected))}
     ]
+
+
+def _comparison_totals(key: str, codes: list[str], years: list[int]) -> dict[str, dict[str, Any]]:
+    """Явно выбранные в динамике итоги берём из источника, без сложения субъектов."""
+    totals = [
+        code
+        for code in codes
+        if code == COUNTRY_CODE or code.startswith("FD-") or code.endswith("-AGG")
+    ]
+    if not totals:
+        return {}
+    names = Territory.objects.filter(code__in=totals).in_bulk(field_name="code")
+    values = series_timeline_multi(key, list(names), first_year=years[0], last_year=years[-1])
+    return {
+        code: {
+            "territory_code": code,
+            "name": item.name,
+            "values": {point["year"]: point["value"] for point in values.get(code, [])},
+        }
+        for code, item in names.items()
+    }
 
 
 def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportDocument:
@@ -177,14 +214,24 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
         raise ReportParameterError(gettext("За выбранный период значений нет"))
 
     regions = region_directory()[:max_rows]
+    totals = {}
     if parameters.get("regions"):
         codes = str(parameters["regions"]).split(",")
         lookup = {row["territory_code"]: row for row in regions}
-        regions = [lookup[code] for code in dict.fromkeys(codes) if code in lookup]
+        totals = _comparison_totals(series_key, codes, years)
+        lookup.update(totals)
+        regions = [lookup[code] for code in dict.fromkeys(codes) if code in lookup][:max_rows]
         if not regions:
             raise ReportParameterError(gettext("По выбранным регионам нет строк"))
 
-    columns = [Column("territory", gettext("Субъект Российской Федерации"), COLUMN_TEXT, width=42)]
+    columns = [
+        Column(
+            "territory",
+            gettext("Территория") if totals else gettext("Субъект Российской Федерации"),
+            COLUMN_TEXT,
+            width=42,
+        )
+    ]
     decimals = _decimals(series_key)
     columns += [
         Column(str(year), str(year), COLUMN_NUMBER, width=12, decimals=decimals) for year in years
@@ -195,7 +242,12 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
     for region in regions:
         row: dict[str, Any] = {"territory": _field(region, "name")}
         for year in years:
-            value = panel.get(year, {}).get(region["territory_code"])
+            code = region["territory_code"]
+            value = (
+                totals[code]["values"].get(year)
+                if code in totals
+                else panel.get(year, {}).get(code)
+            )
             row[str(year)] = value
             filled += value is not None
         rows.append(row)
@@ -209,6 +261,7 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
     origins = _value_sources(series_key, years, counts)
 
     period = _span(years)
+    marks, boundaries = _breaks(series_key, years, regions)
     document = ReportDocument(
         calculation={
             "series": series_key,
@@ -217,7 +270,11 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
             "regions": [row["territory_code"] for row in regions],
         },
         title=_field(metadata, "full_title"),
-        subtitle=gettext("Значения по субъектам Российской Федерации, %(period)s")
+        subtitle=(
+            gettext("Значения по территориям, %(period)s")
+            if totals
+            else gettext("Значения по субъектам Российской Федерации, %(period)s")
+        )
         % {"period": period},
         meta=_meta_block(
             [
@@ -226,7 +283,10 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
                     _field(metadata, "unit_name") or gettext("не указана"),
                 ),
                 (gettext("Годы"), period),
-                (gettext("Субъектов в таблице"), str(len(regions))),
+                (
+                    gettext("Территорий в таблице") if totals else gettext("Субъектов в таблице"),
+                    str(len(regions)),
+                ),
                 (gettext("Заполненность"), f"{coverage * 100:.1f} %"),
                 *_status_row(series_key),
             ],
@@ -237,11 +297,16 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
                 heading=gettext("Значения показателя"),
                 paragraphs=[
                     gettext(
+                        "Итоги по стране и округам нельзя складывать с данными регионов. "
+                        "Прочерк означает отсутствие наблюдения."
+                    )
+                    if totals
+                    else gettext(
                         "Прочерк означает отсутствие наблюдения за год, а не нулевое значение. "
                         "Строки соответствуют субъектам Российской Федерации без составных "
                         "территорий: их включение привело бы к двойному учёту."
                     ),
-                    *_break_note(series_key, years, regions),
+                    *_break_note(marks),
                     *([origins] if origins else []),
                 ],
                 tables=[
@@ -251,6 +316,8 @@ def build_series_report(parameters: dict[str, Any], *, max_rows: int) -> ReportD
                         title=_field(metadata, "full_title"),
                         note=_coverage_note(metadata),
                         initial_period=str(_as_int(parameters.get("year")) or ""),
+                        breaks=marks,
+                        row_breaks=boundaries,
                     )
                 ],
             )
@@ -442,11 +509,16 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
     if not years:
         raise ReportParameterError(gettext("Рейтинг по этому ряду не рассчитан"))
 
-    year = _as_int(parameters.get("year")) or years[-1]
-    if year not in years:
-        year = years[-1]
-    # Год сравнения, порядок мест и округ — как на странице, с которой выгружают.
+    supplied = parameters.get("year")
+    year = _as_int(supplied) if supplied not in ("", None) else years[-1]
+    if year is None or year not in years:
+        closest = min(years, key=lambda item: abs(item - year)) if year else years[-1]
+        raise ReportParameterError(
+            gettext("Нет рейтинга за указанный год. Доступный год — %(year)s.") % {"year": closest}
+        )
     base = _as_int(parameters.get("base"))
+    if parameters.get("base") not in (None, "") and (base not in years or base == year):
+        raise ReportParameterError(gettext("Выберите другой доступный год сравнения."))
     previous_year = (
         base
         if base in years and base != year
@@ -497,20 +569,33 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
         }
         for row in rows_raw
     ]
+    full_count = len(region_directory())
+    slice_note = (
+        gettext("За %(year)s год в рейтинге %(count)s из %(total)s субъектов.")
+        % {
+            "year": year,
+            "count": len(rows),
+            "total": full_count,
+        }
+        if not district and full_count
+        else ""
+    )
+    context_rank = rank_context(series_key)
+    pair = context_rank.notice([year, previous_year or year])
     tables = [
         Table(
             columns=columns,
             rows=rows,
             title=_field(metadata, "full_title"),
-            note=_coverage_note(metadata),
+            note=" ".join(filter(None, [slice_note, _coverage_note(metadata), pair.text])),
         )
     ]
-    history = _places_table(series_key, rows_raw, years, year, rank_key)
+    history = _places_table(series_key, rows_raw, years, year, rank_key, context_rank=context_rank)
     if history is not None:
         tables.append(history)
 
     direction = gettext("по возрастанию значения") if ascending else gettext("по убыванию значения")
-    return ReportDocument(
+    document = ReportDocument(
         calculation={
             "series": series_key,
             **_labels(metadata),
@@ -540,16 +625,29 @@ def build_ranking_report(parameters: dict[str, Any], *, max_rows: int) -> Report
             Section(
                 heading=gettext("Рейтинг"),
                 paragraphs=[
-                    gettext(
-                        "Положительное изменение места означает подъём в рейтинге "
-                        "относительно года сравнения."
+                    *(
+                        [
+                            gettext(
+                                "Изменение места за %(first)s → %(last)s. "
+                                "Плюс означает подъём в рейтинге."
+                            )
+                            % {"first": min(year, previous_year), "last": max(year, previous_year)}
+                        ]
+                        if previous_year
+                        else []
                     ),
+                    gettext("Места рассчитаны до округления значений."),
                 ],
                 tables=tables,
             )
         ],
         footer=project_credit(),
     )
+    if parameters.get("view") in ("map", "distribution"):
+        from .map_report import add_map
+
+        add_map(document, parameters)
+    return document
 
 
 # История мест в выгрузке — те же годы, что на графике и в столбце таблицы.
@@ -590,6 +688,8 @@ def _places_table(
     years: list[int],
     year: int,
     rank_key: str,
+    *,
+    context_rank: RankContext,
 ) -> Table | None:
     """Места по годам за последние годы до года рейтинга: регионы × годы, числами."""
     window = [item for item in years if year - RANKING_HISTORY_YEARS < item <= year]
@@ -608,7 +708,12 @@ def _places_table(
         table_rows.append(
             {"territory": _field(row, "name"), **{f"y{item}": places.get(item) for item in window}}
         )
-    return Table(columns=columns, rows=table_rows, title=gettext("Места по годам"))
+    return Table(
+        columns=columns,
+        rows=table_rows,
+        title=gettext("Места по годам"),
+        note=context_rank.notice(window).text,
+    )
 
 
 # ---------------------------------------------------------------------------------------
@@ -652,7 +757,8 @@ def _coverage_note(metadata: dict[str, Any]) -> str:
     if coverage is None or completeness is None:
         return ""
     return gettext(
-        "Ряд охватывает %(regions)s %% субъектов; заполненность наблюдений — %(coverage)s %%."
+        "За всю историю ряда охвачено %(regions)s %% субъектов. "
+        "Заполненность наблюдений — %(coverage)s %%."
     ) % {"regions": f"{coverage * 100:.0f}", "coverage": f"{completeness * 100:.0f}"}
 
 

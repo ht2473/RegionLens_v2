@@ -1,0 +1,12 @@
+{% load formatting i18n %}
+{% if spark %}
+  <div class="country-spark numeric"{% if spark.breaks %} title="{% translate 'Разрывы сопоставимости' %} · {{ spark.breaks|join:', ' }}"{% endif %}>
+    {% if spark.breaks %}<span class="visually-hidden">{% translate "Разрывы сопоставимости" %} · {{ spark.breaks|join:", " }}</span>{% endif %}
+    <svg class="sparkline" viewBox="0 0 {{ spark.width }} {{ spark.height }}" preserveAspectRatio="none" aria-hidden="true">
+      {% for x in spark.marks %}<path class="country-spark__gap" d="M{{ x }} 0V{{ spark.height }}"></path>{% endfor %}
+      <path class="sparkline__line" d="{{ spark.path }}"></path>
+      <path class="sparkline__end" d="M{{ spark.end_x }} {{ spark.end_y }}h0"></path>
+    </svg>
+    <span>{{ spark.start|year }}</span><span>{{ spark.end|year }}</span>
+  </div>
+{% endif %}

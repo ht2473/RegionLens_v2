@@ -11,15 +11,23 @@ function guardSize(form) {
     return;
   }
   const limit = Number(input.dataset.maxBytes);
+  const sizeError = message.textContent.trim();
+  let multiple = false;
   const check = () => {
     const file = input.files && input.files[0];
-    const tooLarge = Boolean(file && file.size > limit);
-    message.hidden = !tooLarge;
-    input.setCustomValidity(tooLarge ? message.textContent.trim() : "");
-    input.toggleAttribute("aria-invalid", tooLarge);
-    return !tooLarge;
+    const error = multiple ? message.dataset.many : (file && file.size > limit ? sizeError : "");
+    message.hidden = !error;
+    message.textContent = error;
+    input.setCustomValidity(error);
+    if (error) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    return !error;
   };
-  input.addEventListener("change", check);
+  check();
+  input.addEventListener("change", (event) => {
+    multiple = Boolean(event.detail?.multiple);
+    check();
+  });
   form.addEventListener("submit", (event) => {
     if (!check()) {
       event.preventDefault();
@@ -60,6 +68,7 @@ function dropZone(zone, wholePage) {
     name.hidden = !file;
     name.textContent = file ? file.name : "";
     // Проверка размера (guardSize) подписана раньше: при превышении поле недействительно.
+    zone.removeAttribute("aria-busy");
     if (submit && file && input.checkValidity()) {
       name.textContent = `${zone.dataset.sending} «${file.name}»…`;
       zone.setAttribute("aria-busy", "true");
@@ -100,8 +109,11 @@ function dropZone(zone, wholePage) {
     event.preventDefault();
     leave();
     if (event.dataTransfer.files.length) {
-      input.files = event.dataTransfer.files;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
+      const multiple = event.dataTransfer.files.length > 1;
+      if (multiple) input.value = "";
+      else input.files = event.dataTransfer.files;
+      input.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { multiple } }));
+      if (!input.validity.valid) input.focus();
     }
   });
 }
@@ -113,14 +125,16 @@ function keepMarkup(textarea) {
   if (!markup) {
     return;
   }
+  let pending = "";
   textarea.addEventListener("paste", (event) => {
-    const html = event.clipboardData ? event.clipboardData.getData("text/html") : "";
-    markup.value = html && /<table/i.test(html) ? html : "";
+    const whole = textarea.selectionStart === 0 && textarea.selectionEnd === textarea.value.length;
+    const html = event.clipboardData?.getData("text/html") || "";
+    pending = whole && /<table\b/i.test(html) ? html : "";
   });
-  textarea.addEventListener("input", () => {
-    if (!textarea.value.trim()) {
-      markup.value = "";
-    }
+  // Разметка имеет приоритет при разборе. Ручная правка делает её устаревшей.
+  textarea.addEventListener("input", (event) => {
+    markup.value = event.inputType === "insertFromPaste" && textarea.value.trim() ? pending : "";
+    pending = "";
   });
 }
 

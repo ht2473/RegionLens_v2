@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import logging
 from datetime import date, timedelta
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.template.response import TemplateResponse
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
 from django.utils.translation import get_language
@@ -19,8 +21,9 @@ from django.views.generic import TemplateView
 
 from apps.catalog.indicator import series_descriptor
 from apps.catalog.models import SeriesBreak, Territory
-from apps.core import documents, showcase, structured_data
+from apps.core import atlas, documents, showcase, showcase_pair, structured_data
 from apps.core.navigation import SITE_SECTIONS, Crumb, build_breadcrumbs
+from apps.core.templatetags.sights import panoramas
 from apps.search.constants import EXAMPLES as SEARCH_EXAMPLES
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import warehouse_summary
@@ -55,14 +58,35 @@ class HomeView(TemplateView):
 
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         response = super().get(request, *args, **kwargs)
-        if request.headers.get("HX-Target") == showcase.LIVE_MAP_ID and not request.GET.get(
-            "series"
-        ):
-            response["HX-Push-Url"] = request.path
+        if request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
+            query = request.GET.copy()
+            live = (
+                (response.context_data or {}).get("live")
+                if isinstance(response, TemplateResponse)
+                else None
+            )
+            if live and live.get("series"):
+                query["series"] = live["series"].key
+                if "year" in query:
+                    query["year"] = str(live["year"])
+            else:
+                for field in ("series", "year", "lens", "split", "lensRegion", "display"):
+                    query.pop(field, None)
+            url = request.path + (f"?{query.urlencode()}" if query else "")
+            if request.headers.get("HX-Trigger", "").startswith("atlas-"):
+                url += "#atlas"
+            response["HX-Push-Url"] = url
+        if request.headers.get("HX-Target") == "pair" and request.GET.get("swap"):
+            query = request.GET.copy()
+            query.pop("swap")
+            query["left"], query["right"] = query.get("right", ""), query.get("left", "")
+            response["HX-Push-Url"] = f"{request.path}?{query.urlencode()}"
         return response
 
     def get_template_names(self) -> list[str]:
         """Смена показателя на живой карте отдаёт только фрагмент карты."""
+        if self.request.headers.get("HX-Target") == "pair":
+            return ["core/partials/_pair_update.html"]
         if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
             return ["core/partials/_live_map.html"]
         return [self.template_name]
@@ -84,7 +108,43 @@ class HomeView(TemplateView):
             choices = showcase.live_series()
             requested = self.request.GET.get("series")
             item = next((choice for choice in choices if choice.key == requested), None)
+            display = self.request.GET.get("display", "")
+            default_series = showcase.resolve_live_series(None)
+            context["default_series"] = default_series
+            if not item and display in showcase.REPORTS:
+                item = default_series
+            if not item and default_series and not requested:
+                # При первом входе из карты округов начинаем с двух сопоставимых лет.
+                frames = showcase.live_frames(default_series)
+                cuts = {mark["year"] for mark in frames["breaks"]}
+                for right, left in pairwise(reversed(frames["years"])):
+                    if right == left + 1 and right not in cuts:
+                        context["lens_start"] = left
+                        context["lens_end"] = right
+                        break
             region = my_region(self.request)
+            context["live_choices"] = [
+                {"series": choice, "active": item is not None and choice.key == item.key}
+                for choice in choices
+            ]
+            target = self.request.headers.get("HX-Target")
+            if target != showcase.LIVE_MAP_ID:
+                context["pair_choices"] = showcase_pair.pair_series()
+                context["pair"] = showcase_pair.comparison(
+                    self.request.GET, context["pair_choices"], region.code if region else ""
+                )
+                pair = context["pair"] if self.request.GET.get("metric") else None
+                context["questions"] = atlas.stories(
+                    showcase.answered_questions(
+                        region.code if region else None,
+                        limit=None,
+                        pair=tuple(row["code"] for row in pair["rows"]) if pair else (),
+                        period=pair["year"] if pair else None,
+                    ),
+                    pair["item"].key if pair else "",
+                )
+            if target == "pair":
+                return context
             context["live"] = (
                 showcase.live_map(
                     item, self.request.GET.get("year"), region.code if region else None
@@ -92,15 +152,23 @@ class HomeView(TemplateView):
                 if item
                 else showcase.region_map()
             )
-            context["live_choices"] = [
-                {"series": choice, "active": item is not None and choice.key == item.key}
-                for choice in choices
-            ]
+            if context["live"] and item:
+                context["map_state"] = showcase.map_state(context["live"])
+            if item and context["live"] and display in showcase.REPORTS:
+                context["lens_end"] = context["live"]["year"]
+                context["report"] = showcase.atlas_report(context["live"], display)
             if self.request.headers.get("HX-Target") == showcase.LIVE_MAP_ID:
                 return context
+            if context["live"]:
+                context["route"] = atlas.itinerary(
+                    context["live"]["state"],
+                    region.code if region else "",
+                    choices,
+                    route=self.request.GET.get("route", "journey"),
+                    place=self.request.GET.get("place", ""),
+                )
             context["summary"] = warehouse_summary()
             context["my_region_brief"] = _my_region_brief(self.request)
-            context["questions"] = showcase.answered_questions(region.code if region else None)
             context["tiles"] = showcase.country_tiles()
             context["warehouse_ready"] = True
         except WarehouseNotBuiltError as error:
@@ -122,6 +190,31 @@ def _my_region_brief(request: HttpRequest) -> dict[str, Any] | None:
 
 
 @require_GET
+def home_route(request: HttpRequest) -> JsonResponse:
+    """Рейтинг для маршрута запрашивается только после выбора показателя."""
+    item = next((s for s in showcase.live_series() if s.key == request.GET.get("series")), None)
+    if not item:
+        return JsonResponse({"error": "no series"}, status=404)
+    try:
+        return JsonResponse(atlas.ranking(item), json_dumps_params={"ensure_ascii": False})
+    except WarehouseNotBuiltError:
+        return JsonResponse({"error": "warehouse not built"}, status=503)
+
+
+@require_GET
+@never_cache
+def home_sight(request: HttpRequest) -> JsonResponse:
+    """Справка выбранной панорамы на языке маршрута."""
+    code = request.GET.get("place", "")
+    item = panoramas("en" if get_language() == "en" else "ru").get(code)
+    if not item:
+        return JsonResponse({"error": "unknown place"}, status=404)
+    return JsonResponse(
+        {"fact": item["fact"], "url": item["url"]}, json_dumps_params={"ensure_ascii": False}
+    )
+
+
+@require_GET
 def home_frames(request: HttpRequest) -> JsonResponse:
     """
     Кадры живой карты по всем годам ряда для ползунка и воспроизведения.
@@ -136,12 +229,18 @@ def home_frames(request: HttpRequest) -> JsonResponse:
     except WarehouseNotBuiltError:
         # Без склада кадров нет; сценарий оставит карту на встроенном годе.
         return JsonResponse({"error": "warehouse not built"}, status=503)
+    payload = {
+        "series": frames["series"],
+        "years": frames["years"],
+        "frames": frames["frames"],
+    }
+    if "basis" in request.GET:
+        base = next((y for y in frames["years"] if str(y) == request.GET["basis"]), None)
+        if base is None:
+            return JsonResponse({"error": "no year"}, status=404)
+        payload = {"scales": showcase.lens_scales(item, frames, base)}
     response = JsonResponse(
-        {
-            "series": frames["series"],
-            "years": frames["years"],
-            "frames": frames["frames"],
-        },
+        payload,
         json_dumps_params={"ensure_ascii": False, "separators": (",", ":")},
     )
     patch_cache_control(response, public=True, max_age=showcase.FRAMES_MAX_AGE)
@@ -162,6 +261,15 @@ class AboutView(BreadcrumbMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("О проекте")
         context["sections"] = SITE_SECTIONS
+        # Ссылки на каталоги и документы уже стоят в тексте.
+        listed = {
+            "catalog:territory-list",
+            "catalog:indicator-list",
+            "core:about",
+            "core:terms",
+            "core:privacy",
+        }
+        context["related_sections"] = [s for s in SITE_SECTIONS if s.url_name not in listed]
         try:
             context["summary"] = warehouse_summary()
         except WarehouseNotBuiltError:

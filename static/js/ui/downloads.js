@@ -26,7 +26,9 @@ export function finishDownload(menu, response) {
   if (status) status.hidden = true;
   if (menu?.matches(":popover-open")) menu.hidePopover();
   if (status && response.headers.get("X-RegionLens-Receipt") === "unavailable") {
-    toasts.show(status.dataset.unsigned, "warning");
+    const duplicate = [...document.querySelectorAll(".toast--warning .toast__text")]
+      .some((node) => node.textContent === status.dataset.unsigned);
+    if (!duplicate) toasts.show(status.dataset.unsigned, "warning");
   }
 }
 

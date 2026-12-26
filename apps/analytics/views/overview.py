@@ -12,7 +12,7 @@ from apps.core.views import BreadcrumbMixin
 from apps.warehouse.duckdb_client import WarehouseNotBuiltError
 from apps.warehouse.queries import warehouse_summary
 
-from ..tools import SECTION_TOOLS
+from ..tools import TOOLS
 
 
 class AnalyticsIndexView(BreadcrumbMixin, TemplateView):
@@ -28,7 +28,7 @@ class AnalyticsIndexView(BreadcrumbMixin, TemplateView):
         """Дополнить контекст перечнем инструментов и сводкой о данных."""
         context = super().get_context_data(**kwargs)
         context["page_title"] = _("Анализ")
-        context["tools"] = SECTION_TOOLS
+        context["tools"] = TOOLS
 
         try:
             context["summary"] = warehouse_summary()

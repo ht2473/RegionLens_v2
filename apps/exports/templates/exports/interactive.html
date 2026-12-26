@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>{{ report.title }} · RegionLens</title>
   <style>{{ styles|safe }}</style>
 </head>
 <body>
+  <noscript><style>nav button { display: none; }</style></noscript>
   <nav>
     <a href="#start" aria-label="RegionLens · {% translate 'Наверх' %}">RegionLens
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor"
@@ -15,6 +16,7 @@
         <path d="M3 8l5-5 5 5M8 3v10"/>
       </svg>
     </a>
+    <button id="unfiltered" hidden type="button">{% translate "Печать без фильтров" %}</button>
     <button id="print" type="button">{% translate "Печать" %}</button>
   </nav>
   <main id="start">
@@ -22,6 +24,13 @@
       <p class="eyebrow">{% translate "Интерактивный отчёт" %}</p>
       <h1>{{ report.title }}</h1>
       <p>{{ report.subtitle }}</p>
+      {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+      {% if visual %}
+        <figure>
+          <figcaption>{{ visual.0 }}</figcaption>
+          <img alt="{{ visual.0 }}" src="data:image/png;base64,{{ visual.1 }}">
+        </figure>
+      {% endif %}
       {% if report.meta %}
         <details>
           <summary>{% translate "Об отчёте и источниках" %}</summary>
@@ -30,8 +39,21 @@
       {% endif %}
     </header>
     <noscript>{% translate "Для выбора периода и поиска откройте файл в браузере с поддержкой JavaScript." %}
-      {% for section in sections %}
-        <h2>{{ section.heading }}</h2>
+    </noscript>
+    <div id="report">
+      {% for section in layout %}
+      <section>
+        {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+        {% if section.paragraphs %}
+          <div class="memo">{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</div>
+        {% endif %}
+        {% for caption, image in section.figures %}
+          <figure>
+            <img alt="{{ caption }}" src="data:image/png;base64,{{ image }}">
+            {% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}
+          </figure>
+        {% endfor %}
+        <noscript>
         {% for table in section.tables %}
           <h3>{{ table.title }}</h3>
           <div class="scroll" tabindex="0">
@@ -42,10 +64,10 @@
           </div>
           <p>{{ table.note }}</p>
         {% endfor %}
-        {% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        </noscript>
+      </section>
       {% endfor %}
-    </noscript>
-    <div id="report"></div>
+    </div>
     <footer>{{ report.footer }}</footer>
   </main>
   <template id="visual">
@@ -74,6 +96,7 @@
     </article>
   </template>
   <div id="labels" hidden
+       data-year="{% translate 'Год' %}" data-query="{% translate 'Отбор по строке' %}" data-breaks="{% translate 'Разрывы сопоставимости' %}"
        data-count="{% translate 'Найдено строк' %}" data-empty="{% translate 'Ничего не найдено' %}"
        data-missing="{% translate 'Нет данных' %}" data-more="{% translate 'Показать все строки' %}"
        data-less="{% translate 'Свернуть список' %}" data-detail="{% translate 'Значения по строке' %}"

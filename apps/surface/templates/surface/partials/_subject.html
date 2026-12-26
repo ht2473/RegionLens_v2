@@ -8,7 +8,7 @@
       <span{% if series.is_user %}{% with lang=subject.kicker|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}{% endif %}>{{ subject.kicker }}</span>{% if series.is_user %} · <span class="surface-head__private">{{ series.privacy }}</span>{% endif %}{% if not subject.item.absolute %}{% if subject.item.polarity == "positive" %} · {% translate "рост — к лучшему" %}{% elif subject.item.polarity == "negative" %} · {% translate "рост — к худшему" %}{% endif %}{% endif %}
     </p>
     <h1 class="page-head__title">
-      {% if series.is_user %}<span{% with lang=subject.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ subject.title }}</span>{% else %}{{ subject.title }}{% endif %}{% if panel.code == "compare" and timeline_years %}, <span class="numeric">{{ timeline_years.0|year }}–{{ timeline_years|last|year }}</span>{% elif year %}, <span class="numeric">{{ year|year }}</span>{% endif %}
+      {% if series.is_user %}<span{% with lang=subject.title|source_lang %}{% if lang %} lang="{{ lang }}"{% endif %}{% endwith %}>{{ subject.title }}</span>{% else %}{{ subject.title }}{% endif %}{% if panel.code == "compare" and timeline_years %}, <span class="numeric">{{ timeline_years.0|year }}–{{ timeline_years|last|year }}</span>{% elif subject_year %}, <span class="numeric">{{ subject_year|year }}</span>{% endif %}
     </h1>
     <p class="page-head__meta">
       {% if subject.unit %}<span>{{ subject.unit }}</span>{% endif %}
@@ -16,35 +16,37 @@
         <span title="{% translate 'Значения не пересчитаны на рост цен' %}">
           {% if panel.code == "compare" %}
             {% translate "в ценах каждого года" %}
-          {% elif year %}
-            {% blocktranslate trimmed with year=year|year %}в ценах {{ year }} года{% endblocktranslate %}
+          {% elif subject_year %}
+            {% blocktranslate trimmed with year=subject_year|year %}в ценах {{ year }} года{% endblocktranslate %}
           {% endif %}
         </span>
       {% endif %}
       {% if subject.regions %}
         <span>
-          {% blocktranslate trimmed with regions=subject.regions total=territory_count year=year|year %}
-            {{ year }} · регионов с данными {{ regions }} из {{ total }}
+          {% if panel.code == "compare" %}{{ year|year }} · {% endif %}{% blocktranslate trimmed with regions=subject.regions total=territory_count %}
+            регионов с данными {{ regions }} из {{ total }}
           {% endblocktranslate %}
         </span>
       {% endif %}
     </p>
-    {% if subject.origin and panel.code != "compare" %}
-      <details class="surface-head__origin" data-keep-open id="surface-origin">
-        <summary>
-          {% if subject.origin.is_preliminary %}{% translate "Предварительные данные" %}
-          {% elif subject.origin.is_computed %}{% translate "Расчёт RegionLens" %}
-          {% else %}{% translate "Уточнённые данные" %}{% endif %}
-        </summary>
-        {{ subject.origin.text }}
-      </details>
-    {% endif %}
-    <p class="surface-head__about">
-      <a href="{{ series.detail_url }}">
-        {% if series.is_user %}{% translate "О таблице" %}{% else %}{% translate "Источник и пересмотры" %}{% endif %}
-        <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
-      </a>
-    </p>
+    <div class="surface-head__source">
+      {% if subject.origin and panel.code != "compare" %}
+        <details class="surface-head__origin" data-keep-open id="surface-origin">
+          <summary>
+            {% if subject.origin.is_preliminary %}{% translate "Предварительные данные" %}
+            {% elif subject.origin.is_computed %}{% translate "Расчёт RegionLens" %}
+            {% else %}{% translate "Уточнённые данные" %}{% endif %}
+          </summary>
+          {{ subject.origin.text }}
+        </details>
+      {% endif %}
+      <p class="surface-head__about">
+        <a href="{{ series.detail_url }}">
+          {% if series.is_user %}{% translate "О таблице" %}{% else %}{% translate "Источник и пересмотры" %}{% endif %}
+          <svg aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+      </p>
+    </div>
   {% else %}
     <h1 class="page-head__title">{% translate "Показатель не выбран" %}</h1>
     <p class="page-head__meta">{% translate "Выберите показатель в панели выбора" %}</p>
@@ -54,16 +56,15 @@
     <dl class="page-head__aside surface-head__figures">
       {% if subject.country %}
         <div class="surface-head__figure">
-          <dt>{% blocktranslate trimmed with year=year|year %}Россия, {{ year }}{% endblocktranslate %}</dt>
+          <dt>{% translate "Россия" %}{% if panel.code == "compare" %}, {{ year|year }}{% endif %}</dt>
           <dd>
             <span class="surface-head__value numeric">{{ subject.country }}</span>
-            {% if subject.unit %}<span class="surface-head__unit">{{ subject.unit }}</span>{% endif %}
           </dd>
         </div>
       {% endif %}
       {% if subject.median %}
         <div class="surface-head__figure surface-head__figure--quiet">
-          <dt>{% translate "середина регионов" %}</dt>
+          <dt>{% translate "середина регионов" %}{% if panel.code == "compare" %}, {{ year|year }}{% endif %}</dt>
           <dd><span class="numeric">{{ subject.median }}</span></dd>
         </div>
       {% endif %}

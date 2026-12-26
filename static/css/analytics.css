@@ -1,19 +1,206 @@
+@layer components {
+
+/* --- Соответствие номеров на осях матрицы связей названиям --------------------------------- */
+
+.matrix-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.matrix-key__item {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.matrix-key__number {
+  flex-shrink: 0;
+  min-width: 1.4em;
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* --- Перечень позиций рейтинга ------------------------------------------------------------------------------------ */
+
+.rank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank-list__item {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
+
+.rank-list__item:last-child {
+  border-bottom: none;
+}
+
+.rank-list__place {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-list__name a {
+  display: inline-block;
+  min-block-size: var(--space-6);
+  padding-block: var(--space-1);
+}
+
+.rank-list__value {
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-list__ratio {
+  min-width: 5ch;
+  text-align: right;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 359px) {
+  .rank-list__item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-1);
+  }
+
+  .rank-list__name {
+    grid-column: 2 / -1;
+  }
+
+  .rank-list__value {
+    grid-column: 2;
+  }
+}
+
+}
+
+@layer components {
+
+/* --- Плитка ключевого показателя: значение, единица, изменение, место ----------------------- */
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.kpi__label {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: var(--leading-snug);
+}
+
+/* Единица переносится под число, если не помещается рядом; само число не разрывается. */
+.kpi__value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  font-family: var(--font-numeric);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+/* На телефоне крупное число — на ступень мельче, чтобы не выходило за плитку. Правило
+   здесь, а не в layout.css: эта таблица подключается позже и перебила бы его. */
+@media (max-width: 639px) {
+  .kpi__value {
+    font-size: var(--text-lg);
+  }
+}
+
+.kpi__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* На телефоне положение — отдельной строкой: в одну с годом и изменением не помещается. */
+@media (max-width: 639px) {
+  .kpi__footer {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .kpi__footer > .text-muted {
+    flex-basis: 100%;
+  }
+}
+
+/* Изменение показателя: цвет — оценка, заданная сервером, а не направление. */
+
+}
+
+@layer components {
+
+/* --- Треугольник пересмотров: год по строкам, выпуск по столбцам; пусто — не печатался ----- */
+
+.triangle {
+  /* Ширина по содержимому, чтобы соседние выпуски стояли рядом. */
+  width: auto;
+  min-width: 0;
+  font-size: var(--text-xs);
+}
+
+.triangle th,
+.triangle td {
+  padding: var(--space-1) var(--space-4);
+}
+
+.triangle th[scope="row"] {
+  color: var(--text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+/* Ячейка выпуска, не печатавшего этот год, — подложка чуть темнее. */
+.triangle__empty {
+  background-color: var(--surface-sunken);
+}
+
+.triangle__revised {
+  font-weight: var(--weight-medium);
+}
+
+/* Отклонение от первой публикации — под значением. */
+.triangle__change {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+
+}
+
 /* Инструменты анализа (/analytics/*): обзор карточками-вопросами, страница инструмента —
    шапка, рейль и холст; рамка только у графиков и карт. */
 
 @layer pages {
-
-/* --- Шапка инструмента ---------------------------------------------------------------- */
-
-.tool-intro__next {
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.tool-intro__next a {
-  font-weight: var(--weight-semibold);
-}
 
 /* --- Заголовок холста: что посчитано ---------------------------------------------------- */
 
@@ -46,6 +233,8 @@
   color: var(--text-muted);
 }
 
+.tool-canvas:not(.htmx-request) .tool-subject__busy { display: none; }
+
 .tool-subject__busy {
   flex-shrink: 0;
   font-size: var(--text-xs);
@@ -59,7 +248,7 @@
   padding: var(--space-3) 0 var(--space-2);
   background: none;
   border: 0;
-  border-top: 2px solid var(--border-strong);
+  border-top: 2px solid var(--brand-bar-1);
   border-radius: 0;
 }
 
@@ -70,9 +259,10 @@
 }
 
 .tool-canvas .kpi__value {
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-tight);
+  color: var(--atlas-ink);
 }
 
 .tool-canvas .kpi__footer {
@@ -82,13 +272,29 @@
 }
 
 .tool-canvas .grid--kpi {
-  gap: var(--space-5) var(--space-6);
-  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-3) var(--space-5);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 /* Шесть мер — по три в строку. */
 .tool-canvas .grid--kpi:has(> .kpi:nth-child(6)) {
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1200px) {
+  .tool-canvas .grid--kpi,
+  .tool-canvas .grid--kpi:has(> .kpi:nth-child(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .tool-canvas .grid--kpi,
+  .tool-canvas .grid--kpi:has(> .kpi:nth-child(6)) { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .tool-canvas .kpi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+  .tool-canvas .kpi__value { font-size: var(--text-xl); }
+  .tool-canvas .kpi__footer { grid-column: 1 / -1; }
 }
 
 /* --- Разделы разбора: заголовок на бумаге, без рамки ------------------------------------ */
@@ -322,25 +528,62 @@
 
 /* --- Обзор раздела ----------------------------------------------------------------------- */
 
+.analysis-cover .observatory {
+  z-index: -1;
+  position: absolute;
+  inset: auto 0 0 auto;
+  height: 100%;
+  aspect-ratio: 8 / 3;
+  max-width: 55%;
+  mask-image: linear-gradient(to right, transparent, currentColor 35%);
+}
+
+.observatory svg { width: 100%; height: 100%; display: block; }
+@media print { .observatory { display: none; } }
 .tool-cards {
-  --parts: 4;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
-  margin: 0 0 var(--space-16);
+  margin: 0 0 var(--atlas-block);
   padding: 0;
   list-style: none;
 }
 
-/* Вопрос — ссылка, растянутая на всю карточку (::after); ссылка на продолжение — поверх. */
 .tool-card {
   position: relative;
-  row-gap: var(--space-3);
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-items: start;
+  gap: var(--space-3);
   padding: var(--space-5);
   background-color: var(--surface-raised);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.tool-card__arrow {
+  position: absolute;
+  inset: var(--space-5) var(--space-5) auto auto;
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--text-muted);
+}
+.tool-card:is(:hover, :focus-within) .tool-card__arrow { color: var(--accent-ink); }
+
+@media (max-width: 1050px) {
+  .tool-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .analysis-cover { padding-inline-end: 46%; }
+  .analysis-cover .observatory { width: 52%; height: auto; }
+}
+@media (max-width: 600px) {
+  .tool-cards { grid-template-columns: 1fr; gap: var(--space-3); }
+  .tool-card { padding: var(--space-4); gap: var(--space-2); }
+  .analysis-cover { padding: var(--space-4) var(--space-4) 39%; }
+  .analysis-cover .observatory { width: 100%; max-width: 100%; mask-image: linear-gradient(transparent, currentColor 24%); }
 }
 
 .tool-card:hover,
@@ -353,6 +596,7 @@
 }
 
 .tool-card__name {
+  padding-inline-end: var(--space-6);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -363,15 +607,15 @@
 }
 
 .tool-card__name svg {
-  width: 18px;
-  height: 18px;
-  color: var(--accent);
+  flex-shrink: 0;
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--accent-ink);
 }
 
 .tool-card__question {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
+  font: var(--weight-regular) var(--atlas-card-title)/1.12 var(--font-display);
+  letter-spacing: var(--tracking-tight);
   color: var(--text-primary);
   outline: none;
 }
@@ -395,32 +639,6 @@
   color: var(--text-secondary);
 }
 
-.tool-card__foot {
-  display: grid;
-  align-self: end;
-  gap: var(--space-3);
-}
-
-.tool-card__methods {
-  margin: 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.tool-card__next {
-  position: relative;
-  z-index: var(--z-base);
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.tool-card__next a {
-  font-weight: var(--weight-semibold);
-}
-
 .analytics-text {
   max-width: var(--measure);
   margin: 0 0 var(--space-4);
@@ -431,20 +649,6 @@
 
 .analytics-basis {
   margin-bottom: var(--space-5);
-}
-
-@media (max-width: 720px) {
-  .tool-canvas .kpi__value {
-    font-size: var(--text-2xl);
-  }
-}
-
-@media (max-width: 560px) {
-  .tool-canvas .grid--kpi,
-  .tool-canvas .grid--kpi:has(> .kpi:nth-child(6)) {
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-    gap: var(--space-4);
-  }
 }
 
 }
@@ -480,6 +684,41 @@
   min-block-size: var(--control-touch);
   font-size: var(--text-sm);
   text-decoration: underline;
+}
+
+.matrix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.matrix-legend > span {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.matrix-legend > span::before {
+  content: "";
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: 1px solid var(--border-control);
+}
+
+.matrix-legend > span:first-child::before { background: var(--border-subtle); }
+
+@container (max-width: 35rem) {
+  .correlation-matrix .chart-frame__header:has(.chart-save-group) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--space-1);
+  }
+  .correlation-matrix .chart-frame__header > .chart-frame__heading { flex-basis: 100%; }
 }
 
 .correlation-matrix .chart-frame__subtitle > p {
@@ -727,7 +966,7 @@ rl-chart[data-chart-layout="districts"][data-chart-compact] {
   }
 
   .lag-values .data-table :is(th, td) {
-    padding: var(--space-2);
+    padding: var(--space-2) var(--space-1);
     white-space: normal;
   }
 
@@ -763,4 +1002,134 @@ rl-chart[data-chart-layout="districts"][data-chart-compact] {
     padding: var(--space-2);
     background: var(--surface-sunken);
   }
+}
+
+@layer pages {
+.tool-intro {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-6);
+}
+.tool-intro .page-head__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--display-medium);
+  overflow-wrap: anywhere;
+}
+.tool-intro .page-head__title svg {
+  flex: none;
+  width: var(--analysis-symbol);
+  height: var(--analysis-symbol);
+  color: var(--accent-ink);
+}
+.tool-intro__line {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  margin-top: var(--space-2);
+}
+.tool-intro__line .page-head__lead { font-size: var(--text-base); margin: 0; }
+.tool-methods { color: var(--text-secondary); font-size: var(--text-sm); }
+.tool-methods summary { cursor: pointer; color: var(--atlas-ink); font-weight: var(--weight-medium); }
+.tool-methods p { margin: var(--space-2) 0 0; }
+.tool-methods:not([open]) p { display: none; }
+.tool-methods[open] { flex-basis: 100%; }
+.tool-intro > .page-head__actions { grid-row: 1; }
+.analysis-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.analysis-follow svg { width: var(--space-4); height: var(--space-4); }
+.analysis-years, .revision-reading, .index-check {
+  margin-block: var(--space-4);
+  font-size: var(--text-sm);
+}
+.analysis-years {
+  background: var(--attention-soft);
+  border-left: var(--space-1) solid var(--brand-bar-1);
+  padding: var(--space-2) var(--space-3);
+}
+.analysis-years ul { margin-block: var(--space-2); }
+.index-check > .card { margin-top: var(--space-3); }
+.index-leaders .card__header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+.index-leaders .card__header a { font-size: var(--text-sm); }
+.index-leaders ol, .measure-changes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.index-leaders li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.index-leaders__position {
+  grid-row: span 2;
+  color: var(--accent-ink);
+  font: italic var(--display-small)/var(--leading-tight) var(--font-display);
+}
+.index-leaders strong { font-size: var(--text-xl); }
+.measure-changes dt { color: var(--text-secondary); }
+.measure-changes dd { margin: var(--space-1) 0 0; }
+.measure-changes b { display: inline-block; font-weight: var(--weight-semibold); }
+@media (max-width: 1120px) {
+  .index-leaders ol, .measure-changes { grid-template-columns: minmax(0, 1fr); }
+  .index-leaders li { grid-template-columns: auto 1fr auto; }
+  .index-leaders__position { grid-row: auto; font-size: var(--text-xl); }
+  .measure-changes > div { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: baseline; }
+}
+.tool-subject {
+  padding: var(--space-2) 0 var(--space-1);
+  margin-bottom: var(--space-4);
+}
+.tool-subject__title {
+  color: var(--atlas-ink);
+  font: var(--weight-regular) var(--display-small)/var(--leading-tight) var(--font-display);
+}
+.tool-subject__meta { max-width: none; }
+.tool-canvas .card .data-table-wrapper { border-radius: var(--radius-md); }
+.tool-canvas .data-table tbody tr:hover { background-color: var(--surface-accent-soft); }
+.tool-canvas .data-table th { vertical-align: middle; }
+#analytics-rail .rail-more__summary { flex-wrap: wrap; }
+#analytics-rail .rail-more__value {
+  order: 2;
+  flex-basis: 100%;
+  color: var(--atlas-ink);
+  font-size: var(--text-sm);
+}
+@media (min-width: 961px) {
+  #analytics-rail {
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
+    border-top: var(--space-1) solid var(--accent);
+  }
+}
+@media (max-width: 720px) {
+  .tool-intro > .page-head__actions { grid-row: auto; justify-content: start; margin-top: var(--space-3); }
+  .tool-intro .page-head__title { font-size: var(--display-small); gap: var(--space-2); }
+}
+}
+
+@layer pages {
+@media (max-width: 380px) {
+  .tool-canvas .chart-frame__header { flex-wrap: wrap; }
+  .tool-canvas .chart-frame__title { text-wrap: balance; }
+}
 }

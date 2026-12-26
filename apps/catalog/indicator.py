@@ -17,7 +17,7 @@ from apps.catalog.models import Series
 from apps.catalog.passport import times_phrase
 from apps.catalog.provenance import Origin, origin_of_year
 from apps.catalog.real_terms import deflators
-from apps.core.charts import sparkline_path
+from apps.core.charts import annual_spark
 from apps.core.showcase import change_between, change_tone, real_year_change
 from apps.core.templatetags.formatting import (
     LARGE_VALUE_THRESHOLD,
@@ -247,6 +247,15 @@ def build_lead(
     if highest is None or lowest is None or row is None:
         return None
     years = [entry["year"] for entry in statistics if entry["observations"]]
+    state["summaries"] = {
+        entry["year"]: {
+            "median": ru_number(entry["median_value"], item.precision),
+            "gap": _gap(item, entry["max_value"], entry["min_value"]),
+            "regions": entry["observations"],
+        }
+        for entry in statistics
+        if entry["year"] in live["years"] and entry["observations"]
+    }
     return Lead(
         year=live["year"],
         highest=highest,
@@ -274,26 +283,22 @@ def country_tile(item: FeaturedSeries, break_years: list[int]) -> CountryTile | 
     current = rows[-1]
     year = int(current["year"])
     previous = next((row for row in rows if int(row["year"]) == year - 1), None)
-    change, tone, broken, nominal = "", "neutral", None, ""
-    if previous is not None and not item.is_growth_index:
-        if year in break_years:
-            broken = year
-        else:
-            change, direction = change_between(item, current["value"], previous["value"])
-            real = real_year_change(
-                item,
-                deflators([item], [COUNTRY_CODE]),
-                COUNTRY_CODE,
-                year=year,
-                value=current["value"],
-                before=previous["value"],
-            )
-            if real is not None:
-                nominal = change
-                change, direction = real
-            tone = change_tone(item, direction)
-    values = {int(row["year"]): row["value"] for row in rows}
-    span = range(int(rows[0]["year"]), year + 1)
+    change, tone, nominal = "", "neutral", ""
+    broken = year if year in break_years else None
+    if previous is not None and not item.is_growth_index and broken is None:
+        change, direction = change_between(item, current["value"], previous["value"])
+        real = real_year_change(
+            item,
+            deflators([item], [COUNTRY_CODE]),
+            COUNTRY_CODE,
+            year=year,
+            value=current["value"],
+            before=previous["value"],
+        )
+        if real is not None:
+            nominal = change
+            change, direction = real
+        tone = change_tone(item, direction)
     return CountryTile(
         value=ru_number(current["value"], item.precision),
         year=year,
@@ -301,7 +306,7 @@ def country_tile(item: FeaturedSeries, break_years: list[int]) -> CountryTile | 
         change=change,
         tone=tone,
         break_year=broken,
-        spark=sparkline_path([values.get(point) for point in span]),
+        spark=annual_spark(rows, break_years),
         nominal=nominal,
         origin=origin_of_year(item.key, year),
     )
@@ -338,7 +343,15 @@ def theme_neighbours(item: FeaturedSeries) -> list[Neighbour]:
         other
         for other in featured_set().series
         if other.theme == item.theme and other.key != item.key
-    ][:THEME_NEIGHBOURS]
+    ]
+    groups = (
+        ("Y477110378:00", "Y477110208:00", "Y477110362:00"),
+        ("Y477110226:00", "Y477110380:00", "Y477110017:00", "RL_MORTGAGE_RATE:00"),
+        ("Y477110209:00", "Y477110374:00", "Y477110363:00", "Y477110395:00"),
+    )
+    group = next((keys for keys in groups if item.key in keys), ())
+    related = [s for s in featured_set().series if s.key in group and s.key != item.key]
+    items = (related + [s for s in items if s not in related])[:THEME_NEIGHBOURS]
     slugs = dict(
         Series.objects.filter(key__in=[other.key for other in items]).values_list(
             "key", "indicator__slug"

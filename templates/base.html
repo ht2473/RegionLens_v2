@@ -37,11 +37,14 @@
 
   {# Шрифты — заранее, чтобы первый экран не рисовался системным. #}
   <link rel="preload" href="{% static 'fonts/onest-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/onest-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/layout.css' %}">
   <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block research_css %}<link rel="stylesheet" href="{% static 'css/research.css' %}">{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/preview.css' %}">
   {% block extra_css %}{% endblock %}
 
   {# Тема — до отрисовки, без вспышки светлого фона. #}
@@ -50,7 +53,7 @@
   {# «Назад» и «Вперёд» берут страницу с сервера: копия из истории htmx хранит то, что дорисовали сценарии. #}
   <meta name="htmx-config" content='{"historyCacheSize":0,"refreshOnHistoryMiss":true}'>
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
-  <script type="module" src="{% static 'js/app.js' %}"></script>
+  <script type="module" data-app-entry src="{% static 'js/app.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </head>
 
@@ -60,6 +63,9 @@
       data-image-save="{% translate 'Сохранить картинкой с подписью и источником' %}"
       data-image-save-png="{% translate 'Сохранить картинкой PNG' %}"
       data-image-save-svg="{% translate 'Сохранить чертежом SVG' %}"
+      data-chart-loading="{% translate 'Загружаем график…' %}"
+      data-chart-error="{% translate 'Не удалось загрузить график.' %}"
+      data-chart-retry="{% translate 'Повторить' %}"
       data-chart-label="{% translate 'График' %}"
       data-chart-lines="{% translate 'Линий всего' %}"
       data-chart-points="{% translate 'Точек' %}"
@@ -71,7 +77,7 @@
       data-chart-zoom="{% translate 'Приблизить центральную область' %}"
       data-chart-reset="{% translate 'Показать все точки' %}"
       data-chart-window="{% translate 'В приближённой области {count} из {total} точек. Поиск работает по всем регионам.' %}"
-      data-chart-break-label="{% translate 'Годы разрывов сопоставимости отмечены пунктиром.' %}"
+      data-chart-break-label="{% translate 'Разрывы сопоставимости (пунктир) —' %}"
       data-chart-find="{% translate 'Найти регион на графике' %}"
       data-chart-point="{% translate 'Введите название региона' %}"
       data-chart-no-points="{% translate 'Ничего не найдено' %}"
@@ -113,6 +119,7 @@
 
   {% if can_view_showcase %}{% include "partials/_palette.html" %}{% endif %}
 
+  {% if can_view_showcase %}{% include "exports/partials/_preview.html" %}{% endif %}
   {% if messages %}
     <div class="toast-region" role="status" aria-live="polite" data-close-label="{% translate 'Закрыть уведомление' %}">
       {% for message in messages %}

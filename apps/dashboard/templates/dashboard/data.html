@@ -3,6 +3,8 @@
 
 {# Загрузка нового выпуска, версии набора, запуски сборки и команды ручной сборки. #}
 
+{% block admin_title %}{% translate "Загрузка данных" %}{% endblock %}
+
 {% block admin_subtitle %}
   <p class="page-head__lead">
     {% blocktranslate trimmed %}
@@ -18,6 +20,11 @@
 {% endblock %}
 
 {% block admin_content %}
+  <nav class="admin-jumps" aria-label="{% translate 'Загрузка данных' %}">
+    <a href="#versions">{% translate "Версии набора данных" %} ↓</a>
+    <a href="#load-history">{% translate "История запусков загрузки" %} ↓</a>
+    <a href="#upload">{% translate "Новый выпуск набора" %} ↓</a>
+  </nav>
 
   <section class="card">
     <div class="card__header">
@@ -79,25 +86,25 @@
         <h2 class="card__title">{% translate "Проверенные версии ждут решения" %}</h2>
       </div>
       <div class="admin-table-wrapper">
-        <table class="admin-table">
+        <table class="admin-table admin-records" role="table">
           <caption class="visually-hidden">{% translate "Проверенные версии ждут решения" %}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{% translate "Версия" %}</th>
-              <th scope="col">{% translate "Проверена" %}</th>
-              <th scope="col">{% translate "Откуда" %}</th>
-              <th scope="col"></th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">{% translate "Версия" %}</th>
+              <th role="columnheader" scope="col">{% translate "Проверена" %}</th>
+              <th role="columnheader" scope="col">{% translate "Откуда" %}</th>
+              <th role="columnheader" scope="col"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {% for run in awaiting %}
-              <tr>
-                <td><strong>{{ run.report.candidate.version|default:run.offered_version }}</strong></td>
-                <td>{{ run.finished_at|date:"d.m.Y H:i" }}</td>
-                <td class="text-muted">
+              <tr role="row">
+                <td role="cell"><strong>{{ run.report.candidate.version|default:run.offered_version }}</strong></td>
+                <td role="cell" data-label="{% translate 'Проверена' %}">{{ run.finished_at|date:"d.m.Y H:i" }}</td>
+                <td role="cell" class="text-muted" data-label="{% translate 'Откуда' %}"><div>
                   {% if run.started_by %}{% translate "загружена в панели" %}{% else %}{% translate "скачана при сборе" %}{% endif %}
-                </td>
-                <td>
+                </div></td>
+                <td role="cell">
                   <a class="button button--sm button--primary" href="{% url 'dashboard:etl-run' pk=run.pk %}">
                     {% translate "Отчёт и решение" %}
                   </a>
@@ -110,7 +117,7 @@
     </section>
   {% endif %}
 
-  <section class="card" style="margin-top: var(--space-5)">
+  <section class="card" id="upload" tabindex="-1">
     <div class="card__header">
       <h2 class="card__title">{% translate "Новый выпуск набора" %}</h2>
     </div>
@@ -128,90 +135,78 @@
         </div>
       </div>
     {% else %}
-      <div class="stack stack--tight">
-        <p class="text-secondary">
-          {% blocktranslate trimmed %}
-            Файл проверяется по составу атрибутов и собирается рядом с рабочим складом — около
-            минуты. Затем показывается отчёт о том, что изменится: ряды, значения, единицы,
-            связи с выпусками источников, новые методические примечания. Рабочий склад
-            собирается из новой версии, только когда вы её примете.
-          {% endblocktranslate %}
-        </p>
-        <p class="text-secondary">
-          {% blocktranslate trimmed %}
-            Новую версию на странице набора «Если быть точным» ежедневный сбор источников
-            находит, скачивает и проверяет сам; о готовой проверке приходит письмо.
-          {% endblocktranslate %}
-        </p>
+      <div class="admin-upload">
+        <div class="stack stack--tight">
+          <p class="text-secondary">
+            {% blocktranslate trimmed %}
+              Файл проверяется по составу атрибутов и собирается рядом с рабочим складом — около
+              минуты. Затем показывается отчёт о том, что изменится: ряды, значения, единицы,
+              связи с выпусками источников, новые методические примечания. Рабочий склад
+              собирается из новой версии, только когда вы её примете.
+            {% endblocktranslate %}
+          </p>
+          <p class="text-secondary">
+            {% blocktranslate trimmed %}
+              Новую версию на странице набора «Если быть точным» ежедневный сбор источников
+              находит, скачивает и проверяет сам; о готовой проверке приходит письмо.
+            {% endblocktranslate %}
+          </p>
+        </div>
+        <form method="post" action="{% url 'dashboard:data-upload' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% include "partials/_field.html" with field=upload_form.dataset %}
+          <button class="button button--primary" type="submit">{% translate "Загрузить и проверить" %}</button>
+        </form>
       </div>
-      <form method="post" action="{% url 'dashboard:data-upload' %}" enctype="multipart/form-data"
-            style="margin-top: var(--space-3)">
-        {% csrf_token %}
-        {% include "partials/_field.html" with field=upload_form.dataset %}
-        <button class="button button--primary" type="submit">{% translate "Загрузить и проверить" %}</button>
-      </form>
     {% endif %}
 
     <details class="card__footer">
       <summary>{% translate "Команды для обслуживания вручную, на стенде" %}</summary>
-      <div class="admin-table-wrapper" style="margin-top: var(--space-3)">
-        <table class="admin-table">
-          <caption class="visually-hidden">{% translate "Команды для обслуживания вручную, на стенде" %}</caption>
-          <tbody>
-            {% for item in commands %}
-              <tr>
-                <th scope="row" style="width: 30%">{{ item.title }}</th>
-                <td><code>{{ item.command }}</code></td>
-                <td class="text-muted">{{ item.hint }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+      {% include "dashboard/partials/_commands.html" %}
     </details>
   </section>
 
-  <section class="card" style="margin-top: var(--space-5)">
+  <section class="card" id="versions" tabindex="-1">
     <div class="card__header">
       <h2 class="card__title">{% translate "Версии набора данных" %}</h2>
     </div>
 
     {% if versions %}
       <div class="admin-table-wrapper">
-        <table class="admin-table">
+        <table class="admin-table admin-records" role="table">
           <caption class="visually-hidden">{% translate "Версии набора данных" %}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{% translate "Версия" %}</th>
-              <th scope="col">{% translate "Опубликована" %}</th>
-              <th scope="col">{% translate "Наблюдений" %}</th>
-              <th scope="col">{% translate "Период" %}</th>
-              <th scope="col">{% translate "Загрузок" %}</th>
-              <th scope="col">{% translate "Состояние" %}</th>
-              <th scope="col"></th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">{% translate "Версия" %}</th>
+              <th role="columnheader" scope="col">{% translate "Опубликована" %}</th>
+              <th role="columnheader" scope="col">{% translate "Наблюдений" %}</th>
+              <th role="columnheader" scope="col">{% translate "Период" %}</th>
+              <th role="columnheader" scope="col">{% translate "Загрузок" %}</th>
+              <th role="columnheader" scope="col">{% translate "Состояние" %}</th>
+              <th role="columnheader" scope="col"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {% for version in versions %}
-              <tr>
-                <td>
+              <tr role="row"{% if version.is_current %} class="is-current"{% endif %}>
+                <td role="cell">
                   <strong>{{ version.code }}</strong>
                   <div class="text-muted text-small">
                     {{ version.title|truncatechars:60 }}
                   </div>
                 </td>
-                <td class="admin-table__numeric">{{ version.published_on|date:"d.m.Y" }}</td>
-                <td class="admin-table__numeric">{{ version.observation_count|ru_number:0 }}</td>
-                <td class="admin-table__numeric">{{ version.first_year }}–{{ version.last_year }}</td>
-                <td class="admin-table__numeric">{{ version.runs }}</td>
-                <td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Опубликована' %}">{{ version.published_on|date:"d.m.Y" }}</td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Наблюдений' %}">{{ version.observation_count|ru_number:0 }}</td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Период' %}">{{ version.first_year }}–{{ version.last_year }}</td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Загрузок' %}">{{ version.runs }}</td>
+                <td role="cell" data-label="{% translate 'Состояние' %}"><div>
                   {% if version.is_current %}
                     <span class="badge badge--positive">{% translate "действует" %}</span>
                   {% else %}
                     <span class="badge badge--outline">{% translate "прежняя" %}</span>
                   {% endif %}
-                </td>
-                <td class="admin-table__actions">
+                </div></td>
+                <td role="cell" class="admin-table__actions">
                   <a class="button button--sm button--ghost"
                      href="{% url 'dashboard:dataset-version-edit' code=version.code %}">
                     {% translate "Править" %}
@@ -229,33 +224,43 @@
     {% endif %}
   </section>
 
-  <section class="card" style="margin-top: var(--space-5)">
+  <section class="card" id="load-history" tabindex="-1">
     <div class="card__header">
       <h2 class="card__title">{% translate "История запусков загрузки" %}</h2>
     </div>
 
+    {% url 'dashboard:data' as data_url %}
+    <nav class="admin-tabs" aria-label="{% translate 'История запусков загрузки' %}">
+      <a class="admin-tabs__tab{% if not failed_only %} is-active{% endif %}"
+         href="{{ data_url }}#load-history" {% if not failed_only %}aria-current="page"{% endif %}>{% translate "Все запуски" %}</a>
+      <a class="admin-tabs__tab{% if failed_only %} is-active{% endif %}"
+         href="{{ data_url }}?runs=failed#load-history" {% if failed_only %}aria-current="page"{% endif %}>{% translate "Только с ошибкой" %}</a>
+    </nav>
     {% if runs %}
+      <p class="field__hint">
+        {% blocktranslate trimmed with first=runs.start_index last=runs.end_index total=runs.paginator.count %}Запуски {{ first }}–{{ last }} из {{ total }}, сначала новые.{% endblocktranslate %}
+      </p>
       <div class="admin-table-wrapper">
-        <table class="admin-table">
+        <table class="admin-table admin-records" role="table">
           <caption class="visually-hidden">{% translate "История запусков загрузки" %}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{% translate "Начало" %}</th>
-              <th scope="col">{% translate "Режим" %}</th>
-              <th scope="col">{% translate "Состояние" %}</th>
-              <th scope="col">{% translate "Длительность" %}</th>
-              <th scope="col">{% translate "Наблюдений" %}</th>
-              <th scope="col">{% translate "Разрывов" %}</th>
-              <th scope="col">{% translate "Запустил" %}</th>
-              <th scope="col"></th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">{% translate "Начало" %}</th>
+              <th role="columnheader" scope="col">{% translate "Режим" %}</th>
+              <th role="columnheader" scope="col">{% translate "Состояние" %}</th>
+              <th role="columnheader" scope="col">{% translate "Длительность" %}</th>
+              <th role="columnheader" scope="col">{% translate "Наблюдений" %}</th>
+              <th role="columnheader" scope="col">{% translate "Разрывов" %}</th>
+              <th role="columnheader" scope="col">{% translate "Запустил" %}</th>
+              <th role="columnheader" scope="col"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {% for run in runs %}
-              <tr {% if run.status == "failed" %}class="is-highlighted"{% endif %}>
-                <td class="admin-table__numeric">{{ run.started_at|date:"d.m.Y H:i" }}</td>
-                <td>{{ run.get_mode_display }}</td>
-                <td>
+              <tr role="row" {% if run.status == "failed" %}class="has-error"{% endif %}>
+                <td role="cell" class="admin-table__numeric">{{ run.started_at|date:"d.m.Y H:i" }}</td>
+                <td role="cell" data-label="{% translate 'Режим' %}">{{ run.get_mode_display }}</td>
+                <td role="cell" data-label="{% translate 'Состояние' %}"><div>
                   {% if run.status == "success" %}
                     <span class="badge badge--positive">{{ run.get_status_display }}</span>
                   {% elif run.status == "failed" %}
@@ -265,16 +270,16 @@
                   {% else %}
                     <span class="badge badge--neutral">{{ run.get_status_display }}</span>
                   {% endif %}
-                </td>
-                <td class="admin-table__numeric">
+                </div></td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Длительность' %}"><div>
                   {% if run.duration_seconds %}{{ run.duration_seconds|ru_number:1 }} {% translate "с" %}{% else %}—{% endif %}
-                </td>
-                <td class="admin-table__numeric">{{ run.observation_count|ru_number:0 }}</td>
-                <td class="admin-table__numeric">{{ run.break_count }}</td>
-                <td class="text-muted">
+                </div></td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Наблюдений' %}">{{ run.observation_count|ru_number:0 }}</td>
+                <td role="cell" class="admin-table__numeric" data-label="{% translate 'Разрывов' %}">{{ run.break_count }}</td>
+                <td role="cell" class="text-muted" data-label="{% translate 'Запустил' %}"><div>
                   {% if run.started_by %}{{ run.started_by.get_short_name }}{% else %}{% translate "командная строка" %}{% endif %}
-                </td>
-                <td class="admin-table__actions">
+                </div></td>
+                <td role="cell" class="admin-table__actions">
                   <a class="button button--sm button--ghost" href="{% url 'dashboard:etl-run' pk=run.pk %}">
                     {% translate "Журнал" %}
                   </a>
@@ -284,8 +289,18 @@
           </tbody>
         </table>
       </div>
+      {% if runs.has_other_pages %}
+        <nav class="pagination" aria-label="{% translate 'Постраничная навигация' %}">
+          {% if runs.has_previous %}
+            <a class="button button--secondary" href="{{ data_url }}{% querystring run_page=runs.previous_page_number %}#load-history">← {% translate "Новее" %}</a>
+          {% endif %}
+          {% if runs.has_next %}
+            <a class="button button--secondary" href="{{ data_url }}{% querystring run_page=runs.next_page_number %}#load-history">{% translate "Старее" %} →</a>
+          {% endif %}
+        </nav>
+      {% endif %}
     {% else %}
-      <p class="text-muted">{% translate "Запусков не зафиксировано." %}</p>
+      <p class="text-muted">{% if failed_only %}{% translate "Загрузок с ошибкой нет." %}{% else %}{% translate "Запусков не зафиксировано." %}{% endif %}</p>
     {% endif %}
   </section>
 

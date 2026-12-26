@@ -9,8 +9,7 @@
   {% if item.spark %}
     <svg class="rank-spark rank-spark--{{ direction }} mover__spark" viewBox="0 0 84 22" role="img"
          aria-label="{% translate 'места по годам:' %} {{ item.spark.text }}">
-      <path class="rank-spark__line" d="{{ item.spark.path }}"></path>
-      <circle class="rank-spark__dot" cx="{{ item.spark.dot_x|stringformat:'s' }}" cy="{{ item.spark.dot_y|stringformat:'s' }}" r="2.5"></circle>
+      {% include "rankings/partials/_spark.html" with spark=item.spark only %}
     </svg>
   {% else %}
     <span class="mover__spark" aria-hidden="true"></span>

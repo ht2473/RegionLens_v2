@@ -1,0 +1,255 @@
+@layer pages {
+
+/* Ручная отправка нужна без сценариев или при уже выбранном файле. */
+html[data-js] form:has([data-file-drop="submit"] input[type="file"]:invalid) [data-file-drop-fallback] {
+  display: none;
+}
+
+/* Поле файла: зона перетаскивания с кнопкой выбора; системное поле скрыто, но в фокусе. */
+.file-drop {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-base);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.file-drop:has(.file-drop__input:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-focus);
+}
+
+/* Файл несут над страницей — зона показывает, куда его отпустить. */
+.file-drop.is-dragging {
+  border-style: solid;
+  border-color: var(--accent);
+  background-color: var(--surface-accent-soft);
+}
+
+.file-drop__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file-drop__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--text-muted);
+}
+
+.file-drop__text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.file-drop__title {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.file-drop__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.file-drop__name {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.file-drop__choose {
+  flex: none;
+  cursor: pointer;
+}
+
+.upload-intro-compact {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .upload-intro-wide,
+  .file-drop__title,
+  .file-drop__icon {
+    display: none;
+  }
+
+  .upload-intro-compact {
+    display: block;
+  }
+
+  .file-drop {
+    border-style: solid;
+  }
+
+  .file-drop__choose {
+    order: -1;
+    flex: 1 0 100%;
+    min-block-size: var(--control-touch);
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--text-on-accent);
+  }
+}
+
+.table-forms__intro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.table-forms__intro strong {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.table-forms__note {
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.table-forms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 1199px) {
+  .table-forms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .table-forms, .table-forms__intro { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Примеры ведомств: карточки с источником, что показывает пример и о чём спросит мастер. */
+.own-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table-forms__item,
+.own-examples__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.own-examples__item p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.own-examples__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.own-examples__item .own-examples__source {
+  font-size: var(--text-xs);
+}
+
+/* Ссылка мелким шрифтом над описанием: поле нажатия 24 px (WCAG 2.5.8). */
+.own-examples__source a {
+  display: inline-block;
+  padding-block: var(--space-1);
+}
+
+.own-examples__asks span {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.own-examples__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.table-forms__title {
+  padding-bottom: var(--space-3);
+  text-align: left;
+  line-height: var(--leading-tight);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.table-forms__item p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Схема формы таблицы: три-четыре строки, как в настоящей таблице. */
+.table-forms__scheme {
+  width: 100%;
+  margin-bottom: var(--space-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-forms__scheme th,
+.table-forms__scheme td {
+  padding: var(--space-2);
+  text-align: right;
+}
+
+.table-forms__scheme :is(tbody td, tr + tr th) {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.table-forms__scheme th {
+  background-color: var(--surface-sunken);
+  color: var(--atlas-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.table-forms__scheme thead tr:first-child th:first-child,
+.table-forms__scheme td:first-child {
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.table-forms__scheme th[colspan] {
+  text-align: center;
+}
+
+.own-storage__links {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+}

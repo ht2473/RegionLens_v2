@@ -21,12 +21,14 @@ from django.utils.translation import gettext_lazy as _
 from apps.catalog.constants import BreakKind
 from apps.catalog.indicator import describe_series
 from apps.catalog.models import Series, SeriesBreak, Territory, TerritoryAdjacency
-from apps.catalog.selectors import analysis_ready_series, resolve_series
+from apps.catalog.selectors import analysis_ready_series, resolve_series, resolve_year
 from apps.warehouse.queries import (
     MIN_YEAR_COVERAGE,
+    covered_years,
     featured_series,
     region_matrix,
     series_covered_years,
+    year_counts,
 )
 from apps.warehouse.routing import generation_of, is_user_key
 
@@ -181,6 +183,7 @@ def series_columns(selected: list[Series], year: int) -> list[dict[str, Any]]:
         entry = matrix.get(series.key, {"year": None, "values": {}})
         values = entry["values"]
         label = series_label(series)
+        item = describe_series(series)
         columns.append(
             {
                 "key": series.key,
@@ -188,8 +191,8 @@ def series_columns(selected: list[Series], year: int) -> list[dict[str, Any]]:
                 "lang": label_lang(series, label),
                 "short": series.indicator.name,
                 # Краткое название — для осей и подписей, где полное не помещается.
-                "title": describe_series(series).short_title,
-                "unit": series.unit.short_name if series.unit else "",
+                "title": item.short_title,
+                "unit": item.unit_label,
                 "polarity": series.polarity,
                 "year": entry["year"],
                 "covered": len(values),
@@ -351,6 +354,17 @@ def latest_full_year(series_keys: list[str]) -> int | None:
     """Год по умолчанию для нескольких рядов — самый поздний из последних полных лет рядов."""
     bounds = series_covered_years(series_keys)
     return max((last for _, last in bounds.values()), default=None)
+
+
+def comparison_year(keys: list[str], requested: str | None, years: list[int]) -> int | None:
+    """Выбрать последний год с полным охватом у наибольшего числа рядов."""
+    if requested or not years:
+        return resolve_year(requested, years)
+    coverage: dict[int, int] = {}
+    for key in keys:
+        for year in covered_years(year_counts(key)):
+            coverage[year] = coverage.get(year, 0) + 1
+    return max(years, key=lambda year: (coverage.get(year, 0), year))
 
 
 def year_choices(bounds: dict[str, tuple[int, int]]) -> list[int]:

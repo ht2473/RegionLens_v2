@@ -1,0 +1,23 @@
+{% load i18n %}
+<rl-combobox class="combobox" data-region-picker
+             data-search="{% translate 'Найти регион' %}"
+             data-empty="{% translate 'Ничего не найдено' %}"
+             data-found="{% translate 'найдено' %}"
+             data-total="{% translate 'всего' %}">
+  {% if profile %}
+    {{ field }}
+    {% if profile_form.instance.region_id %}
+      <span class="combobox__measure" aria-hidden="true">
+        <span class="combobox__value">{{ profile_form.instance.region.name }}</span>
+        <svg class="combobox__chevron"><use href="#icon-chevron-down"></use></svg>
+      </span>
+    {% endif %}
+  {% else %}
+    <select class="select" id="overview-region-select" name="region" required>
+      <option value="">{% translate "Выберите регион" %}</option>
+      {% for territory in region_choices %}
+        <option value="{{ territory.code }}">{{ territory.name }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+</rl-combobox>
