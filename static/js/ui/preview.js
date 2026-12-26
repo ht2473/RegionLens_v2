@@ -106,7 +106,14 @@ export function preview(button) {
         file = { blob, response };
         const frame = add(page, "iframe");
         frame.title = type.selectedOptions[0].text;
-        if (fmt === "pdf") {
+        if (fmt === "html") {
+          // Изоляцию обеспечивает sandbox. Убираем сценарии только из копии для просмотра.
+          frame.setAttribute("sandbox", "");
+          const report = new DOMParser().parseFromString(html, "text/html");
+          report.querySelectorAll("script").forEach(script => script.remove());
+          frame.srcdoc = "<!doctype html>" + report.documentElement.outerHTML;
+          status.textContent = messages.static;
+        } else {
           url = URL.createObjectURL(blob);
           frame.src = url;
           status.textContent = fileName(response, "PDF");
@@ -114,10 +121,6 @@ export function preview(button) {
           openLink.href = url;
           openLink.target = "_blank";
           openLink.rel = "noopener";
-        } else {
-          frame.setAttribute("sandbox", "");
-          frame.srcdoc = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
-          status.textContent = messages.static;
         }
       }
       save.disabled = false;

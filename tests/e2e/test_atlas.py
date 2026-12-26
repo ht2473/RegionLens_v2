@@ -468,6 +468,26 @@ def test_journey_medallions(page: Page, site: Any, warehouse_committed: Any) -> 
     expect(lens).to_have_count(0)
 
 
+def test_sight_without_https(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """Если адрес источника некорректен, остаётся текст без ссылки от прошлого места."""
+    page.route(
+        "**/showcase/sight/?*",
+        lambda route: route.fulfill(json={"fact": "Самара", "url": "http://example.org/"}),
+    )
+    page.goto(f"{site.url}/ru/?place=RU-TA&route=journey")
+    button = page.locator("rl-sight [data-sight-open]")
+    dialog = page.locator("rl-sight dialog")
+    source = dialog.locator("[data-source]")
+    button.click()
+    expect(source).to_have_attribute("href", re.compile("^https://"))
+    page.keyboard.press("Escape")
+    page.locator(".journey__pick select").select_option("RU-SAM")
+    button.click()
+    expect(dialog.locator("p")).to_have_text("Самара")
+    expect(source).to_be_hidden()
+    assert source.get_attribute("href") is None
+
+
 def test_sight_retry_and_cache(page: Page, site: Any, warehouse_committed: Any) -> None:
     """После ошибки можно повторить запрос, при возврате справка уже загружена."""
     from apps.core.templatetags.sights import panoramas

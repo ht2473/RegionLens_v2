@@ -129,9 +129,18 @@ class Sight extends HTMLElement {
       }
     }
     text.textContent = record.fact;
+    source.hidden = true;
+    source.removeAttribute("href");
+    let address;
+    try {
+      address = new URL(record.url);
+    } catch {
+      return;
+    }
+    if (address.protocol !== "https:" || address.username || address.password) return;
+    source.href = address.href;
+    source.querySelector("small").textContent = address.hostname.replace(/^www\./, "");
     source.hidden = false;
-    source.href = record.url;
-    source.querySelector("small").textContent = new URL(source.href).hostname.replace(/^www\./, "");
   }
 
   open() {

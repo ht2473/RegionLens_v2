@@ -856,6 +856,25 @@ class TestActionPanels:
         assert panel["y"] >= box["y"] + box["height"]
 
 
+def test_html_report_preview(page: Page, site: Any, warehouse_committed: Any) -> None:
+    """В окне просмотра HTML изолирован, при скачивании отчёт сохраняет сценарии."""
+    page.goto(f"{site.url}/ru/analytics/inequality/")
+    page.locator("#analysis-report [popovertarget]").click()
+    page.locator("#analysis-report [data-report-open]").click()
+    dialog = page.locator("#report-preview")
+    formats = dialog.locator("[data-file-type]")
+    url = formats.locator('option[value*="format=html"]').get_attribute("value")
+    assert url
+    formats.select_option(value=url)
+    expect(dialog.locator("iframe")).to_have_attribute("sandbox", "")
+    report = dialog.frame_locator("iframe")
+    expect(report.locator("main h1")).to_be_visible(timeout=15000)
+    expect(report.locator("#print")).to_be_hidden()
+    with page.expect_download() as download:
+        dialog.locator("[data-save]").click()
+    assert "<script>" in download.value.path().read_text(encoding="utf-8")
+
+
 def test_close_report_preview(page: Page, site: Any, warehouse_committed: Any) -> None:
     """Закрытие мышью и клавиатурой оставляет пользователя на странице расчёта."""
     url = f"{site.url}/ru/analytics/inequality/"
