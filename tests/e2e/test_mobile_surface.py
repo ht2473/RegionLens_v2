@@ -831,7 +831,8 @@ def test_year_control_skips_gaps(page: Page, site: Any, warehouse_committed: Any
     """Во время перебора и при ручном выборе адрес и подпись совпадают с картой."""
     page.set_viewport_size({"width": 1440, "height": 900})
     page.goto(f"{site.url}/ru/map/")
-    year = page.locator("#surface-year")
+    # До загрузки модуля обычный range шагает по всем календарным годам.
+    year = page.locator("rl-time-slider:defined #surface-year")
     expect(year).to_be_visible()
     # На тестовом складе годы подряд. Убираем предпоследнюю засечку до привязки.
     last = year.evaluate("""el => {

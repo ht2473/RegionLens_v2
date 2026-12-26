@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from time import monotonic
 from typing import Any
 
 import pytest
@@ -209,7 +210,12 @@ def test_first_paint(
             page.goto(f"{site.url}/ru/{path}", wait_until="commit")
         page.locator("footer").first.wait_for(state="attached")
         # WebKit разрешает fonts.ready только после завершения загрузки модуля.
-        page.wait_for_function("document.fonts.status === 'loaded'")
+        # wait_for_function выполняет eval, который запрещён политикой страницы.
+        page.evaluate("document.body.offsetHeight")  # Раскладка запускает загрузку шрифтов.
+        deadline = monotonic() + 30
+        while page.evaluate("document.fonts.status") != "loaded":
+            assert monotonic() < deadline, f"Не загрузились шрифты на /ru/{path}"
+            page.wait_for_timeout(25)
         box = """el => {
             const { x, y, height } = el.getBoundingClientRect();
             return [x, y, height];
