@@ -40,7 +40,7 @@ if _env_file.exists():
 PROJECT_NAME = "RegionLens"
 PRIVATE_SHOWCASE = env.bool("PRIVATE_SHOWCASE", default=False)
 PROJECT_TAGLINE = "Анализ и визуализация социально-экономических показателей регионов России"
-PROJECT_VERSION = "1.0.0"
+PROJECT_VERSION = "1.1.0"
 _built_at = env.str("REGIONLENS_BUILT_AT", default="")
 _distance = env.str("REGIONLENS_DISTANCE", default="")
 PROJECT_BUILD = {
